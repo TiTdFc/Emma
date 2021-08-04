@@ -107,76 +107,7 @@ class HomeController extends AbstractController
 				'others' => $buttons->others,
 				'items' => $buttons->items));
 	}
-	
-	/**
-	 * @Route("/frame/wrapper", name="frame_wrapper")
-	 *
-	 * @return Response
-	 */
-	public function frameWrapper()
-	{
-		return $this->render(
-			'views/wrapper-view.html.twig',
-			array());
-	}
-	
-	/**
-	 * @Route("/frame/content", name="frame_content")
-	 *
-	 * @return Response
-	 */
-	public function frameContent()
-	{
-		$buttons = new Buttons();
-		$buttons->items = array();
-		$buttons->navs = array();
-		$buttons->others = array();
-		
-		// navigation buttons:
-		
-		array_push($buttons->navs, new ButtonItem(
-			'home',
-			'TODAY',
-			'/',
-			true));
-		
-		array_push($buttons->navs, new ButtonItem(
-			'calendar',
-			'CALENDAR',
-			'/calendar',
-			true));
-		
-		array_push($buttons->navs, new ButtonItem(
-			'heart-icon',
-			'HEALTH',
-			'/health',
-			true));
-		
-		array_push($buttons->navs, new ButtonItem(
-			'note',
-			'NOTES',
-			'/notes',
-			true));
-		
-		// other buttons:
-		/*
-		array_push($buttons->others, new ButtonItem(
-			'profile',
-			''));
-		*/
-		array_push($buttons->others, new ButtonItem(
-			'circle-question',
-			'',
-			'/help',
-			true));
-		
-		return $this->render(
-			'views/frame-view.html.twig',
-			array(
-				'navs' => $buttons->navs,
-				'others' => $buttons->others,
-				'items' => $buttons->items));
-	}
+
 	
 	/**
 	 * @Route("/calendar", name="calendar")
