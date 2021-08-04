@@ -1,0 +1,70 @@
+
+{% extends 'woodframe_base.html.twig' %}
+
+{% block title %}Home{% endblock %}
+
+{% block body %}
+	
+	{#  TODO: {% for button in buttons %} {% endfor %}  #}
+	
+	
+	
+	<table class="horizontal-stack">
+		<tr>
+			<td class="auto-layout" style="width: 100%;">
+				<table class="horizontal-stack">
+					<tr>
+						
+						{% for b in navs %}
+							
+							<td class="stack-item">
+								<div class="button-shell {% if b.enabled %}color-cyan{% else %}color-gray{% endif %}">
+									<a class="link-button" href="#">
+										<table class="button-comps">
+											<tr>
+												<td class="button-image-cell">
+													<img class="icon" src="/img/{{ b.image }}.png"/>
+												</td>
+												<td class="button-text-cell">
+													<p>{{ b.name }}</p>
+												</td>
+											</tr>
+										</table>
+									</a>
+								</div>
+							</td>
+						
+						{% endfor %}
+					
+					</tr>
+				</table>
+			</td>
+			<td class="auto-layout">
+				<table class="horizontal-stack">
+					<tr>
+						
+						{% for b in others %}
+							
+							<td class="stack-item no-text">
+								<div class="button-shell color-cyan">
+									<a class="link-button" href="{{ b.address }}">
+										<table class="button-comps">
+											<tr>
+												<td class="button-image-cell">
+													<img class="icon" src="/img/{{ b.image }}.png"/>
+												</td>
+											</tr>
+										</table>
+									</a>
+								</div>
+							</td>
+						
+						{% endfor %}
+					
+					</tr>
+				</table>
+			</td>
+		</tr>
+	</table>
+
+{% endblock %}

@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html>
+    <head>
+		<meta charset="UTF-8">
+		<meta name="viewport" content="width=device-width, initial-scale=1">
+		<title>{% block title %}Welcome!{% endblock %}</title>
+		<script src="https://ajax.googleapis.com/ajax/libs/jquery/3.3.1/jquery.min.js"></script>
+		{% block stylesheets %}
+			<link href="{{ asset('css/common.css') }}" rel="stylesheet" />
+			<link href="{{ asset('css/buttons.css') }}" rel="stylesheet" />
+			<link href="{{ asset('css/radios.css') }}" rel="stylesheet" />
+			<link href="{{ asset('css/twelve-patch.css') }}" rel="stylesheet" />
+			<link href="{{ asset('css/popup.css') }}" rel="stylesheet" />
+			<link href="{{ asset('css/mobileframe.css') }}" rel="stylesheet" />
+			<link href="{{ asset('css/kim-recording.css') }}" rel="stylesheet" />
+		{% endblock %}
+	 </head>
+	 <body>
+	 {% block body %}{% endblock %}
+
+	 {% block javascripts %}{% endblock %}
+	 </body>
+</html>

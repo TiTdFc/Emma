@@ -1,0 +1,366 @@
+{% extends 'mobileframe_base.html.twig' %}
+
+{% block title %}Home{% endblock %}
+
+{% block body %}
+	
+<table class="horizontal-stack">
+   <tr>
+      <td class="auto-layout" style="width: 100%;">
+         <table class="horizontal-stack">
+            <tr>
+               
+               {% for b in navs %}
+                  
+                  <td class="stack-item">
+                     <div class="button-shell {% if b.enabled %}color-cyan{% else %}color-gray{% endif %}">
+                        <a id="id{{ b.name }}" class="link-button" href="{{ b.address }}">
+                           <table class="button-comps">
+                              <tr>
+                                 <td class="button-image-cell">
+                                    <img class="icon" src="/img/{{ b.image }}.png"/>
+                                 </td>
+                                 <td class="button-text-cell">
+                                    <p>{{ b.name }}</p>
+                                 </td>
+                              </tr>
+                           </table>
+                        </a>
+                     </div>
+                  </td>
+               
+               {% endfor %}
+            
+            </tr>
+         </table>
+      </td>
+      <td class="auto-layout">
+         <table class="horizontal-stack">
+            <tr>
+               
+               {% for b in others %}
+                  
+                  <td class="stack-item no-text">
+                     <div class="button-shell color-cyan">
+                        <a class="link-button" href="{{ b.address }}">
+                           <table class="button-comps">
+                              <tr>
+                                 <td class="button-image-cell">
+                                    <img class="icon" src="/img/{{ b.image }}.png"/>
+                                 </td>
+                              </tr>
+                           </table>
+                        </a>
+                     </div>
+                  </td>
+               
+               {% endfor %}
+            
+            </tr>
+         </table>
+      </td>
+   </tr>
+</table>
+<table class="full-out">
+   <tr>
+      <td class="stack-item">
+         <div class="button-shell color-orange">
+            <a class="link-button" id="new-event-link" href="">
+               <table class="button-comps">
+                  <tr>
+                     <td class="button-image-cell">
+                        <img class="icon" src="/img/circle-plus.png"/>
+                     </td>
+                     <td class="button-text-cell">
+                        <p>Add Entry/Event</p>
+                     </td>
+                  </tr>
+               </table>
+            </a>
+         </div>
+      </td>
+      <td>
+         <span id='ct' ></span>
+         <br/>
+         <span><div class="nt">Tap the View button for any item in the</div> <div class="bt">To Do List</div> <div class="nt">for more information</div></span>
+      </td>
+   </tr>
+   <tr>
+      <td>
+         <iframe id="time-frame" src=""></iframe>
+      </td>
+      <td>
+         <iframe id="todo-frame" src=""></iframe>
+      </td>
+   </tr>
+</table>
+   
+   {# event view popup form #}
+   <form class="popup" id="event-view-popup">
+     <input type="hidden" id="eventId">
+     <div class="popup-container">
+      <p class="chunky self-centered">Entry/Event Details</p>
+      <table>
+         <tr>
+            <td>
+               <p class="chunky">Date:</p>
+            </td>
+            <td class="bisect">
+               <p  class="chunky" id="eventDate"></p>
+            </td>
+         </tr>
+         <tr>
+            <td>
+               <p class="chunky">Title:</p>
+            </td>
+            <td class="bisect">
+               <p  class="chunky" id="eventTitle"></p>
+            </td>
+         </tr>
+         <tr>
+            <td>
+               <p class="chunky">Description:</p>
+            </td>
+         </tr>
+         <tr>
+            <td colspan="2" class="bisect">
+               <p  class="chunky" id="eventDesc"></p>
+            </td>
+         </tr>
+      </table>
+      <button class="pos-southwest six-cyan" type="button" id="eventViewCancel">Cancel</button>
+      <button class="pos-south six-red" type="button" id="eventViewDelete">Delete</button>
+      <button class="pos-southeast six-cyan" type="button" id="eventViewEdit">Edit</button>
+   </div>
+   </form>
+   
+   {# event-view-delete-confirm-popup form #}
+   <form class="popup" id="event-view-delete-confirm-popup" method="post" action="/events/delete">
+      <input type="hidden" name="deleteEventId" id="deleteEventId">
+      <div class="popup-over-popup-container">
+         <p class="chunky self-centered">Event Delete</p>
+         <p class="chunky self-centered">Are you sure?</p>
+         <button class="pop-pos-southwest six-cyan" type="button" id="eventDeleteCancel">Cancel</button>
+         <button class="pop-pos-southeast six-red" type="submit" id="eventDeleteExecute">Delete</button>
+      </div>
+   </form>
+   
+   <script type="text/javascript">
+   
+      let months =
+            [  "January",
+               "February",
+               "March",
+               "April",
+               "May",
+               "June",
+               "July",
+               "August",
+               "September",
+               "October",
+               "November",
+               "December"];
+
+      let days =
+            [  "Sunday",
+               "Monday",
+               "Tuesday",
+               "Wednesday",
+               "Thursday",
+               "Friday",
+               "Saturday"];
+
+      // true if the date was specified:
+      let clientDateSet = {% if clientDate.set %}true{% else %}false{% endif %};
+      let clientYear = {% if clientDate.set %}{{ clientDate.y }}{% else %}0{% endif %};
+      let clientMonth = {% if clientDate.set %}{{ clientDate.m }}{% else %}0{% endif %};
+      let clientDay = {% if clientDate.set %}{{ clientDate.d }}{% else %}0{% endif %};
+
+      if (clientDateSet)
+      {
+         initFrames(new Date(clientYear, clientMonth, clientDay));
+      }
+      else
+      {
+         initFrames(new Date());
+      }
+   
+      // time markers, for normalizing hours and determining AM or PM
+      let timeMarkerMidnight  = 0;
+      let timeMarkerMorning   = 1;
+      let timeMarkerNoon      = 2;
+      let timeMarkerAfternoon = 3;
+   
+      // general use constants:
+      let pseudoClassChecked = ":checked";
+      let attributeChecked = "checked";
+      let styleDisplay = "display";
+      let styleDisplayNone = "none";
+      let styleDisplayBlock = "block";
+      let inputRadio = " input[type=radio]";
+   
+      // event-view form constants:
+      let eventViewPopup = "#event-view-popup";
+      let eventViewDeleteConfirmPopup = "#event-view-delete-confirm-popup";
+
+      function initFrames(x)
+      {
+         let fullYear = x.getFullYear();
+         let yearString = fullYear.toString();
+   
+         let month = x.getMonth() + 1;
+         let monthString = ((month < 10) ? "0" : "") + month.toString();
+   
+         let date = x.getDate();
+         let dateString = ((date < 10) ? "0" : "") + date.toString();
+   
+         let y = new Date();
+         
+         let hour = y.getHours();
+         let hourString = ((hour < 10) ? "0" : "") + hour.toString();
+   
+         let minute = y.getMinutes();
+         let minuteString = ((minute < 10) ? "0" : "") + minute.toString();
+   
+         document.getElementById('ct').innerHTML =
+               days[x.getDay()] + ", " +
+               months[x.getMonth()] + " " +
+               x.getDate();
+
+         var timeParameters =
+               "/" + yearString +
+               "/" + monthString +
+               "/" + dateString;
+   
+         let timeFrameLink = "/timeline" + timeParameters;
+   
+         $("#time-frame").prop("src", timeFrameLink);
+   
+         let todoFrameLink = "/todos" + timeParameters;
+   
+         $("#todo-frame").prop("src", todoFrameLink);
+   
+         var theseParameters =
+               "?y=" + yearString +
+               "&m=" + monthString +
+               "&d=" + dateString +
+               "&h=" + hourString +
+               "&i=" + minuteString;
+   
+         let newEventLink = "/events/create" + theseParameters;
+   
+         $("#new-event-link").prop("href", newEventLink);
+      }
+      
+      function hide(item)
+      {
+         setDisplay(item, styleDisplayNone);
+      }
+
+      function show(item)
+      {
+         setDisplay(item, styleDisplayBlock);
+      }
+
+      function setDisplay(item, setting)
+      {
+         $(item).css(styleDisplay, setting);
+      }
+
+      function selected(item)
+      {
+         // return 'is checked' state:
+         return ($(item).is(pseudoClassChecked));
+      }
+
+      function select(item)
+      {
+         // set the check on the item:
+         $(item).prop(attributeChecked, true);
+      }
+
+      function deselect(item)
+      {
+         // set the check on the item:
+         $(item).prop(attributeChecked, false);
+      }
+
+      function selectIf(value, match, item)
+      {
+         if (value == match)
+         {
+            select(item);
+         }
+      }
+
+      function openEventViewPopup(title, description, eventId, date)
+      {
+         // apparently, jquery does not work for this kind of action:
+         document.getElementById("eventTitle").innerHTML = title;
+         document.getElementById("eventDesc").innerHTML = description;
+         document.getElementById("eventDate").innerHTML = date;
+   
+         $("#eventId").val(eventId);
+         
+         document.getElementById("eventViewEdit").onclick = function()
+         {
+            window.location.href ="/events/edit/" + eventId;
+         };
+
+         show(eventViewPopup);
+      }
+
+      function closeEventViewPopup(save)
+      {
+         if (save === undefined)
+         {
+            save = false;
+         }
+   
+         if (save)
+         {
+            //let entireString = (hourSelected + ":" + minuteString + " " + meridianSelected + "M");
+      
+            // save the selected values:
+            //$(meridianTarget).val(meridianSelected);
+            //$(timeDisplayTarget).text(entireString);
+         }
+   
+         hide(eventViewPopup);
+      }
+      
+      function showEventDeleteForm(deleteEventId)
+      {
+         $("#deleteEventId").val(deleteEventId);
+
+         show(eventViewDeleteConfirmPopup);
+      }
+
+      jQuery(document).ready(function ()
+      {
+         jQuery("#eventViewCancel").click(function()
+         {
+            closeEventViewPopup(false);
+         });
+   
+         jQuery("#eventViewDelete").click(function()
+         {
+            showEventDeleteForm($("#eventId").val());
+         });
+   
+         $('#idCALENDAR').attr('href', function(i, str)
+         {
+            var td = new Date();
+            
+            if (clientDateSet)
+            {
+               td = new Date(clientYear, clientMonth, clientDay);
+            }
+
+            return str + '?y=' + td.getFullYear() + '&m=' + td.getMonth() + '&d=' + td.getDate();
+         });
+      });
+
+   </script>
+
+{% endblock %}
