@@ -1,0 +1,26 @@
+{% extends 'portal_base.html.twig' %}
+
+{% block title %}Create New User{% endblock %}
+
+{% block body %}
+
+    <h1 class="centered">Create new User</h1>
+
+    <a href="{{ path('admin_home') }}" class="btn btn-success pull-right" style="margin-right: 10px;">User List</a>
+    <a href="/logout" class="btn btn-info pull-left">Logout</a><br/><br/>
+
+    <hr />
+    <div class="container">
+        {{ include('user/_form.html.twig') }}
+
+        <br/>
+
+        <a href="{{ path('admin_home') }}" class="btn btn-primary">back to list</a>
+    </div>
+
+    <br />
+    <br />
+    <br />
+    <br />
+
+{% endblock %}

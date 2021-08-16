@@ -1,0 +1,116 @@
+<?php
+/**
+ * Created by PhpStorm.
+ * User: jamespettit
+ * Date: 5/10/21
+ * Time: 3:59 PM
+ */
+
+namespace App\Controller;
+
+use App\Entity\User;
+use App\Form\UserType;
+use DateTime;
+use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
+use Symfony\Component\HttpFoundation\Request;
+use Symfony\Component\HttpFoundation\Response;
+use Symfony\Component\Routing\Annotation\Route;
+use Symfony\Component\Security\Core\Encoder\MessageDigestPasswordEncoder;
+use Symfony\Component\Security\Core\Encoder\UserPasswordEncoderInterface;
+
+
+/**
+ * Class AdminController
+ * @package App\Controller
+ * @Route("/admin")
+ */
+class AdminController extends AbstractController
+{
+    /**
+     * @Route("/", name="admin_home")
+     */
+    public function adminHome()
+    {
+        $doctrine = $this->getDoctrine();
+
+        $usersRepo = $doctrine->getRepository(User::class);
+        $users = $usersRepo->findAll();
+
+        return $this->render('admin/admin_user_list.html.twig', array(
+            'users'     => $users,
+            'doctrine'  => $doctrine,
+        ));
+    }
+
+
+    /**
+     * @Route("/users/add", name="admin_user_add", methods="GET|POST")
+     * @param Request $request
+     * @param UserPasswordEncoderInterface $encoder
+     * @return Response
+     */
+    public function adminUserAdd(Request $request, UserPasswordEncoderInterface $encoder)
+    {
+        $user = new User();
+        $form = $this->createForm(UserType::class, $user);
+        $form->handleRequest($request);
+
+        if ($form->isSubmitted() && $form->isValid()) {
+            $em = $this->getDoctrine()->getManager();
+
+            $plainPassword = $request->request->get('user')['password'];
+            $encoded = $encoder->encodePassword($user, $plainPassword);
+            $user->setPassword($encoded);
+
+            $user->setIsActive(1);
+            $em->persist($user);
+            $em->flush();
+
+            return $this->redirectToRoute('admin_home');
+        }
+
+        return $this->render('user/new.html.twig', [
+            'user' => $user,
+            'form' => $form->createView(),
+        ]);
+    }
+
+
+    /**
+     * @Route("/user/edit/{id}", name="admin_user_edit", methods="GET|POST")
+     * @param Request $request
+     * @param $id
+     * @param UserPasswordEncoderInterface $encoder
+     * @return Response
+     */
+    public function adminUserEdit(Request $request, $id, UserPasswordEncoderInterface $encoder)
+    {
+        $doctrine = $this->getDoctrine();
+
+        $usersRepo = $doctrine->getRepository(User::class);
+        $user = $usersRepo->findOneBy(array('id' => $id));
+
+        $form = $this->createForm(UserType::class, $user);
+        $form->handleRequest($request);
+
+        if ($form->isSubmitted() && $form->isValid()) {
+            $em = $this->getDoctrine()->getManager();
+
+            $plainPassword = $request->request->get('user')['password'];
+            $encoded = $encoder->encodePassword($user, $plainPassword);
+            $user->setPassword($encoded);
+
+            $user->setIsActive(1);
+            $em->persist($user);
+            $em->flush();
+
+            return $this->redirectToRoute('admin_home');
+        }
+
+        return $this->render('user/new.html.twig', [
+            'user' => $user,
+            'form' => $form->createView(),
+        ]);
+    }
+
+}
