@@ -473,7 +473,10 @@
    <script src="/js/jquery-2.1.1.js"></script>
    <script src="/js/vanilla-calendar.js"></script>
    <script type="application/javascript">
-      $(document).ready(function() {
+      $(document).ready(function()
+      {
+         greenCheckTime();
+         
          let myCalendar = new VanillaCalendar({
             selector: "#myCalendar",
             pastDates: true
@@ -740,7 +743,7 @@
          {% endfor %}
       }
 
-      function greenCheckDate()
+      function greenCheckTime()
       {
          const hd = "hidden";
          const gt = document.querySelector("#green-check-time");
@@ -801,6 +804,8 @@
          
          if (save)
          {
+            let isStart = (hourTarget == startHourField);
+   
             let minuteString = ((minuteSelected < 10) ? "0" : "") + minuteSelected.toString();
             let entireString = (hourSelected + ":" + minuteString + " " + meridianSelected + "M");
 
@@ -810,6 +815,36 @@
             $(meridianTarget).val(meridianSelected);
             $(timeDisplayTarget).text(entireString);
             $(timeFieldTarget).val(entireString);
+   
+            // if the start time was edited, set the end time to 1 hour later:
+            if (isStart)
+            {
+               let isAM = (meridianSelected == "A");
+               let is11 = (hourSelected == 11);
+               let is12 = (hourSelected == 12);
+      
+               var nextHour = hourSelected + 1;
+               var nextMeridian = meridianSelected;
+      
+               if (is11 && isAM)
+               {
+                  nextMeridian = "P";
+               }
+      
+               if (is12 && (!isAM))
+               {
+                  nextHour = 1;
+               }
+      
+               let endTimeString = (nextHour + ":" + minuteString + " " + nextMeridian + "M");
+      
+               $(endHourField).val(nextHour);
+               $(endMeridianField).val(nextMeridian);
+               $(endTimeButton).text(endTimeString);
+               $(endTimeField).val(endTimeString);
+            }
+   
+            greenCheckTime();
          }
    
          // greenCheckTime();

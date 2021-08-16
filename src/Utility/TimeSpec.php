@@ -13,7 +13,7 @@ class TimeSpec
 	public const minFormat				= 'i';
 	public const horFormat				= 'H';
 	public const dateTimeFormat			= 'Y-m-d H:i:s';
-	public const twelveHourTimeFormat	= 'G:ia';
+	public const twelveHourTimeFormat	= 'g:i A';
 	public const dateAtMidnightFormat	= 'Y-m-d 00:00:00';
 	public const quarterPrefix			= 'Y-m-d H:';
 	public const quarterSuffix			= ':00';
