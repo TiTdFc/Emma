@@ -1,0 +1,140 @@
+
+/* Form related classes */
+.form-field {
+    width: 50%;
+
+}
+
+.form-label {
+    width: 25%;
+}
+
+/* user scenario form */
+
+.centered {
+    text-align: center;
+}
+
+.triplewide {
+    width: 100%;
+}
+
+table.triplewide td {
+    width: 33.33%;
+}
+
+
+.quarters {
+    width: 100%;
+}
+
+table.quarters td {
+    width: 25%;
+}
+
+/* links */
+
+.button {
+    font: bold 12px Arial;
+    text-decoration: none;
+    background-color: #EEEEEE;
+    color: #333333;
+    width: 100%;
+    height: 100%;
+    border-top: 1px solid #CCCCCC;
+    border-right: 1px solid #333333;
+    border-bottom: 1px solid #333333;
+    border-left: 1px solid #CCCCCC;
+    display: inline-block;
+    text-align: center;
+    padding: 6px;
+    border-radius: 12px;
+}
+
+.doublewide {
+    width: 100%;
+}
+
+table.doublewide td {
+    width: 50%;
+    padding: 3px;
+}
+
+.doublewide input[type=text],
+.doublewide input[type=number]
+{
+    width: 100%;
+    height: 19px;
+}
+
+
+.lightblue-bg {
+    background-color: rgba(218,242,250,0.46);
+}
+
+tr.lightblue-banded:nth-child(even)
+{
+    background-color: rgba(218,242,250,0.46);
+}
+
+.padding-top-5 {
+    padding-top:5px;
+}
+
+.padding-5 {
+    padding: 5px;
+    /*padding-top: 10px;*/
+    /*padding-bottom: 10px;*/
+}
+
+.rotate {
+
+    transform: rotate(-45deg);
+
+    /* Safari */
+    -webkit-transform: rotate(-45deg);
+
+    /* Firefox */
+    -moz-transform: rotate(-45deg);
+
+    /* IE */
+    -ms-transform: rotate(-45deg);
+
+    /* Opera */
+    -o-transform: rotate(-45deg);
+
+    /* Internet Explorer */
+    filter: progid:DXImageTransform.Microsoft.BasicImage(rotation=3);
+
+}
+
+.borders table {
+    border:none;
+    border-collapse: collapse;
+}
+
+.borders table td {
+    border-left: 1px solid #000;
+    border-right: 1px solid #000;
+}
+
+.borders table td:first-child {
+    border-left: none;
+}
+
+.borders table td:last-child {
+    border-right: none;
+}
+
+.red-text {
+    color: #e70002;
+}
+
+.green-text {
+    color: #00b507;
+}
+
+.orange-text {
+    color: orange;
+}
+

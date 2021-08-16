@@ -1,0 +1,241 @@
+body
+{
+    background-color: antiquewhite;
+    /*background-image: url("/images/fc.png") ! important;*/
+    /*background-repeat: repeat ! important;*/
+    margin: 0 ! important;
+}
+
+.done-button
+{
+    padding: 6px 0;
+    width: 66px;
+    -webkit-box-sizing: content-box;
+    -moz-box-sizing: content-box;
+    box-sizing: content-box;
+    -webkit-border-radius: 6px;
+    border-radius: 6px;
+    text-overflow: clip;
+    -webkit-transition: all 200ms cubic-bezier(0.42, 0, 0.58, 1);
+    -moz-transition: all 200ms cubic-bezier(0.42, 0, 0.58, 1);
+    transition: all 200ms cubic-bezier(0.42, 0, 0.58, 1);
+    font: normal 15px/normal Arial, Helvetica, sans-serif;
+    font-weight: bold;
+}
+
+.done-button
+{
+    border: 1px solid black;
+    -webkit-box-shadow: 2px 1px 2px 0 rgba(220, 220, 220, 1);
+    box-shadow: 2px 1px 2px 0 rgba(220, 220, 220, 1);
+    background: #213F5A;
+    color: white;
+}
+
+td.central
+{
+    vertical-align:top;
+}
+
+#main
+{
+    width: 100% ! important;
+    height: 100vh ! important;
+}
+
+.corner
+{
+    height: 18px ! important;
+    width: 18px ! important;
+}
+
+.north-south
+{
+    height: 18px ! important;
+    width: auto ! important;
+    /*background-repeat: repeat-x ! important;*/
+}
+
+.east-west
+{
+    height: auto ! important;
+    width: 18px ! important;
+    /*background-repeat: repeat-y ! important;*/
+}
+
+#north
+{
+    background-color: silver;
+}
+
+#south
+{
+    background-color: silver;
+}
+
+#east
+{
+    background-color: silver;
+}
+
+#west
+{
+    background-color: silver;
+}
+
+#northwest
+{
+    background-color: silver;
+}
+
+#northeast
+{
+    background-color: silver;
+}
+
+#southwest
+{
+    background-color: silver;
+}
+
+#southeast
+{
+    background-color: silver;
+}
+
+.copyright
+{
+    color: black ! important;
+    font-family: Arial, Helvetica, sans-serif ! important;
+    font-size: 9px ! important;
+    text-align: center ! important;
+}
+
+.next-page-button
+{
+    padding: 6px;
+    -webkit-box-sizing: content-box;
+    -moz-box-sizing: content-box;
+    box-sizing: content-box;
+    -webkit-border-radius: 6px;
+    border-radius: 6px;
+    text-overflow: clip;
+    -webkit-transition: all 200ms cubic-bezier(0.42, 0, 0.58, 1);
+    -moz-transition: all 200ms cubic-bezier(0.42, 0, 0.58, 1);
+    transition: all 200ms cubic-bezier(0.42, 0, 0.58, 1);
+    font: normal 15px/normal Arial, Helvetica, sans-serif;
+    font-weight: bold;
+    position: fixed;
+    bottom: 39px;
+    right: 39px;
+}
+
+/* items coloring */
+
+.answer-wrapper label
+{
+    border: 1px solid #b7b7b7;
+    -webkit-box-shadow: 2px 1px 2px 0 rgba(220, 220, 220, 1);
+    box-shadow: 2px 1px 2px 0 rgba(220, 220, 220, 1);
+}
+
+.next-page-button
+{
+    border: 1px solid black;
+    -webkit-box-shadow: 2px 1px 2px 0 rgba(220, 220, 220, 1);
+    box-shadow: 2px 1px 2px 0 rgba(220, 220, 220, 1);
+    background: #213F5A;
+    color: white;
+}
+
+input[type="radio"]:checked + label,
+input[type="checkbox"]:checked + label
+{
+    background: #a04c24;
+}
+
+input[type="radio"] + label,
+input[type="checkbox"] + label
+{
+    background-color: #361A39;
+    border-color: #ddd;
+}
+
+input[type="text"],
+input[type="password"]
+{
+    border-color: #000000;
+    background-color: #FFFFFF;
+    color: #0D0E0E;
+    box-shadow: 0 2px 10px rgba(66, 66, 66, .75);
+}
+
+.answer-wrapper
+{
+    text-align: center;
+}
+
+.logo-header-box
+{
+    color: #FFFFFF;
+    background: #213F5A;
+    border-bottom: 2px solid #FFFFFF;
+}
+
+/* assorted header coloring */
+
+tr.standard-questions td p
+{
+    background-color: #361A39;
+}
+
+tr.goals-questions td p
+{
+    background-color: #361A39;
+}
+
+.grid-questions .grid-table th
+{
+    background-color: #361A39;
+}
+
+.grid-questions div.question-wrapper>p
+{
+    background-color: #361A39;
+}
+
+.matrix-questions .matrix-table th
+{
+    background-color: #361A39;
+}
+
+.matrix-questions div.question-wrapper>p
+{
+    background-color: #361A39;
+}
+
+.percentile-questions .percentile-table th
+{
+    background-color: #361A39;
+}
+
+.rating-questions .rating-table th
+{
+    background-color: #361A39;
+}
+
+.rating-questions div.question-wrapper>p
+{
+    background-color: #361A39;
+}
+
+td.solution-wrapper p
+{
+    background-color: #361A39;
+}
+
+.tabular-questions .tabular-table th
+{
+    background-color: #361A39;
+}
+

@@ -1,0 +1,87 @@
+body
+{
+    /*background-image: url("/images/fc.png") ! important;*/
+    /*background-repeat: repeat ! important;*/
+    background: white !important;
+    margin: 0 ! important;
+}
+
+td.central
+{
+    vertical-align:top;
+}
+
+#main
+{
+    width: 100% ! important;
+    height: 100vh ! important;
+}
+
+.corner
+{
+    height: 34px ! important;
+    width: 34px ! important;
+}
+
+.north-south
+{
+    height: 34px ! important;
+    width: auto ! important;
+    background-repeat: repeat-x ! important;
+}
+
+.east-west
+{
+    height: auto ! important;
+    width: 34px ! important;
+    background-repeat: repeat-y ! important;
+}
+
+#north
+{
+    background-image: url("/img/n.png") ! important;
+}
+
+#south
+{
+    background-image: url("/img/s.png") ! important;
+}
+
+#east
+{
+    background-image: url("/img/e.png") ! important;
+}
+
+#west
+{
+    background-image: url("/img/w.png") ! important;
+}
+
+#northwest
+{
+    background-image: url("/img/nw.png") ! important;
+}
+
+#northeast
+{
+    background-image: url("/img/ne.png") ! important;
+}
+
+#southwest
+{
+    background-image: url("/img/sw.png") ! important;
+}
+
+#southeast
+{
+    background-image: url("/img/se.png") ! important;
+}
+
+.copyright
+{
+    color: white ! important;
+    font-family: Arial, Helvetica, sans-serif ! important;
+    font-size: 9px ! important;
+    text-align: center ! important;
+}
+

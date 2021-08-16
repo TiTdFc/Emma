@@ -1,0 +1,415 @@
+/* styling for regular buttons */
+
+button
+{
+	display: inline-block;
+	cursor: pointer;
+	font-weight: bold;
+	font-size: 2.3vw;
+	border: solid 0.3vw black;
+	padding: 0.6vw 0;
+	height: 5vw;
+	border-radius: 9px;
+}
+
+button.static-edition
+{
+	display: inline-block;
+	cursor: pointer;
+	font-weight: bold;
+	font-size: 24px;
+	border: solid 3px black;
+	padding: 6px 0;
+	height: 50px;
+	width: 100%;
+	background-color: cyan;
+}
+
+.link-button.like-button
+{
+	display: inline-block;
+	cursor: pointer;
+	font-weight: bold;
+	font-size: 2.3vw;
+	border: solid 0.3vw black;
+	padding: 0.6vw 0;
+	height: 5vw;
+}
+
+.fifteen
+{
+	width: 15vw;
+}
+
+button.time-box
+{
+	text-align: left;
+	background-color: white;
+	width: calc(100% - 0.9vw);
+	margin: 0.3vw 0;
+	padding-left: 0.3vw;
+	border-radius: 0;
+}
+
+.popup button.time-box
+{
+	text-align: left;
+	background-color: white;
+	width: calc(93.9% - 0.9vw);
+	margin: 0.3vw 0;
+	padding-left: 0.3vw;
+	border-radius: 0;
+}
+
+input.box-car
+{
+	text-align: left;
+	background-color: white;
+	width: calc(100% - 1.9vw);
+	margin: 0.3vw 0;
+	padding: 0.6vw 0.3vw;
+	font-weight: bold;
+	font-size: 2.3vw;
+	border: solid 0.3vw black;
+}
+
+
+button.six-cyan
+{
+	text-align: center;
+	background-color: cyan;
+	border-radius: 0.9vw;
+}
+
+button.six-red
+{
+	text-align: center;
+	color: white;
+	background-color: red;
+	border-radius: 0.9vw;
+}
+
+button.time-box.disabled
+{
+	color: lightgray; !important;
+	background: lightgray; !important;
+}
+
+.pop-pos-southwest
+{
+	position: fixed;
+	bottom: 30vh;
+	left: 26.35vw;
+	width: 18vw;
+}
+
+.pos-southwest
+{
+	position: fixed;
+	bottom: 2.35vw;
+	left: 2.35vw;
+	width: 25vw;
+}
+
+.pop-pos-southeast
+{
+	position: fixed;
+	bottom: 30vh;
+	right: 31.35vw;
+	width: 18vw;
+}
+
+.pos-southeast
+{
+	position: fixed;
+	bottom: 2.35vw;
+	right: 3.0vw;
+	width: 25vw;
+}
+
+.pos-south
+{
+	position: fixed;
+	bottom: 2.35vw;
+	left: calc(50vw - 12.5vw);
+	width: 25vw;
+}
+
+/* end regular buttons */
+
+.fat-and-center
+{
+	font: normal 27px Arial, Helvetica, sans-serif;
+	color: black;
+	font-weight: bold;
+	display: inline-block;
+	width: 100%;
+	text-align: center;
+}
+
+#cal-canvas
+{
+	width: 100%;
+	/* 24 * 60 + 6 */
+	height: 1446px;
+}
+
+table.full-out
+{
+	padding: 0;
+	margin: 0;
+	width: 100%;
+}
+
+.full-out td
+{
+	width: 50%;
+	text-align: center;
+}
+
+.full-out td span
+{
+	display: inline-block;
+}
+
+.horizontal-stack
+{
+	padding: 0;
+	margin: 0;
+	width: 100%;
+	height: 57px !important;
+}
+
+.button-comps
+{
+	padding: 0;
+	margin: 0;
+	width: 100%;
+}
+/*
+.stack-item .button-shell
+{
+	margin-right: 6px;
+}
+*/
+
+td.stack-item
+{
+	padding: 0 6px 0 0;
+}
+
+td.stack-item:last-child
+{
+	padding: 0 !important;
+}
+
+td.no-text
+{
+	padding: 0 !important;
+}
+
+.button-shell
+{
+	-webkit-box-sizing: content-box;
+	-moz-box-sizing: content-box;
+	box-sizing: content-box;
+	-webkit-border-radius: 6px;
+	border-radius: 6px;
+	border-color: black;
+	border-width: 3px;
+	border-style: solid;
+	background-color: cyan;
+	padding: 0;
+	margin: 0;
+	display:inline-block;
+	height: 54px;
+	width: 100%;
+}
+
+.button-shell table
+{
+	padding: 0;
+	margin: 0;
+}
+
+.button-shell tr
+{
+	padding: 0;
+	margin: 0;
+}
+
+.button-shell td
+{
+	padding: 0;
+	margin: 0;
+}
+
+td.no-text .button-shell
+{
+	width: 54px !important;
+}
+
+td.no-text
+{
+	height: 54px !important;
+	width: 54px !important;
+}
+
+.color-cyan
+{
+	background-color: cyan;
+}
+
+.color-gray
+{
+	background-color: lightgray;
+}
+
+.color-orange
+{
+	background-color: orange;
+}
+
+.color-selected
+{
+	background-color: lightgray;
+}
+
+td.button-image-cell
+{
+	position: relative;
+	width: 50px !important;
+	height: 50px !important;
+}
+
+td.button-text-cell
+{
+	width: auto !important;
+}
+
+td.button-text-cell p
+{
+	text-align: left;
+}
+
+img.icon
+{
+	padding: 0;
+	margin: 0;
+	position: absolute;
+	top: 50%;
+	left: 50%;
+	transform: translate(-50%, -50%);
+	-moz-transform: translate(-50%, -50%);
+	-webkit-transform: translate(-50%, -50%);
+	height: 50px;
+	width: 50px;
+}
+
+td.button-text-cell
+{
+	vertical-align: middle;
+}
+
+a.link-button:link
+{
+	text-decoration: none;
+	width: 100%;
+}
+
+a.link-button:visited
+{
+	text-decoration: none;
+	width: 100%;
+}
+
+a.link-button:hover
+{
+	text-decoration: underline;
+	width: 100%;
+}
+
+a.link-button:active
+{
+	text-decoration: none;
+	width: 100%;
+}
+
+.button-text-cell p
+{
+	font: normal 27px Arial, Helvetica, sans-serif;
+	color: black;
+	font-weight: bold;
+	padding: 0 !important;
+	margin: 0 !important;
+}
+
+p.button-text-cell
+{
+	font: normal 27px Arial, Helvetica, sans-serif;
+	color: black;
+	font-weight: bold;
+	padding: 0 !important;
+	margin: 0 !important;
+	text-align: center;
+}
+
+table.horizontal-stack td:first-child:nth-last-child(1),
+table.horizontal-stack td:first-child:nth-last-child(1)~td
+{
+	width: 50%;
+}
+
+table.horizontal-stack td:first-child:nth-last-child(2),
+table.horizontal-stack td:first-child:nth-last-child(2)~td
+{
+	width: 50%;
+}
+
+table.horizontal-stack td:first-child:nth-last-child(3),
+table.horizontal-stack td:first-child:nth-last-child(3)~td
+{
+	width: 33.33%;
+}
+
+table.horizontal-stack td:first-child:nth-last-child(4),
+table.horizontal-stack td:first-child:nth-last-child(4)~td
+{
+	width: 25%;
+}
+
+table.horizontal-stack td:first-child:nth-last-child(5),
+table.horizontal-stack td:first-child:nth-last-child(5)~td
+{
+	width: 20%;
+}
+
+table.horizontal-stack td:first-child:nth-last-child(6),
+table.horizontal-stack td:first-child:nth-last-child(6)~td
+{
+	width: 16.66%;
+}
+
+table.horizontal-stack td:first-child:nth-last-child(7),
+table.horizontal-stack td:first-child:nth-last-child(7)~td
+{
+	width: 14.28%;
+}
+
+table.horizontal-stack td:first-child:nth-last-child(8),
+table.horizontal-stack td:first-child:nth-last-child(8)~td
+{
+	width: 12.80%;
+}
+
+table.horizontal-stack td:first-child:nth-last-child(9),
+table.horizontal-stack td:first-child:nth-last-child(9)~td
+{
+	width: 11.11%;
+}
+
+table.horizontal-stack td:first-child:nth-last-child(10),
+table.horizontal-stack td:first-child:nth-last-child(10)~td
+{
+	width: 10%;
+}

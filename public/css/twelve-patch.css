@@ -1,0 +1,122 @@
+body
+{
+	font-family: Helvetica;
+}
+
+table.temporal-triplet
+{
+	/*background-color: lightgray;*/
+	width: 94.6vw;
+}
+
+table.temporal-triplet>tbody>tr>td
+{
+	text-align: center;
+	font-weight: bold;
+	width: 45vw;
+	padding: 0;
+}
+
+#vertical-separator
+{
+	width: 9vw;
+}
+
+table.temporal-triplet>tbody>tr>td:last-child
+{
+
+}
+
+table.twelve-patch
+{
+	border-spacing: 1.5vw;
+	
+	/*background-color: cyan;*/
+	/*width: 400px;*/
+	/*height: 100%;*/
+	/*width: 100%;*/
+	/*padding-bottom: 75%; /* 4:3 Aspect Ratio (divide 3 by 4 = 0.75) */
+	/*border-collapse: collapse;*/
+}
+
+.twelve-patch td
+{
+	/*background-color: orange;*/
+	width: 7vw;
+	height: 7vw;
+}
+
+.twelve-patch label
+{
+	display: inline-block;
+	cursor: pointer;
+	font-weight: bold;
+	text-align: center;
+	vertical-align: middle;
+	margin: 0;
+	width: 7vw;
+	height: 7vw;
+	font-size: 2.3vw;
+	border: solid 0.3vw black;
+	/*
+	padding: calc(50% - (2.3vw / 2)) 0;
+	padding: -moz-calc(50% - (2.3vw / 2)) 0;
+	padding: -webkit-calc(50% - (2.3vw / 2)) 0;
+	*/
+	/*
+	padding: calc(50% - 1.98vw) 0;
+	padding: -moz-calc(50% - 1.98vw) 0;
+	padding: -webkit-calc(50% - 1.98vw) 0;
+
+	width: calc(100% - 6px);
+	width: -moz-calc(100% - 6px);
+	width: -webkit-calc(100% - 6px);
+	*/
+}
+
+.twelve-patch label p
+{
+	display: inline-block;
+	vertical-align: middle;
+	text-align: center;
+	width: 7vw;
+	height: 7vw;
+	margin: 2.7vw 0;
+}
+
+.twelve-patch input[type=radio]:checked + label
+{
+	color: white;
+	background: blue;
+}
+
+input[type=radio]:checked + label
+{
+	color: white;
+	background: black;
+}
+
+.blubak input[type=radio]:checked + label
+{
+	color: white;
+	background: blue;
+}
+
+input[type=radio] + label
+{
+	background: white;
+	color: black;
+}
+
+.disabled input[type=radio]:checked + label
+{
+	color: black;
+	background: lightgray;
+}
+
+.disabled input[type=radio] + label
+{
+	color: black;
+	background: lightgray;
+}
+

@@ -1,0 +1,170 @@
+body {
+    background-color: #70BD69;
+}
+
+.title {
+    padding-left: 20px;
+}
+
+.title h1 {
+    font-size: 3em;
+
+}
+
+.subtitle {
+    width: 100%;
+    text-decoration: underline solid black;
+    text-align: center;
+    font-size: 1.8em;
+    margin-top: 60px;
+}
+
+.sub-questions {
+    text-align: center;
+    font-size: 1.8em;
+    margin-top: 10px;
+    width: 90%;
+    display: block;
+    margin-left: auto;
+    margin-right: auto;
+}
+
+.user-entry {
+    width: 60%;
+    display: block;
+    margin-left: auto;
+    margin-right: auto;
+    font-size: 1.8em;
+    margin-top: 40px;
+}
+
+.underline {
+    text-decoration: underline solid black;
+}
+
+.column-left {
+    width: 40%;
+    padding-left: 10px;
+    padding-right: 5px;
+}
+
+.column-right {
+    width: 60%;
+    padding-right: 10px;
+    padding-left: 5px;
+}
+
+.columns {
+    height: 530px;
+}
+
+.thin-black-border {
+    border: solid black 1px;
+    padding: 5px;
+    margin-top: 10px;
+}
+
+.importance-squares {
+    width: 50%;
+    display: block;
+    margin-left: auto;
+    margin-right: auto;
+}
+
+.importance-square {
+    background-color: white;
+    border-radius: 20px;
+    border: solid black 7px;
+    padding: 6px;
+    height: 130px;
+}
+
+.strategy-box {
+    background-color: white;
+    border-radius: 20px;
+    border: solid black 7px;
+    padding: 10px;
+    height: 130px;
+    width: 70%;
+    display: block;
+    margin-right: auto;
+    margin-left: auto;
+    margin-top: 15px;
+    text-align: center;
+}
+
+.strategies table tr td {
+    width: 33%;
+}
+
+.larger-checkbox {
+    width: 25px;
+    height: 25px;
+}
+
+.checkbox {
+    padding-left: 40px;
+    padding-top: 60px;
+}
+
+.checkbox-bottom {
+    padding-left: 108px;
+    padding-top: 60px;
+}
+
+.final-option {
+    background-color: white;
+    border-radius: 20px;
+    border: solid black 7px;
+    padding: 10px;
+    height: 200px;
+    width: 40%;
+    display: block;
+    margin-right: auto;
+    margin-left: auto;
+    margin-top: 75px;
+    text-align: center;
+}
+
+.multi-entry table {
+    width: 100%;
+}
+
+.multi-entry table tr td {
+    width: 33%;
+}
+
+.table-halves tr td {
+    width:50%;
+}
+
+.button-row {
+    width: 660px;
+    display: block;
+    margin-left: auto;
+    margin-right: auto !important;
+}
+
+.button-large {
+    width: 60px !important;
+    height: 60px !important;
+}
+
+#goal-setting-plan {
+    display: none;
+    position: absolute;
+    top: 0;
+    left: 0;
+    background-color: #70BD69;
+}
+
+.bottom-bar {
+    position: absolute;
+    display: block;
+    bottom: 10px;
+    width: 100%;
+}
+
+.selected {
+    background-color: #0a0a0a !important;
+}

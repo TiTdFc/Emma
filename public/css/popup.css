@@ -1,0 +1,41 @@
+{box-sizing: border-box;}
+
+form.popup
+{
+	width: calc(100vw - 0.0vw);
+	margin: 0;
+}
+
+.popup
+{
+	display: none;
+	position: fixed;
+	top: 0;
+	right: 0;
+	bottom: 0;
+	left: 0;
+	background-color: #0000007F;
+	z-index: 9;
+}
+
+.popup-container
+{
+	padding: 1vw;
+	margin: 1vw;
+	border: solid 0.35vw black;
+	border-radius: 0.7vw;
+	background-color: white;
+	height: calc(100vh - 4.7vw);
+	width: calc(100vw - 5.4vw);
+}
+
+.popup-over-popup-container
+{
+	padding: 1vw;
+	margin: 25vh 25vw;
+	border: solid 0.35vw black;
+	border-radius: 0.7vw;
+	background-color: white;
+	height: calc(50vh - 6.7vw);
+	width: calc(50vw - 7.4vw);
+}

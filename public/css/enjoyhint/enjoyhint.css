@@ -1,0 +1,393 @@
+/* EnjoyHint Github Link: https://github.com/xbsoftware/enjoyhint/ */
+
+@font-face
+{
+    font-family:casino_handregular;
+    src:url(src/Casino_Hand/casino_hand-webfont.eot);
+    src:url(src/Casino_Hand/casino_hand-webfont.eot?#iefix),
+    format("embedded-opentype"),
+    url(src/Casino_Hand/casino_hand-webfont.woff),
+    format("woff"),
+    url(src/Casino_Hand/casino_hand-webfont.ttf),
+    format("truetype"),
+    url(src/Casino_Hand/casino_hand-webfont.svg#casino_handregular),
+    format("svg");
+    font-weight:400;
+    font-style:normal
+}
+
+.enjoyhint{
+    position:fixed;
+    width:100%;
+    height:100%;
+    top:0;
+    left:0;
+    z-index:1010;
+    pointer-events:none;
+    overflow:hidden;
+    justify-content: center !important;
+    align-items: center !important;
+    margin-left: 0 auto !important;
+    margin-right: 0 auto !important;
+}
+
+.enjoyhint_hide{
+    display: none !important;
+}
+
+.enjoyhint_show{
+    display: inline-block !important;
+}
+
+.enjoyhint_disable_events{
+    position:absolute;
+    width:2000px;
+    height:1500px;
+    z-index:1011;
+    pointer-events:all;
+    
+}
+
+.enjoyhint_next_btn,
+.enjoyhint_prev_btn,
+.enjoyhint_skip_btn{
+    min-width:100px;
+    box-sizing: content-box;
+    -webkit-box-sizing:content-box;
+    height:40px;
+    font:normal normal normal 17px/40px "Advent Pro",Helvetica,sans-serif;
+    cursor:pointer;
+    margin:0 auto;
+    letter-spacing:1px;
+    text-align:center;
+    
+}
+
+.enjoyhint_prev_btn{
+    display: none !important;
+}
+
+.enjoyhint_next_btn{
+    position: absolute;
+    top: 90% !important;
+    left: 90% !important;
+    z-index:1012;
+    pointer-events:all;
+    -moz-box-sizing:content-box;
+    box-sizing:content-box;
+    -webkit-border-radius:40px;
+    border-radius:40px;
+    color: black;
+    -o-text-overflow:clip;
+    text-overflow:clip;background:rgba(0,0,0,0);
+    background: #10d44b;
+    font-weight: bold;
+    display: none;
+    outline:none !important;
+    border:5px solid !important;
+    border-color:#10d44b !important;
+    box-shadow:0 0 10px #10d44b !important;
+}
+.enjoyhint_prev_btn{
+    position: absolute;
+    top: 80% !important;
+    left: 80% !important;
+    z-index:1012;
+    pointer-events:all;
+    -moz-box-sizing:content-box;
+    box-sizing:content-box;
+    border:1px solid blue;
+    -webkit-border-radius:40px;
+    border-radius:40px;
+    color: black;
+    -o-text-overflow:clip;
+    text-overflow:clip;background:rgba(0,0,0,0);
+    background: lightgrey;
+    font-weight: bold;
+    }
+    
+ .enjoyhint_close_btn,
+ .enjoyhint_skip_btn{
+     z-index:1012;
+     box-sizing: content-box;
+     -moz-box-sizing:content-box;
+     -o-text-overflow:clip;
+     text-overflow:clip;
+     display: none !important;
+ }
+ 
+ .enjoyhint_prev_btn:hover{
+     background: blue;
+ }
+ 
+ .enjoyhint_prev_btn:active{
+     border:2px solid blue;
+     background:blue;
+ }
+ 
+ .enjoyhint_next_btn:active,
+ .enjoyhint_skip_btn:active{
+     -webkit-transition:none;
+     -moz-transition:none;
+     -o-transition:none;
+     transition: none;
+ }
+ 
+ .enjoyhint_next_btn:hover{
+     background: #10d44b;
+ }
+     
+ .enjoyhint_next_btn:active{
+     border:5px solid #10d44b;
+     background: #10d44b;
+     transition:none
+}
+.enjoyhint_skip_btn{
+    position: absolute;
+    top: 90% !important;
+    left: 5% !important;
+    box-sizing:content-box;
+    border:1px solid transparent;
+    -webkit-border-radius:40px;
+    border-radius:40px;
+    color: transparent;
+    background: transparent;
+    font-weight: bold;
+    pointer-events:none;
+}
+
+.enjoyhint_skip_btn:hover{
+    background: blue;
+}
+
+.enjoyhint_skip_btn:active{
+    border:2px solid blue;
+    background: blue;
+    transition:none
+}
+
+.enjoyhint_close_btn{
+    top: 90%;
+    display:inline-block;
+    position:absolute;
+    -webkit-box-sizing:content-box;
+    box-sizing:content-box;
+    width:.3em;
+    height:.3em;
+    border:none;
+    -webkit-border-radius:1em;
+    border-radius:1em;
+    font:400 8em/normal Arial,Helvetica,sans-serif;
+    color: black;
+    background: lightgrey;
+    border:2px solid blue;
+    pointer-events:all;
+}
+
+.enjoyhint_close_btn::after,
+.enjoyhint_close_btn::before{
+    display:inline-block;
+    box-sizing: content-box;
+    -moz-box-sizing:content-box;
+    width:73%;
+    height:2px;
+    position:absolute;
+    content:"";
+    border:none;
+    font:400 100%/normal Arial,Helvetica,sans-serif;
+    color:rgba(0,0,0,1);
+    background:black;
+    text-shadow:none
+}
+
+.enjoyhint_close_btn::before{
+    -webkit-box-sizing:content-box;
+    box-sizing:content-box;
+    top:48%;
+    left:14%;
+    -o-text-overflow:clip;
+    text-overflow:clip;
+    -webkit-transform:rotateZ(45deg);
+    transform:rotateZ(45deg)
+}
+
+.enjoyhint_btn,
+.enjoyhint_close_btn::after{
+    box-sizing: content-box;
+    -webkit-box-sizing:content-box;
+    -o-text-overflow:clip;
+    text-overflow:clip
+}
+
+.enjoyhint_close_btn::after{
+    box-sizing:content-box;
+    top:46%;
+    left:15%;
+    -webkit-transform:rotateZ(-45deg);
+    transform:rotateZ(-45deg)
+}
+
+.enjoyhint_close_btn:hover{
+    background: blue;
+    color: white !important;
+    cursor:pointer
+}
+
+.enjoyhint_close_btn:active{
+    border:2px solid blue;
+    background: lightgrey;
+    -webkit-transition:none;
+    -moz-transition:none;
+    -o-transition:none;
+    transition:none
+}
+
+.enjoyhint_btn{
+    -moz-box-sizing:content-box;
+    box-sizing:content-box;
+    width:150px;
+    height:40px;
+    cursor:pointer;
+    margin:0 auto;
+    border:2px solid #1ecd97;
+    -webkit-border-radius:40px;
+    border-radius:40px;
+    font:normal normal normal 17px/40px "Advent Pro",Helvetica,sans-serif;
+    color:#1ecd97;
+    text-align:center;
+    letter-spacing:1px;
+    background:rgba(0,0,0,0);
+}
+
+#kinetic_container,
+.enjoyhint_canvas,
+.enjoyhint_svg_wrapper,
+.enjoyhint_svg_wrapper svg{
+    width:100%;
+    height:100%;
+    margin-left: 0 auto !important;
+    margin-right: 0 auto !important;
+    position:absolute;
+    justify-content: center !important;
+    align-items: center !important;
+}
+
+.enjoyhint_btn:hover{
+    color:rgba(255,255,255,1);
+    background:#1ecd97
+}
+
+.enjoyhint_btn:active{
+    border:2px solid rgba(33,224,163,1);
+    background:rgba(33,224,163,1);
+    -webkit-transition:none;
+    -moz-transition:none;
+    -o-transition:none;
+    transition:none
+}
+.enjoyhint div.canvas-container{
+    position:absolute;
+    justify-content: center !important;
+    align-items: center !important;
+    margin-left: 0 auto !important;
+    margin-right: 0 auto !important;
+}
+
+.enjoyhint_canvas{
+    z-index:100;
+    pointer-events:none;
+    justify-content: center !important;
+    align-items: center !important;
+    margin-left: 0 auto !important;
+    margin-right: 0 auto !important;
+}
+
+#kinetic_container{
+    pointer-events:none;
+    top:0;
+    left:0;
+    justify-content: center !important;
+    align-items: center !important;
+    margin-left: 0 auto !important;
+    margin-right: 0 auto !important;
+}
+
+.enjoyhint_svg_wrapper{
+    top:0;
+    left:0;
+    z-index:100;
+    justify-content: center !important;
+    align-items: center !important;
+    margin-left: 0 auto !important;
+    margin-right: 0 auto !important;
+}
+
+.enjoyhint_svg_wrapper svg{
+    top:0;
+    left:0;
+    justify-content: center !important;
+    align-items: center !important;
+    margin-left: 0 auto !important;
+    margin-right: 0 auto !important;
+}
+
+.enjoyhint_svg_transparent .enjoy_hint_label,
+.enjoyhint_svg_transparent .enjoyhint_svg_wrapper{
+    opacity:0
+}
+
+.enjoy_hint_label{  /* css element for text hint */
+    position:fixed;
+    top: 90% !important;
+    overflow:hidden;
+    color:black;
+    font-weight: bold;
+    background-color: lightgrey;
+    border: solid thin;
+    border-color: blue;
+    border-radius: 10px;
+    padding: 10px;
+    padding-left: 30px;
+    padding-right: 30px;
+    z-index:107;
+    font-size:22px;
+    font-family:casino_handregular,Arial;
+    display: none;   /* must be set to none to load hint on incorrect clicks*/
+    text-align:center;
+    max-width:70%;
+}
+
+#enjoyhint_label{
+    display: none;  /* must be set to none to load hint on incorrect clicks*/
+}
+
+@media (max-width :640px){
+    .enjoy_hint_label{ 
+        font-size:16px
+    }
+    
+    .enjoyhint_next_btn,
+    .enjoyhint_prev_btn{
+        font-size:200%;
+        color:#FFF;
+        line-height:1.2em;
+        min-width:0;
+        width:35px;
+        height:35px;
+        -webkit-border-radius:50%;
+        border-radius:50%;
+    }
+    
+    .enjoyhint_skip_btn{
+        display:none;
+        color: red;
+    }
+}
+
+div.kineticjs-content{
+    position:absolute!important;
+    justify-content: center !important;
+    align-items: center !important;
+    margin-left: 0 auto !important;
+    margin-right: 0 auto !important;
+}

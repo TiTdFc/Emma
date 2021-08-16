@@ -1,0 +1,765 @@
+
+body
+{
+	font-family: Helvetica;
+}
+
+table.segmented
+{
+	width: calc(100vw - 0.9vw);
+}
+
+table.segmented.pair
+{
+	width: calc(16.6vw - 0.9vw);
+}
+
+table.segmented.pup-four
+{
+	width: calc(84vw - 5.4vw);
+}
+
+table.segmented.pup-seven
+{
+	width: calc(100vw - 5.4vw);
+}
+
+table.isolated.pup-seven
+{
+	width: calc(84vw - 5.4vw);
+}
+
+table.segmented.pup-two
+{
+	width: calc(100vw - 5.4vw);
+}
+
+table.segmented.thinner
+{
+	width: 12vw;
+}
+
+table.isolated.thinner
+{
+	width: 12vw;
+}
+
+.segmented>tbody>tr>td
+{
+	height: 2.7vw;
+}
+
+.segmented>tbody>tr>td label
+{
+	height: 3vw;
+	font-size: 2.1vw;
+}
+
+.segmented>tbody>tr>td label p
+{
+	height: 3vw;
+	margin: 0.6vw 0 0 0;
+}
+
+table.isolated
+{
+	width: calc(100vw - 0.9vw);
+}
+
+.isolated>tbody>tr>td
+{
+	height: 2.7vw;
+}
+
+.isolated>tbody>tr>td label
+{
+	height: 2.7vw;
+	font-size: 2.1vw;
+}
+
+.isolated>tbody>tr>td label p
+{
+	height: 2.7vw;
+	margin: 0.3vw 0 0 0;
+}
+
+.segmented,
+.isolated
+{
+	/* prevents radio and check glyphs from introducing unwanted whitespace: */
+	font-size: 0;
+	display: inline-block;
+	margin: 0;
+	padding: 0;
+	overflow: hidden;
+	border: solid 0.3vw black;
+	border-radius: 0.9vw;
+	width: calc(100% - 1.2vw);
+}
+
+.isolated
+{
+	background: white;
+}
+
+/* prevent old-school glyphs from rendering: */
+.stripped input[type=radio],
+.stripped input[type=checkbox]
+{
+	position: absolute;
+	visibility: hidden;
+	display: none;
+}
+
+/* remove implicit whitespace: */
+.stripped input[type=checkbox] + label::before,
+.stripped input[type=radio] + label::before
+{
+	margin: 0 !important;
+	font-size: 0 !important;
+}
+
+.segmented label,
+.isolated label
+{
+	display: inline-block;
+	cursor: pointer;
+	font-weight: bold;
+	text-align: center;
+}
+
+.segmented label
+{
+	border-right: solid .3vw black;
+}
+
+.segmented label:last-child
+{
+	border-right: 0;
+}
+
+.isolated label
+{
+	border: solid 0.3vw black;
+	border-radius: 0.9vw;
+	margin: 0.3vw 0 0 0;
+	padding: 0;
+}
+/* segmented thinner twos: */
+.segmented.two.thinner td
+{
+	width: calc(6vw - 0.6vw);
+	border-right: solid 0.3vw black;
+}
+
+.segmented.two.thinner td:last-child
+{
+	border-right: 0;
+}
+
+.segmented.two.thinner td:last-child label
+{
+	width: calc(6vw + 0.6vw);
+}
+
+.segmented.two.thinner label
+{
+	display: inline-block;
+	margin: 0;
+	width: calc(6vw - 0.6vw);
+}
+
+.segmented.two.thinner label p
+{
+	display: inline-block;
+	vertical-align: middle;
+	text-align: center;
+	width: calc(6vw - 0.6vw);
+}
+/* isolated thinner twos */
+.isolated.two.thinner td
+{
+	width: calc(6vw - 0.9vw);
+}
+
+.isolated.two.thinner td:last-child
+{
+	border-right: 0;
+}
+
+.isolated.two.thinner td:last-child label
+{
+	width: calc(6vw + 0.5vw);
+}
+
+.isolated.two.thinner label
+{
+	display: inline-block;
+	margin: 0.3vw 0 0.3vw 0.3vw;
+	width: calc(6vw - 0.5vw);
+}
+
+.isolated.two.thinner label p
+{
+	display: inline-block;
+	vertical-align: middle;
+	text-align: center;
+	width: calc(6vw - 0.6vw);
+}
+
+/* segmented pairs: */
+.segmented.pair td
+{
+	width: calc(8.3vw - 0.3vw);
+	border-right: solid 0.3vw black;
+}
+
+.segmented.pair td:last-child
+{
+	border-right: 0;
+}
+
+.segmented.pair td:last-child label
+{
+	width: calc(7.5vw + 0.6vw);
+}
+
+.segmented.pair label
+{
+	display: inline-block;
+	margin: 0;
+	width: calc(7.5vw - 0.6vw);
+}
+
+.segmented.pair label p
+{
+	display: inline-block;
+	vertical-align: middle;
+	text-align: center;
+	width: calc(7.5vw - 0.6vw);
+}
+
+/* segmented twos: */
+.segmented.two td
+{
+	width: calc(50vw - 0.6vw);
+	border-right: solid 0.3vw black;
+}
+
+.segmented.two td:last-child
+{
+	border-right: 0;
+}
+
+.segmented.two td:last-child label
+{
+	width: calc(50vw + 0.6vw);
+}
+
+.segmented.two label
+{
+	display: inline-block;
+	margin: 0;
+	width: calc(50vw - 0.6vw);
+}
+
+.segmented.two label p
+{
+	display: inline-block;
+	vertical-align: middle;
+	text-align: center;
+	width: calc(50vw - 0.6vw);
+}
+
+/* isolated twos */
+.isolated.two td
+{
+	width: calc(50vw - 0.9vw);
+}
+
+.isolated.two td:last-child
+{
+	border-right: 0;
+}
+
+.isolated.two td:last-child label
+{
+	width: calc(50vw - 2.7vw);
+}
+
+.isolated.two label
+{
+	display: inline-block;
+	margin: 0.3vw 0 0.3vw 0.3vw;
+	width: calc(50vw - 0.9vw);
+}
+
+.isolated.two label p
+{
+	display: inline-block;
+	vertical-align: middle;
+	text-align: center;
+	width: calc(50vw - 0.6vw);
+}
+
+/* segmented popup twos: */
+.segmented.pup-two td
+{
+	width: calc(50vw - 4.5vw);
+	border-right: solid 0.3vw black;
+}
+
+.segmented.pup-two td:last-child
+{
+	border-right: 0;
+}
+
+.segmented.pup-two td:last-child label
+{
+	width: calc(50vw + 0.6vw);
+}
+
+.segmented.pup-two label
+{
+	display: inline-block;
+	margin: 0;
+	width: calc(50vw - 4.5vw);
+}
+
+.segmented.pup-two label p
+{
+	display: inline-block;
+	vertical-align: middle;
+	text-align: center;
+	width: calc(50vw - 4.5vw);
+}
+/* isolated popup twos */
+.isolated.pup-two td
+{
+	width: calc(50vw - 0.9vw);
+}
+
+.isolated.pup-two td:last-child
+{
+	border-right: 0;
+}
+
+.isolated.pup-two td:last-child label
+{
+	width: calc(50vw + 0.5vw);
+}
+
+.isolated.pup-two label
+{
+	display: inline-block;
+	margin: 0.3vw 0 0.3vw 0.3vw;
+	width: calc(50vw - 1.6vw);
+}
+
+.isolated.pup-two label p
+{
+	display: inline-block;
+	vertical-align: middle;
+	text-align: center;
+	width: calc(50vw - 0.6vw);
+}
+
+
+/* segmented popup fours: */
+.segmented.pup-four td
+{
+	width: calc(21vw - 2.4vw);
+	border-right: solid 0.3vw black;
+}
+
+.segmented.pup-four td:last-child
+{
+	border-right: 0;
+}
+
+.segmented.pup-four td:last-child label
+{
+	width: calc(21vw + 0.6vw);
+}
+
+.segmented.pup-four label
+{
+	display: inline-block;
+	margin: 0;
+	width: calc(21vw - 2.4vw);
+}
+
+.segmented.pup-four label p
+{
+	display: inline-block;
+	vertical-align: middle;
+	text-align: center;
+	width: calc(21vw - 2.4vw);
+}
+/* isolated popup fours */
+.isolated.pup-four td
+{
+	width: calc(21vw - 0.9vw);
+}
+
+.isolated.pup-four td:last-child
+{
+	border-right: 0;
+}
+
+.isolated.pup-four td:last-child label
+{
+	width: calc(21vw + 0.5vw);
+}
+
+.isolated.pup-four label
+{
+	display: inline-block;
+	margin: 0.3vw 0 0.3vw 0.3vw;
+	width: calc(12vw - 1.6vw);
+}
+
+.isolated.pup-four label p
+{
+	display: inline-block;
+	vertical-align: middle;
+	text-align: center;
+	width: calc(21vw - 0.6vw);
+}
+
+/* segmented fives: */
+table.segmented.five
+{
+	width: calc(85vw - 0.9vw);
+}
+
+.segmented.five td
+{
+	width: calc(17vw - 0.6vw);
+	border-right: solid 0.3vw black;
+}
+
+.segmented.five td:last-child
+{
+	border-right: 0;
+}
+
+.segmented.five td:last-child label
+{
+	width: calc(17vw + 0.6vw);
+}
+
+.segmented.five label
+{
+	display: inline-block;
+	margin: 0;
+	width: calc(17vw - 0.6vw);
+}
+
+.segmented.five label p
+{
+	display: inline-block;
+	vertical-align: middle;
+	text-align: center;
+	width: calc(17vw - 0.6vw);
+}
+
+/* isolated fives */
+.isolated.five td
+{
+	width: calc(20vw - 0.9vw);
+}
+
+.isolated.five td:last-child
+{
+	border-right: 0;
+}
+
+.isolated.five td:last-child label
+{
+	width: calc(20vw + 0.9vw);
+}
+
+.isolated.five label
+{
+	display: inline-block;
+	margin: 0.3vw 0 0.3vw 0.3vw;
+	width: calc(20vw - 1.6vw);
+}
+
+.isolated.five label p
+{
+	display: inline-block;
+	vertical-align: middle;
+	text-align: center;
+	width: calc(20vw - 0.6vw);
+}
+
+/* segmented sevens: */
+.segmented.seven td
+{
+	width: calc(14.28vw - 0.6vw);
+	border-right: solid 0.3vw black;
+}
+
+.segmented.seven td:last-child
+{
+	border-right: 0;
+}
+
+.segmented.seven td:last-child label
+{
+	width: calc(14.28vw + 0.6vw);
+}
+
+.segmented.seven label
+{
+	display: inline-block;
+	margin: 0;
+	width: calc(14.28vw - 0.6vw);
+}
+
+.segmented.seven label p
+{
+	display: inline-block;
+	vertical-align: middle;
+	text-align: center;
+	width: calc(14.28vw - 0.6vw);
+}
+
+/* isolated six */
+table.isolated.six
+{
+	width: calc(85vw - 0.9vw);
+}
+
+.isolated.six td
+{
+	width: calc(14.16vw - 0.9vw);
+}
+
+.isolated.six td:last-child
+{
+	border-right: 0;
+}
+
+.isolated.six td:last-child label
+{
+	width: calc(14.16vw + 0.5vw);
+}
+
+.isolated.six label
+{
+	display: inline-block;
+	margin: 0.3vw 0 0.3vw 0.3vw;
+	width: calc(14.16vw - 1.4vw);
+}
+
+.isolated.six label p
+{
+	display: inline-block;
+	vertical-align: middle;
+	text-align: center;
+	width: calc(14.16vw - 0.6vw);
+}
+
+/* misc */
+input[type=radio]:checked + label,
+input[type=checkbox]:checked + label
+{
+	color: white;
+	background: black;
+}
+
+input[type=radio] + label,
+input[type=checkbox] + label
+{
+	background: white;
+	color: black;
+}
+
+.disabled input[type=radio]:checked + label,
+.disabled input[type=checkbox]:checked + label
+{
+	color: black;
+	background: lightgray;
+}
+
+.disabled input[type=radio] + label,
+.disabled input[type=checkbox] + label
+{
+	color: black;
+	background: lightgray;
+}
+
+.fat-box
+{
+	display: inline-block;
+	position: relative;
+	padding-left: 3.3vw;
+	cursor: pointer;
+	font-weight: bold;
+	font-size: 2.4vw;
+	margin:0 15%;
+	padding-top: 0.5vw;
+	user-select: none;
+	background-color: white;
+	border-color: black;
+	border-width: 0.3vw;
+}
+
+.static-fat-box
+{
+	display: inline-block;
+	position: relative;
+	padding-left: 33px;
+	cursor: pointer;
+	font-weight: bold;
+	font-size: 24px;
+	margin:0;
+	padding-top: 6px;
+	user-select: none;
+	background-color: white;
+	border-color: black;
+	border-width: 3px;
+}
+
+.fat-box.but-thinner
+{
+	margin: 0 !important;
+}
+
+.static-fat-box input,
+.fat-box input
+{
+	position: absolute;
+	opacity: 0;
+	cursor: pointer;
+	height: 0;
+	width: 0;
+}
+
+.fat-check
+{
+	position: absolute;
+	top: 0;
+	left: 0;
+	height: 2.4vw;
+	width: 2.4vw;
+	background-color: white;
+	border-color: black;
+	border-width: 0.3vw;
+}
+
+.static-fat-check
+{
+	position: absolute;
+	top: 0;
+	left: 0;
+	height: 24px;
+	width: 24px;
+	background-color: white;
+	border-color: black;
+	border-width: 3px;
+}
+
+.static-fat-box input:checked ~ .static-fat-check
+{
+	background-color: black;
+}
+
+.static-fat-check:after
+{
+	content: "";
+	position: absolute;
+	display: none;
+}
+
+.static-fat-box input:checked ~ .static-fat-check:after
+{
+	display: block;
+}
+
+.static-fat-box .static-fat-check:after
+{
+	font-weight: bold;
+	font-size: 27px;
+	color: white;
+	content: "✓";
+	margin-top: -3px;
+}
+
+span.static-fat-check
+{
+	border: solid black;
+	background-color: white;
+	border-width: 3px;
+}
+
+.fat-box input:checked ~ .fat-check
+{
+	background-color: black;
+}
+
+.fat-check:after
+{
+	content: "";
+	position: absolute;
+	display: none;
+}
+
+.fat-box input:checked ~ .fat-check:after
+{
+	display: block;
+}
+
+.fat-box .fat-check:after
+{
+	font-weight: bold;
+	font-size: 2.7vw;
+	color: white;
+	content: "✓";
+	margin-top: -0.3vw;
+}
+
+span.fat-check
+{
+	border: solid black;
+	background-color: white;
+	border-width: 0.3vw;
+}
+
+/* isolated popup sevens */
+.isolated.pup-seven td
+{
+	width: calc(12vw - 0.9vw);
+}
+
+.isolated.pup-seven td:last-child
+{
+	border-right: 0;
+	width: 9.1vw;
+}
+
+.isolated.pup-seven td:last-child label
+{
+	width: 9.1vw;
+}
+
+.isolated.pup-seven label
+{
+	display: inline-block;
+	margin: 0.3vw 0 0.3vw 0.3vw;
+	width: calc(12vw - 1.6vw);
+}
+
+.isolated.pup-seven label p
+{
+	display: inline-block;
+	vertical-align: middle;
+	text-align: center;
+	width: calc(12vw - 0.6vw);
+}
+
+
+

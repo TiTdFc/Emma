@@ -1,0 +1,551 @@
+
+/* The container */
+.container {
+	display: block;
+	position: relative;
+	padding-left: 4.5vw;
+	margin-bottom: 0.9vw;
+	margin-top: 0.9vw;
+	padding-top: 0.9vw;
+	cursor: pointer;
+	font-size: 2.4vw;
+	font-weight: bold;
+	-webkit-user-select: none;
+	-moz-user-select: none;
+	-ms-user-select: none;
+	user-select: none;
+}
+
+/* Hide the browser's default checkbox */
+.container input {
+	position: absolute;
+	opacity: 0;
+	cursor: pointer;
+	height: 0;
+	width: 0;
+}
+
+/* Create a custom checkbox */
+.checkmark {
+	position: absolute;
+	top: 0;
+	left: 0;
+	height: 2.5vw;
+	width: 2.5vw;
+	background-color: white;
+	border: solid 0.3vw black;
+}
+
+/* On mouse-over, add a grey background color */
+.container:hover input ~ .checkmark {
+	background-color: #ccc;
+}
+
+/* When the checkbox is checked, add a black background */
+.container input:checked ~ .checkmark {
+	background-color: black;
+}
+
+/* Create the checkmark/indicator (hidden when not checked) */
+.checkmark:after {
+	content: "";
+	position: absolute;
+	display: none;
+}
+
+/* Show the checkmark when checked */
+.container input:checked ~ .checkmark:after {
+	display: block;
+}
+
+/* Style the checkmark/indicator */
+.container .checkmark:after {
+	left: 0.9vw;
+	top: 0.5vw;
+	width: 0.5vw;
+	height: 1vw;
+	border: solid white;
+	border-width: 0 0.45vw 0.45vw 0;
+	-webkit-transform: rotate(45deg);
+	-ms-transform: rotate(45deg);
+	transform: rotate(45deg);
+}
+
+/* cellpadding="0" equivalent */
+table.concise td,
+table.concise th
+{
+	padding: 0;
+}
+
+/* cellspacing="0" equivalent */
+table.concise
+{
+	border-spacing: 0;
+}
+
+.duplet
+{
+	margin: 0;
+	padding: 0;
+	height: 24px;
+}
+
+.duplet.title
+{
+	font: bolder 21px/normal Arial, Helvetica, sans-serif;
+}
+
+.duplet.times
+{
+	font: normal 21px/normal Arial, Helvetica, sans-serif;
+}
+
+div.green-check
+{
+	display: block;
+	position: relative;
+	top: 50%;
+
+	/* The image used */
+	background-image: url("/img/green-checkmark.png");
+	
+	/* static square size */
+	width: 1.6vw;
+	height: 1.6vw;
+	
+	/* Center and scale the image nicely */
+	background-position: center;
+	background-repeat: no-repeat;
+	background-size: contain;
+}
+
+/* used: #green-check-time, #green-check-date, #green-check-title, #green-check-descr  */
+div.green-check.hidden
+{
+	display: none;
+}
+
+img.todo-icon
+{
+	width: 32px;
+	height: 32px;
+	padding: 0 3px;
+}
+
+.scale-center
+{
+	display: block;
+	margin-left: auto;
+	margin-right: auto;
+	width: 100%;
+	height: 100vh;
+}
+
+.todo-vert
+{
+	height: 96px;
+	width: 100%;
+}
+
+#ct
+{
+	display: inline-block;
+	font-weight: bold;
+	font-size: 24px;
+	margin: 3px 0;
+}
+
+.bt
+{
+	display: inline-block;
+	font-weight: bold;
+	font-size: 12px;
+	margin: 3px 0;
+}
+
+.nt
+{
+	display: inline-block;
+	font-weight: normal;
+	font-size: 12px;
+	margin: 3px 0;
+}
+
+#time-frame
+{
+	width: calc(50vw - 12px);
+	height: calc(100vh - 150px);
+	border: none;
+}
+
+#todo-frame
+{
+	width: calc(50vw - 12px);
+	height: calc(100vh - 150px);
+	border: none;
+}
+
+label.fielder
+{
+	display: inline-block;
+	font-weight: bold;
+	font-size: 2.4vw;
+	margin: 0.3vw 0;
+}
+
+td.todo-body
+{
+	width: 80% !important;
+	border-bottom: solid 3px lightgray;
+	border-top: none;
+	border-left: none;
+	border-right: none;
+}
+
+td.todo-button
+{
+	width: 15% !important;
+	border-bottom: solid 3px lightgray;
+	border-top: none;
+	border-left: none;
+	border-right: none;
+}
+
+td.todo-icons
+{
+	width: 5% !important;
+	border-bottom: solid 3px lightgray;
+	border-top: none;
+	border-left: none;
+	border-right: none;
+}
+
+table.vert-answers
+{
+	width: calc(100% - 12px);
+}
+
+textarea.blockhead
+{
+	resize: none;
+	font-size: 2.4vw;
+	border: solid 0.3vw black;
+	width: calc(100% - 1.9vw);
+	height: 6vw;
+	margin: 0.3vw 0;
+	font-family: Helvetica;
+	padding: 0.6vw 0.3vw;
+}
+
+.framed
+{
+	height: calc(100vh - 99px);
+	width: calc(50vw - 6px);
+	border: none;
+}
+
+.swell
+{
+	height: 100vh;
+	width: 100vw;
+}
+
+.cwell
+{
+	height: 50px;
+	width: 100vw;
+}
+
+tr.bisect
+{
+	height: calc(100vh - 99px);
+}
+
+td.bisect
+{
+	width: 50vw;
+	padding-right: 6px;
+}
+
+p.bisect
+{
+	text-align: center !important;
+	margin: 0;
+	position: absolute;
+	top: calc(50vh + 15px);
+	width: 50vw;
+}
+
+div.button-shell.bisect
+{
+	height: calc(100vh - 99px);
+}
+
+div.button-shell.bisect a
+{
+	height: calc(100vh - 99px);
+}
+
+table.bisect
+{
+	height: calc(100vh - 99px);
+	width: calc(100vw - 3px);
+}
+
+form
+{
+	width: calc(100vw - 0.3vw);
+	margin: 0 0 0 0.3vw;
+}
+
+form h1, form h2, form h3, form h4
+{
+	margin: 0.3vw 0;
+	padding: 0;
+	font-weight: bold;
+}
+
+form h1
+{
+	font-size: 2.7vw;
+	text-align: center;
+}
+
+form h4
+{
+	font-size: 2.3vw;
+	text-align: center;
+}
+
+form h2
+{
+	font-size: 2.4vw;
+	text-align: center;
+}
+
+form h3
+{
+	font-size: 2.4vw;
+}
+
+.frame-box
+{
+	width: 80vw;
+	height: 60vw;
+	position: fixed;
+	left: 10vw;
+	top: 0.3vw;
+	border: solid 3px black;
+	margin:0;
+}
+
+.frame-innards
+{
+	height: calc(100vh - 68px);
+	width: calc(100vw - 68px);
+	border: none;
+	margin:0;
+}
+
+.restart-link
+{
+	color: white;
+	position: fixed;
+	top: 39px;
+	right: 39px;
+	font: normal 15px/normal Arial, Helvetica, sans-serif;
+	padding: 12px;
+}
+
+.chunky
+{
+	color: black;
+	font: bold 2.4vw Arial, Helvetica, sans-serif;
+}
+
+.tap-here
+{
+	color: gray;
+}
+
+.self-centered
+{
+	text-align: center;
+}
+
+p.inline-link
+{
+	color: black;
+	font: normal 15px/normal Arial, Helvetica, sans-serif;
+}
+
+.question-content-wrapper > p:last-child
+{
+	font: bolder 16px/normal Arial, Helvetica, sans-serif;
+}
+
+.instrument-wrapper, .page-wrapper
+{
+	width: 100%;
+	height: 100%;
+	margin: 0;
+	padding: 0;
+}
+
+/* hide stock radio but not check glyphs */
+.answer-wrapper input[type="radio"],
+/*.answer-wrapper input[type="checkbox"],*/
+input[type="radio"]
+{
+	display: none;
+	cursor: pointer;
+}
+
+.answer-wrapper input[type="radio"]:after,
+.answer-wrapper input[type="checkbox"]:after
+{
+	cursor: pointer;
+	display:inline-block;
+	position:relative;
+	white-space: nowrap;
+}
+
+/* buttons styling - not coloring; that is in '*frame.css' files */
+
+.answer-wrapper label
+{
+	-webkit-box-sizing: content-box;
+	-moz-box-sizing: content-box;
+	box-sizing: content-box;
+	-webkit-border-radius: 6px;
+	border-radius: 6px;
+	text-overflow: clip;
+	-webkit-transition: all 200ms cubic-bezier(0.42, 0, 0.58, 1);
+	-moz-transition: all 200ms cubic-bezier(0.42, 0, 0.58, 1);
+	transition: all 200ms cubic-bezier(0.42, 0, 0.58, 1);
+}
+
+.footer-cell td
+{
+	text-align: right;
+}
+
+input[type="radio"] + label,
+input[type="checkbox"] + label
+{
+	text-align: center;
+}
+
+input[type="text"],
+input[type="password"]
+{
+	border-width: 1.5px;
+	border-style: solid;
+	border-radius: 0;
+	outline: 0;
+}
+
+.logo-header-box
+{
+	text-align: left;
+	float: left;
+	width: 100%;
+	padding: 0;
+}
+
+.logo-header-box img
+{
+	margin: 5px 0px 5px 10px;
+}
+
+img.centered-image
+{
+	display: block;
+	margin-left: auto;
+	margin-right: auto;
+	margin-top: 6px;
+	margin-bottom: 6px;
+	max-width: 90%;
+}
+
+table.titled-rows
+{
+	width: 100vw;
+	margin: 0 0 1.5vw 0;
+}
+
+table.long-winded-rows
+{
+	margin: 0 0 1.5vw 0;
+}
+
+table.long-winded-rows>tbody>tr>td:first-child
+{
+	display: inline-block;
+	margin: 0;
+	padding: 0 0.9vw 0 0;
+}
+
+table.long-winded-rows>tbody>tr>td:last-child
+{
+	margin: 0;
+}
+
+table.titled-rows>tbody>tr>td:first-child
+{
+	width: 15vw;
+	margin: 0;
+}
+
+table.titled-rows-five>tbody>tr>td:nth-child(2)
+{
+	width: 83vw;
+	margin: 0;
+}
+
+table.titled-rows>tbody>tr>td:nth-child(2)
+{
+	width: 83vw;
+	margin: 0;
+}
+
+table.titled-rows>tbody>tr>td:nth-child(3)
+{
+	width: 2vw;
+	margin: 0;
+}
+
+table.titled-rows-five
+{
+	width: 100vw;
+	margin: 0 0 1.5vw 0;
+}
+
+table.titled-rows-five>tbody>tr>td:first-child
+{
+	width: 15vw;
+	margin: 0;
+}
+
+table.titled-rows-five>tbody>tr>td:nth-child(2),
+table.titled-rows-five>tbody>tr>td:nth-child(3),
+table.titled-rows-five>tbody>tr>td:nth-child(4)
+{
+	width: 15vw;
+	margin: 0;
+}
+
+table.titled-rows-five>tbody>tr>td:nth-child(5)
+{
+	width: 38vw;
+	margin: 0;
+}
+
+table.titled-rows-five>tbody>tr>td:last-child
+{
+	width: 2vw;
+	margin: 0;
+}
+
+

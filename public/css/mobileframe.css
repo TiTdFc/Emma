@@ -1,0 +1,17 @@
+body
+{
+    background-color: white;
+    /*background-image: url("/images/fc.png") ! important;*/
+    /*background-repeat: repeat ! important;*/
+    margin: 0 ! important;
+}
+
+.copyright
+{
+    color: black ! important;
+    font-family: Arial, Helvetica, sans-serif ! important;
+    font-size: 9px ! important;
+    text-align: center ! important;
+}
+
+

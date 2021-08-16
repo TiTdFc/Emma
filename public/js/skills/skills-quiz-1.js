@@ -1,0 +1,4098 @@
+// Sills Quiz walkthrough 
+// steps defiend in functions broken up by what page they occur on
+
+// Timer functions 
+function startTimer(elem_id) {
+    timeOut = window.setTimeout(function(){ // wait 10 seconds before showing hint
+        $("#enjoyhint_label").addClass("enjoyhint_hide");
+        $("#enjoyhint_label").addClass("enjoyhint_show");
+        $("#" + elem_id).addClass("highlight");
+    }, 10000);
+}
+
+function clearTimer() {
+    clearTimeout(timeOut);
+}
+
+function resetTimer(elem_id) {
+    $("#" + elem_id).removeClass("highlight");
+    clearTimeout(timeOut);
+    startTimer(elem_id);
+}
+
+// Incorrect click handling function 
+function logClick(activity, action) { // activity = SQ + Step # + status, action = event.target.innerText
+    var path = "/api/user-log/add?page=0&object=" + action + "&action=" + activity;
+    $.post(path, null, function(data){});
+}
+
+function incorrectClick(elem_id, step_num, quiz_num) { // immediately loads hint, stores step num and element clicked
+    var status; // holds whether the click was correct or incorrect
+
+    $("body").on("click." + step_num, function(event) {
+        if (event.target.id == elem_id) {
+            $("body").off("click." + step_num);
+            $("#" + elem_id).removeClass("highlight");
+            status = "Correct";
+            logClick("Skills Quiz-" + quiz_num + " Step-" + step_num + " " + status, event.target.innerText);
+            return;
+        } else if (event.target.id != elem_id) {
+            event.preventDefault();
+            clearTimer();
+            $("#" + elem_id).addClass("highlight");
+            $("#enjoyhint_label").removeClass("enjoyhint_hide");
+            $("#enjoyhint_label").addClass("enjoyhint_show");
+            status = "Incorrect";
+            logClick("Skills Quiz-" + quiz_num + " Step-" + step_num + " " + status, event.target.innerText);
+        } else {
+            alert("Something went wrong, please reload the page");
+        }
+    })
+}
+
+// PAGE FUNCTION ORDER
+// notesView()
+// dayView()
+// dayView2()
+// calendarView()
+// createEvent()
+
+// NOTES VIEW PAGE
+function notesView(quiz_num) { 
+    // array of step(s)
+    var enjoyhint_script_data = [
+        {
+            // Step 1
+            onBeforeStart: function() {
+                $(document).ready(function(){
+                    $("#a-2").removeAttr("onClick");
+                    $("#a-3").removeAttr("onClick");
+                    $("#a-4").removeAttr("onClick");
+                })
+                startTimer("p-1");
+                setTimeout( function() {
+                    incorrectClick("p-1", 1, quiz_num);
+                }, 10);
+            },
+            selector: '#table-1',
+            event: 'click',
+            description: 'We need to access the Today Page in order to add an event. This step allows you to add an event.',
+            shape: 'rectangle',
+            timeout: 0,
+            showSkip: false,
+            arrowColor: 'transparent',
+        }
+    ];
+    // run the array of step(s)
+    $(document).ready(function() {
+    enjoyhint_instance = new EnjoyHint({});
+    enjoyhint_instance.setScript(enjoyhint_script_data);
+    enjoyhint_instance.runScript();
+    })
+};
+
+// DAY VIEW PAGE
+function dayView(quiz_num) { 
+
+    // switch statement to determine steps based off quiz_num
+    switch (quiz_num) {
+        case 1: case 2: case 3: case 4: // SKILLS QUIZ 1,2,3,4 -----------------------------------------------------------------------------------------------------------------
+            // array of step(s)
+            var enjoyhint_script_data = [
+                {
+                    // Step 2
+                    onBeforeStart: function() {
+                        $(document).ready(function(){
+                            $("#day-a-1").removeAttr("onclick");
+                            $("#day-a-2").removeAttr("onclick");
+                            $("#day-a-3").removeAttr("onclick");
+                            $("#day-a-4").removeAttr("onclick");
+                            $("#day-help").removeAttr("onclick");
+                        })
+                        startTimer("p-add");
+                        setTimeout( function() {
+                            incorrectClick("p-add", 2, quiz_num);
+                        }, 10);
+                    },
+                    selector: '#p-add',
+                    event: 'click',
+                    description: 'We need to select the Add Entry/Event button in order to create the event',
+                    shape: 'rectangle',
+                    timeout: 0,
+                    showSkip: false,
+                    arrowColor: 'transparent',
+                }
+            ];
+            break;
+        case 5: case 6: // SKILLS QUIZ 5,6 -----------------------------------------------------------------------------------------------------------------
+            var enjoyhint_script_data = [
+                {
+                    // Step 1 
+                    onBeforeStart: function() {
+                        $(document).ready(function(){
+                            $("#day-a-1").removeAttr("onclick");
+                            $("#day-a-3").removeAttr("onclick");
+                            $("#day-a-4").removeAttr("onclick");
+                            $("#new-event-link").removeAttr("onclick");
+                            $("#day-help").removeAttr("onclick");
+                        })
+                        startTimer("day-p-2");
+                        setTimeout( function() {
+                            incorrectClick("day-p-2", 1, quiz_num);
+                        }, 10);
+                    },
+                    selector: '#day-p-2',
+                    event: 'click',
+                    description: 'We need to access the Calendar Page. This step allows you to search for the date of the event.',
+                    shape: 'rectangle',
+                    timeout: 0,
+                    showSkip: false,
+                    arrowColor: 'transparent',
+                },
+            ];
+            break;
+        case 7: // SKILLS QUIZ 7 -----------------------------------------------------------------------------------------------------------------
+            var enjoyhint_script_data = [
+                {
+                    // Step 1
+                    onBeforeStart: function() {
+                        $(document).ready(function() {
+                            $(".enjoyhint_next_btn").addClass("enjoyhint_hide");
+                            $(".enjoyhint_next_btn").css("cssText", "pointer-events: none !important;");
+                            $(".enjoyhint_next_btn").css("cssText", "display: none !important;");
+                            $("#eventViewDelete").css("cssText", "pointer-events: none !important;");
+                            $('iframe').load(function() {
+                                $("iframe").contents().find("#event-1-view").addClass("highlight");
+                            });
+                        })
+                        startTimer("eventViewEdit");
+                        setTimeout( function() {
+                            incorrectClick("eventViewEdit", 1, quiz_num);
+                        }, 10);
+                    },
+                    selector: '#eventViewEdit',
+                    event: 'next',
+                    event_type: 'next',
+                    description: 'Select the \"View\" button and then click \"Edit\"',
+                    shape: 'rectangle',
+                    timeout: 0,
+                    showSkip: false,
+                    showPrev: false,
+                    showNext: false,
+                    arrowColor: 'transparent',
+                }
+            ];
+            break;
+        case 8: // SKILLS QUIZ 8 -----------------------------------------------------------------------------------------------------------------
+            var enjoyhint_script_data = [
+                {
+                    // Step 1
+                    onBeforeStart: function() {
+                        $(document).ready(function() {
+                            $(".enjoyhint_next_btn").addClass("enjoyhint_hide");
+                            $(".enjoyhint_next_btn").css("cssText", "pointer-events: none !important;");
+                            $(".enjoyhint_next_btn").css("cssText", "display: none !important;");
+                            $("#eventViewDelete").css("cssText", "pointer-events: none !important;");
+                            $('iframe').load(function() {
+                                $("iframe").contents().find("#event-1-view").addClass("highlight");
+                            });
+                        })
+                        startTimer("eventViewEdit");
+                        setTimeout( function() {
+                            incorrectClick("eventViewEdit", 1, quiz_num);
+                        }, 10);
+                    },
+                    selector: '#eventViewEdit',
+                    event: 'next',
+                    event_type: 'next',
+                    description: 'Select the \"View\" button and then click \"Edit\"',
+                    shape: 'rectangle',
+                    timeout: 0,
+                    showSkip: false,
+                    showPrev: false,
+                    showNext: false,
+                    arrowColor: 'transparent',
+                }
+            ];
+            break;
+        case 9: // SKILLS QUIZ 9 -----------------------------------------------------------------------------------------------------------------
+            var enjoyhint_script_data = [
+                {
+                    // Step 1
+                    onBeforeStart: function() {
+                        $(document).ready(function() {
+                            $(".enjoyhint_next_btn").addClass("enjoyhint_hide");
+                            $(".enjoyhint_next_btn").css("cssText", "pointer-events: none !important;");
+                            $(".enjoyhint_next_btn").css("cssText", "display: none !important;");
+                            $("#eventViewDelete").css("cssText", "pointer-events: none !important;");
+                            $('iframe').load(function() {
+                                $("iframe").contents().find("#event-1-view").addClass("highlight");
+                                $("iframe").contents().find("#event-2-view").css("cssText", "pointer-events: none !important;");
+                            });
+                        })
+                        startTimer("eventViewEdit");
+                        setTimeout( function() {
+                            incorrectClick("eventViewEdit", 1, quiz_num);
+                        }, 10);
+                    },
+                    selector: '#eventViewEdit',
+                    event: 'next',
+                    event_type: 'next',
+                    description: 'Select the Laundry \"View\" button and then click \"Edit\"',
+                    shape: 'rectangle',
+                    timeout: 0,
+                    showSkip: false,
+                    showPrev: false,
+                    showNext: false,
+                    arrowColor: 'transparent',
+                }
+            ];
+            break;
+        case 10: // SKILLS QUIZ 10 -----------------------------------------------------------------------------------------------------------------
+            var enjoyhint_script_data = [
+                {
+                    // Step 1
+                    onBeforeStart: function() {
+                        $(document).ready(function() {
+                            $(".enjoyhint_next_btn").addClass("enjoyhint_hide");
+                            $(".enjoyhint_next_btn").css("cssText", "pointer-events: none !important;");
+                            $(".enjoyhint_next_btn").css("cssText", "display: none !important;");
+                            $("#eventViewDelete").css("cssText", "pointer-events: none !important;");
+                            $('iframe').load(function() {
+                                $("iframe").contents().find("#event-1-view").addClass("highlight");
+                                $("iframe").contents().find("#event-2-view").css("cssText", "pointer-events: none !important;");
+                            });
+                        })
+                        startTimer("eventViewEdit");
+                        setTimeout( function() {
+                            incorrectClick("eventViewEdit", 1, quiz_num);
+                        }, 10);
+                    },
+                    selector: '#eventViewEdit',
+                    event: 'next',
+                    event_type: 'next',
+                    description: 'Select the Empty Dishwasher \"View\" button and then click \"Edit\"',
+                    shape: 'rectangle',
+                    timeout: 0,
+                    showSkip: false,
+                    showPrev: false,
+                    showNext: false,
+                    arrowColor: 'transparent',
+                }
+            ];
+            break;
+    } // end of switch
+    
+    // run the array of step(s)
+     $(document).ready(function() {
+        enjoyhint_instance = new EnjoyHint({});
+        enjoyhint_instance.setScript(enjoyhint_script_data);
+        enjoyhint_instance.runScript();
+     });
+};
+
+// DAY VIEW 2
+function dayView2(quiz_num) {
+
+    // switch statement to determine steps based off quiz_num
+    switch (quiz_num) {
+
+        case 5: case 6: // SKILLS QUIZ 5,6 -----------------------------------------------------------------------------------------------------------------
+            var enjoyhint_script_data = [
+                {
+                    // Step 4
+                    onBeforeStart: function() {
+                        $(document).ready(function() {
+                            $(".enjoyhint_next_btn").addClass("enjoyhint_hide");
+                            $(".enjoyhint_next_btn").css("cssText", "pointer-events: none !important;");
+                            $(".enjoyhint_next_btn").css("cssText", "display: none !important;");
+                            $("#eventViewDelete").css("cssText", "pointer-events: none !important;");
+                            $('iframe').load(function() {
+                                $("iframe").contents().find("#event-1-view").addClass("highlight");
+                            });
+                        })
+                        startTimer("eventViewEdit");
+                        setTimeout( function() {
+                            incorrectClick("eventViewEdit", 4, quiz_num);
+                        }, 10);
+                    },
+                    selector: '#eventViewEdit',
+                    event: 'next',
+                    event_type: 'next',
+                    description: 'Select the \"View\" button and then click \"Edit\"',
+                    shape: 'rectangle',
+                    timeout: 0,
+                    showSkip: false,
+                    showPrev: false,
+                    showNext: false,
+                    arrowColor: 'transparent',
+                }
+            ];
+            break;
+        case 9: case 10: // SKILLS QUIZ 9,10 -----------------------------------------------------------------------------------------------------------------
+            var enjoyhint_script_data = [
+                {
+                    // Step 10
+                    onBeforeStart: function() {
+                        $(document).ready(function(){
+                            $("#day-a-1").removeAttr("onclick");
+                            $("#day-a-3").removeAttr("onclick");
+                            $("#day-a-4").removeAttr("onclick");
+                            $("#new-event-link").removeAttr("onclick");
+                            $("#day-help").removeAttr("onclick");
+                            $('iframe').load(function() {
+                                $("iframe").contents().find("#event-1-view").removeClass("highlight");
+                            });
+                        })
+                        startTimer("day-p-2");
+                        setTimeout( function() {
+                            incorrectClick("day-p-2", 10, quiz_num);
+                        }, 10);
+                    },
+                    selector: '#day-p-2',
+                    event: 'click',
+                    description: 'We need to access the Calendar Page',
+                    shape: 'rectangle',
+                    timeout: 0,
+                    showSkip: false,
+                    arrowColor: 'transparent',
+                }
+            ];
+            break;
+    } // end of switch 
+
+    // run the array of step(s)
+    $(document).ready(function() {
+        enjoyhint_instance = new EnjoyHint({});
+        enjoyhint_instance.setScript(enjoyhint_script_data);
+        enjoyhint_instance.runScript();
+     });
+};
+
+// DAY VIEW 3
+function dayView3(quiz_num) {
+
+    // switch statement to determine steps based off quiz_num
+    switch (quiz_num) {
+        case 9: // SKILLS QUIZ 9 -----------------------------------------------------------------------------------------------------------------
+            var enjoyhint_script_data = [
+                {
+                    // Step 12
+                    onBeforeStart: function() {
+                        $(document).ready(function() {
+                            $(".enjoyhint_next_btn").addClass("enjoyhint_hide");
+                            $(".enjoyhint_next_btn").css("cssText", "pointer-events: none !important;");
+                            $(".enjoyhint_next_btn").css("cssText", "display: none !important;");
+                            $("#eventViewDelete").css("cssText", "pointer-events: none !important;");
+                            $('iframe').load(function() {
+                                $("iframe").contents().find("#event-1-view").addClass("highlight");
+                            });
+                        })
+                        startTimer("eventViewEdit");
+                        setTimeout( function() {
+                            incorrectClick("eventViewEdit", 12, quiz_num);
+                        }, 10);
+                    },
+                    selector: '#eventViewEdit',
+                    event: 'next',
+                    event_type: 'next',
+                    description: 'Select the Mail Letter to Sarah \"View\" button and then click \"Edit\"',
+                    shape: 'rectangle',
+                    timeout: 0,
+                    showSkip: false,
+                    showPrev: false,
+                    showNext: false,
+                    arrowColor: 'transparent',
+                },
+            ];
+            break;
+        case 10: // SKILLS QUIZ 10 -----------------------------------------------------------------------------------------------------------------
+            var enjoyhint_script_data = [
+                {
+                    // Step 12
+                    onBeforeStart: function() {
+                        $(document).ready(function() {
+                            $(".enjoyhint_next_btn").addClass("enjoyhint_hide");
+                            $(".enjoyhint_next_btn").css("cssText", "pointer-events: none !important;");
+                            $(".enjoyhint_next_btn").css("cssText", "display: none !important;");
+                            $("#eventViewDelete").css("cssText", "pointer-events: none !important;");
+                            $('iframe').load(function() {
+                                $("iframe").contents().find("#event-1-view").addClass("highlight");
+                            });
+                        })
+                        startTimer("eventViewEdit");
+                        setTimeout( function() {
+                            incorrectClick("eventViewEdit", 12, quiz_num);
+                        }, 10);
+                    },
+                    selector: '#eventViewEdit',
+                    event: 'next',
+                    event_type: 'next',
+                    description: 'Select the Pick up Perscription \"View\" button and then click \"Edit\"',
+                    shape: 'rectangle',
+                    timeout: 0,
+                    showSkip: false,
+                    showPrev: false,
+                    showNext: false,
+                    arrowColor: 'transparent',
+                },
+            ];
+            break;
+    } // end of switch
+
+    // run the array of step(s)
+    $(document).ready(function() {
+        enjoyhint_instance = new EnjoyHint({});
+        enjoyhint_instance.setScript(enjoyhint_script_data);
+        enjoyhint_instance.runScript();
+     });
+}
+
+// DAY VIEW 4
+function dayView4(quiz_num) {
+
+    // switch statement to determine steps based off quiz_num
+    switch (quiz_num) {
+        case 9: case 10:
+            var enjoyhint_script_data = [
+                {
+                    // Step 24
+                    onBeforeStart: function() {
+                        $(document).ready(function(){
+                            $("#day-a-1").removeAttr("onclick");
+                            $("#day-a-3").removeAttr("onclick");
+                            $("#day-a-4").removeAttr("onclick");
+                            $("#new-event-link").removeAttr("onclick");
+                            $("#day-help").removeAttr("onclick");
+                            $('iframe').load(function() {
+                                $("iframe").contents().find("#event-1-view").removeClass("highlight");
+                            });
+                        })
+                        startTimer("day-p-2");
+                        setTimeout( function() {
+                            incorrectClick("day-p-2", 24, quiz_num);
+                        }, 10);
+                    },
+                    selector: '#day-p-2',
+                    event: 'click',
+                    description: 'We need to access the Calendar Page',
+                    shape: 'rectangle',
+                    timeout: 0,
+                    showSkip: false,
+                    arrowColor: 'transparent',
+                }
+            ];
+            break;
+    } // end of switch 
+
+    // run the array of step(s)
+    $(document).ready(function() {
+        enjoyhint_instance = new EnjoyHint({});
+        enjoyhint_instance.setScript(enjoyhint_script_data);
+        enjoyhint_instance.runScript();
+     });
+}
+
+// DAY VIEW 5
+function dayView5(quiz_num) {
+
+    // switch statement to determine steps based off quiz_num
+    switch (quiz_num) {
+        case 9: // SKILLS QUIZ 9 -----------------------------------------------------------------------------------------------------------------
+            var enjoyhint_script_data = [
+                {
+                    // Step 26
+                    onBeforeStart: function() {
+                        $(document).ready(function() {
+                            $(".enjoyhint_next_btn").addClass("enjoyhint_hide");
+                            $(".enjoyhint_next_btn").css("cssText", "pointer-events: none !important;");
+                            $(".enjoyhint_next_btn").css("cssText", "display: none !important;");
+                            $("#eventViewDelete").css("cssText", "pointer-events: none !important;");
+                            $('iframe').load(function() {
+                                $("iframe").contents().find("#event-3-view").addClass("highlight");
+                                $("iframe").contents().find("#event-2-view").css("cssText", "pointer-events: none !important;");
+                                $("iframe").contents().find("#event-1-view").css("cssText", "pointer-events: none !important;");
+                            });
+                        })
+                        startTimer("eventViewEdit");
+                        setTimeout( function() {
+                            incorrectClick("eventViewEdit", 26, quiz_num);
+                        }, 10);
+                    },
+                    selector: '#eventViewEdit',
+                    event: 'next',
+                    event_type: 'next',
+                    description: 'Select the Bake Apple Pie \"View\" button and then click \"Edit\"',
+                    shape: 'rectangle',
+                    timeout: 0,
+                    showSkip: false,
+                    showPrev: false,
+                    showNext: false,
+                    arrowColor: 'transparent',
+                },
+            ];
+            break;
+        case 10: // SKILLS QUIZ 10 -----------------------------------------------------------------------------------------------------------------
+            var enjoyhint_script_data = [
+                {
+                    // Step 26
+                    onBeforeStart: function() {
+                        $(document).ready(function() {
+                            $(".enjoyhint_next_btn").addClass("enjoyhint_hide");
+                            $(".enjoyhint_next_btn").css("cssText", "pointer-events: none !important;");
+                            $(".enjoyhint_next_btn").css("cssText", "display: none !important;");
+                            $("#eventViewDelete").css("cssText", "pointer-events: none !important;");
+                            $('iframe').load(function() {
+                                $("iframe").contents().find("#event-3-view").addClass("highlight");
+                                $("iframe").contents().find("#event-2-view").css("cssText", "pointer-events: none !important;");
+                                $("iframe").contents().find("#event-1-view").css("cssText", "pointer-events: none !important;");
+                            });
+                        })
+                        startTimer("eventViewEdit");
+                        setTimeout( function() {
+                            incorrectClick("eventViewEdit", 26, quiz_num);
+                        }, 10);
+                    },
+                    selector: '#eventViewEdit',
+                    event: 'next',
+                    event_type: 'next',
+                    description: 'Select the Bake Cookies \"View\" button and then click \"Edit\"',
+                    shape: 'rectangle',
+                    timeout: 0,
+                    showSkip: false,
+                    showPrev: false,
+                    showNext: false,
+                    arrowColor: 'transparent',
+                },
+            ];
+            break;
+    } // end of switch
+
+    // run the array of step(s)
+    $(document).ready(function() {
+        enjoyhint_instance = new EnjoyHint({});
+        enjoyhint_instance.setScript(enjoyhint_script_data);
+        enjoyhint_instance.runScript();
+     });
+}
+
+// CALENDAR PAGE
+function calendarView(quiz_num) {
+
+    // switch statement to determine steps based off quiz_num
+    switch (quiz_num) {
+        case 5: // SKILLS QUIZ 5 -----------------------------------------------------------------------------------------------------------------
+            var enjoyhint_script_data = [
+                {
+                    // Step 2 
+                    onBeforeStart: function() {
+                        $(document).ready(function(){
+                            $("#cal-page-body").css("cssText", "pointer-events: none !important;");
+                            $("#left-arrow").css("cssText", "pointer-events: none !important;");
+                        })
+                        startTimer("right-arrow");
+                        setTimeout( function() {
+                            incorrectClick("right-arrow", 2, quiz_num);
+                        }, 10);
+                    },
+                    selector: '#right-arrow',
+                    event: 'click',
+                    description: 'We need to get to July on the calendar. Select the Arrow to do so.',
+                    shape: 'rectangle',
+                    timeout: 0,
+                    showSkip: false,
+                    arrowColor: 'transparent',
+                },
+                {
+                    // Step 3 
+                    onBeforeStart: function() {
+                        $(document).ready(function(){
+                            $("#right-arrow").css("cssText", "pointer-events: none !important;");
+                            $("#right-arrow").addClass("no-highlight");
+                            $("#cal-page-body").css("cssText", "pointer-events: auto !important;");
+                        })
+                        resetTimer("6-3-2021");
+                        setTimeout( function() {
+                            incorrectClick("6-3-2021", 3, quiz_num);
+                        }, 10);
+                    },
+                    selector: '#6-3-2021',
+                    event: 'click',
+                    description: 'Select July 3rd to navigate to that day',
+                    shape: 'rectangle',
+                    timeout: 0,
+                    showSkip: false,
+                    arrowColor: 'transparent',
+                },
+            ];
+            break;
+        case 6: // SKILLS QUIZ 6 -----------------------------------------------------------------------------------------------------------------
+            var enjoyhint_script_data = [
+                {
+                    // Step 2 
+                    onBeforeStart: function() {
+                        $(document).ready(function(){
+                            $("#cal-page-body").css("cssText", "pointer-events: none !important;");
+                            $("#left-arrow").css("cssText", "pointer-events: none !important;");
+                        })
+                        startTimer("right-arrow");
+                        setTimeout( function() {
+                            incorrectClick("right-arrow", 2, quiz_num);
+                        }, 10);
+                    },
+                    selector: '#right-arrow',
+                    event: 'click',
+                    description: 'We need to get to August on the calendar. Select the Arrow to do so.',
+                    shape: 'rectangle',
+                    timeout: 0,
+                    showSkip: false,
+                    arrowColor: 'transparent',
+                },
+                {
+                    // Step 2-1 
+                    onBeforeStart: function() {
+                        $(document).ready(function() {
+                            $("#right-arrow").removeClass("highlight");
+                        })
+                        resetTimer("right-arrow");
+                        setTimeout( function() {
+                            incorrectClick("right-arrow", 2, quiz_num);
+                        }, 10);
+                    },
+                    selector: '#right-arrow',
+                    event: 'click',
+                    description: 'We need to get to August on the calendar. Select the Arrow to do so.',
+                    shape: 'rectangle',
+                    timeout: 0,
+                    showSkip: false,
+                    arrowColor: 'transparent',
+                },
+                {
+                    // Step 3 
+                    onBeforeStart: function() {
+                        $(document).ready(function(){
+                            $("#right-arrow").css("cssText", "pointer-events: none !important;");
+                            $("#right-arrow").removeClass("highlight");
+                            $("#cal-page-body").css("cssText", "pointer-events: auto !important;");
+                        })
+                        resetTimer("7-3-2021");
+                        setTimeout( function() {
+                            incorrectClick("7-3-2021", 3, quiz_num);
+                        }, 10);
+                    },
+                    selector: '#7-3-2021',
+                    event: 'click',
+                    description: 'Select August 3rd to navigate to that day',
+                    shape: 'rectangle',
+                    timeout: 0,
+                    showSkip: false,
+                    arrowColor: 'transparent',
+                },
+            ];
+            break;
+    } // end of switch
+
+    // run the array of step(s)
+    $(document).ready(function() {
+        enjoyhint_instance = new EnjoyHint({});
+        enjoyhint_instance.setScript(enjoyhint_script_data);
+        enjoyhint_instance.runScript();
+     });
+};
+
+// CALENDAR VIEW 2
+function calendarView2(quiz_num) {
+
+    // switch statement to determine which steps to load based off which quiz is called
+    switch (quiz_num) {
+        case 9: case 10: // SKILLS QUIZ 9,10 -----------------------------------------------------------------------------------------------------------------
+            var enjoyhint_script_data = [
+                {
+                    // Step 11
+                    onBeforeStart: function() {
+                        $(document).ready(function(){
+                            $("#right-arrow").css("cssText", "pointer-events: none !important;");
+                            $("#left-arrow").css("cssText", "pointer-events: none !important;");
+                            $("#cal-page-body").css("cssText", "pointer-events: auto !important;");
+                        })
+                        startTimer("5-9-2021");
+                        setTimeout( function() {
+                            incorrectClick("5-9-2021", 11, quiz_num);
+                        }, 10);
+                    },
+                    selector: '#5-9-2021',
+                    event: 'click',
+                    description: 'Select June 9th to navigate to yesterday',
+                    shape: 'rectangle',
+                    timeout: 0,
+                    showSkip: false,
+                    arrowColor: 'transparent',
+                }
+            ];
+            break;
+    } // end of switch
+
+    // run the array of step(s)
+    $(document).ready(function() {
+        enjoyhint_instance = new EnjoyHint({});
+        enjoyhint_instance.setScript(enjoyhint_script_data);
+        enjoyhint_instance.runScript();
+     });
+}
+
+// CALENDAR VIEW 3
+function calendarView3(quiz_num) {
+
+    // switch statement to determine which steps to load based off which quiz is called
+    switch (quiz_num) {
+        case 9: case 10: // SKILLS QUIZ 6 -----------------------------------------------------------------------------------------------------------------
+            var enjoyhint_script_data = [
+                {
+                    // Step 25
+                    onBeforeStart: function() {
+                        $(document).ready(function(){
+                            $("#right-arrow").css("cssText", "pointer-events: none !important;");
+                            $("#left-arrow").css("cssText", "pointer-events: none !important;");
+                            $("#cal-page-body").css("cssText", "pointer-events: auto !important;");
+                        })
+                        startTimer("5-10-2021");
+                        setTimeout( function() {
+                            incorrectClick("5-10-2021", 25, quiz_num);
+                        }, 10);
+                    },
+                    selector: '#5-10-2021',
+                    event: 'click',
+                    description: 'Select June 10th to navigate to today',
+                    shape: 'rectangle',
+                    timeout: 0,
+                    showSkip: false,
+                    arrowColor: 'transparent',
+                }
+            ];
+            break;
+    } // end of switch
+
+    // run the array of step(s)
+    $(document).ready(function() {
+        enjoyhint_instance = new EnjoyHint({});
+        enjoyhint_instance.setScript(enjoyhint_script_data);
+        enjoyhint_instance.runScript();
+     });
+}
+
+// CREATE EVENT PAGE
+function createEvent(quiz_num) { // requires parameter to determine which steps to load
+
+    // switch statement to determine which steps to load based of which quiz is called
+    switch (quiz_num) {
+        case 1: // SKILLS QUIZ 1 -----------------------------------------------------------------------------------------------------------------
+            var enjoyhint_script_data = [
+                {
+                    // Step 3
+                    onBeforeStart: function() {
+                        startTimer("event-date");
+                        setTimeout( function() {
+                            incorrectClick("event-date", 3, quiz_num);
+                        }, 10);
+                    },
+                    //'click #event-date' : 'Step 3: We need to select the Date box to be able to select the date of the event we are adding',
+                    event: 'click',
+                    selector: '#event-date',
+                    description: 'We need to select the Date box to be able to select the date of the event we are adding',
+                    shape: 'rectangle',
+                    timeout: 0,
+                    showSkip: false,
+                    showPrev: false,
+                    arrowColor: 'transparent',
+                },
+                {
+                    // Step 4
+                    onBeforeStart: function(){
+                        $(document).ready(function(){
+                            $("#event-date").css("cssText", "pointer-events: none !important;");
+                            $("#calendar-cancel").css("cssText", "pointer-events: none !important;");
+                            $("#calendar-ok").css("cssText", "pointer-events: none !important;");
+                            $("#left-arrow").css("cssText", "pointer-events: none !important;");
+                            $("#l-event-date").css("cssText", "pointer-events: none !important;");
+                            $("#l-start-time").css("cssText", "pointer-events: none !important;");
+                            $("#l-end-time").css("cssText", "pointer-events: none !important;");
+                            $("#l-event-title").css("cssText", "pointer-events: none !important;");
+                            $("#l-event-description").css("cssText", "pointer-events: none !important;");
+                        })
+                        resetTimer("right-arrow");
+                        setTimeout( function() {
+                            incorrectClick("right-arrow", 4, quiz_num);
+                        }, 10);
+                    },
+                    'click #right-arrow' : 'We need to select the arrow button to navigate to July 2021',
+                    shape: 'circle',
+                    radius: 30,
+                    timeout: 0,
+                    showSkip: false,
+                    showPrev: false,
+                    arrowColor: 'transparent',
+                },
+                {
+                    // Step 5
+                    onBeforeStart: function(){
+                        $(document).ready(function(){
+                            $("#right-arrow").css("cssText", "pointer-events: none !important;");
+                        })
+                        resetTimer("July-14-2021");
+                        setTimeout( function() {
+                            incorrectClick("July-14-2021", 5, quiz_num);
+                        }, 10);
+                    },
+                    // shorthand syntax couldnt handle finding the 4th child div
+                    //'click .vanilla-calendar-body div:nth-child(4)' : 'We need to select the date of the event, July 4th, 2021',
+                    selector: '.vanilla-calendar-body div:nth-child(14)',
+                    event: 'click',
+                    description: 'We need to select the Date of the event, July 14th, 2021',
+                    shape: 'circle',
+                    radius: 30,
+                    timeout: 0,
+                    showSkip: false,
+                    showPrev: false,
+                    arrowColor: 'transparent',
+                },
+                {
+                    // Step 6
+                    onBeforeStart: function(){
+                        $(document).ready(function(){
+                            $("#van-cal-body").css("cssText", "pointer-events: none !important;");
+                            $("#calendar-ok").css("cssText", "pointer-events: auto !important;");
+                        });
+                        resetTimer("calendar-ok");
+                        setTimeout( function() {
+                            incorrectClick("calendar-ok", 6, quiz_num);
+                        }, 10);
+                    },
+                    selector: '#calendar-ok',
+                    event: 'click',
+                    description: 'We need to select the OK button to save our event in the calendar',
+                    shape: 'circle',
+                    timeout: 0,
+                    showSkip: false,
+                    showPrev: false,
+                    arrowColor: 'transparent',
+                },
+                {
+                    // End Step
+                    onBeforeStart: function(){
+                        $(document).ready(function(){
+                            parent.nextPage();
+                        });
+                    },
+                    selector: '#calendar-ok',
+                    event: 'click',
+                    description: '',
+                    shape: 'circle',
+                    timeout: 0,
+                    showSkip: false,
+                    showPrev: false,
+                    arrowColor: 'transparent',
+                }
+            ];
+            break;
+        case 2: // SKILLS QUIZ 2 -----------------------------------------------------------------------------------------------------------------
+            var enjoyhint_script_data = [
+                {
+                    // Step 3
+                    onBeforeStart: function() {
+                        startTimer("event-date");
+                        setTimeout( function() {
+                            incorrectClick("event-date", 3, quiz_num);
+                        }, 10);
+                    },
+                    //'click #event-date' : 'Step 3: We need to select the Date box to be able to select the date of the event we are adding',
+                    event: 'click',
+                    selector: '#event-date',
+                    description: 'We need to select the Date box to be able to select the date of the event we are adding',
+                    shape: 'rectangle',
+                    timeout: 0,
+                    showSkip: false,
+                    showPrev: false,
+                    arrowColor: 'transparent',
+                },
+                {
+                    // Step 4-1
+                    onBeforeStart: function(){
+                        $(document).ready(function(){
+                            $("#event-date").css("cssText", "pointer-events: none !important;");
+                            $("#calendar-cancel").css("cssText", "pointer-events: none !important;");
+                            $("#calendar-ok").css("cssText", "pointer-events: none !important;");
+                            $("#left-arrow").css("cssText", "pointer-events: none !important;");
+                            $("#l-event-date").css("cssText", "pointer-events: none !important;");
+                            $("#l-start-time").css("cssText", "pointer-events: none !important;");
+                            $("#l-end-time").css("cssText", "pointer-events: none !important;");
+                            $("#l-event-title").css("cssText", "pointer-events: none !important;");
+                            $("#l-event-description").css("cssText", "pointer-events: none !important;");
+                        })
+                        resetTimer("right-arrow");
+                        setTimeout( function() {
+                            incorrectClick("right-arrow", 4, quiz_num);
+                        }, 10);
+                    },
+                    'click #right-arrow' : 'We need to select the arrow button to navigate to July 2021',
+                    shape: 'circle',
+                    radius: 30,
+                    timeout: 0,
+                    showSkip: false,
+                    showPrev: false,
+                    arrowColor: 'transparent',
+                },
+                {
+                    // Step 4-2
+                    onBeforeStart: function() {
+                        resetTimer("right-arrow");
+                        setTimeout( function() {
+                            incorrectClick("right-arrow", 0, quiz_num); // step set to zero to avoid removing listener in previous step
+                        }, 10);
+                        
+                    },
+                    'click #right-arrow' : 'We need to select the arrow button to navigate to August 2021',
+                    shape: 'circle',
+                    radius: 30,
+                    timeout: 0,
+                    showSkip: false,
+                    showPrev: false,
+                    arrowColor: 'transparent',
+                },
+                {
+                    // Step 5
+                    onBeforeStart: function(){
+                        $(document).ready(function(){
+                            $("#right-arrow").css("cssText", "pointer-events: none !important;");
+                        })
+                        resetTimer("August-21-2021");
+                        setTimeout( function() {
+                            incorrectClick("August-21-2021", 5, quiz_num);
+                        }, 10);
+                    },
+                    // shorthand syntax couldnt handle finding the 4th child div
+                    //'click .vanilla-calendar-body div:nth-child(4)' : 'We need to select the date of the event, July 4th, 2021',
+                    selector: '.vanilla-calendar-body div:nth-child(21)',
+                    event: 'click',
+                    description: 'We need to select the Date of the event, August 21st, 2021',
+                    shape: 'circle',
+                    radius: 30,
+                    timeout: 0,
+                    showSkip: false,
+                    showPrev: false,
+                    arrowColor: 'transparent',
+                },
+                {
+                    // Step 6
+                    onBeforeStart: function(){
+                        $(document).ready(function(){
+                            $("#van-cal-body").css("cssText", "pointer-events: none !important;");
+                            $("#calendar-ok").css("cssText", "pointer-events: auto !important;");
+                        });
+                        resetTimer("calendar-ok");
+                        setTimeout( function() {
+                            incorrectClick("calendar-ok", 6, quiz_num);
+                        }, 10);
+                    },
+                    selector: '#calendar-ok',
+                    event: 'click',
+                    description: 'We need to select the OK button to save our event in the calendar',
+                    shape: 'circle',
+                    timeout: 0,
+                    showSkip: false,
+                    showPrev: false,
+                    arrowColor: 'transparent',
+                },
+                {
+                    // End Step
+                    onBeforeStart: function(){
+                        $(document).ready(function(){
+                            parent.nextPage();
+                        });
+                    },
+                    selector: '#calendar-ok',
+                    event: 'click',
+                    description: '',
+                    shape: 'circle',
+                    timeout: 0,
+                    showSkip: false,
+                    showPrev: false,
+                    arrowColor: 'transparent',
+                }
+            ];
+            break;
+        case 3: // SKILLS QUIZ 3 -----------------------------------------------------------------------------------------------------------------
+            var enjoyhint_script_data = [
+                {   // Step 3
+                    onBeforeStart: function() {
+                        $(document).ready(function() {
+                            $("#enjoyhint_label").addClass("enjoyhint_hide");
+                            $("#start-time").css("cssText", "pointer-events: none !important;");
+                            $("#end-time").css("cssText", "pointer-events: none !important;");
+                            $("#event-title").css("cssText", "pointer-events: none !important;");
+                            $("#event-description").css("cssText", "pointer-events: none !important;");
+                        })
+                        startTimer("event-date");
+                        setTimeout( function() {
+                            incorrectClick("event-date", 3, quiz_num);
+                        }, 10);
+                    },
+                    //'click #event-date' : 'Step 3: We need to select the Date box to be able to select the date of the event we are adding',
+                    event: 'click',
+                    selector: '#event-date',
+                    description: 'We need to select the Date box to be able to select the date of the event we are adding',
+                    shape: 'rectangle',
+                    timeout: 0,
+                    showSkip: false,
+                    showPrev: false,
+                    arrowColor: 'transparent',
+                },
+                {   // Step 4
+                    onBeforeStart: function(){
+                        $(document).ready(function(){
+                            $("#enjoyhint_label").addClass("enjoyhint_hide");
+                            $("#event-date").css("cssText", "pointer-events: none !important;");
+                            $("#calendar-cancel").css("cssText", "pointer-events: none !important;");
+                            $("#calendar-ok").css("cssText", "pointer-events: none !important;");
+                            $("#left-arrow").css("cssText", "pointer-events: none !important;");
+                            $("#l-event-date").css("cssText", "pointer-events: none !important;");
+                            $("#l-start-time").css("cssText", "pointer-events: none !important;");
+                            $("#l-end-time").css("cssText", "pointer-events: none !important;");
+                            $("#l-event-title").css("cssText", "pointer-events: none !important;");
+                            $("#l-event-description").css("cssText", "pointer-events: none !important;");
+                        })
+                        resetTimer("right-arrow");
+                        setTimeout( function() {
+                            incorrectClick("right-arrow", 4, quiz_num);
+                        }, 10);
+                    },
+                    'click #right-arrow' : 'We need to select the arrow button to navigate to July 2021',
+                    shape: 'circle',
+                    radius: 30,
+                    timeout: 0,
+                    showSkip: false,
+                    showPrev: false,
+                    arrowColor: 'transparent',
+                },
+                {   // Step 5
+                    onBeforeStart: function(){
+                        $(document).ready(function(){
+                            $("#enjoyhint_label").addClass("enjoyhint_hide");
+                            $("#right-arrow").css("cssText", "pointer-events: none !important;");
+                        })
+                        resetTimer("July-14-2021");
+                        setTimeout( function() {
+                            incorrectClick("July-14-2021", 5, quiz_num);
+                        }, 10);
+                    },
+                    // shorthand syntax couldnt handle finding the 4th child div
+                    //'click .vanilla-calendar-body div:nth-child(4)' : 'We need to select the date of the event, July 4th, 2021',
+                    selector: '.vanilla-calendar-body div:nth-child(14)',
+                    event: 'click',
+                    description: 'We need to select the Date of the event, July 14th, 2021',
+                    shape: 'circle',
+                    radius: 30,
+                    timeout: 0,
+                    showSkip: false,
+                    showPrev: false,
+                    arrowColor: 'transparent',
+                },
+                {   // Step 6
+                    onBeforeStart: function(){
+                        $(document).ready(function(){
+                            $("#enjoyhint_label").addClass("enjoyhint_hide");
+                            $("#van-cal-body").css("cssText", "pointer-events: none !important;");
+                            $("#calendar-ok").css("cssText", "pointer-events: auto !important;");
+                        });
+                        resetTimer("calendar-ok");
+                        setTimeout( function() {
+                            incorrectClick("calendar-ok", 6, quiz_num);
+                        }, 10);
+                    },
+                    selector: '#calendar-ok',
+                    event: 'click',
+                    description: 'We need to select the OK button to save our event in the calendar',
+                    shape: 'circle',
+                    timeout: 0,
+                    showSkip: false,
+                    showPrev: false,
+                    arrowColor: 'transparent',
+                },
+                {   // Step 7
+                    onBeforeStart: function() {
+                        $(document).ready(function() {
+                            $("#enjoyhint_label").addClass("enjoyhint_hide");
+                            $("#start-time").css("cssText", "pointer-events: auto !important;");
+                        })
+                        resetTimer("start-time");
+                        setTimeout( function() {
+                            incorrectClick("start-time", 7, quiz_num);
+                        }, 10);
+                    },
+                    selector: '#start-time',
+                    event: 'click',
+                    description: 'We need to select the Start Time box to be able to select the start time of the event we are adding',
+                    shape: 'rectangle',
+                    timeout: 0,
+                    showSkip: false,
+                    showPrev: false,
+                    arrowColor: 'transparent',
+                },
+                {   // Step 8-1
+                    onBeforeStart: function(){
+                        $(document).ready(function(){
+                            $("#enjoyhint_label").addClass("enjoyhint_hide");
+                            $("#start-time").css("cssText", "pointer-events: none !important;");
+                            $("#timeEditCancel").css("cssText", "pointer-events: none !important;");
+                            $("#timeEditSave").css("cssText", "pointer-events: none !important;");
+                            $("#twelve-minute").css("cssText", "pointer-events: none !important;");
+                            $("#l-apAM").css("cssText", "pointer-events: none !important;");
+                            $("#l-apPM").css("cssText", "pointer-events: none !important;");
+                        })
+                        resetTimer("hourCol7");
+                    },
+                    //selector: '#hour-2 td:nth-child(3)',
+                    selector: '#hourCol7',
+                    event: 'click',
+                    description: 'Select the 7 box under Hour to indicate the event starts at 7',
+                    shape: 'rectangle',
+                    timeout: 0,
+                    showSkip: false,
+                    showPrev: false,
+                    arrowColor: 'transparent',
+                },
+                {   // Step 8-2
+                    onBeforeStart: function(){
+                        $(document).ready(function(){
+                            $("#enjoyhint_label").addClass("enjoyhint_hide");
+                            $("#td-hourCol7").css("cssText", "pointer-events: none !important;");
+                            $("#twelve-hour").css("cssText", "pointer-events: none !important;");
+                            $("#twelve-minute").css("cssText", "pointer-events: auto !important;");
+                        })
+                        resetTimer("minuteCol1");
+                    },
+                    //selector: '#min-1 td:nth-child(1)',
+                    selector: '#minuteCol1',
+                    event: 'click',
+                    description: 'Select the 00 box under Minute to indicate the event starts at 7:00 on the dot',
+                    shape: 'rectangle',
+                    timeout: 0,
+                    showSkip: false,
+                    showPrev: false,
+                    arrowColor: 'transparent',
+                },
+                {   // Step 8-3
+                    onBeforeStart: function(){
+                        $(document).ready(function(){
+                            $("#enjoyhint_label").addClass("enjoyhint_hide");
+                            $("#td-minuteCol1").css("cssText", "pointer-events: none !important;");
+                            $("#twelve-minute").css("cssText", "pointer-events: none !important;");
+                            $("#l-apAM").css("cssText", "pointer-events: auto !important;");
+                            $("#l-apPM").css("cssText", "pointer-events: auto !important;");
+                        })
+                        resetTimer("apAM");
+                    },
+                    selector: '#apAM',
+                    event: 'click',
+                    description: 'Select the AM box to indicate the event starts at 7:00AM',
+                    shape: 'rectangle',
+                    timeout: 0,
+                    showSkip: false,
+                    showPrev: false,
+                    arrowColor: 'transparent',
+                },
+                {   // Step 9
+                    onBeforeStart: function() {
+                        $(document).ready(function(){
+                            $("#enjoyhint_label").addClass("enjoyhint_hide");
+                            $("#l-apAM").css("cssText", "pointer-events: none !important;");
+                            $("#l-apPM").css("cssText", "pointer-events: none !important;");
+                            $("#timeEditSave").css("cssText", "pointer-events: auto !important;");
+                        })
+                        resetTimer("timeEditSave");
+                    },
+                    selector: '#timeEditSave',
+                    event: 'click',
+                    description: 'Select Save to save the start time',
+                    shape: 'rectangle',
+                    timeout: 0,
+                    showSkip: false,
+                    showPrev: false,
+                    arrowColor: 'transparent',
+                },
+                {   // Step 10
+                    onBeforeStart: function() {
+                        $(document).ready(function() {
+                            $("#enjoyhint_label").addClass("enjoyhint_hide");
+                            $("#end-time").css("cssText", "pointer-events: auto !important;");
+                        })
+                        resetTimer("end-time");
+                        setTimeout( function() {
+                            incorrectClick("end-time", 10, quiz_num);
+                        }, 10);
+                    },
+                    selector: '#end-time',
+                    event: 'click',
+                    description: 'We need to select the End Time box to be able to select the End time of the event we are adding',
+                    shape: 'rectangle',
+                    timeout: 0,
+                    showSkip: false,
+                    showPrev: false,
+                    arrowColor: 'transparent',
+                },
+                {   // Step 11-1
+                    onBeforeStart: function(){
+                        $(document).ready(function(){
+                            $("#enjoyhint_label").addClass("enjoyhint_hide");
+                            $("#end-time").css("cssText", "pointer-events: none !important;");
+                            $("#twelve-hour").css("cssText", "pointer-events: auto !important;");
+                            $("#timeEditSave").css("cssText", "pointer-events: none !important;");
+                            $("#twelve-minute").css("cssText", "pointer-events: none !important;");
+                            $("#l-apAM").css("cssText", "pointer-events: none !important;");
+                            $("#l-apPM").css("cssText", "pointer-events: none !important;");
+                        });
+                        resetTimer("hourCol10");
+                    },
+                    //selector: '#hour-3 td:nth-child(2)',
+                    selector: '#hourCol10',
+                    event: 'click',
+                    description: 'Select the 10 box under Hour to indicate the event ends at 10',
+                    shape: 'rectangle',
+                    timeout: 0,
+                    showSkip: false,
+                    showPrev: false,
+                    arrowColor: 'transparent',
+                },
+                {   // Step 11-2
+                    onBeforeStart: function(){
+                        $(document).ready(function(){
+                            $("#enjoyhint_label").addClass("enjoyhint_hide");
+                            $("#td-hourCol10").css("cssText", "pointer-events: none !important;");
+                            $("#twelve-hour").css("cssText", "pointer-events: none !important;");
+                            $("#twelve-minute").css("cssText", "pointer-events: auto !important;");
+                        });
+                        resetTimer("minuteCol7");
+                    },
+                    //selector: '#min-2 td:nth-child(3)',
+                    selector: '#minuteCol7',
+                    event: 'click',
+                    description: 'Select the 30 box under Minute to indicate the event ends at 10:30',
+                    shape: 'rectangle',
+                    timeout: 0,
+                    showSkip: false,
+                    showPrev: false,
+                    arrowColor: 'transparent',
+                },
+                {   // Step 11-3
+                    onBeforeStart: function(){
+                        $(document).ready(function(){
+                            $("#enjoyhint_label").addClass("enjoyhint_hide");
+                            $("#td-minuteCol7").css("cssText", "pointer-events: none !important;");
+                            $("#twelve-minute").css("cssText", "pointer-events: none !important;");
+                            $("#l-apAM").css("cssText", "pointer-events: auto !important;");
+                            $("#l-apPM").css("cssText", "pointer-events: auto !important;");
+                        });
+                        resetTimer("apAM");
+                    },
+                    selector: '#apAM',
+                    event: 'click',
+                    description: 'Select the AM box to indicate the event ends at 10:30AM',
+                    shape: 'rectangle',
+                    timeout: 0,
+                    showSkip: false,
+                    showPrev: false,
+                    arrowColor: 'transparent',
+                },
+                {   // Step 12
+                    onBeforeStart: function() {
+                        $(document).ready(function() {
+                            $("#enjoyhint_label").addClass("enjoyhint_hide");
+                            $("#l-apAM").css("cssText", "pointer-events: none !important;");
+                            $("#l-apPM").css("cssText", "pointer-events: none !important;");
+                            $("#timeEditSave").css("cssText", "pointer-events: auto !important;");
+                            $("#event-title").css("cssText", "pointer-events: auto !important;");
+                        });
+                        resetTimer("timeEditSave");
+                    },
+                    selector: '#timeEditSave',
+                    event: 'click',
+                    description: 'Select Save to save the end time',
+                    shape: 'rectangle',
+                    timeout: 0,
+                    showSkip: false,
+                    showPrev: false,
+                    arrowColor: 'transparent',
+                },
+                {   // Step 13
+                    onBeforeStart: function() {
+                        $(document).ready(function() {
+                            $("#enjoyhint_label").addClass("enjoyhint_hide");
+                            $(".enjoyhint_next_btn").css("cssText", "pointer-events: none !important;");
+                            
+                        });
+                        resetTimer("event-title");
+                        setTimeout( function() {
+                            incorrectClick("event-title", 13, quiz_num);
+                        }, 10);
+                    },
+                    selector: '#event-title',
+                    event: 'click',
+                    description: 'Click the Title box to add an event title',
+                    shape: 'rectangle',
+                    timeout: 0,
+                    showSkip: false,
+                    showPrev: false,
+                    arrowColor: 'transparent',
+                },
+                {   // Step 14
+                    onBeforeStart: function(){
+                        i = 0;
+                        $(document).ready(function(){
+                            parent.showHint();
+                            $("#enjoyhint_label").addClass("enjoyhint_hide");
+                            $("#event-title").on("input", function() {
+                                if (this.value.length < 5){
+                                    $(".enjoyhint_next_btn").css("cssText", "pointer-events: none !important;");
+                                    $(".enjoyhint_next_btn").css("cssText", "display: none !important;");
+                                } else {
+                                    $(".enjoyhint_next_btn").css("cssText", "pointer-events: auto !important;");
+                                    $(".enjoyhint_next_btn").css("cssText", "display: inline-block !important;");
+                                }
+                            });
+                          });
+                          resetTimer("event-title");
+                    },
+                    selector: '#event-title',
+                    event: 'next',
+                    event_type: 'next',
+                    description:'Enter the title for this event and then press the Next button to the right',
+                    shape: 'rectangle',
+                    timeout: 0,
+                    showSkip: false,
+                    showPrev: false,
+                    showNext: true,
+                    arrowColor: 'transparent',
+                },
+                {   // Step 15
+                    onBeforeStart: function() {
+                        $(document).ready(function() {
+                            parent.hideHint();
+                            $("#enjoyhint_label").addClass("enjoyhint_hide");
+                            $(".enjoyhint_next_btn").css("cssText", "pointer-events: none !important;");
+                            $("#event-title").css("cssText", "pointer-events: none !important;");
+                            $("#event-title").removeClass("highlight");
+                            $("#event-description").css("cssText", "pointer-events: auto !important;");
+                        });
+                        resetTimer("event-description");
+                        setTimeout( function() {
+                            incorrectClick("event-description", 15, quiz_num);
+                        }, 10);
+                    },
+                    selector: '#event-description',
+                    event: 'click',
+                    description: 'Click the Description box to add an event description',
+                    shape: 'rectangle',
+                    timeout: 0,
+                    showSkip: false,
+                    showPrev: false,
+                    arrowColor: 'transparent',
+                },
+                {   // Step 16
+                    onBeforeStart: function() {
+                        $(document).ready(function() {
+                            parent.showHint();
+                            $("#enjoyhint_label").addClass("enjoyhint_hide");
+                            $("#event-description").on("input", function() {
+                                if (this.value.length < 5){
+                                    $(".enjoyhint_next_btn").css("cssText", "pointer-events: none !important;");
+                                    $(".enjoyhint_next_btn").css("cssText", "display: none !important;");
+                                } else {
+                                    $(".enjoyhint_next_btn").css("cssText", "pointer-events: auto !important;");
+                                    $(".enjoyhint_next_btn").css("cssText", "display: inline-block !important;");
+                                }
+                            });
+                        });
+                        resetTimer("event-description");
+                    },
+                    selector: '#event-description',
+                    event: 'next',
+                    event_type: 'next',
+                    description: 'Enter the description for this event and then press the Next button to the right',
+                    shape: 'rectangle',
+                    timeout: 0,
+                    showSkip: false,
+                    showPrev: false,
+                    showNext: true,
+                    arrowColor: 'transparent',
+                },
+                {   // Step 17
+                    onBeforeStart: function() {
+                        $(document).ready(function() {
+                            parent.hideHint();
+                            $("#enjoyhint_label").addClass("enjoyhint_hide");
+                            $(".enjoyhint_next_btn").css("cssText", "display: none !important;");
+                            $("#event-description").css("cssText", "pointer-events: none !important;");
+                            $("#event-description").removeClass("highlight");
+                        });
+                        resetTimer("event-save");
+                        setTimeout( function() {
+                            incorrectClick("event-save", 17, quiz_num);
+                        }, 10);
+                    },
+                    selector: '#event-save',
+                    event: 'click',
+                    description: 'Click the Save button to save this event',
+                    shape: 'rectangle',
+                    timeout: 0,
+                    showSkip: false,
+                    showPrev: false,
+                    showNext: false,
+                    arrowColor: 'transparent',
+                },
+                {
+                    // End Step
+                    onBeforeStart: function(){
+                        $(document).ready(function(){
+                            parent.nextPage();
+                        });
+                    },
+                    selector: '#calendar-ok',
+                    event: 'click',
+                    description: '',
+                    shape: 'circle',
+                    timeout: 0,
+                    showSkip: false,
+                    showPrev: false,
+                    arrowColor: 'transparent',
+                }
+            ];
+            break;
+        case 4: // SKILLS QUIZ 4 -----------------------------------------------------------------------------------------------------------------
+            var enjoyhint_script_data = [
+                {   // Step 3
+                    onBeforeStart: function() {
+                        $(document).ready(function(){
+                            $("#enjoyhint_label").addClass("enjoyhint_hide");
+                            $("#start-time").css("cssText", "pointer-events: none !important;");
+                            $("#end-time").css("cssText", "pointer-events: none !important;");
+                            $("#event-title").css("cssText", "pointer-events: none !important;");
+                            $("#event-description").css("cssText", "pointer-events: none !important;");
+                        })
+                        startTimer("event-date");
+                        setTimeout( function() {
+                            incorrectClick("event-date", 3, quiz_num);
+                        }, 10);
+                    },
+                    'click #event-date' : 'We need to select the Date box to be able to select the date of the event we are adding',
+                    shape: 'rectangle',
+                    timeout: 0,
+                    showSkip: false,
+                    showPrev: false,
+                    arrowColor: 'transparent',
+                },
+                {   // Step 4-1
+                    onBeforeStart: function(){
+                        $(document).ready(function(){
+                            $("#enjoyhint_label").addClass("enjoyhint_hide");
+                            $("#event-date").css("cssText", "pointer-events: none !important;");
+                            $("#calendar-cancel").css("cssText", "pointer-events: none !important;");
+                            $("#calendar-ok").css("cssText", "pointer-events: none !important;");
+                            $("#left-arrow").css("cssText", "pointer-events: none !important;");
+                            $("#l-event-date").css("cssText", "pointer-events: none !important;");
+                            $("#l-start-time").css("cssText", "pointer-events: none !important;");
+                            $("#l-end-time").css("cssText", "pointer-events: none !important;");
+                            $("#l-event-title").css("cssText", "pointer-events: none !important;");
+                            $("#l-event-description").css("cssText", "pointer-events: none !important;");
+                        })
+                        resetTimer("right-arrow");
+                        setTimeout( function() {
+                            incorrectClick("right-arrow", 4, quiz_num);
+                        }, 10);
+                    },
+                    'click #right-arrow' : 'We need to select the arrow button to navigate to August 2021',
+                    shape: 'circle',
+                    radius: 30,
+                    timeout: 0,
+                    showSkip: false,
+                    showPrev: false,
+                    arrowColor: 'transparent',
+                },
+                {   // Step 4-2
+                    onBeforeStart: function() {
+                        $(document).ready(function(){
+                            $("#enjoyhint_label").addClass("enjoyhint_hide");
+                        })
+                        resetTimer("right-arrow");
+                        setTimeout( function() {
+                            incorrectClick("right-arrow", 0, quiz_num); // step set to zero to avoid removing listener in previous step
+                        }, 10);
+                        
+                    },
+                    'click #right-arrow' : 'We need to select the arrow button to navigate to August 2021',
+                    shape: 'circle',
+                    radius: 30,
+                    timeout: 0,
+                    showSkip: false,
+                    showPrev: false,
+                    arrowColor: 'transparent',
+                },
+                {   // Step 5
+                    onBeforeStart: function(){
+                        $(document).ready(function(){
+                            $("#enjoyhint_label").addClass("enjoyhint_hide");
+                            $("#right-arrow").css("cssText", "pointer-events: none !important;");
+                        })
+                        resetTimer("August-21-2021");
+                        setTimeout( function() {
+                            incorrectClick("August-21-2021", 5, quiz_num);
+                        }, 10);
+                    },
+                    // shorthand syntax couldnt handle finding the 4th child div
+                    //'click .vanilla-calendar-body div:nth-child(4)' : 'We need to select the date of the event, July 4th, 2021',
+                    selector: '.vanilla-calendar-body div:nth-child(21)',
+                    event: 'click',
+                    description: 'We need to select the Date of the event, August 21st, 2021',
+                    shape: 'circle',
+                    radius: 30,
+                    timeout: 0,
+                    showSkip: false,
+                    showPrev: false,
+                    arrowColor: 'transparent',
+                },
+                {   // Step 6
+                    onBeforeStart: function(){
+                        $(document).ready(function(){
+                            $("#enjoyhint_label").addClass("enjoyhint_hide");
+                            $("#van-cal-body").css("cssText", "pointer-events: none !important;");
+                            $("#calendar-ok").css("cssText", "pointer-events: auto !important;");
+                        });
+                        resetTimer("calendar-ok");
+                        setTimeout( function() {
+                            incorrectClick("calendar-ok", 6, quiz_num);
+                        }, 10);
+                    },
+                    selector: '#calendar-ok',
+                    event: 'click',
+                    description: 'We need to select the OK button to save our event in the calendar',
+                    shape: 'circle',
+                    timeout: 0,
+                    showSkip: false,
+                    showPrev: false,
+                    arrowColor: 'transparent',
+                },
+                {   // Step 7
+                    onBeforeStart: function() {
+                        $(document).ready(function(){
+                            $("#enjoyhint_label").addClass("enjoyhint_hide");
+                            $("#start-time").css("cssText", "pointer-events: auto !important;");
+                        })
+                        resetTimer("start-time");
+                        setTimeout( function() {
+                            incorrectClick("start-time", 7, quiz_num);
+                        }, 10);
+                    },
+                    selector: '#start-time',
+                    event: 'click',
+                    description: 'We need to select the Start Time box to be able to select the start time of the event we are adding',
+                    shape: 'rectangle',
+                    timeout: 0,
+                    showSkip: false,
+                    showPrev: false,
+                    arrowColor: 'transparent',
+                },
+                {   // Step 8-1
+                    onBeforeStart: function(){
+                        $(document).ready(function(){
+                            $("#enjoyhint_label").addClass("enjoyhint_hide");
+                            $("#start-time").css("cssText", "pointer-events: none !important;");
+                            $("#timeEditCancel").css("cssText", "pointer-events: none !important;");
+                            $("#timeEditSave").css("cssText", "pointer-events: none !important;");
+                            $("#twelve-minute").css("cssText", "pointer-events: none !important;");
+                            $("#l-apAM").css("cssText", "pointer-events: none !important;");
+                            $("#l-apPM").css("cssText", "pointer-events: none !important;");
+                        })
+                        resetTimer("hourCol3");
+                    },
+                    //selector: '#hour-1 td:nth-child(3)',
+                    selector: '#hourCol3',
+                    event: 'click',
+                    description: 'Select the 3 box under Hour to indicate the event starts at 3',
+                    shape: 'rectangle',
+                    timeout: 0,
+                    showSkip: false,
+                    showPrev: false,
+                    arrowColor: 'transparent',
+                },
+                {   // Step 8-2
+                    onBeforeStart: function(){
+                        $(document).ready(function(){
+                            $("#enjoyhint_label").addClass("enjoyhint_hide");
+                            $("#td-hourCol3").css("cssText", "pointer-events: none !important;");
+                            $("#twelve-hour").css("cssText", "pointer-events: none !important;");
+                            $("#twelve-minute").css("cssText", "pointer-events: auto !important;");
+                        })
+                        resetTimer("minuteCol1");
+                    },
+                    //selector: '#min-1 td:nth-child(1)',
+                    selector: '#minuteCol1',
+                    event: 'click',
+                    description: 'Select the 00 box under Minute to indicate the event starts at 3:00 on the dot',
+                    shape: 'rectangle',
+                    timeout: 0,
+                    showSkip: false,
+                    showPrev: false,
+                    arrowColor: 'transparent',
+                },
+                {   // Step 8-3
+                    onBeforeStart: function(){
+                        $(document).ready(function(){
+                            $("#enjoyhint_label").addClass("enjoyhint_hide");
+                            $("#td-minuteCol1").css("cssText", "pointer-events: none !important;");
+                            $("#twelve-minute").css("cssText", "pointer-events: none !important;");
+                            $("#l-apAM").css("cssText", "pointer-events: auto !important;");
+                            $("#l-apPM").css("cssText", "pointer-events: auto !important;");
+                        })
+                        resetTimer("apPM");
+                    },
+                    selector: '#apPM',
+                    event: 'click',
+                    description: 'Select the PM box to indicate the event starts at 3:00PM',
+                    shape: 'rectangle',
+                    timeout: 0,
+                    showSkip: false,
+                    showPrev: false,
+                    arrowColor: 'transparent',
+                },
+                {   // Step 9
+                    onBeforeStart: function() {
+                        $(document).ready(function(){
+                            $("#enjoyhint_label").addClass("enjoyhint_hide");
+                            $("#l-apAM").css("cssText", "pointer-events: none !important;");
+                            $("#l-apPM").css("cssText", "pointer-events: none !important;");
+                            $("#timeEditSave").css("cssText", "pointer-events: auto !important;");
+                        })
+                        resetTimer("timeEditSave");
+                    },
+                    selector: '#timeEditSave',
+                    event: 'click',
+                    description: 'Select Save to save the start time',
+                    shape: 'rectangle',
+                    timeout: 0,
+                    showSkip: false,
+                    showPrev: false,
+                    arrowColor: 'transparent',
+                },
+                {   // Step 10
+                    onBeforeStart: function() {
+                        $(document).ready(function(){
+                            $("#enjoyhint_label").addClass("enjoyhint_hide");
+                            $("#end-time").css("cssText", "pointer-events: auto !important;");
+                        })
+                        resetTimer("end-time");
+                        setTimeout( function() {
+                            incorrectClick("end-time", 10, quiz_num);
+                        }, 10);
+                    },
+                    selector: '#end-time',
+                    event: 'click',
+                    description: 'We need to select the End Time box to be able to select the End time of the event we are adding',
+                    shape: 'rectangle',
+                    timeout: 0,
+                    showSkip: false,
+                    showPrev: false,
+                    arrowColor: 'transparent',
+                },
+                {   // Step 11-1
+                    onBeforeStart: function(){
+                        $(document).ready(function(){
+                            $("#enjoyhint_label").addClass("enjoyhint_hide");
+                            $("#end-time").css("cssText", "pointer-events: none !important;");
+                            $("#twelve-hour").css("cssText", "pointer-events: auto !important;");
+                            $("#timeEditSave").css("cssText", "pointer-events: none !important;");
+                            $("#twelve-minute").css("cssText", "pointer-events: none !important;");
+                            $("#l-apAM").css("cssText", "pointer-events: none !important;");
+                            $("#l-apPM").css("cssText", "pointer-events: none !important;");
+                        });
+                        resetTimer("hourCol5");
+                    },
+                    //selector: '#hour-2 td:nth-child(1)',
+                    selector: '#hourCol5',
+                    event: 'click',
+                    description: 'Select the 5 box under Hour to indicate the event ends at 5',
+                    shape: 'rectangle',
+                    timeout: 0,
+                    showSkip: false,
+                    showPrev: false,
+                    arrowColor: 'transparent',
+                },
+                {   // Step 11-2
+                    onBeforeStart: function(){
+                        $(document).ready(function(){
+                            $("#enjoyhint_label").addClass("enjoyhint_hide");
+                            $("#td-hourCol5").css("cssText", "pointer-events: none !important;");
+                            $("#twelve-hour").css("cssText", "pointer-events: none !important;");
+                            $("#twelve-minute").css("cssText", "pointer-events: auto !important;");
+                        });
+                        resetTimer("minuteCol7");
+                    },
+                    //selector: '#min-2 td:nth-child(3)',
+                    selector: '#minuteCol7',
+                    event: 'click',
+                    description: 'Select the 30 box under Minute to indicate the event ends at 5:30',
+                    shape: 'rectangle',
+                    timeout: 0,
+                    showSkip: false,
+                    showPrev: false,
+                    arrowColor: 'transparent',
+                },
+                {   // Step 11-3
+                    onBeforeStart: function(){
+                        $(document).ready(function(){
+                            $("#enjoyhint_label").addClass("enjoyhint_hide");
+                            $("#td-minuteCol7").css("cssText", "pointer-events: none !important;");
+                            $("#twelve-minute").css("cssText", "pointer-events: none !important;");
+                            $("#l-apAM").css("cssText", "pointer-events: auto !important;");
+                            $("#l-apPM").css("cssText", "pointer-events: auto !important;");
+                        });
+                        resetTimer("apPM");
+                    },
+                    selector: '#apPM',
+                    event: 'click',
+                    description: 'Select the PM box to indicate the event ends at 5:30PM',
+                    shape: 'rectangle',
+                    timeout: 0,
+                    showSkip: false,
+                    showPrev: false,
+                    arrowColor: 'transparent',
+                },
+                {   // Step 12
+                    onBeforeStart: function() {
+                        $(document).ready(function() {
+                            $("#enjoyhint_label").addClass("enjoyhint_hide");
+                            $("#l-apAM").css("cssText", "pointer-events: none !important;");
+                            $("#l-apPM").css("cssText", "pointer-events: none !important;");
+                            $("#timeEditSave").css("cssText", "pointer-events: auto !important;");
+                        });
+                        resetTimer("timeEditSave");
+                    },
+                    selector: '#timeEditSave',
+                    event: 'click',
+                    description: 'Select Save to save the end time',
+                    shape: 'rectangle',
+                    timeout: 0,
+                    showSkip: false,
+                    showPrev: false,
+                    arrowColor: 'transparent',
+                },
+                {   // Step 13
+                    onBeforeStart: function() {
+                        $(document).ready(function() {
+                            $("#enjoyhint_label").addClass("enjoyhint_hide");
+                            $(".enjoyhint_next_btn").css("cssText", "pointer-events: none !important;");
+                            $("#event-title").css("cssText", "pointer-events: auto !important;");
+                        });
+                        resetTimer("event-title");
+                        setTimeout( function() {
+                            incorrectClick("event-title", 13, quiz_num);
+                        }, 10);
+                    },
+                    selector: '#event-title',
+                    event: 'click',
+                    description: 'Click the Title box to add an event title',
+                    shape: 'rectangle',
+                    timeout: 0,
+                    showSkip: false,
+                    showPrev: false,
+                    arrowColor: 'transparent',
+                },
+                {   // Step 14
+                    onBeforeStart: function(){
+                        i = 0;
+                        $(document).ready(function(){
+                            parent.showHint();
+                            $("#enjoyhint_label").addClass("enjoyhint_hide");
+                            $("#event-title").on("input", function() {
+                                if (this.value.length < 5){
+                                    $(".enjoyhint_next_btn").css("cssText", "pointer-events: none !important;");
+                                    $(".enjoyhint_next_btn").css("cssText", "display: none !important;");
+                                } else {
+                                    $(".enjoyhint_next_btn").css("cssText", "pointer-events: auto !important;");
+                                    $(".enjoyhint_next_btn").css("cssText", "display: inline-block !important;");
+                                }
+                            });
+                          });
+                          resetTimer("event-title");
+                    },
+                    selector: '#event-title',
+                    event: 'next',
+                    event_type: 'next',
+                    description:'Enter the title for this event and then press the Next button to the right',
+                    shape: 'rectangle',
+                    timeout: 0,
+                    showSkip: false,
+                    showPrev: false,
+                    showNext: true,
+                    arrowColor: 'transparent',
+                },
+                {   // Step 15
+                    onBeforeStart: function() {
+                        $(document).ready(function() {
+                            parent.hideHint();
+                            $("#enjoyhint_label").addClass("enjoyhint_hide");
+                            $(".enjoyhint_next_btn").css("cssText", "pointer-events: none !important;");
+                            $("#event-title").css("cssText", "pointer-events: none !important;");
+                            $("#event-title").removeClass("highlight");
+                            $("#event-description").css("cssText", "pointer-events: auto !important;");
+                        });
+                        resetTimer("event-description");
+                        setTimeout( function() {
+                            incorrectClick("event-description", 15, quiz_num);
+                        }, 10);
+                    },
+                    selector: '#event-description',
+                    event: 'click',
+                    description: 'Click the Description box to add an event description',
+                    shape: 'rectangle',
+                    timeout: 0,
+                    showSkip: false,
+                    showPrev: false,
+                    arrowColor: 'transparent',
+                },
+                {   // Step 16
+                    onBeforeStart: function() {
+                        $(document).ready(function() {
+                            parent.showHint();
+                            $("#enjoyhint_label").addClass("enjoyhint_hide");
+                            $("#event-description").on("input", function() {
+                                if (this.value.length < 5){
+                                    $(".enjoyhint_next_btn").css("cssText", "pointer-events: none !important;");
+                                    $(".enjoyhint_next_btn").css("cssText", "display: none !important;");
+                                } else {
+                                    $(".enjoyhint_next_btn").css("cssText", "pointer-events: auto !important;");
+                                    $(".enjoyhint_next_btn").css("cssText", "display: inline-block !important;");
+                                }
+                            });
+                        });
+                        resetTimer("event-description");
+                    },
+                    selector: '#event-description',
+                    event: 'next',
+                    event_type: 'next',
+                    description: 'Enter the description for this event and then press the Next button to the right',
+                    shape: 'rectangle',
+                    timeout: 0,
+                    showSkip: false,
+                    showPrev: false,
+                    showNext: true,
+                    arrowColor: 'transparent',
+                },
+                {   // Step 17
+                    onBeforeStart: function() {
+                        $(document).ready(function() {
+                            parent.hideHint()
+                            $("#enjoyhint_label").addClass("enjoyhint_hide");
+                            $(".enjoyhint_next_btn").css("cssText", "display: none !important;");
+                            $("#event-description").css("cssText", "pointer-events: none !important;");
+                            $("#event-description").removeClass("highlight");
+                        });
+                        resetTimer("event-save");
+                        setTimeout( function() {
+                            incorrectClick("event-save", 17, quiz_num);
+                        }, 10);
+                    },
+                    selector: '#event-save',
+                    event: 'click',
+                    description: 'Click the Save button to save this event',
+                    shape: 'rectangle',
+                    timeout: 0,
+                    showSkip: false,
+                    showPrev: false,
+                    showNext: false,
+                    arrowColor: 'transparent',
+                },
+                {
+                    // End Step
+                    onBeforeStart: function(){
+                        $(document).ready(function(){
+                            parent.nextPage();
+                        });
+                    },
+                    selector: '#calendar-ok',
+                    event: 'click',
+                    description: '',
+                    shape: 'circle',
+                    timeout: 0,
+                    showSkip: false,
+                    showPrev: false,
+                    arrowColor: 'transparent',
+                }
+            ];
+            break;
+        case 5: case 6: // SKILLS QUIZ 5,6 -----------------------------------------------------------------------------------------------------------------
+            var enjoyhint_script_data = [
+                {
+                    // Step 5
+                    onBeforeStart: function() {
+                        $(document).ready(function() {
+                            $("#enjoyhint_label").addClass("enjoyhint_hide");
+                            $("#hiPriYes").css("cssText", "pointer-events: auto !important;");
+                            $("#event-save").css("cssText", "pointer-events: none !important;");
+                            $("#event-cancel").css("cssText", "pointer-events: none !important;");
+                            $("#start-time").css("cssText", "pointer-events: none !important;");
+                            $("#end-time").css("cssText", "pointer-events: none !important;");
+                            $("#event-title").css("cssText", "pointer-events: none !important;");
+                            $("#event-description").css("cssText", "pointer-events: none !important;");
+                            $("#event-date").css("cssText", "pointer-events: none !important;");
+                        });
+                        startTimer("p-hiPriYes");
+                        setTimeout( function() {
+                            incorrectClick("p-hiPriYes", 5, quiz_num);
+                        }, 10);
+                    },
+                    selector: '#p-hiPriYes',
+                    event: 'click',
+                    description: 'Click Yes to change this event to a high priority',
+                    shape: 'rectangle',
+                    timeout: 0,
+                    showSkip: false,
+                    arrowColor: 'transparent',
+                },
+                {
+                    // Step 6
+                    onBeforeStart: function() {
+                        $(function() {
+                            $("#enjoyhint_label").addClass("enjoyhint_hide");
+                            $("#l-hiPriYes").addClass("radio-border");
+                            $("#l-hiPriYes").css("cssText", "pointer-events: none !important;");
+                            $("#l-hiPriNo").css("cssText", "pointer-events: none !important;");
+                        });
+                        resetTimer("p-reminderSpanSixty");
+                        setTimeout( function() {
+                            incorrectClick("p-reminderSpanSixty", 6, quiz_num);
+                        }, 10);
+                    },
+                    selector: '#p-reminderSpanSixty',
+                    event: 'click',
+                    description: 'Click 60 min in the Reminder row to add a reminder an hour before the event',
+                    shape: 'rectangle',
+                    timeout: 0,
+                    showSkip: false,
+                    arrowColor: 'transparent',
+                },
+                {
+                    // Step 7
+                    onBeforeStart: function() {
+                        $(document).ready(function() {
+                            $("#enjoyhint_label").addClass("enjoyhint_hide");
+                            $("#l-reminderSpanSixty").addClass("radio-border");
+                            $("#event-save").css("cssText", "pointer-events: auto !important;");
+                            $("#reminder-options").css("cssText", "pointer-events: none !important;");
+                        });
+                        resetTimer("event-save");
+                        setTimeout( function() {
+                            incorrectClick("event-save", 7, quiz_num);
+                        }, 10);
+                    },
+                    selector: '#event-save',
+                    event: 'click',
+                    description: 'Click Save to save your changes to this event',
+                    shape: 'rectangle',
+                    timeout: 0,
+                    showSkip: false,
+                    arrowColor: 'transparent',
+                },
+                {
+                    // End Step
+                    onBeforeStart: function(){
+                        $(document).ready(function(){
+                            parent.nextPage();
+                        });
+                    },
+                    selector: '#calendar-ok',
+                    event: 'click',
+                    description: '',
+                    shape: 'circle',
+                    timeout: 0,
+                    showSkip: false,
+                    showPrev: false,
+                    arrowColor: 'transparent',
+                }
+            ];
+            break;
+        case 7: // SKILLS QUIZ 7 -----------------------------------------------------------------------------------------------------------------
+            var enjoyhint_script_data = [
+                {
+                    // Step 2
+                    onBeforeStart: function() {
+                        $(document).ready(function() {
+                            parent.hideHint();
+                            $("#enjoyhint_label").addClass("enjoyhint_hide");
+                            $(".enjoyhint_next_btn").css("cssText", "pointer-events: none !important;");
+                            $("#event-title").css("cssText", "pointer-events: none !important;");
+                            $("#event-description").css("cssText", "pointer-events: auto !important;");
+                            $("#event-save").css("cssText", "pointer-events: none !important;");
+                            $("#event-cancel").css("cssText", "pointer-events: none !important;");
+                            $("#start-time").css("cssText", "pointer-events: none !important;");
+                            $("#end-time").css("cssText", "pointer-events: none !important;");
+                            $("#event-date").css("cssText", "pointer-events: none !important;");
+                        });
+                        startTimer("event-description");
+                        setTimeout( function() {
+                            incorrectClick("event-description", 2, quiz_num);
+                        }, 10);
+                    },
+                    selector: '#event-description',
+                    event: 'click',
+                    description: 'Click on the Description box in order to enter the address of the event.',
+                    shape: 'rectangle',
+                    timeout: 0,
+                    showSkip: false,
+                    arrowColor: 'transparent',
+                },
+                {
+                    // Step 3
+                    onBeforeStart: function() {
+                        $(document).ready(function() {
+                            parent.showHint();
+                            $("#enjoyhint_label").addClass("enjoyhint_hide");
+                            $("#event-description").on("input", function() {
+                                if (this.value.length < 5){
+                                    $(".enjoyhint_next_btn").css("cssText", "pointer-events: none !important;");
+                                    $(".enjoyhint_next_btn").css("cssText", "display: none !important;");
+                                } else {
+                                    $(".enjoyhint_next_btn").css("cssText", "pointer-events: auto !important;");
+                                    $(".enjoyhint_next_btn").css("cssText", "display: inline-block !important;");
+                                }
+                            });
+                        });
+                        resetTimer("event-description");
+                    },
+                    selector: '#event-description',
+                    event: 'next',
+                    event_type: 'next',
+                    description: 'Enter the address of the event in the task description box and then press the Next button',
+                    shape: 'rectangle',
+                    timeout: 0,
+                    showSkip: false,
+                    showPrev: false,
+                    showNext: true,
+                    arrowColor: 'transparent',
+                },
+                {
+                    // Step 4
+                    onBeforeStart: function() {
+                        $(document).ready(function() {
+                            parent.hideHint();
+                            $("#enjoyhint_label").addClass("enjoyhint_hide");
+                            $("#event-description").css("cssText", "pointer-events: none !important;");
+                            $("#event-description").removeClass("highlight");
+                            $(".enjoyhint_next_btn").css("cssText", "display: none !important;");
+                        });
+                        resetTimer("p-repeatTypeWeek");
+                        setTimeout( function() {
+                            incorrectClick("p-repeatTypeWeek", 4, quiz_num);
+                        }, 10);
+                    },
+                    selector: '#p-repeatTypeWeek',
+                    event: 'click',
+                    description: 'Select the Weekly option for the Repeat setting',
+                    shape: 'rectangle',
+                    timeout: 0,
+                    showSkip: false,
+                    arrowColor: 'transparent',
+                },
+                {
+                    // Step 5
+                    onBeforeStart: function() {
+                        $(document).ready(function() {
+                            $("#enjoyhint_label").addClass("enjoyhint_hide");
+                            $("#repeat-end-date").css("cssText", "pointer-events: none !important;");
+                            $("#repeat-popup-save").css("cssText", "pointer-events: none !important;");
+                            $("#repeat-popup-cancel").css("cssText", "pointer-events: none !important;");
+                        });
+                        resetTimer("p-repeatDaysTu");
+                        setTimeout( function() {
+                            incorrectClick("p-repeatDaysTu", 5, quiz_num);
+                        }, 10);
+                    },
+                    selector: '#p-repeatDaysTu',
+                    event: 'click',
+                    description: 'Select \"Tue\" to indicate the first repeat day',
+                    shape: 'rectangle',
+                    timeout: 0,
+                    showSkip: false,
+                    arrowColor: 'transparent',
+                },
+                {
+                    // Step 6
+                    onBeforeStart: function() {
+                        $(document).ready(function() {
+                            $("#enjoyhint_label").addClass("enjoyhint_hide");
+                            $("#repeatDaysTu").css("cssText", "pointer-events: none !important;");
+                            $("#p-repeatDaysTu").css("cssText", "pointer-events: none !important;");
+                            $("#l-repeatDaysTu").css("cssText", "pointer-events: none !important;");
+                        });
+                        resetTimer("p-repeatDaysTh");
+                        setTimeout( function() {
+                            incorrectClick("p-repeatDaysTh", 6, quiz_num);
+                        }, 10);
+                    },
+                    selector: '#p-repeatDaysTh',
+                    event: 'click',
+                    description: 'Select \"Thu\" to indicate the second repeat day',
+                    shape: 'rectangle',
+                    timeout: 0,
+                    showSkip: false,
+                    arrowColor: 'transparent',
+                },
+                {
+                    // Step 7
+                    onBeforeStart: function() {
+                        $(document).ready(function() {
+                            $("#enjoyhint_label").addClass("enjoyhint_hide");
+                            $("#repeat-end-date").css("cssText", "pointer-events: auto !important;");
+                            $("#repeatDaysTh").css("cssText", "pointer-events: none !important;");
+                            $("#p-repeatDaysTh").css("cssText", "pointer-events: none !important;");
+                            $("#l-repeatDaysTh").css("cssText", "pointer-events: none !important;");
+                        });
+                        resetTimer("repeat-end-date");
+                        setTimeout( function() {
+                            incorrectClick("repeat-end-date", 7, quiz_num);
+                        }, 10);
+                    },
+                    selector: '#repeat-end-date',
+                    event: 'click',
+                    description: 'Select the box that says \"Repeat Forever (tap to change)\" to choose how long this event repeats',
+                    shape: 'rectangle',
+                    timeout: 0,
+                    showSkip: false,
+                    arrowColor: 'transparent',
+                },
+                {
+                    // Step 8
+                    onBeforeStart: function(){
+                        $(document).ready(function(){
+                            $("#enjoyhint_label").addClass("enjoyhint_hide");
+                            $("#end-calendar-cancel").css("cssText", "pointer-events: none !important;");
+                            $("#end-calendar-ok").css("cssText", "pointer-events: none !important;");
+                            $("#end-left-arrow").css("cssText", "pointer-events: none !important;");
+                            $("#repeat-end-date").css("cssText", "pointer-events: none !important;");
+                        })
+                        resetTimer("end-right-arrow");
+                        setTimeout( function() {
+                            incorrectClick("end-right-arrow", 8, quiz_num);
+                        }, 10);
+                    },
+                    selector: '#end-right-arrow',
+                    event: 'click',
+                    description: 'We need to select the arrow button to navigate to July 2021',
+                    shape: 'circle',
+                    radius: 30,
+                    timeout: 0,
+                    showSkip: false,
+                    showPrev: false,
+                    arrowColor: 'transparent',
+                },
+                {
+                    // Step 9
+                    onBeforeStart: function(){
+                        $(document).ready(function(){
+                            $("#enjoyhint_label").addClass("enjoyhint_hide");
+                            $("#end-right-arrow").css("cssText", "pointer-events: none !important;");
+                        })
+                        resetTimer("end-July-31-2021");
+                        setTimeout( function() {
+                            incorrectClick("end-July-31-2021", 9, quiz_num);
+                        }, 10);
+                    },
+                    // shorthand syntax couldnt handle finding the 4th child div
+                    //'click .vanilla-calendar-body div:nth-child(4)' : 'We need to select the date of the event, July 4th, 2021',
+                    selector: '#end-July-31-2021',
+                    event: 'click',
+                    description: 'We need to select July 31st as the end of the repeat',
+                    shape: 'circle',
+                    radius: 30,
+                    timeout: 0,
+                    showSkip: false,
+                    showPrev: false,
+                    arrowColor: 'transparent',
+                },
+                {
+                    // Step 10
+                    onBeforeStart: function(){
+                        $(document).ready(function(){
+                            $("#enjoyhint_label").addClass("enjoyhint_hide");
+                            $("#end-van-cal-body").css("cssText", "pointer-events: none !important;");
+                            $("#end-calendar-ok").css("cssText", "pointer-events: auto !important;");
+                            $("#end-calendar-cancel").css("cssText", "pointer-events: none !important;");
+                        });
+                        resetTimer("end-calendar-ok");
+                        setTimeout( function() {
+                            incorrectClick("end-calendar-ok", 10, quiz_num);
+                        }, 10);
+                    },
+                    selector: '#end-calendar-ok',
+                    event: 'click',
+                    description: 'Click OK',
+                    shape: 'circle',
+                    timeout: 0,
+                    showSkip: false,
+                    showPrev: false,
+                    arrowColor: 'transparent',
+                },
+                {
+                    // step 11
+                    onBeforeStart: function() {
+                        $(document).ready(function() {
+                            $("#enjoyhint_label").addClass("enjoyhint_hide");
+                            $("#repeat-end-date").css("cssText", "pointer-events: none !important;");
+                        });
+                        resetTimer("p-calendarHideYes");
+                        setTimeout( function() {
+                            incorrectClick("p-calendarHideYes", 11, quiz_num);
+                        }, 10);
+                    },
+                    selector: '#p-calendarHideYes',
+                    event: 'click',
+                    description: 'Hide the repeated event from your calendar',
+                    shape: 'rectangle',
+                    timeout: 0,
+                    showSkip: false,
+                    arrowColor: 'transparent',
+                },
+                {
+                    // Step 12
+                    onBeforeStart: function() {
+                        $(document).ready(function() {
+                            $("#enjoyhint_label").addClass("enjoyhint_hide");
+                            $("#repeat-end-date").css("cssText", "pointer-events: none !important;");
+                            $("#repeat-popup-save").css("cssText", "pointer-events: auto !important;");
+                            $("#calendarHideYes").css("cssText", "pointer-events: none !important;");
+                            $("#p-calendarHideYes").css("cssText", "pointer-events: none !important;");
+                            $("#l-calendarHideYes").css("cssText", "pointer-events: none !important;");
+                        });
+                        resetTimer("repeat-popup-save");
+                        setTimeout( function() {
+                            incorrectClick("repeat-popup-save", 12, quiz_num);
+                        }, 10);
+                    },
+                    selector: '#repeat-popup-save',
+                    event: 'click',
+                    description: 'Click Save to save the repeat options',
+                    shape: 'rectangle',
+                    timeout: 0,
+                    showSkip: false,
+                    arrowColor: 'transparent',
+                },
+                {
+                    // Step 13
+                    onBeforeStart: function() {
+                        $(document).ready(function() {
+                            $("#enjoyhint_label").addClass("enjoyhint_hide");
+                            $("#event-save").css("cssText", "pointer-events: auto !important;");
+                        });
+                        resetTimer("event-save");
+                        setTimeout( function() {
+                            incorrectClick("event-save", 13, quiz_num);
+                        }, 10);
+                    },
+                    selector: '#event-save',
+                    event: 'click',
+                    description: 'Click Save to save your changes to this event',
+                    shape: 'rectangle',
+                    timeout: 0,
+                    showSkip: false,
+                    arrowColor: 'transparent',
+                },
+                {
+                    // End Step
+                    onBeforeStart: function(){
+                        $(document).ready(function(){
+                            parent.nextPage();
+                        });
+                    },
+                    selector: '#calendar-ok',
+                    event: 'click',
+                    description: '',
+                    shape: 'circle',
+                    timeout: 0,
+                    showSkip: false,
+                    showPrev: false,
+                    arrowColor: 'transparent',
+                }
+            ];
+            break;
+        case 8: // SKILLS QUIZ 8 -----------------------------------------------------------------------------------------------------------------
+            var enjoyhint_script_data = [
+                {
+                    // Step 2
+                    onBeforeStart: function() {
+                        $(document).ready(function() {
+                            parent.hideHint();
+                            $("#enjoyhint_label").addClass("enjoyhint_hide");
+                            $(".enjoyhint_next_btn").css("cssText", "pointer-events: none !important;");
+                            $("#event-title").css("cssText", "pointer-events: none !important;");
+                            $("#event-description").css("cssText", "pointer-events: auto !important;");
+                            $("#event-save").css("cssText", "pointer-events: none !important;");
+                            $("#event-cancel").css("cssText", "pointer-events: none !important;");
+                            $("#start-time").css("cssText", "pointer-events: none !important;");
+                            $("#end-time").css("cssText", "pointer-events: none !important;");
+                            $("#event-date").css("cssText", "pointer-events: none !important;");
+                        });
+                        startTimer("event-description");
+                        setTimeout( function() {
+                            incorrectClick("event-description", 2, quiz_num);
+                        }, 10);
+                    },
+                    selector: '#event-description',
+                    event: 'click',
+                    description: 'Click on the Description box in order to enter the address of the event.',
+                    shape: 'rectangle',
+                    timeout: 0,
+                    showSkip: false,
+                    arrowColor: 'transparent',
+                },
+                {
+                    // Step 3
+                    onBeforeStart: function() {
+                        $(document).ready(function() {
+                            parent.showHint();
+                            $("#enjoyhint_label").addClass("enjoyhint_hide");
+                            $("#event-description").on("input", function() {
+                                if (this.value.length < 5){
+                                    $(".enjoyhint_next_btn").css("cssText", "pointer-events: none !important;");
+                                    $(".enjoyhint_next_btn").css("cssText", "display: none !important;");
+                                } else {
+                                    $(".enjoyhint_next_btn").css("cssText", "pointer-events: auto !important;");
+                                    $(".enjoyhint_next_btn").css("cssText", "display: inline-block !important;");
+                                }
+                            });
+                        });
+                        resetTimer("event-description");
+                    },
+                    selector: '#event-description',
+                    event: 'next',
+                    event_type: 'next',
+                    description: 'Enter the address of the event in the task description box and then press the Next button',
+                    shape: 'rectangle',
+                    timeout: 0,
+                    showSkip: false,
+                    showPrev: false,
+                    showNext: true,
+                    arrowColor: 'transparent',
+                },
+                {
+                    // Step 4
+                    onBeforeStart: function() {
+                        $(document).ready(function() {
+                            parent.hideHint();
+                            $("#enjoyhint_label").addClass("enjoyhint_hide");
+                            $("#event-description").css("cssText", "pointer-events: none !important;");
+                            $("#event-description").removeClass("highlight");
+                            $(".enjoyhint_next_btn").css("cssText", "display: none !important;");
+                        });
+                        resetTimer("p-repeatTypeWeek");
+                        setTimeout( function() {
+                            incorrectClick("p-repeatTypeWeek", 4, quiz_num);
+                        }, 10);
+                    },
+                    selector: '#p-repeatTypeWeek',
+                    event: 'click',
+                    description: 'Select the Weekly option for the Repeat setting',
+                    shape: 'rectangle',
+                    timeout: 0,
+                    showSkip: false,
+                    arrowColor: 'transparent',
+                },
+                {
+                    // Step 5
+                    onBeforeStart: function() {
+                        $(document).ready(function() {
+                            $("#enjoyhint_label").addClass("enjoyhint_hide");
+                            $("#repeat-end-date").css("cssText", "pointer-events: none !important;");
+                            $("#repeat-popup-save").css("cssText", "pointer-events: none !important;");
+                            $("#repeat-popup-cancel").css("cssText", "pointer-events: none !important;");
+                        });
+                        resetTimer("p-repeatDaysMo");
+                        setTimeout( function() {
+                            incorrectClick("p-repeatDaysMo", 5, quiz_num);
+                        }, 10);
+                    },
+                    selector: '#p-repeatDaysMo',
+                    event: 'click',
+                    description: 'Select \"Mon\" to indicate the first repeat day',
+                    shape: 'rectangle',
+                    timeout: 0,
+                    showSkip: false,
+                    arrowColor: 'transparent',
+                },
+                {
+                    // Step 6
+                    onBeforeStart: function() {
+                        $(document).ready(function() {
+                            $("#enjoyhint_label").addClass("enjoyhint_hide");
+                            $("#repeatDaysMo").css("cssText", "pointer-events: none !important;");
+                            $("#p-repeatDaysMo").css("cssText", "pointer-events: none !important;");
+                            $("#l-repeatDaysMo").css("cssText", "pointer-events: none !important;");
+                        });
+                        resetTimer("p-repeatDaysWe");
+                        setTimeout( function() {
+                            incorrectClick("p-repeatDaysWe", 6, quiz_num);
+                        }, 10);
+                    },
+                    selector: '#p-repeatDaysWe',
+                    event: 'click',
+                    description: 'Select \"Wed\" to indicate the second repeat day',
+                    shape: 'rectangle',
+                    timeout: 0,
+                    showSkip: false,
+                    arrowColor: 'transparent',
+                },
+                {
+                    // Step 7
+                    onBeforeStart: function() {
+                        $(document).ready(function() {
+                            $("#enjoyhint_label").addClass("enjoyhint_hide");
+                            $("#repeat-end-date").css("cssText", "pointer-events: auto !important;");
+                            $("#repeatDaysWe").css("cssText", "pointer-events: none !important;");
+                            $("#p-repeatDaysWe").css("cssText", "pointer-events: none !important;");
+                            $("#l-repeatDaysWe").css("cssText", "pointer-events: none !important;");
+                        });
+                        resetTimer("repeat-end-date");
+                        setTimeout( function() {
+                            incorrectClick("repeat-end-date", 7, quiz_num);
+                        }, 10);
+                    },
+                    selector: '#repeat-end-date',
+                    event: 'click',
+                    description: 'Select the box that says \"Repeat Forever (tap to change)\" to choose how long this event repeats',
+                    shape: 'rectangle',
+                    timeout: 0,
+                    showSkip: false,
+                    arrowColor: 'transparent',
+                },
+                {
+                    // Step 8
+                    onBeforeStart: function(){
+                        $(document).ready(function(){
+                            $("#enjoyhint_label").addClass("enjoyhint_hide");
+                            $("#end-calendar-cancel").css("cssText", "pointer-events: none !important;");
+                            $("#end-calendar-ok").css("cssText", "pointer-events: none !important;");
+                            $("#end-left-arrow").css("cssText", "pointer-events: none !important;");
+                        })
+                        resetTimer("end-right-arrow");
+                        setTimeout( function() {
+                            incorrectClick("end-right-arrow", 8, quiz_num);
+                        }, 10);
+                    },
+                    selector: '#end-right-arrow',
+                    event: 'click',
+                    description: 'We need to select the arrow button to navigate to August 2021',
+                    shape: 'circle',
+                    radius: 30,
+                    timeout: 0,
+                    showSkip: false,
+                    showPrev: false,
+                    arrowColor: 'transparent',
+                },
+                {
+                    // Step 8-2
+                    onBeforeStart: function() {
+                        $(document).ready(function(){
+                            $("#enjoyhint_label").addClass("enjoyhint_hide");
+                        })
+                        resetTimer("end-right-arrow");
+                        setTimeout( function() {
+                            incorrectClick("end-right-arrow", 0, quiz_num); // step set to zero to avoid removing listener in previous step
+                        }, 10);
+                        
+                    },
+                    selector: '#end-right-arrow',
+                    event: 'click',
+                    description: 'We need to select the arrow button to navigate to August 2021',
+                    shape: 'circle',
+                    radius: 30,
+                    timeout: 0,
+                    showSkip: false,
+                    showPrev: false,
+                    arrowColor: 'transparent',
+                },
+                {
+                    // Step 9
+                    onBeforeStart: function(){
+                        $(document).ready(function(){
+                            $("#enjoyhint_label").addClass("enjoyhint_hide");
+                            $("#end-right-arrow").css("cssText", "pointer-events: none !important;");
+                        })
+                        resetTimer("end-August-31-2021");
+                        setTimeout( function() {
+                            incorrectClick("end-August-31-2021", 9, quiz_num);
+                        }, 10);
+                    },
+                    // shorthand syntax couldnt handle finding the 4th child div
+                    //'click .vanilla-calendar-body div:nth-child(4)' : 'We need to select the date of the event, July 4th, 2021',
+                    selector: '#end-August-31-2021',
+                    event: 'click',
+                    description: 'We need to select August 31st as the end of the repeat',
+                    shape: 'circle',
+                    radius: 30,
+                    timeout: 0,
+                    showSkip: false,
+                    showPrev: false,
+                    arrowColor: 'transparent',
+                },
+                {
+                    // Step 10
+                    onBeforeStart: function(){
+                        $(document).ready(function(){
+                            $("#enjoyhint_label").addClass("enjoyhint_hide");
+                            $("#end-van-cal-body").css("cssText", "pointer-events: none !important;");
+                            $("#end-calendar-ok").css("cssText", "pointer-events: auto !important;");
+                        });
+                        resetTimer("end-calendar-ok");
+                        setTimeout( function() {
+                            incorrectClick("end-calendar-ok", 10, quiz_num);
+                        }, 10);
+                    },
+                    selector: '#end-calendar-ok',
+                    event: 'click',
+                    description: 'Click OK',
+                    shape: 'circle',
+                    timeout: 0,
+                    showSkip: false,
+                    showPrev: false,
+                    arrowColor: 'transparent',
+                },
+                {
+                    // Step 11
+                    onBeforeStart: function() {
+                        $(document).ready(function() {
+                            $("#enjoyhint_label").addClass("enjoyhint_hide");
+                            $("#repeat-end-date").css("cssText", "pointer-events: none !important;");
+                        });
+                        resetTimer("p-calendarHideYes");
+                        setTimeout( function() {
+                            incorrectClick("p-calendarHideYes", 11, quiz_num);
+                        }, 10);
+                    },
+                    selector: '#p-calendarHideYes',
+                    event: 'click',
+                    description: 'Hide the repeated event from your calendar',
+                    shape: 'rectangle',
+                    timeout: 0,
+                    showSkip: false,
+                    arrowColor: 'transparent',
+                },
+                {
+                    // Step 12
+                    onBeforeStart: function() {
+                        $(document).ready(function() {
+                            $("#enjoyhint_label").addClass("enjoyhint_hide");
+                            $("#repeat-popup-save").css("cssText", "pointer-events: auto !important;");
+                            $("#calendarHideYes").css("cssText", "pointer-events: none !important;");
+                            $("#p-calendarHideYes").css("cssText", "pointer-events: none !important;");
+                            $("#l-calendarHideYes").css("cssText", "pointer-events: none !important;");
+                        });
+                        resetTimer("repeat-popup-save");
+                        setTimeout( function() {
+                            incorrectClick("repeat-popup-save", 12, quiz_num);
+                        }, 10);
+                    },
+                    selector: '#repeat-popup-save',
+                    event: 'click',
+                    description: 'Click Save to save the repeat options',
+                    shape: 'rectangle',
+                    timeout: 0,
+                    showSkip: false,
+                    arrowColor: 'transparent',
+                },
+                {
+                    // Step 13
+                    onBeforeStart: function() {
+                        $(document).ready(function() {
+                            $("#enjoyhint_label").addClass("enjoyhint_hide");
+                            $("#event-save").css("cssText", "pointer-events: auto !important;");
+                        });
+                        resetTimer("event-save");
+                        setTimeout( function() {
+                            incorrectClick("event-save", 13, quiz_num);
+                        }, 10);
+                    },
+                    selector: '#event-save',
+                    event: 'click',
+                    description: 'Click Save to save your changes to this event',
+                    shape: 'rectangle',
+                    timeout: 0,
+                    showSkip: false,
+                    arrowColor: 'transparent',
+                },
+                {
+                    // End Step
+                    onBeforeStart: function(){
+                        $(document).ready(function(){
+                            parent.nextPage();
+                        });
+                    },
+                    selector: '#calendar-ok',
+                    event: 'click',
+                    description: '',
+                    shape: 'circle',
+                    timeout: 0,
+                    showSkip: false,
+                    showPrev: false,
+                    arrowColor: 'transparent',
+                }
+            ];
+            break;
+        case 9: // SKILLS QUIZ 9 -----------------------------------------------------------------------------------------------------------------
+            var enjoyhint_script_data = [
+                {
+                    // Step 2
+                    onBeforeStart: function() {
+                        $(document).ready(function() {
+                            $("#enjoyhint_label").addClass("enjoyhint_hide");
+                            $(".enjoyhint_next_btn").css("cssText", "pointer-events: none !important;");
+                            $("#event-title").css("cssText", "pointer-events: none !important;");
+                            $("#event-description").css("cssText", "pointer-events: none !important;");
+                            $("#event-save").css("cssText", "pointer-events: none !important;");
+                            $("#event-cancel").css("cssText", "pointer-events: none !important;");
+                            $("#start-time").css("cssText", "pointer-events: none !important;");
+                            $("#end-time").css("cssText", "pointer-events: none !important;");
+                            $("#event-date").css("cssText", "pointer-events: none !important;");
+                        });
+                        startTimer("nos-time-check");
+                        setTimeout( function() {
+                            incorrectClick("nos-time-check", 2, quiz_num);
+                        }, 10);
+                    },
+                    selector: '#nos-time-check',
+                    event: 'click',
+                    description: 'In order to add a start and end time, you must unselect the No specific time button',
+                    shape: 'rectangle',
+                    timeout: 0,
+                    showSkip: false,
+                    arrowColor: 'transparent',
+                },
+                {
+                    // Step 3
+                    onBeforeStart: function() {
+                        $(document).ready(function(){
+                            $("#enjoyhint_label").addClass("enjoyhint_hide");
+                            $("#nos-time-check").css("cssText", "pointer-events: none !important;");
+                            $("#start-time").css("cssText", "pointer-events: auto !important;");
+                        })
+                        resetTimer("start-time");
+                        setTimeout( function() {
+                            incorrectClick("start-time", 3, quiz_num);
+                        }, 10);
+                    },
+                    selector: '#start-time',
+                    event: 'click',
+                    description: 'We need to select the Start Time box to be able to select the start time of the event we are adding',
+                    shape: 'rectangle',
+                    timeout: 0,
+                    showSkip: false,
+                    showPrev: false,
+                    arrowColor: 'transparent',
+                },
+                {
+                    // Step 4-1
+                    onBeforeStart: function(){
+                        $(document).ready(function(){
+                            $("#enjoyhint_label").addClass("enjoyhint_hide");
+                            $("#start-time").css("cssText", "pointer-events: none !important;");
+                            $("#timeEditCancel").css("cssText", "pointer-events: none !important;");
+                            $("#timeEditSave").css("cssText", "pointer-events: none !important;");
+                            $("#twelve-minute").css("cssText", "pointer-events: none !important;");
+                            $("#l-apAM").css("cssText", "pointer-events: none !important;");
+                            $("#l-apPM").css("cssText", "pointer-events: none !important;");
+                        })
+                        resetTimer("hourCol9");
+                    },
+                    selector: '#hourCol9',
+                    event: 'click',
+                    description: 'Select the 9 box under Hour to indicate the event starts at 9',
+                    shape: 'rectangle',
+                    timeout: 0,
+                    showSkip: false,
+                    showPrev: false,
+                    arrowColor: 'transparent',
+                },
+                {
+                    // Step 4-2
+                    onBeforeStart: function(){
+                        $(document).ready(function(){
+                            $("#enjoyhint_label").addClass("enjoyhint_hide");
+                            $("#td-hourCol9").css("cssText", "pointer-events: none !important;");
+                            $("#twelve-hour").css("cssText", "pointer-events: none !important;");
+                            $("#twelve-minute").css("cssText", "pointer-events: auto !important;");
+                        })
+                        resetTimer("minuteCol1");
+                    },
+                    selector: '#minuteCol1',
+                    event: 'click',
+                    description: 'Select the 00 box under Minute to indicate the event starts at 9:00 on the dot',
+                    shape: 'rectangle',
+                    timeout: 0,
+                    showSkip: false,
+                    showPrev: false,
+                    arrowColor: 'transparent',
+                },
+                {
+                    // Step 4-3
+                    onBeforeStart: function(){
+                        $(document).ready(function(){
+                            $("#enjoyhint_label").addClass("enjoyhint_hide");
+                            $("#td-minuteCol1").css("cssText", "pointer-events: none !important;");
+                            $("#twelve-minute").css("cssText", "pointer-events: none !important;");
+                            $("#l-apAM").css("cssText", "pointer-events: auto !important;");
+                            $("#l-apPM").css("cssText", "pointer-events: auto !important;");
+                        })
+                        resetTimer("apAM");
+                    },
+                    selector: '#apAM',
+                    event: 'click',
+                    description: 'Select the AM box to indicate the event starts at 9:00AM',
+                    shape: 'rectangle',
+                    timeout: 0,
+                    showSkip: false,
+                    showPrev: false,
+                    arrowColor: 'transparent',
+                },
+                {
+                    // Step 5
+                    onBeforeStart: function() {
+                        $(document).ready(function(){
+                            $("#enjoyhint_label").addClass("enjoyhint_hide");
+                            $("#l-apAM").css("cssText", "pointer-events: none !important;");
+                            $("#l-apPM").css("cssText", "pointer-events: none !important;");
+                            $("#timeEditSave").css("cssText", "pointer-events: auto !important;");
+                        })
+                        resetTimer("timeEditSave");
+                    },
+                    selector: '#timeEditSave',
+                    event: 'click',
+                    description: 'Select Save to save the start time',
+                    shape: 'rectangle',
+                    timeout: 0,
+                    showSkip: false,
+                    showPrev: false,
+                    arrowColor: 'transparent',
+                },
+                {
+                    // Step 6
+                    onBeforeStart: function() {
+                        $(document).ready(function(){
+                            $("#enjoyhint_label").addClass("enjoyhint_hide");
+                            $("#end-time").css("cssText", "pointer-events: auto !important;");
+                            $("#timeEditSave").removeClass("highlight");
+                        })
+                        resetTimer("end-time");
+                        setTimeout( function() {
+                            incorrectClick("end-time", 6, quiz_num);
+                        }, 10);
+                    },
+                    selector: '#end-time',
+                    event: 'click',
+                    description: 'We need to select the End Time box to be able to select the End time of the event we are adding',
+                    shape: 'rectangle',
+                    timeout: 0,
+                    showSkip: false,
+                    showPrev: false,
+                    arrowColor: 'transparent',
+                },
+                {
+                    // Step 7-1
+                    onBeforeStart: function(){
+                        $(document).ready(function(){
+                            $("#enjoyhint_label").addClass("enjoyhint_hide");
+                            $("#end-time").css("cssText", "pointer-events: none !important;");
+                            $("#twelve-hour").css("cssText", "pointer-events: auto !important;");
+                            $("#timeEditSave").css("cssText", "pointer-events: none !important;");
+                            $("#twelve-minute").css("cssText", "pointer-events: none !important;");
+                            $("#l-apAM").css("cssText", "pointer-events: none !important;");
+                            $("#l-apPM").css("cssText", "pointer-events: none !important;");
+                        });
+                        resetTimer("hourCol11");
+                    },
+                    selector: '#hourCol11',
+                    event: 'click',
+                    description: 'Select the 11 box under Hour to indicate the event ends at 11',
+                    shape: 'rectangle',
+                    timeout: 0,
+                    showSkip: false,
+                    showPrev: false,
+                    arrowColor: 'transparent',
+                },
+                {
+                    // Step 7-2
+                    onBeforeStart: function(){
+                        $(document).ready(function(){
+                            $("#enjoyhint_label").addClass("enjoyhint_hide");
+                            $("#td-hourCol11").css("cssText", "pointer-events: none !important;");
+                            $("#twelve-hour").css("cssText", "pointer-events: none !important;");
+                            $("#twelve-minute").css("cssText", "pointer-events: auto !important;");
+                            $("#td-minuteCol1").css("cssText", "pointer-events: auto !important;");
+                        });
+                        resetTimer("minuteCol1");
+                    },
+                    selector: '#minuteCol1',
+                    event: 'click',
+                    description: 'Select the 00 box under Minute to indicate the event ends at 11:00',
+                    shape: 'rectangle',
+                    timeout: 0,
+                    showSkip: false,
+                    showPrev: false,
+                    arrowColor: 'transparent',
+                },
+                {
+                    // Step 7-3
+                    onBeforeStart: function(){
+                        $(document).ready(function(){
+                            $("#enjoyhint_label").addClass("enjoyhint_hide");
+                            $("#td-minuteCol1").css("cssText", "pointer-events: none !important;");
+                            $("#twelve-minute").css("cssText", "pointer-events: none !important;");
+                            $("#l-apAM").css("cssText", "pointer-events: auto !important;");
+                            $("#l-apPM").css("cssText", "pointer-events: auto !important;");
+                        })
+                        resetTimer("apAM");
+                    },
+                    selector: '#apAM',
+                    event: 'click',
+                    description: 'Select the AM box to indicate the event starts at 9:00AM',
+                    shape: 'rectangle',
+                    timeout: 0,
+                    showSkip: false,
+                    showPrev: false,
+                    arrowColor: 'transparent',
+                },
+                {
+                    // Step 8
+                    onBeforeStart: function() {
+                        $(document).ready(function(){
+                            $("#enjoyhint_label").addClass("enjoyhint_hide");
+                            $("#l-apAM").css("cssText", "pointer-events: none !important;");
+                            $("#l-apPM").css("cssText", "pointer-events: none !important;");
+                            $("#timeEditSave").css("cssText", "pointer-events: auto !important;");
+                        })
+                        resetTimer("timeEditSave");
+                    },
+                    selector: '#timeEditSave',
+                    event: 'click',
+                    description: 'Select Save to save the end time',
+                    shape: 'rectangle',
+                    timeout: 0,
+                    showSkip: false,
+                    showPrev: false,
+                    arrowColor: 'transparent',
+                },
+                {
+                    // Step 9
+                    onBeforeStart: function() {
+                        $(document).ready(function() {
+                            $("#enjoyhint_label").addClass("enjoyhint_hide");
+                            $("#event-save").css("cssText", "pointer-events: auto !important;");
+                        });
+                        resetTimer("event-save");
+                        setTimeout( function() {
+                            incorrectClick("event-save", 9, quiz_num);
+                        }, 10);
+                    },
+                    selector: '#event-save',
+                    event: 'click',
+                    description: 'Click the Save button to save this event',
+                    shape: 'rectangle',
+                    timeout: 0,
+                    showSkip: false,
+                    showPrev: false,
+                    showNext: false,
+                    arrowColor: 'transparent',
+                }
+            ];
+            break;
+        case 10: // SKILLS QUIZ 10 -----------------------------------------------------------------------------------------------------------------
+            var enjoyhint_script_data = [
+                {
+                    // Step 2
+                    onBeforeStart: function() {
+                        $(document).ready(function() {
+                            $("#enjoyhint_label").addClass("enjoyhint_hide");
+                            $(".enjoyhint_next_btn").css("cssText", "pointer-events: none !important;");
+                            $("#event-title").css("cssText", "pointer-events: none !important;");
+                            $("#event-description").css("cssText", "pointer-events: none !important;");
+                            $("#event-save").css("cssText", "pointer-events: none !important;");
+                            $("#event-cancel").css("cssText", "pointer-events: none !important;");
+                            $("#start-time").css("cssText", "pointer-events: none !important;");
+                            $("#end-time").css("cssText", "pointer-events: none !important;");
+                            $("#event-date").css("cssText", "pointer-events: none !important;");
+                        });
+                        startTimer("nos-time-check");
+                        setTimeout( function() {
+                            incorrectClick("nos-time-check", 2, quiz_num);
+                        }, 10);
+                    },
+                    selector: '#nos-time-check',
+                    event: 'click',
+                    description: 'In order to add a start and end time, you must unselect the No specific time button',
+                    shape: 'rectangle',
+                    timeout: 0,
+                    showSkip: false,
+                    arrowColor: 'transparent',
+                },
+                {
+                    // Step 3
+                    onBeforeStart: function() {
+                        $(document).ready(function(){
+                            $("#enjoyhint_label").addClass("enjoyhint_hide");
+                            $("#nos-time-check").css("cssText", "pointer-events: none !important;");
+                            $("#start-time").css("cssText", "pointer-events: auto !important;");
+                        })
+                        resetTimer("start-time");
+                        setTimeout( function() {
+                            incorrectClick("start-time", 3, quiz_num);
+                        }, 10);
+                    },
+                    selector: '#start-time',
+                    event: 'click',
+                    description: 'We need to select the Start Time box to be able to select the start time of the event we are adding',
+                    shape: 'rectangle',
+                    timeout: 0,
+                    showSkip: false,
+                    showPrev: false,
+                    arrowColor: 'transparent',
+                },
+                {
+                    // Step 4-1
+                    onBeforeStart: function(){
+                        $(document).ready(function(){
+                            $("#enjoyhint_label").addClass("enjoyhint_hide");
+                            $("#start-time").css("cssText", "pointer-events: none !important;");
+                            $("#timeEditCancel").css("cssText", "pointer-events: none !important;");
+                            $("#timeEditSave").css("cssText", "pointer-events: none !important;");
+                            $("#twelve-minute").css("cssText", "pointer-events: none !important;");
+                            $("#l-apAM").css("cssText", "pointer-events: none !important;");
+                            $("#l-apPM").css("cssText", "pointer-events: none !important;");
+                        })
+                        resetTimer("hourCol10");
+                    },
+                    selector: '#hourCol10',
+                    event: 'click',
+                    description: 'Select the 10 box under Hour to indicate the event starts at 10',
+                    shape: 'rectangle',
+                    timeout: 0,
+                    showSkip: false,
+                    showPrev: false,
+                    arrowColor: 'transparent',
+                },
+                {
+                    // Step 4-2
+                    onBeforeStart: function(){
+                        $(document).ready(function(){
+                            $("#enjoyhint_label").addClass("enjoyhint_hide");
+                            $("#td-hourCol10").css("cssText", "pointer-events: none !important;");
+                            $("#twelve-hour").css("cssText", "pointer-events: none !important;");
+                            $("#twelve-minute").css("cssText", "pointer-events: auto !important;");
+                        })
+                        resetTimer("minuteCol1");
+                    },
+                    selector: '#minuteCol1',
+                    event: 'click',
+                    description: 'Select the 00 box under Minute to indicate the event starts at 10:00 on the dot',
+                    shape: 'rectangle',
+                    timeout: 0,
+                    showSkip: false,
+                    showPrev: false,
+                    arrowColor: 'transparent',
+                },
+                {
+                    // Step 4-3
+                    onBeforeStart: function(){
+                        $(document).ready(function(){
+                            $("#enjoyhint_label").addClass("enjoyhint_hide");
+                            $("#td-minuteCol1").css("cssText", "pointer-events: none !important;");
+                            $("#twelve-minute").css("cssText", "pointer-events: none !important;");
+                            $("#l-apAM").css("cssText", "pointer-events: auto !important;");
+                            $("#l-apPM").css("cssText", "pointer-events: auto !important;");
+                        })
+                        resetTimer("apAM");
+                    },
+                    selector: '#apAM',
+                    event: 'click',
+                    description: 'Select the AM box to indicate the event starts at 10:00AM',
+                    shape: 'rectangle',
+                    timeout: 0,
+                    showSkip: false,
+                    showPrev: false,
+                    arrowColor: 'transparent',
+                },
+                {
+                    // Step 5
+                    onBeforeStart: function() {
+                        $(document).ready(function(){
+                            $("#enjoyhint_label").addClass("enjoyhint_hide");
+                            $("#l-apAM").css("cssText", "pointer-events: none !important;");
+                            $("#l-apPM").css("cssText", "pointer-events: none !important;");
+                            $("#timeEditSave").css("cssText", "pointer-events: auto !important;");
+                        })
+                        resetTimer("timeEditSave");
+                    },
+                    selector: '#timeEditSave',
+                    event: 'click',
+                    description: 'Select Save to save the start time',
+                    shape: 'rectangle',
+                    timeout: 0,
+                    showSkip: false,
+                    showPrev: false,
+                    arrowColor: 'transparent',
+                },
+                {
+                    // Step 6
+                    onBeforeStart: function() {
+                        $(document).ready(function(){
+                            $("#enjoyhint_label").addClass("enjoyhint_hide");
+                            $("#end-time").css("cssText", "pointer-events: auto !important;");
+                            $("#timeEditSave").removeClass("highlight");
+                        })
+                        resetTimer("end-time");
+                        setTimeout( function() {
+                            incorrectClick("end-time", 6, quiz_num);
+                        }, 10);
+                    },
+                    selector: '#end-time',
+                    event: 'click',
+                    description: 'We need to select the End Time box to be able to select the End time of the event we are adding',
+                    shape: 'rectangle',
+                    timeout: 0,
+                    showSkip: false,
+                    showPrev: false,
+                    arrowColor: 'transparent',
+                },
+                {
+                    // Step 7-1
+                    onBeforeStart: function(){
+                        $(document).ready(function(){
+                            $("#enjoyhint_label").addClass("enjoyhint_hide");
+                            $("#end-time").css("cssText", "pointer-events: none !important;");
+                            $("#twelve-hour").css("cssText", "pointer-events: auto !important;");
+                            $("#td-hourCol10").css("cssText", "pointer-events: auto !important;");
+                            $("#timeEditSave").css("cssText", "pointer-events: none !important;");
+                            $("#twelve-minute").css("cssText", "pointer-events: none !important;");
+                            $("#l-apAM").css("cssText", "pointer-events: none !important;");
+                            $("#l-apPM").css("cssText", "pointer-events: none !important;");
+                        });
+                        resetTimer("hourCol10");
+                    },
+                    selector: '#hourCol10',
+                    event: 'click',
+                    description: 'Select the 10 box under Hour to indicate the event ends at 10',
+                    shape: 'rectangle',
+                    timeout: 0,
+                    showSkip: false,
+                    showPrev: false,
+                    arrowColor: 'transparent',
+                },
+                {
+                    // Step 7-2
+                    onBeforeStart: function(){
+                        $(document).ready(function(){
+                            $("#enjoyhint_label").addClass("enjoyhint_hide");
+                            $("#td-hourCol10").css("cssText", "pointer-events: none !important;");
+                            $("#twelve-hour").css("cssText", "pointer-events: none !important;");
+                            $("#twelve-minute").css("cssText", "pointer-events: auto !important;");
+                        });
+                        resetTimer("minuteCol7");
+                    },
+                    selector: '#minuteCol7',
+                    event: 'click',
+                    description: 'Select the 30 box under Minute to indicate the event ends at 10:30',
+                    shape: 'rectangle',
+                    timeout: 0,
+                    showSkip: false,
+                    showPrev: false,
+                    arrowColor: 'transparent',
+                },
+                {
+                    // Step 7-3
+                    onBeforeStart: function(){
+                        $(document).ready(function(){
+                            $("#enjoyhint_label").addClass("enjoyhint_hide");
+                            $("#td-minuteCol7").css("cssText", "pointer-events: none !important;");
+                            $("#twelve-minute").css("cssText", "pointer-events: none !important;");
+                            $("#l-apAM").css("cssText", "pointer-events: auto !important;");
+                            $("#l-apPM").css("cssText", "pointer-events: auto !important;");
+                        })
+                        resetTimer("apAM");
+                    },
+                    selector: '#apAM',
+                    event: 'click',
+                    description: 'Select the AM box to indicate the event starts at 10:30AM',
+                    shape: 'rectangle',
+                    timeout: 0,
+                    showSkip: false,
+                    showPrev: false,
+                    arrowColor: 'transparent',
+                },
+                {
+                    // Step 8
+                    onBeforeStart: function() {
+                        $(document).ready(function(){
+                            $("#enjoyhint_label").addClass("enjoyhint_hide");
+                            $("#l-apAM").css("cssText", "pointer-events: none !important;");
+                            $("#l-apPM").css("cssText", "pointer-events: none !important;");
+                            $("#timeEditSave").css("cssText", "pointer-events: auto !important;");
+                        })
+                        resetTimer("timeEditSave");
+                    },
+                    selector: '#timeEditSave',
+                    event: 'click',
+                    description: 'Select Save to save the end time',
+                    shape: 'rectangle',
+                    timeout: 0,
+                    showSkip: false,
+                    showPrev: false,
+                    arrowColor: 'transparent',
+                },
+                {
+                    // Step 9
+                    onBeforeStart: function() {
+                        $(document).ready(function() {
+                            $("#enjoyhint_label").addClass("enjoyhint_hide");
+                            $("#event-save").css("cssText", "pointer-events: auto !important;");
+                        });
+                        resetTimer("event-save");
+                        setTimeout( function() {
+                            incorrectClick("event-save", 9, quiz_num);
+                        }, 10);
+                    },
+                    selector: '#event-save',
+                    event: 'click',
+                    description: 'Click the Save button to save this event',
+                    shape: 'rectangle',
+                    timeout: 0,
+                    showSkip: false,
+                    showPrev: false,
+                    showNext: false,
+                    arrowColor: 'transparent',
+                }
+            ];
+            break;
+    } // end of switch
+    
+    $(document).ready(function() {
+        enjoyhint_instance = new EnjoyHint({});
+        enjoyhint_instance.setScript(enjoyhint_script_data);
+        enjoyhint_instance.runScript();
+     });
+}
+
+// CREATE EVENT PAGE 2
+function createEvent2(quiz_num) {
+
+    // switch statement to determine which steps to load based of which quiz is called
+    switch(quiz_num) {
+        case 9: // SKILLS QUIZ 9 ------------------------------------------------------------------------------------------------------------------
+            var enjoyhint_script_data = [
+                {
+                    // Step 13
+                    onBeforeStart: function() {
+                        $(document).ready(function() {
+                            $("#enjoyhint_label").addClass("enjoyhint_hide");
+                            $("#start-time").css("cssText", "pointer-events: none !important;");
+                            $("#end-time").css("cssText", "pointer-events: none !important;");
+                            $("#event-title").css("cssText", "pointer-events: none !important;");
+                            $("#event-description").css("cssText", "pointer-events: none !important;");
+                            $("#event-save").css("cssText", "pointer-events: none !important;");
+                            $("#event-cancel").css("cssText", "pointer-events: none !important;");
+                        })
+                        startTimer("event-date");
+                        setTimeout( function() {
+                            incorrectClick("event-date", 13, quiz_num);
+                        }, 10);
+                    },
+                    event: 'click',
+                    selector: '#event-date',
+                    description: 'Change the date of the event by selecting the date box',
+                    shape: 'rectangle',
+                    timeout: 0,
+                    showSkip: false,
+                    showPrev: false,
+                    arrowColor: 'transparent',
+                },
+                {
+                    // Step 14
+                    onBeforeStart: function(){
+                        $(document).ready(function(){
+                            $("#enjoyhint_label").addClass("enjoyhint_hide");
+                            $("#right-arrow").css("cssText", "pointer-events: none !important;");
+                            $("#left-arrow").css("cssText", "pointer-events: none !important;");
+                            $("#calendar-ok").css("cssText", "pointer-events: none !important;");
+                            $("#calendar-cancel").css("cssText", "pointer-events: none !important;");
+                        })
+                        resetTimer("June-10-2021");
+                        setTimeout( function() {
+                            incorrectClick("June-10-2021", 14, quiz_num);
+                        }, 10);
+                    },
+                    selector: '#June-10-2021',
+                    event: 'click',
+                    description: 'Move this event to todays To Do list by selecting today\'s date, June 10th',
+                    shape: 'circle',
+                    radius: 30,
+                    timeout: 0,
+                    showSkip: false,
+                    showPrev: false,
+                    arrowColor: 'transparent',
+                },
+                {
+                    // Step 15
+                    onBeforeStart: function(){
+                        $(document).ready(function(){
+                            $("#enjoyhint_label").addClass("enjoyhint_hide");
+                            $("#van-cal-body").css("cssText", "pointer-events: none !important;");
+                            $("#calendar-ok").css("cssText", "pointer-events: auto !important;");
+                        });
+                        resetTimer("calendar-ok");
+                        setTimeout( function() {
+                            incorrectClick("calendar-ok", 15, quiz_num);
+                        }, 10);
+                    },
+                    selector: '#calendar-ok',
+                    event: 'click',
+                    description: 'Save your new date by selecting OK',
+                    shape: 'circle',
+                    timeout: 0,
+                    showSkip: false,
+                    showPrev: false,
+                    arrowColor: 'transparent',
+                },
+                {
+                    // Step 16
+                    onBeforeStart: function() {
+                        $(document).ready(function() {
+                            $("#enjoyhint_label").addClass("enjoyhint_hide");
+                            $(".enjoyhint_next_btn").css("cssText", "pointer-events: none !important;");
+                            $("#event-date").css("cssText", "pointer-events: none !important;");
+                        });
+                        startTimer("nos-time-check");
+                        setTimeout( function() {
+                            incorrectClick("nos-time-check", 16, quiz_num);
+                        }, 10);
+                    },
+                    selector: '#nos-time-check',
+                    event: 'click',
+                    description: 'In order to add a start and end time, unselect No specific time button',
+                    shape: 'rectangle',
+                    timeout: 0,
+                    showSkip: false,
+                    arrowColor: 'transparent',
+                },
+                {
+                    // Step 17
+                    onBeforeStart: function() {
+                        $(document).ready(function(){
+                            $("#enjoyhint_label").addClass("enjoyhint_hide");
+                            $("#nos-time-check").css("cssText", "pointer-events: none !important;");
+                            $("#start-time").css("cssText", "pointer-events: auto !important;");
+                        })
+                        resetTimer("start-time");
+                        setTimeout( function() {
+                            incorrectClick("start-time", 17, quiz_num);
+                        }, 10);
+                    },
+                    selector: '#start-time',
+                    event: 'click',
+                    description: 'Select the Start Time box to set the start time of the event',
+                    shape: 'rectangle',
+                    timeout: 0,
+                    showSkip: false,
+                    showPrev: false,
+                    arrowColor: 'transparent',
+                },
+                {
+                    // Step 18-1
+                    onBeforeStart: function(){
+                        $(document).ready(function(){
+                            $("#enjoyhint_label").addClass("enjoyhint_hide");
+                            $("#start-time").css("cssText", "pointer-events: none !important;");
+                            $("#timeEditCancel").css("cssText", "pointer-events: none !important;");
+                            $("#timeEditSave").css("cssText", "pointer-events: none !important;");
+                            $("#twelve-minute").css("cssText", "pointer-events: none !important;");
+                            $("#l-apAM").css("cssText", "pointer-events: none !important;");
+                            $("#l-apPM").css("cssText", "pointer-events: none !important;");
+                        })
+                        resetTimer("hourCol12");
+                    },
+                    selector: '#hourCol12',
+                    event: 'click',
+                    description: 'Select the 12 box under Hour to indicate the event starts at 12',
+                    shape: 'rectangle',
+                    timeout: 0,
+                    showSkip: false,
+                    showPrev: false,
+                    arrowColor: 'transparent',
+                },
+                {
+                    // Step 18-2
+                    onBeforeStart: function(){
+                        $(document).ready(function(){
+                            $("#enjoyhint_label").addClass("enjoyhint_hide");
+                            $("#td-hourCol12").css("cssText", "pointer-events: none !important;");
+                            $("#twelve-hour").css("cssText", "pointer-events: none !important;");
+                            $("#twelve-minute").css("cssText", "pointer-events: auto !important;");
+                        })
+                        resetTimer("minuteCol1");
+                    },
+                    selector: '#minuteCol1',
+                    event: 'click',
+                    description: 'Select the 00 box under Minute to indicate the event starts at 12:00 on the dot',
+                    shape: 'rectangle',
+                    timeout: 0,
+                    showSkip: false,
+                    showPrev: false,
+                    arrowColor: 'transparent',
+                },
+                {
+                    // Step 18-3
+                    onBeforeStart: function(){
+                        $(document).ready(function(){
+                            $("#enjoyhint_label").addClass("enjoyhint_hide");
+                            $("#td-minuteCol1").css("cssText", "pointer-events: none !important;");
+                            $("#twelve-minute").css("cssText", "pointer-events: none !important;");
+                            $("#l-apAM").css("cssText", "pointer-events: auto !important;");
+                            $("#l-apPM").css("cssText", "pointer-events: auto !important;");
+                        })
+                        resetTimer("apPM");
+                    },
+                    selector: '#apPM',
+                    event: 'click',
+                    description: 'Select the PM box to indicate the event starts at 12:00PM',
+                    shape: 'rectangle',
+                    timeout: 0,
+                    showSkip: false,
+                    showPrev: false,
+                    arrowColor: 'transparent',
+                },
+                {
+                    // Step 19
+                    onBeforeStart: function() {
+                        $(document).ready(function(){
+                            $("#enjoyhint_label").addClass("enjoyhint_hide");
+                            $("#l-apAM").css("cssText", "pointer-events: none !important;");
+                            $("#l-apPM").css("cssText", "pointer-events: none !important;");
+                            $("#timeEditSave").css("cssText", "pointer-events: auto !important;");
+                        })
+                        resetTimer("timeEditSave");
+                    },
+                    selector: '#timeEditSave',
+                    event: 'click',
+                    description: 'Select Save to save the start time',
+                    shape: 'rectangle',
+                    timeout: 0,
+                    showSkip: false,
+                    showPrev: false,
+                    arrowColor: 'transparent',
+                },
+                {
+                    // Step 20
+                    onBeforeStart: function() {
+                        $(document).ready(function(){
+                            $("#enjoyhint_label").addClass("enjoyhint_hide");
+                            $("#end-time").css("cssText", "pointer-events: auto !important;");
+                            $("#timeEditSave").removeClass("highlight");
+                        })
+                        resetTimer("end-time");
+                        setTimeout( function() {
+                            incorrectClick("end-time", 20, quiz_num);
+                        }, 10);
+                    },
+                    selector: '#end-time',
+                    event: 'click',
+                    description: 'Select the End Time box to set the End time of the event',
+                    shape: 'rectangle',
+                    timeout: 0,
+                    showSkip: false,
+                    showPrev: false,
+                    arrowColor: 'transparent',
+                },
+                {
+                    // Step 21-1
+                    onBeforeStart: function(){
+                        $(document).ready(function(){
+                            $("#enjoyhint_label").addClass("enjoyhint_hide");
+                            $("#end-time").css("cssText", "pointer-events: none !important;");
+                            $("#twelve-hour").css("cssText", "pointer-events: auto !important;");
+                            $("#timeEditSave").css("cssText", "pointer-events: none !important;");
+                            $("#twelve-minute").css("cssText", "pointer-events: none !important;");
+                            $("#l-apAM").css("cssText", "pointer-events: none !important;");
+                            $("#l-apPM").css("cssText", "pointer-events: none !important;");
+                        });
+                        resetTimer("hourCol1");
+                    },
+                    selector: '#hourCol1',
+                    event: 'click',
+                    description: 'Select the 1 box under Hour to indicate the event ends at 1',
+                    shape: 'rectangle',
+                    timeout: 0,
+                    showSkip: false,
+                    showPrev: false,
+                    arrowColor: 'transparent',
+                },
+                {
+                    // Step 21-2
+                    onBeforeStart: function(){
+                        $(document).ready(function(){
+                            $("#enjoyhint_label").addClass("enjoyhint_hide");
+                            $("#td-hourCol10").css("cssText", "pointer-events: none !important;");
+                            $("#td-minuteCol1").css("cssText", "pointer-events: auto !important;");
+                            $("#twelve-hour").css("cssText", "pointer-events: none !important;");
+                            $("#twelve-minute").css("cssText", "pointer-events: auto !important;");
+                        });
+                        resetTimer("minuteCol1");
+                    },
+                    selector: '#minuteCol1',
+                    event: 'click',
+                    description: 'Select the 00 box under Minute to indicate the event ends at 1:00',
+                    shape: 'rectangle',
+                    timeout: 0,
+                    showSkip: false,
+                    showPrev: false,
+                    arrowColor: 'transparent',
+                },
+                {
+                    // Step 21-3
+                    onBeforeStart: function(){
+                        $(document).ready(function(){
+                            $("#enjoyhint_label").addClass("enjoyhint_hide");
+                            $("#td-minuteCol1").css("cssText", "pointer-events: none !important;");
+                            $("#twelve-minute").css("cssText", "pointer-events: none !important;");
+                            $("#l-apAM").css("cssText", "pointer-events: auto !important;");
+                            $("#l-apPM").css("cssText", "pointer-events: auto !important;");
+                        })
+                        resetTimer("apPM");
+                    },
+                    selector: '#apPM',
+                    event: 'click',
+                    description: 'Select the PM box to indicate the event ends at 1:00PM',
+                    shape: 'rectangle',
+                    timeout: 0,
+                    showSkip: false,
+                    showPrev: false,
+                    arrowColor: 'transparent',
+                },
+                {
+                    // Step 22
+                    onBeforeStart: function() {
+                        $(document).ready(function(){
+                            $("#enjoyhint_label").addClass("enjoyhint_hide");
+                            $("#l-apAM").css("cssText", "pointer-events: none !important;");
+                            $("#l-apPM").css("cssText", "pointer-events: none !important;");
+                            $("#timeEditSave").css("cssText", "pointer-events: auto !important;");
+                        })
+                        resetTimer("timeEditSave");
+                    },
+                    selector: '#timeEditSave',
+                    event: 'click',
+                    description: 'Select Save to save the end time',
+                    shape: 'rectangle',
+                    timeout: 0,
+                    showSkip: false,
+                    showPrev: false,
+                    arrowColor: 'transparent',
+                },
+                {
+                    // Step 23
+                    onBeforeStart: function() {
+                        $(document).ready(function() {
+                            $("#enjoyhint_label").addClass("enjoyhint_hide");
+                            $("#event-save").css("cssText", "pointer-events: auto !important;");
+                        });
+                        resetTimer("event-save");
+                        setTimeout( function() {
+                            incorrectClick("event-save", 23, quiz_num);
+                        }, 10);
+                    },
+                    selector: '#event-save',
+                    event: 'click',
+                    description: 'Click the Save button to save this event',
+                    shape: 'rectangle',
+                    timeout: 0,
+                    showSkip: false,
+                    showPrev: false,
+                    showNext: false,
+                    arrowColor: 'transparent',
+                }
+
+            ];
+            break;
+        case 10: // SKILLS QUIZ 10 -----------------------------------------------------------------------------------------------------------------
+            var enjoyhint_script_data = [
+                {
+                    // Step 13
+                    onBeforeStart: function() {
+                        $(document).ready(function() {
+                            $("#enjoyhint_label").addClass("enjoyhint_hide");
+                            $("#start-time").css("cssText", "pointer-events: none !important;");
+                            $("#end-time").css("cssText", "pointer-events: none !important;");
+                            $("#event-title").css("cssText", "pointer-events: none !important;");
+                            $("#event-description").css("cssText", "pointer-events: none !important;");
+                            $("#event-save").css("cssText", "pointer-events: none !important;");
+                            $("#event-cancel").css("cssText", "pointer-events: none !important;");
+                        })
+                        startTimer("event-date");
+                        setTimeout( function() {
+                            incorrectClick("event-date", 13, quiz_num);
+                        }, 10);
+                    },
+                    event: 'click',
+                    selector: '#event-date',
+                    description: 'Change the date of the event by selecting the date box',
+                    shape: 'rectangle',
+                    timeout: 0,
+                    showSkip: false,
+                    showPrev: false,
+                    arrowColor: 'transparent',
+                },
+                {
+                    // Step 14
+                    onBeforeStart: function(){
+                        $(document).ready(function(){
+                            $("#enjoyhint_label").addClass("enjoyhint_hide");
+                            $("#right-arrow").css("cssText", "pointer-events: none !important;");
+                            $("#left-arrow").css("cssText", "pointer-events: none !important;");
+                            $("#calendar-ok").css("cssText", "pointer-events: none !important;");
+                            $("#calendar-cancel").css("cssText", "pointer-events: none !important;");
+                        })
+                        resetTimer("June-10-2021");
+                        setTimeout( function() {
+                            incorrectClick("June-10-2021", 14, quiz_num);
+                        }, 10);
+                    },
+                    selector: '#June-10-2021',
+                    event: 'click',
+                    description: 'Move this event to todays To Do list by selecting today\'s date, June 10th',
+                    shape: 'circle',
+                    radius: 30,
+                    timeout: 0,
+                    showSkip: false,
+                    showPrev: false,
+                    arrowColor: 'transparent',
+                },
+                {
+                    // Step 15
+                    onBeforeStart: function(){
+                        $(document).ready(function(){
+                            $("#enjoyhint_label").addClass("enjoyhint_hide");
+                            $("#van-cal-body").css("cssText", "pointer-events: none !important;");
+                            $("#calendar-ok").css("cssText", "pointer-events: auto !important;");
+                        });
+                        resetTimer("calendar-ok");
+                        setTimeout( function() {
+                            incorrectClick("calendar-ok", 15, quiz_num);
+                        }, 10);
+                    },
+                    selector: '#calendar-ok',
+                    event: 'click',
+                    description: 'Save your new date by selecting OK',
+                    shape: 'circle',
+                    timeout: 0,
+                    showSkip: false,
+                    showPrev: false,
+                    arrowColor: 'transparent',
+                },
+                {
+                    // Step 16
+                    onBeforeStart: function() {
+                        $(document).ready(function() {
+                            $("#enjoyhint_label").addClass("enjoyhint_hide");
+                            $(".enjoyhint_next_btn").css("cssText", "pointer-events: none !important;");
+                            $("#event-date").css("cssText", "pointer-events: none !important;");
+                        });
+                        startTimer("nos-time-check");
+                        setTimeout( function() {
+                            incorrectClick("nos-time-check", 16, quiz_num);
+                        }, 10);
+                    },
+                    selector: '#nos-time-check',
+                    event: 'click',
+                    description: 'In order to add a start and end time, unselect No specific time button',
+                    shape: 'rectangle',
+                    timeout: 0,
+                    showSkip: false,
+                    arrowColor: 'transparent',
+                },
+                {
+                    // Step 17
+                    onBeforeStart: function() {
+                        $(document).ready(function(){
+                            $("#enjoyhint_label").addClass("enjoyhint_hide");
+                            $("#nos-time-check").css("cssText", "pointer-events: none !important;");
+                            $("#start-time").css("cssText", "pointer-events: auto !important;");
+                        })
+                        resetTimer("start-time");
+                        setTimeout( function() {
+                            incorrectClick("start-time", 17, quiz_num);
+                        }, 10);
+                    },
+                    selector: '#start-time',
+                    event: 'click',
+                    description: 'Select the Start Time box to set the start time of the event',
+                    shape: 'rectangle',
+                    timeout: 0,
+                    showSkip: false,
+                    showPrev: false,
+                    arrowColor: 'transparent',
+                },
+                {
+                    // Step 18-1
+                    onBeforeStart: function(){
+                        $(document).ready(function(){
+                            $("#enjoyhint_label").addClass("enjoyhint_hide");
+                            $("#start-time").css("cssText", "pointer-events: none !important;");
+                            $("#timeEditCancel").css("cssText", "pointer-events: none !important;");
+                            $("#timeEditSave").css("cssText", "pointer-events: none !important;");
+                            $("#twelve-minute").css("cssText", "pointer-events: none !important;");
+                            $("#l-apAM").css("cssText", "pointer-events: none !important;");
+                            $("#l-apPM").css("cssText", "pointer-events: none !important;");
+                        })
+                        resetTimer("hourCol11");
+                    },
+                    selector: '#hourCol11',
+                    event: 'click',
+                    description: 'Select the 11 box under Hour to indicate the event starts at 11',
+                    shape: 'rectangle',
+                    timeout: 0,
+                    showSkip: false,
+                    showPrev: false,
+                    arrowColor: 'transparent',
+                },
+                {
+                    // Step 18-2
+                    onBeforeStart: function(){
+                        $(document).ready(function(){
+                            $("#enjoyhint_label").addClass("enjoyhint_hide");
+                            $("#td-hourCol11").css("cssText", "pointer-events: none !important;");
+                            $("#twelve-hour").css("cssText", "pointer-events: none !important;");
+                            $("#twelve-minute").css("cssText", "pointer-events: auto !important;");
+                        })
+                        resetTimer("minuteCol1");
+                    },
+                    selector: '#minuteCol1',
+                    event: 'click',
+                    description: 'Select the 00 box under Minute to indicate the event starts at 11:00 on the dot',
+                    shape: 'rectangle',
+                    timeout: 0,
+                    showSkip: false,
+                    showPrev: false,
+                    arrowColor: 'transparent',
+                },
+                {
+                    // Step 18-3
+                    onBeforeStart: function(){
+                        $(document).ready(function(){
+                            $("#enjoyhint_label").addClass("enjoyhint_hide");
+                            $("#td-minuteCol1").css("cssText", "pointer-events: none !important;");
+                            $("#twelve-minute").css("cssText", "pointer-events: none !important;");
+                            $("#l-apAM").css("cssText", "pointer-events: auto !important;");
+                            $("#l-apPM").css("cssText", "pointer-events: auto !important;");
+                        })
+                        resetTimer("apAM");
+                    },
+                    selector: '#apAM',
+                    event: 'click',
+                    description: 'Select the AM box to indicate the event starts at 11:00AM',
+                    shape: 'rectangle',
+                    timeout: 0,
+                    showSkip: false,
+                    showPrev: false,
+                    arrowColor: 'transparent',
+                },
+                {
+                    // Step 19
+                    onBeforeStart: function() {
+                        $(document).ready(function(){
+                            $("#enjoyhint_label").addClass("enjoyhint_hide");
+                            $("#l-apAM").css("cssText", "pointer-events: none !important;");
+                            $("#l-apPM").css("cssText", "pointer-events: none !important;");
+                            $("#timeEditSave").css("cssText", "pointer-events: auto !important;");
+                        })
+                        resetTimer("timeEditSave");
+                    },
+                    selector: '#timeEditSave',
+                    event: 'click',
+                    description: 'Select Save to save the start time',
+                    shape: 'rectangle',
+                    timeout: 0,
+                    showSkip: false,
+                    showPrev: false,
+                    arrowColor: 'transparent',
+                },
+                {
+                    // Step 20
+                    onBeforeStart: function() {
+                        $(document).ready(function(){
+                            $("#enjoyhint_label").addClass("enjoyhint_hide");
+                            $("#end-time").css("cssText", "pointer-events: auto !important;");
+                            $("#timeEditSave").removeClass("highlight");
+                        })
+                        resetTimer("end-time");
+                        setTimeout( function() {
+                            incorrectClick("end-time", 20, quiz_num);
+                        }, 10);
+                    },
+                    selector: '#end-time',
+                    event: 'click',
+                    description: 'Select the End Time box to set the End time of the event',
+                    shape: 'rectangle',
+                    timeout: 0,
+                    showSkip: false,
+                    showPrev: false,
+                    arrowColor: 'transparent',
+                },
+                {
+                    // Step 21-1
+                    onBeforeStart: function(){
+                        $(document).ready(function(){
+                            $("#enjoyhint_label").addClass("enjoyhint_hide");
+                            $("#end-time").css("cssText", "pointer-events: none !important;");
+                            $("#twelve-hour").css("cssText", "pointer-events: auto !important;");
+                            $("#timeEditSave").css("cssText", "pointer-events: none !important;");
+                            $("#twelve-minute").css("cssText", "pointer-events: none !important;");
+                            $("#l-apAM").css("cssText", "pointer-events: none !important;");
+                            $("#l-apPM").css("cssText", "pointer-events: none !important;");
+                        });
+                        resetTimer("hourCol12");
+                    },
+                    selector: '#hourCol12',
+                    event: 'click',
+                    description: 'Select the 12 box under Hour to indicate the event ends at 12',
+                    shape: 'rectangle',
+                    timeout: 0,
+                    showSkip: false,
+                    showPrev: false,
+                    arrowColor: 'transparent',
+                },
+                {
+                    // Step 21-2
+                    onBeforeStart: function(){
+                        $(document).ready(function(){
+                            $("#enjoyhint_label").addClass("enjoyhint_hide");
+                            $("#td-hourCol12").css("cssText", "pointer-events: none !important;");
+                            $("#td-minuteCol1").css("cssText", "pointer-events: auto !important;");
+                            $("#twelve-hour").css("cssText", "pointer-events: none !important;");
+                            $("#twelve-minute").css("cssText", "pointer-events: auto !important;");
+                        });
+                        resetTimer("minuteCol1");
+                    },
+                    selector: '#minuteCol1',
+                    event: 'click',
+                    description: 'Select the 00 box under Minute to indicate the event ends at 12:00',
+                    shape: 'rectangle',
+                    timeout: 0,
+                    showSkip: false,
+                    showPrev: false,
+                    arrowColor: 'transparent',
+                },
+                {
+                    // Step 21-3
+                    onBeforeStart: function(){
+                        $(document).ready(function(){
+                            $("#enjoyhint_label").addClass("enjoyhint_hide");
+                            $("#td-minuteCol1").css("cssText", "pointer-events: none !important;");
+                            $("#twelve-minute").css("cssText", "pointer-events: none !important;");
+                            $("#l-apAM").css("cssText", "pointer-events: none !important;");
+                            $("#l-apPM").css("cssText", "pointer-events: auto !important;");
+                        })
+                        resetTimer("apPM");
+                    },
+                    selector: '#apPM',
+                    event: 'click',
+                    description: 'Select the PM box to indicate the event ends at 12:00PM',
+                    shape: 'rectangle',
+                    timeout: 0,
+                    showSkip: false,
+                    showPrev: false,
+                    arrowColor: 'transparent',
+                },
+                {
+                    // Step 22
+                    onBeforeStart: function() {
+                        $(document).ready(function(){
+                            $("#enjoyhint_label").addClass("enjoyhint_hide");
+                            $("#l-apAM").css("cssText", "pointer-events: none !important;");
+                            $("#l-apPM").css("cssText", "pointer-events: none !important;");
+                            $("#timeEditSave").css("cssText", "pointer-events: auto !important;");
+                        })
+                        resetTimer("timeEditSave");
+                    },
+                    selector: '#timeEditSave',
+                    event: 'click',
+                    description: 'Select Save to save the end time',
+                    shape: 'rectangle',
+                    timeout: 0,
+                    showSkip: false,
+                    showPrev: false,
+                    arrowColor: 'transparent',
+                },
+                {
+                    // Step 23
+                    onBeforeStart: function() {
+                        $(document).ready(function() {
+                            $("#enjoyhint_label").addClass("enjoyhint_hide");
+                            $("#event-save").css("cssText", "pointer-events: auto !important;");
+                        });
+                        resetTimer("event-save");
+                        setTimeout( function() {
+                            incorrectClick("event-save", 23, quiz_num);
+                        }, 10);
+                    },
+                    selector: '#event-save',
+                    event: 'click',
+                    description: 'Click the Save button to save this event',
+                    shape: 'rectangle',
+                    timeout: 0,
+                    showSkip: false,
+                    showPrev: false,
+                    showNext: false,
+                    arrowColor: 'transparent',
+                }
+            ];
+            break;
+    } // end of switch 
+
+    $(document).ready(function() {
+        enjoyhint_instance = new EnjoyHint({});
+        enjoyhint_instance.setScript(enjoyhint_script_data);
+        enjoyhint_instance.runScript();
+     });
+}
+
+// CREATE EVENT PAGE 3
+function createEvent3(quiz_num) {
+
+    // switch statement to determine which steps to load based of which quiz is called
+    switch(quiz_num) {
+        case 9: // SKILLS QUIZ 9 ------------------------------------------------------------------------------------------------------------------
+            var enjoyhint_script_data = [
+                {
+                    // Step 27
+                    onBeforeStart: function() {
+                        $(document).ready(function() {
+                            $("#enjoyhint_label").addClass("enjoyhint_hide");
+                            $(".enjoyhint_next_btn").css("cssText", "pointer-events: none !important;");
+                            $("#event-title").css("cssText", "pointer-events: none !important;");
+                            $("#event-description").css("cssText", "pointer-events: auto !important;");
+                            $("#event-save").css("cssText", "pointer-events: none !important;");
+                            $("#event-cancel").css("cssText", "pointer-events: none !important;");
+                            $("#start-time").css("cssText", "pointer-events: none !important;");
+                            $("#end-time").css("cssText", "pointer-events: none !important;");
+                            $("#event-date").css("cssText", "pointer-events: none !important;");
+                        });
+                        startTimer("event-description");
+                        setTimeout( function() {
+                            incorrectClick("event-description", 27, quiz_num);
+                        }, 10);
+                    },
+                    selector: '#event-description',
+                    event: 'click',
+                    description: 'Click on the Description box in order to enter details.',
+                    shape: 'rectangle',
+                    timeout: 0,
+                    showSkip: false,
+                    arrowColor: 'transparent',
+                },
+                {
+                    // Step 28
+                    onBeforeStart: function() {
+                        $(document).ready(function() {
+                            parent.showHint();
+                            $("#enjoyhint_label").addClass("enjoyhint_hide");
+                            $("#event-description").on("input", function() {
+                                if (this.value.length < 5){
+                                    $(".enjoyhint_next_btn").css("cssText", "pointer-events: none !important;");
+                                    $(".enjoyhint_next_btn").css("cssText", "display: none !important;");
+                                } else {
+                                    $(".enjoyhint_next_btn").css("cssText", "pointer-events: auto !important;");
+                                    $(".enjoyhint_next_btn").css("cssText", "display: inline-block !important;");
+                                }
+                            });
+                        });
+                        resetTimer("event-description");
+                    },
+                    selector: '#event-description',
+                    event: 'next',
+                    event_type: 'next',
+                    description: 'Enter the details of the event in the task description box and then press the Next button',
+                    shape: 'rectangle',
+                    timeout: 0,
+                    showSkip: false,
+                    showPrev: false,
+                    showNext: true,
+                    arrowColor: 'transparent',
+                },
+                {
+                    // Step 29
+                    onBeforeStart: function() {
+                        $(function() {
+                            parent.hideHint();
+                            $("#enjoyhint_label").addClass("enjoyhint_hide");
+                            $("#l-hiPriYes").css("cssText", "pointer-events: none !important;");
+                            $("#l-hiPriNo").css("cssText", "pointer-events: none !important;");
+                            $(".enjoyhint_next_btn").css("cssText", "pointer-events: none !important;");
+                            $(".enjoyhint_next_btn").css("cssText", "display: none !important;");
+                            $("#event-description").removeClass("highlight");
+                        });
+                        resetTimer("p-reminderSpanSixty");
+                        setTimeout( function() {
+                            incorrectClick("p-reminderSpanSixty", 29, quiz_num);
+                        }, 10);
+                    },
+                    selector: '#p-reminderSpanSixty',
+                    event: 'click',
+                    description: 'Click 60 min in the Reminder row to add a reminder an hour before the event',
+                    shape: 'rectangle',
+                    timeout: 0,
+                    showSkip: false,
+                    arrowColor: 'transparent',
+                },
+                {
+                    // Step 30
+                    onBeforeStart: function() {
+                        $(document).ready(function() {
+                            $("#enjoyhint_label").addClass("enjoyhint_hide");
+                            $("#event-save").css("cssText", "pointer-events: auto !important;");
+                        });
+                        resetTimer("event-save");
+                        setTimeout( function() {
+                            incorrectClick("event-save", 30, quiz_num);
+                        }, 10);
+                    },
+                    selector: '#event-save',
+                    event: 'click',
+                    description: 'Click the Save button to save this event',
+                    shape: 'rectangle',
+                    timeout: 0,
+                    showSkip: false,
+                    showPrev: false,
+                    showNext: false,
+                    arrowColor: 'transparent',
+                }
+            ];
+            break;
+        case 10: // SKILLS QUIZ 10 -----------------------------------------------------------------------------------------------------------------
+            var enjoyhint_script_data = [
+                {
+                    // Step 27
+                    onBeforeStart: function() {
+                        $(document).ready(function() {
+                            $("#enjoyhint_label").addClass("enjoyhint_hide");
+                            $(".enjoyhint_next_btn").css("cssText", "pointer-events: none !important;");
+                            $("#event-title").css("cssText", "pointer-events: none !important;");
+                            $("#event-description").css("cssText", "pointer-events: auto !important;");
+                            $("#event-save").css("cssText", "pointer-events: none !important;");
+                            $("#event-cancel").css("cssText", "pointer-events: none !important;");
+                            $("#start-time").css("cssText", "pointer-events: none !important;");
+                            $("#end-time").css("cssText", "pointer-events: none !important;");
+                            $("#event-date").css("cssText", "pointer-events: none !important;");
+                        });
+                        startTimer("event-description");
+                        setTimeout( function() {
+                            incorrectClick("event-description", 27, quiz_num);
+                        }, 10);
+                    },
+                    selector: '#event-description',
+                    event: 'click',
+                    description: 'Click on the Description box in order to enter details.',
+                    shape: 'rectangle',
+                    timeout: 0,
+                    showSkip: false,
+                    arrowColor: 'transparent',
+                },
+                {
+                    // Step 28
+                    onBeforeStart: function() {
+                        $(document).ready(function() {
+                            parent.showHint();
+                            $("#enjoyhint_label").addClass("enjoyhint_hide");
+                            $("#event-description").on("input", function() {
+                                if (this.value.length < 5){
+                                    $(".enjoyhint_next_btn").css("cssText", "pointer-events: none !important;");
+                                    $(".enjoyhint_next_btn").css("cssText", "display: none !important;");
+                                } else {
+                                    $(".enjoyhint_next_btn").css("cssText", "pointer-events: auto !important;");
+                                    $(".enjoyhint_next_btn").css("cssText", "display: inline-block !important;");
+                                }
+                            });
+                        });
+                        resetTimer("event-description");
+                    },
+                    selector: '#event-description',
+                    event: 'next',
+                    event_type: 'next',
+                    description: 'Enter the details of the event in the task description box and then press the Next button',
+                    shape: 'rectangle',
+                    timeout: 0,
+                    showSkip: false,
+                    showPrev: false,
+                    showNext: true,
+                    arrowColor: 'transparent',
+                },
+                {
+                    // Step 29
+                    onBeforeStart: function() {
+                        $(function() {
+                            parent.hideHint();
+                            $("#enjoyhint_label").addClass("enjoyhint_hide");
+                            $("#l-hiPriYes").css("cssText", "pointer-events: none !important;");
+                            $("#l-hiPriNo").css("cssText", "pointer-events: none !important;");
+                            $(".enjoyhint_next_btn").css("cssText", "pointer-events: none !important;");
+                            $(".enjoyhint_next_btn").css("cssText", "display: none !important;");
+                            $("#event-description").removeClass("highlight");
+                        });
+                        resetTimer("p-reminderSpanSixty");
+                        setTimeout( function() {
+                            incorrectClick("p-reminderSpanSixty", 29, quiz_num);
+                        }, 10);
+                    },
+                    selector: '#p-reminderSpanSixty',
+                    event: 'click',
+                    description: 'Click 60 min in the Reminder row to add a reminder an hour before the event',
+                    shape: 'rectangle',
+                    timeout: 0,
+                    showSkip: false,
+                    arrowColor: 'transparent',
+                },
+                {
+                    // Step 30
+                    onBeforeStart: function() {
+                        $(document).ready(function() {
+                            $("#enjoyhint_label").addClass("enjoyhint_hide");
+                            $("#event-save").css("cssText", "pointer-events: auto !important;");
+                        });
+                        resetTimer("event-save");
+                        setTimeout( function() {
+                            incorrectClick("event-save", 30, quiz_num);
+                        }, 10);
+                    },
+                    selector: '#event-save',
+                    event: 'click',
+                    description: 'Click the Save button to save this event',
+                    shape: 'rectangle',
+                    timeout: 0,
+                    showSkip: false,
+                    showPrev: false,
+                    showNext: false,
+                    arrowColor: 'transparent',
+                }
+            ];
+            break;
+    } // end of switch 
+
+    $(document).ready(function() {
+        enjoyhint_instance = new EnjoyHint({
+            onEnd:function(){
+                parent.nextPage();
+            }
+        });
+        enjoyhint_instance.setScript(enjoyhint_script_data);
+        enjoyhint_instance.runScript();
+     });
+}

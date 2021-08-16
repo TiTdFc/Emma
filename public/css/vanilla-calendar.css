@@ -1,0 +1,204 @@
+:root {
+    --vanilla-calendar-bg-color: #fff;
+    --vanilla-calendar-border-color: #e7e9ed;
+    --vanilla-calendar-today-bg-color: #E7E9ED;
+    --vanilla-calendar-today-color: #333;
+    --vanilla-calendar-selected-bg-color: #ffffff;
+    --vanilla-calendar-selected-color: #fff;
+}
+
+.vanilla-calendar img.orange-dot
+{
+    height: 30px;
+    width: 30px;
+}
+
+.content {
+    font-family: Sans-Serif;
+    text-align: center;
+    max-width: 900px;
+    margin: 20px auto;
+    background: #e4e4e4;
+    border: solid 1px #eee;
+    font-size: 1.2em;
+    padding: 10px 10px 60px;
+}
+
+.area-buttons {
+    margin: 10px;
+    padding: 10px;
+    text-align: center;
+}
+
+.vanilla-calendar *, .vanilla-calendar *:before, .vanilla-calendar *:after {
+    box-sizing: border-box;
+}
+
+.vanilla-calendar {
+    background-color: var(--vanilla-calendar-bg-color);
+    border: solid 1px var(--vanilla-calendar-border-color);
+    margin: 0 auto;
+    overflow: hidden;
+    /*width: 350px;*/
+}
+@media (max-width:1200px) {
+    .vanilla-calendar {
+        width: auto;
+    }
+}
+.vanilla-calendar .vanilla-calendar-btn {
+    -moz-user-select: none;
+    -ms-user-select: none;
+    -webkit-appearance: button;
+    background: none;
+    border: 0;
+    color: inherit;
+    cursor: pointer;
+    font: inherit;
+    line-height: normal;
+    min-width: 27px;
+    outline: none;
+    overflow: visible;
+    padding: 0;
+    text-align: center
+}
+
+.vanilla-calendar .vanilla-calendar-header {
+    align-items: center;
+    display: flex;
+    padding: 10px;
+    text-transform: uppercase;
+}
+
+.vanilla-calendar .vanilla-calendar-header svg {
+    fill: var(--vanilla-calendar-today-color);
+}
+
+.vanilla-calendar .vanilla-calendar-header__label {
+    font-weight: bold;
+    text-align: center;
+    width: 100%;
+}
+
+.vanilla-calendar .vanilla-calendar-week {
+    display: flex;
+    flex-wrap: wrap;
+}
+
+.vanilla-calendar .vanilla-calendar-week span {
+    flex-direction: column;
+    flex: 0 0 14.28%;
+    font-size: 1em;
+    font-weight: bold;
+    max-width: 14.28%;
+    padding: 15px 0px;
+    text-align: center;
+    text-transform: uppercase;
+}
+
+.vanilla-calendar .vanilla-calendar-body {
+    background-color: rgba(var(--vanilla-calendar-selected-bg-color), 0.3);
+    display: flex;
+    flex-wrap: wrap;
+    padding-bottom: 10px
+}
+
+.vanilla-calendar .vanilla-calendar-date {
+    align-items: center;
+    background-color: #fff;
+    display: flex;
+    flex-direction: column;
+    flex: 0 0 14.28%;
+    max-width: 14.28%;
+    padding: 3px;
+    height: 75px;
+}
+
+.vanilla-calendar .vanilla-calendar-date--active {
+    cursor: pointer;
+}
+
+.vanilla-calendar .vanilla-calendar-date--active a {
+    color: #000;
+    font-weight: bold;
+    text-decoration: none;
+}
+
+.vanilla-calendar .vanilla-calendar-date--today a {
+    color: #fff;
+    font-weight: bold;
+    text-decoration: none;
+}
+
+.vanilla-calendar .vanilla-calendar-date--today span {
+    background-color: #e23131;
+    border-radius: 50%;
+    width: 30px;
+    height: 30px;
+    text-align: center;
+    line-height: 30px;
+}
+
+.vanilla-calendar .vanilla-calendar-date--events a {
+    color: #fff;
+    font-weight: bold;
+    text-decoration: none;
+}
+
+.vanilla-calendar .vanilla-calendar-date--events span {
+    background-color: darkorange;
+    border-radius: 50%;
+    width: 30px;
+    height: 30px;
+    text-align: center;
+    line-height: 30px;
+}
+
+.vanilla-calendar .vanilla-calendar-date--selected {
+    color: #fff;
+}
+
+.vanilla-calendar .vanilla-calendar-date--selected span {
+    background-color: #0054fb;
+    border-radius: 50%;
+    width: 30px;
+    height: 30px;
+    text-align: center;
+    line-height: 30px;
+}
+
+.vanilla-calendar .vanilla-calendar-date--disabled {
+    border-radius: 0;
+    cursor: not-allowed;
+    opacity: 0.2;
+}
+
+.float-left {
+    float: left;
+    display: block;
+}
+
+.float-right {
+    float: right;
+    display: block;
+}
+
+.btn {
+    margin-top: 10px;
+    background-color: cyan;
+    border: black solid 2px;
+    border-radius: 5px;
+    padding: 5px 20px;
+    color: black;
+    text-decoration: none;
+}
+
+.calendar-container {
+    padding:20px;
+    
+}
+
+.repeat-end-container {
+    padding:20px;
+    
+}

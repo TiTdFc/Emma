@@ -1,0 +1,173 @@
+/*
+ styling specific to standard-questions class (MOHR, TAPS, etc.)
+ */
+
+.standard-questions .answer-wrapper
+{
+	text-align: center;
+}
+
+.horiz-answers .answer-wrapper
+{
+	text-align: center;
+}
+
+/* class that makes a div 'stick' to the bottom of the frame */
+div.substrate
+{
+	position: fixed;
+	bottom: 39px;
+	left: 39px;
+
+	width: -webkit-calc(100% - 78px);
+	width: -moz-calc(100% - 78px);
+	width: calc(100% - 78px);
+}
+
+.standard-questions table
+{
+	width: 100%;
+	height: auto;
+}
+
+.standard-questions input[type="text"],
+.standard-questions input[type="password"]
+{
+	height: 30px;
+	width: 33.33%;
+	margin-top: 21px;
+	padding: 6px;
+	font: normal 15px/normal Arial, Helvetica, sans-serif;
+}
+
+/* button sizing */
+.mobile-elastic .standard-questions input[type="radio"] + label,
+.mobile-elastic .standard-questions input[type="checkbox"] + label
+{
+	width: 90% !important;
+}
+
+/* button sizing */
+.standard-questions input[type="radio"] + label,
+.standard-questions input[type="checkbox"] + label
+{
+	padding: 6px 0;
+	width: 171px;
+	display: inline-block;
+}
+
+/* first button margins */
+.standard-table tr.vert-answers:first-child input + label
+{
+	margin-top: 30px;
+}
+
+/* individual button margins */
+.standard-table tr.vert-answers:not(first-child) input + label
+{
+	margin-top: 18px;
+}
+
+/* last button margins */
+.standard-table tr.vert-answers:last-child input + label
+{
+	margin-bottom: 60px;
+}
+
+/* button group margins */
+.standard-table tr.horiz-answers input + label
+{
+	margin-top: 15px;
+	margin-bottom: 15px;
+}
+
+/* font sizing */
+.standard-questions
+{
+	font: normal 15px/normal Arial, Helvetica, sans-serif;
+	font-weight: bold;
+	color: white;
+}
+
+.standard-questions div.question-wrapper
+{
+	width: 100%;
+}
+
+.standard-questions img
+{
+	display: block;
+	margin-left: auto;
+	margin-right: auto;
+	max-width: 90%;
+}
+
+/* header coloring, padding */
+tr.standard-questions td p
+{
+	width: 100%;
+	text-align: center;
+	padding: 6px 0;
+	margin: 15px 0 0 0;
+}
+
+/* column separators */
+.standard-questions .standard-table th:not(:first-child)
+{
+	border-left-color: white;
+	border-left-style: solid;
+	border-left-width: 1px;
+}
+
+.standard-table td:only-child
+{
+	width: 100%;
+}
+
+.standard-table td:first-child:nth-last-child(2),
+.standard-table td:first-child:nth-last-child(2)~td
+{
+	width: 50%;
+}
+
+.standard-table td:first-child:nth-last-child(3),
+.standard-table td.answer-wrapper:first-child:nth-last-child(3)~td
+{
+	width: 33%;
+}
+
+.standard-table td:first-child:nth-last-child(4),
+.standard-table td:first-child:nth-last-child(4)~td
+{
+	width: 25%;
+}
+
+.standard-table td:first-child:nth-last-child(5),
+.standard-table td:first-child:nth-last-child(5)~td
+{
+	width: 20%;
+}
+
+.standard-table td:first-child:nth-last-child(6),
+.standard-table td:first-child:nth-last-child(6)~td
+{
+	width: 16%;
+}
+
+.standard-table td:first-child:nth-last-child(7),
+.standard-table td:first-child:nth-last-child(7)~td
+{
+	width: 14%;
+}
+
+.standard-table td:first-child:nth-last-child(8),
+.standard-table td:first-child:nth-last-child(8)~td
+{
+	width: 12%;
+}
+
+.standard-table td:first-child:nth-last-child(9),
+.standard-table td:first-child:nth-last-child(9)~td
+{
+	width: 11%;
+}
