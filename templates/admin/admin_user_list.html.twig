@@ -25,7 +25,7 @@
                     {% else %}
                         <tr>
                     {% endif %}
-                        <td class="padding-top-5">{{ user.getFirstname }} {{ user.getLastname() }}</a></td>
+                        <td class="padding-top-5">{{ user.getUsername }}</a></td>
                         <td>
                             <a href="/admin/user/edit/{{ user.getId() }}">Edit</a>
                         </td>
