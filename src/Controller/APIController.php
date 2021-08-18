@@ -8,10 +8,10 @@
 
 namespace App\Controller;
 
-use App\Entity\GoalSettingData;
-use App\Entity\GoalSettingStrategies;
-use App\Entity\UserLog;
-use App\Entity\WebFormOneData;
+use DateTime;
+use Exception;
+use PDO;
+use stdClass;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Annotation\Route;
@@ -26,7 +26,643 @@ use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 class APIController extends AbstractController
 {
 
-	/**
+    /**
+     * @Route("/get-records", name="api_get_records", methods={"POST"})
+     */
+    public function getRecords()
+    {
+        try {
+            $this->requirePOSTRequest();
+            $inputData = $this->getAndCheckJSONData();
+            $userToken = $this->checkForPropertyOnObject ( $inputData, "token" );
+            $participantId = $this->checkForPropertyOnObject ( $inputData, "participantId" );
+            // Make sure participant exists
+            $dbh = $this->getDatabaseHandle(dbcreds::host, dbcreds::name, dbcreds::user, dbcreds::pass);
+            $dbh->setAttribute(PDO::NULL_TO_STRING);
+            $statement = $dbh->prepare("SELECT * FROM participants WHERE participantId = :participantId AND token = :token");
+            $statement->bindParam(":participantId", $participantId, PDO::PARAM_INT);
+            $statement->bindParam(":token", $userToken, PDO::PARAM_STR);
+            $statement->execute();
+            $result = $statement->fetch();
+            if ($result) {
+                $tableName = $this->checkForPropertyOnObject ( $inputData, "tableName" );
+                $timestampLocal = $this->checkForPropertyOnObject ( $inputData, "timestamp_local" );
+                $timestampUTCOffset = $this->checkForPropertyOnObject ( $inputData, "timestamp_utcoffset" );
+                $query = "SELECT * FROM " . $tableName . " WHERE participantId = :participantId";
+                $statement = $dbh->prepare($query);
+                $statement->bindParam(":participantId", $participantId, PDO::PARAM_INT);
+                $statement->execute();
+                $result = $statement->fetchAll(PDO::FETCH_ASSOC);
+                $recentResults = array();
+                if ($result) {
+                    // Filter result by timestamp
+                    $timestampUTC = $this->convertToUTC($timestampLocal, $timestampUTCOffset);
+                    $filterResult = $this->filterByTimestamp($result, $timestampUTC);
+                    // Convert nulls to empty strings
+                    foreach ($filterResult as $record) {
+                        foreach ($record as $key => $value) {
+                            if (is_null($value)) {
+                                $record[$key] = "";
+                            }
+                        }
+                        array_push($recentResults, $record);
+                    }
+                }
+                $this->returnResponse($tableName, $recentResults);
+            } else {
+                throw new Exception("Participant not found.", 400);
+            }
+        } catch ( Exception $e ) {
+            $this->returnError ( $e->getCode (), $e->getMessage () );
+        }
+    }
+
+    /**
+     * @Route("/get-static-entries", name="api_get_static_entries", methods={"GET", "POST"})
+     */
+    public function getStaticEntries()
+    {
+        try
+        {
+            $this->requireGETRequest();
+
+            $query = "SELECT * FROM static_entries";
+
+            $dbh = $this->getDatabaseHandle(dbcreds::host, dbcreds::name, dbcreds::user, dbcreds::pass);
+
+            $statement = $dbh->prepare($query);
+
+            $statement->execute();
+
+            $result = $statement->fetchAll(PDO::FETCH_ASSOC);
+
+            $recentResults = array();
+
+            if ($result)
+            {
+                // Convert nulls to empty strings
+                foreach ($result as $record)
+                {
+                    foreach ($record as $key => $value)
+                    {
+                        if (is_null($value))
+                        {
+                            $record[$key] = "";
+                        }
+
+                        // echo '<p>' . $key . ' = ' . $value . '</p>';
+                    }
+
+                    array_push($recentResults, $record);
+                }
+            }
+
+            print json_encode($recentResults);
+        }
+        catch ( Exception $e )
+        {
+            $this->returnError ( $e->getCode (), $e->getMessage () );
+        }
+    }
+
+    /**
+     * @Route("/get-structure", name="api_get_structure", methods={"GET", "POST"})
+     */
+    public function getStructure()
+    {
+        $table_name = '';
+
+        if (isset($_GET['t']))
+        {
+            $table_name = $_GET['t'];
+        }
+        else
+        {
+            $this->returnError( 400, 'specify t' );
+        }
+
+        switch ($table_name)
+        {
+            case 'dat_typs':
+            case 'tpl_defs':
+            case 'fld_defs':
+            case 'fld_rel_tpl_defs':
+            {
+                break;
+            }
+            default:
+            {
+                $this->returnError( 422, 'unknown t' );
+            }
+        }
+
+        try
+        {
+            $this->requireGETRequest();
+
+            $query = "SELECT * FROM $table_name";
+
+            $dbh = $this->getDatabaseHandle(dbcreds::host, dbcreds::name, dbcreds::user, dbcreds::pass);
+
+            $statement = $dbh->prepare($query);
+
+            $statement->execute();
+
+            $result = $statement->fetchAll(PDO::FETCH_ASSOC);
+
+            $recentResults = array();
+
+            if ($result)
+            {
+                // Convert nulls to empty strings
+                foreach ($result as $record)
+                {
+                    foreach ($record as $key => $value)
+                    {
+                        if (is_null($value))
+                        {
+                            $record[$key] = "";
+                        }
+
+                        // echo '<p>' . $key . ' = ' . $value . '</p>';
+                    }
+
+                    array_push($recentResults, $record);
+                }
+            }
+
+            print json_encode($recentResults);
+        }
+        catch ( Exception $e )
+        {
+            $this->returnError( $e->getCode (), $e->getMessage () );
+        }
+    }
+
+    /**
+     * @Route("/store-entry", name="api_store_entry", methods={"GET", "POST"})
+     */
+    public function storeEntry()
+    {
+
+        try {
+            // Get POST data: interactionId, token
+            $this->requirePOSTRequest();
+            $inputData = $this->getAndCheckJSONData();
+            $userToken = $this->checkForPropertyOnObject( $inputData, "token" );
+            $participantId = $this->checkForPropertyOnObject( $inputData, "participantId" );
+            $entryId = $this->checkForPropertyOnObject( $inputData, "entryId" );
+
+            // Make sure participant exists
+            $dbh = $this->getDatabaseHandle (dbcreds::host, dbcreds::name, dbcreds::user, dbcreds::pass);
+            $statement = $dbh->prepare("SELECT * FROM participants WHERE participantId = :participantId AND token = :token");
+            $statement->bindParam(":participantId", $participantId, PDO::PARAM_INT);
+            $statement->bindParam(":token", $userToken, PDO::PARAM_STR);
+            $statement->execute();
+            $result = $statement->fetch();
+            if ($result) {
+                $timestampLocal = $this->checkForPropertyOnObject ( $inputData, "timestamp_local" );
+                $timestampUTCOffset = $this->checkForPropertyOnObject ( $inputData, "timestamp_utcoffset" );
+                $title = $this->checkForPropertyOnObject ( $inputData, "title" );
+                $content = $this->checkForPropertyOnObject ( $inputData, "content" );
+                $entryToken = $this->checkForPropertyOnObject ( $inputData, "entryToken" );
+                $entryType = $this->checkForPropertyOnObject ( $inputData, "entryType" );
+                $action = $this->checkForPropertyOnObject ( $inputData, "action" );
+                $imageSaved = $this->checkForPropertyOnObject ( $inputData, "imageSaved" ); // Boolean as int: 0 or 1
+                $folderEntryId = $this->checkForPropertyOnObject ( $inputData, "folderEntryId" );
+                $frequency = $this->checkForPropertyOnObject ( $inputData, "frequency" );
+                $templateId = $this->checkForPropertyOnObject ( $inputData, "templateId" );
+                $folderSetId = $this->checkForPropertyOnObject ( $inputData, "folderSetId" );
+                $isStatic = $this->checkForPropertyOnObject ( $inputData, "isStatic" );
+                $statement = $dbh->prepare("INSERT INTO entries (participantId, timestamp_local, timestamp_utcoffset, title, content, entryToken, entryType, action, imageSaved, folderEntryId, frequency, templateId, folderSetId, isStatic)
+                                    VALUES (:participantId, :timestampLocal, :timestampUTCOffset, :title, :content, :entryToken, :entryType, :action, :imageSaved, :folderEntryId, :frequency, :templateId, :folderSetId, :isStatic)");
+                $statement->bindParam(":participantId", $participantId, PDO::PARAM_INT);
+                $statement->bindParam(":timestampLocal", $timestampLocal, PDO::PARAM_STR);
+                $statement->bindParam(":timestampUTCOffset", $timestampUTCOffset, PDO::PARAM_STR);
+                $statement->bindParam(":title", $title, PDO::PARAM_STR);
+                $statement->bindParam(":content", $content, PDO::PARAM_STR);
+                $statement->bindParam(":entryToken", $entryToken, PDO::PARAM_STR);
+                $statement->bindParam(":entryType", $entryType, PDO::PARAM_STR);
+                $statement->bindParam(":action", $action, PDO::PARAM_STR);
+                $statement->bindParam(":imageSaved", $imageSaved, PDO::PARAM_INT);
+                $statement->bindParam(":folderEntryId", $folderEntryId, PDO::PARAM_INT);
+                $statement->bindParam(":frequency", $frequency, PDO::PARAM_INT);
+                $statement->bindParam(":templateId", $templateId, PDO::PARAM_INT);
+                $statement->bindParam(":folderSetId", $folderSetId, PDO::PARAM_INT);
+                $statement->bindParam(":isStatic", $isStatic, PDO::PARAM_INT);
+                $result = $statement->execute();
+                if ($result) {
+                    // Entry successfully stored; return success along with given entryId
+                    $responseData = new StdClass();
+                    $responseData->entryId = $entryId;
+                    $this->returnResponse("success", $responseData);
+                } else {
+                    throw new Exception("Problem storing entry.", 401);
+                }
+            } else {
+                throw new Exception("Participant not found.", 400);
+            }
+        } catch ( Exception $e ) {
+            $this->returnError ( $e->getCode (), $e->getMessage () );
+        }
+
+    }
+
+    /**
+     * @Route("/store-event", name="api_store_event", methods={"GET", "POST"})
+     */
+    public function getStoreEvent()
+    {
+
+        try {
+            $fieldNames =
+                array(
+                    //'eventId'           ,
+                    'participantId'       ,
+                    'eventToken'          ,
+                    'action'              ,
+                    'timestamp_local'     ,
+                    'timestamp_utcoffset' ,
+                    'eventType'           ,
+                    'eventDate'           ,
+                    'noSpecifiedTime'     ,
+                    'startTime'           ,
+                    'endTime'             ,
+                    'taskTitle'           ,
+                    'taskDescription'     ,
+                    'priority'            ,
+                    'reminderPrior'       ,
+                    'reminderPriorSixth'  ,
+                    'reminderPriorQuarter',
+                    'reminderPriorHalf'   ,
+                    'reminderPriorWhole'  ,
+                    'reminderAtEvent'     ,
+                    'completed'           ,
+                    'recurring'           ,
+                    'recurringStartDate'  ,
+                    'recurringEndDate'    ,
+                    'recurringFrequency'  ,
+                    'recurringSunday'     ,
+                    'recurringMonday'     ,
+                    'recurringTuesday'    ,
+                    'recurringWednesday'  ,
+                    'recurringThursday'   ,
+                    'recurringFriday'     ,
+                    'recurringSaturday'   ,
+                    'recurringHide'       ,
+                    'isHealthTrack'       ,
+                    'healthTrackGoal'     ,
+                    'healthTrackData'     ,
+                    'healthTrackType'
+                );
+
+
+            //
+            // Get POST data: participantId, token, eventId
+            //
+
+            $this->requirePOSTRequest();
+
+            $inputData =
+                $this->getAndCheckJSONData();
+
+            $userToken =
+                $this->checkForPropertyOnObject (
+                    $inputData, "token" );
+
+            $participantId =
+                $this->checkForPropertyOnObject (
+                    $inputData, "participantId" );
+
+            $eventId =
+                $this->checkForPropertyOnObject (
+                    $inputData, "eventId" );
+
+            //
+            // Make sure participant exists
+            //
+
+            $dbh =
+                $this->getDatabaseHandle (dbcreds::host, dbcreds::name, dbcreds::user, dbcreds::pass);
+
+            $statement =
+                $dbh->prepare(
+                    "SELECT * FROM participants WHERE participantId = :participantId AND token = :token");
+
+            $statement->bindParam(
+                ":participantId",
+                $participantId,
+                PDO::PARAM_INT);
+
+            $statement->bindParam(
+                ":token",
+                $userToken,
+                PDO::PARAM_STR);
+
+            $statement->execute();
+
+            $result = $statement->fetch();
+
+            if ($result)
+            {
+                $values = array();
+                $markers = array();
+
+                foreach ($fieldNames as $fieldName)
+                {
+                    $value =
+                        $this->checkForPropertyOnObject(
+                            $inputData, $fieldName );
+
+                    // push a value to values array:
+                    array_push($values, $value);
+
+                    // push a '?' to markers array:
+                    array_push($markers, '?');
+                }
+
+                // generate query from arrays:
+                // format: 'INSERT INTO table ( fieldName, ... ) VALUES ( ?, ... )'
+                $query =
+                    'INSERT INTO events (' .
+                    join(',', $fieldNames) .
+                    ') VALUES (' .
+                    join(',', $markers) .
+                    ')';
+
+                $statement =
+                    $dbh->prepare($query);
+
+                $result =
+                    $statement->execute($values);
+
+                if ($result)
+                {
+                    // Event successfully stored; return success along with given eventId
+                    $responseData = new StdClass();
+
+                    $responseData->eventId = $eventId;
+
+                    $this->returnResponse("success", $responseData);
+                }
+                else
+                {
+                    throw new Exception(
+                        "Problem storing event.", 401);
+                }
+            }
+            else
+            {
+                throw new Exception(
+                    "Participant not found.", 400);
+            }
+        }
+        catch ( Exception $e )
+        {
+            $this->returnError (
+                $e->getCode (), $e->getMessage () );
+        }
+    }
+
+    /**
+     * @Route("/store-interaction", name="api_store_interaction", methods={"GET", "POST"})
+     */
+    public function storeInteraction()
+    {
+
+        try {
+            // Get POST data: interactionId, token
+            $this->requirePOSTRequest();
+            $inputData = $this->getAndCheckJSONData();
+            $userToken = $this->checkForPropertyOnObject ( $inputData, "token" );
+            $participantId = $this->checkForPropertyOnObject ( $inputData, "participantId" );
+            $interactionId = $this->checkForPropertyOnObject ( $inputData, "interactionId" );
+
+            // Make sure participant exists
+            $dbh = $this->getDatabaseHandle (dbcreds::host, dbcreds::name, dbcreds::user, dbcreds::pass);
+            $statement = $dbh->prepare("SELECT * FROM participants WHERE participantId = :participantId AND token = :token");
+            $statement->bindParam(":participantId", $participantId, PDO::PARAM_INT);
+            $statement->bindParam(":token", $userToken, PDO::PARAM_STR);
+            $statement->execute();
+            $result = $statement->fetch();
+            if ($result) {
+                $timestampLocal = $this->checkForPropertyOnObject ( $inputData, "timestamp_local" );
+                $timestampUTCOffset = $this->checkForPropertyOnObject ( $inputData, "timestamp_utcoffset" );
+                $elementId = $this->checkForPropertyOnObject ( $inputData, "elementId" );
+                $interaction = $this->checkForPropertyOnObject ( $inputData, "interaction" );
+                $statement = $dbh->prepare("INSERT INTO interactions (participantId, timestamp_local, timestamp_utcoffset, elementId, interaction)
+                                    VALUES (:participantId, :timestampLocal, :timestampUTCOffset, :elementId, :interaction)");
+                $statement->bindParam(":participantId", $participantId, PDO::PARAM_INT);
+                $statement->bindParam(":timestampLocal", $timestampLocal, PDO::PARAM_STR);
+                $statement->bindParam(":timestampUTCOffset", $timestampUTCOffset, PDO::PARAM_STR);
+                $statement->bindParam(":elementId", $elementId, PDO::PARAM_INT);
+                $statement->bindParam(":interaction", $interaction, PDO::PARAM_STR);
+                $result = $statement->execute();
+                if ($result) {
+                    // Interaction successfully stored; return success along with given interactionId
+                    $responseData = new StdClass();
+                    $responseData->interactionId = $interactionId;
+                    $this->returnResponse("success", $responseData);
+                } else {
+                    throw new Exception("Problem storing interaction.", 400);
+                }
+            } else {
+                throw new Exception("Participant not found.", 400);
+            }
+        } catch ( Exception $e ) {
+            $this->returnError ( $e->getCode (), $e->getMessage () );
+        }
+
+    }
+
+    /**
+     * @Route("/update-participant", name="api_update_participant", methods={"GET", "POST"})
+     */
+    public function updateParticipant()
+    {
+
+        try {
+            // Get POST data: participantId, userName, token
+            $this->requirePOSTRequest();
+            $inputData = $this->getAndCheckJSONData();
+            $userName = $this->checkForPropertyOnObject ( $inputData, "userName" );
+            $userToken = $this->checkForPropertyOnObject ( $inputData, "token" );
+            $participantId = $this->checkForPropertyOnObject ( $inputData, "participantId" );
+
+            // Make sure participant exists
+            $dbh = $this->getDatabaseHandle (dbcreds::host, dbcreds::name, dbcreds::user, dbcreds::pass);
+            $statement = $dbh->prepare("SELECT * FROM participants WHERE userName = :userName AND participantId = :participantId AND token = :token");
+            $statement->bindParam(":userName", $userName, PDO::PARAM_STR);
+            $statement->bindParam(":participantId", $participantId, PDO::PARAM_INT);
+            $statement->bindParam(":token", $userToken, PDO::PARAM_STR);
+            $statement->execute();
+            $result = $statement->fetch();
+            if ($result) {
+                $lastLoginLocal = $this->checkForPropertyOnObject ( $inputData, "lastLogin_local" );
+                $lastLoginUTCOffset = $this->checkForPropertyOnObject ( $inputData, "lastLogin_utcoffset" );
+                $lastUpdatedLocal = $this->checkForPropertyOnObject ( $inputData, "lastUpdated_local" );
+                $lastUpdatedUTCOffset = $this->checkForPropertyOnObject ( $inputData, "lastUpdated_utcoffset" );
+                $name = $this->checkForPropertyOnObject ( $inputData, "name" );
+                $email = $this->checkForPropertyOnObject ( $inputData, "email" );
+                $birthday = $this->checkForPropertyOnObject ( $inputData, "birthday" );
+                $medicalConditions = $this->checkForPropertyOnObject ( $inputData, "medicalConditions" );
+                $medications = $this->checkForPropertyOnObject ( $inputData, "medications" );
+                $allergies = $this->checkForPropertyOnObject ( $inputData, "allergies" );
+                $address = $this->checkForPropertyOnObject ( $inputData, "address" );
+                $homePhone = $this->checkForPropertyOnObject ( $inputData, "homePhone" );
+                $cellPhone = $this->checkForPropertyOnObject ( $inputData, "cellPhone" );
+                $doctorName = $this->checkForPropertyOnObject ( $inputData, "doctorName" );
+                $doctorPhone = $this->checkForPropertyOnObject ( $inputData, "doctorPhone" );
+                $alt1Name = $this->checkForPropertyOnObject ( $inputData, "alt1Name" );
+                $alt1Relation = $this->checkForPropertyOnObject ( $inputData, "alt1Relation" );
+                $alt1Phone = $this->checkForPropertyOnObject ( $inputData, "alt1Phone" );
+                $alt1AltPhone = $this->checkForPropertyOnObject ( $inputData, "alt1AltPhone" );
+                $alt2Name = $this->checkForPropertyOnObject ( $inputData, "alt2Name" );
+                $alt2Relation = $this->checkForPropertyOnObject ( $inputData, "alt2Relation" );
+                $alt2Phone = $this->checkForPropertyOnObject ( $inputData, "alt2Phone" );
+                $alt2AltPhone = $this->checkForPropertyOnObject ( $inputData, "alt2AltPhone" );
+
+                $golPEX = $this->checkForPropertyOnObject ( $inputData, "golPEX" );
+                $golMEX = $this->checkForPropertyOnObject ( $inputData, "golMEX" );
+                $golWEX = $this->checkForPropertyOnObject ( $inputData, "golWEX" );
+
+                $query = "UPDATE participants SET lastUpdated_local = ?, lastUpdated_utcoffset = ?, lastLogin_local = ?, lastLogin_utcoffset = ?,
+            name = ?, email = ?, birthday = ?, medicalConditions = ?, medications = ?, allergies = ?,
+            address = ?, homePhone = ?, cellPhone = ?, doctorName = ?, doctorPhone = ?,
+            alt2Name = ?, alt2Relation = ?, alt2Phone = ?, alt2AltPhone = ?,
+            golPEX = ?, golMEX = ?, golWEX = ?
+            WHERE participantId = ?";
+                $values = [$lastUpdatedLocal, $lastUpdatedUTCOffset, $lastLoginLocal, $lastLoginUTCOffset,
+                    $name, $email, $birthday, $medicalConditions, $medications, $allergies,
+                    $address, $homePhone, $cellPhone, $doctorName, $doctorPhone,
+                    $alt1Name, $alt1Relation, $alt1Phone, $alt1AltPhone,
+                    $golPEX, $golMEX, $golWEX,
+                    $participantId];
+                $statement = $dbh->prepare($query);
+                $result = $statement->execute($values);
+                if ($result) {
+                    $responseData = new StdClass();
+                    $responseData->participantId = $participantId;
+                    $this->returnResponse("success", $responseData);
+                } else {
+                    throw new Exception("Problem updating participant.", 400);
+                }
+            } else {
+                throw new Exception("Participant not found.", 400);
+            }
+        } catch ( Exception $e ) {
+            $this->returnError ( $e->getCode (), $e->getMessage () );
+        }
+
+    }
+
+    /**
+     * @Route("/store-smarthome-event", name="api_store_smarthome_event", methods={"GET", "POST"})
+     */
+    public function storeSmartHomeEvent()
+    {
+
+        try {
+            // Get POST data: participantId, token, eventId
+            $this->requirePOSTRequest();
+            $inputData = $this->getAndCheckJSONData();
+            $userToken = $this->checkForPropertyOnObject ( $inputData, "token" );
+            $participantId = $this->checkForPropertyOnObject ( $inputData, "participantId" );
+            $eventId = $this->checkForPropertyOnObject ( $inputData, "eventId" );
+
+            // Make sure participant exists
+            $dbh = $this->getDatabaseHandle (dbcreds::host, dbcreds::name, dbcreds::user, dbcreds::pass);
+            $statement = $dbh->prepare("SELECT * FROM participants WHERE participantId = :participantId AND token = :token");
+            $statement->bindParam(":participantId", $participantId, PDO::PARAM_INT);
+            $statement->bindParam(":token", $userToken, PDO::PARAM_STR);
+            $statement->execute();
+            $result = $statement->fetch();
+            if ($result) {
+                $eventToken = $this->checkForPropertyOnObject ( $inputData, "eventToken" );
+                $action = $this->checkForPropertyOnObject ( $inputData, "action" );
+                $timestamp_local = $this->checkForPropertyOnObject ( $inputData, "timestamp_local" );
+                $timestamp_utcoffset = $this->checkForPropertyOnObject ( $inputData, "timestamp_utcoffset" );
+                $activityId = $this->checkForPropertyOnObject ( $inputData, "activityId" );
+                $activityName = $this->checkForPropertyOnObject ( $inputData, "activityName" );
+                $activityType = $this->checkForPropertyOnObject ( $inputData, "activityType" );
+                $activityTime_local = $this->checkForPropertyOnObject ( $inputData, "activityTime_local" );
+                $activityTime_utcoffset = $this->checkForPropertyOnObject ( $inputData, "activityTime_utcoffset" );
+                $completed = $this->checkForPropertyOnObject ( $inputData, "completed" );
+                $query = "INSERT INTO smarthome_events (participantId, eventToken, action, timestamp_local, timestamp_utcoffset,
+                  activityId, activityName, activityType, activityTime_local, activityTime_utcoffset, completed)
+                  VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
+                $values = [$participantId, $eventToken, $action, $timestamp_local, $timestamp_utcoffset,
+                    $activityId, $activityName, $activityType, $activityTime_local, $activityTime_utcoffset, $completed];
+                $statement = $dbh->prepare($query);
+                $result = $statement->execute($values);
+                if ($result) {
+                    // Event successfully stored; return success along with given eventId
+                    $responseData = new StdClass();
+                    $responseData->eventId = $eventId;
+                    $this->returnResponse("success", $responseData);
+                } else {
+                    throw new Exception("Problem storing event.", 401);
+                }
+            } else {
+                throw new Exception("Participant not found.", 400);
+            }
+        } catch ( Exception $e ) {
+            $this->returnError ( $e->getCode (), $e->getMessage () );
+        }
+
+    }
+
+    /**
+     * @Route("/store-smarthome-interaction", name="api_store_smarthome_interaction", methods={"GET", "POST"})
+     */
+    public function storeSmartHomeInteraction()
+    {
+        try {
+            // Get POST data: interactionId, token
+            $this->requirePOSTRequest();
+            $inputData = $this->getAndCheckJSONData();
+            $userToken = $this->checkForPropertyOnObject ( $inputData, "token" );
+            $participantId = $this->checkForPropertyOnObject ( $inputData, "participantId" );
+            $interactionId = $this->checkForPropertyOnObject ( $inputData, "interactionId" );
+
+            // Make sure participant exists
+            $dbh = $this->getDatabaseHandle (dbcreds::host, dbcreds::name, dbcreds::user, dbcreds::pass);
+            $statement = $dbh->prepare("SELECT * FROM participants WHERE participantId = :participantId AND token = :token");
+            $statement->bindParam(":participantId", $participantId, PDO::PARAM_INT);
+            $statement->bindParam(":token", $userToken, PDO::PARAM_STR);
+            $statement->execute();
+            $result = $statement->fetch();
+            if ($result) {
+                $timestampLocal = $this->checkForPropertyOnObject ( $inputData, "timestamp_local" );
+                $timestampUTCOffset = $this->checkForPropertyOnObject ( $inputData, "timestamp_utcoffset" );
+                $elementId = $this->checkForPropertyOnObject ( $inputData, "elementId" );
+                $interaction = $this->checkForPropertyOnObject ( $inputData, "interaction" );
+                $statement = $dbh->prepare("INSERT INTO smarthome_interactions (participantId, timestamp_local, timestamp_utcoffset, elementId, interaction)
+                                    VALUES (:participantId, :timestampLocal, :timestampUTCOffset, :elementId, :interaction)");
+                $statement->bindParam(":participantId", $participantId, PDO::PARAM_INT);
+                $statement->bindParam(":timestampLocal", $timestampLocal, PDO::PARAM_STR);
+                $statement->bindParam(":timestampUTCOffset", $timestampUTCOffset, PDO::PARAM_STR);
+                $statement->bindParam(":elementId", $elementId, PDO::PARAM_INT);
+                $statement->bindParam(":interaction", $interaction, PDO::PARAM_STR);
+                $result = $statement->execute();
+                if ($result) {
+                    // Interaction successfully stored; return success along with given interactionId
+                    $responseData = new StdClass();
+                    $responseData->interactionId = $interactionId;
+                    $this->returnResponse("success", $responseData);
+                } else {
+                    throw new Exception("Problem storing interaction.", 400);
+                }
+            } else {
+                throw new Exception("Participant not found.", 400);
+            }
+        } catch ( Exception $e ) {
+            $this->returnError ( $e->getCode (), $e->getMessage () );
+        }
+    }
+
+
+    /**
 	 * @Route("/user-log/add", name="api_user_log_add", methods={"GET", "POST"})
 	 * @param Request|null $request
 	 * @return Response
@@ -56,16 +692,36 @@ class APIController extends AbstractController
 		return new Response(json_encode($message));
 	}
 
+    /**
+     * @param $records
+     * @param $timestampUTC
+     * @return array
+     */
+    public function filterByTimestamp($records, $timestampUTC) {
+        // Return records in $result whose timestamp > timestampUTC
+        $filteredRecords = array();
+        foreach ($records as $record) {
+            $recordUTC = $this->convertToUTC($record["timestamp_local"], $record["timestamp_utcoffset"]);
+            if ($recordUTC > $timestampUTC) {
+                array_push($filteredRecords, $record);
+            }
+        }
+        return $filteredRecords;
+    }
 
-
-
-    function requirePOSTRequest() {
+    /**
+     * @throws Exception
+     */
+    public function requirePOSTRequest() {
         if ($_SERVER ['REQUEST_METHOD'] != 'POST') {
             throw new Exception ( "Only POST requests allowed for this script.", 400 );
         }
     }
 
-    function requireGETRequest() {
+    /**
+     * @throws Exception
+     */
+    public function requireGETRequest() {
         if ($_SERVER['REQUEST_METHOD'] != 'GET') {
             throw new Exception("Only GET requests allowed for this script.", 400);
         }
@@ -73,9 +729,10 @@ class APIController extends AbstractController
 
     /**
      * @return mixed
+     * @throws Exception
      */
     function getAndCheckJSONData() {
-        $headers = apache_request_headers ();
+        $headers = apache_request_headers();
         if (! array_key_exists ( "Content-Type", $headers ) || $headers ["Content-Type"] != "application/json") {
             throw new Exception ( "The proper JSON content type header is needed.", 400 );
         }
@@ -92,6 +749,7 @@ class APIController extends AbstractController
      * @param $property
      * @param null $failureMessage
      * @return mixed
+     * @throws Exception
      */
     function checkForPropertyOnObject($object, $property, $failureMessage = null) {
         if (property_exists($object, $property)) {
@@ -152,4 +810,12 @@ class APIController extends AbstractController
         return $datetime;
     }
 
+}
+
+class dbcreds
+{
+    const host = "nas-cne.cpjdlraiuhea.us-west-2.rds.amazonaws.com";
+    const name = "dmnback";
+    const user = "dmnback";
+    const pass = "kcab4nmd$";
 }
