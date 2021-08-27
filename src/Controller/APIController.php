@@ -25,6 +25,47 @@ use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
  */
 class APIController extends AbstractController
 {
+    /**
+     * @Route("/get-user", name="api_get_user", methods={"POST"})
+     */
+    public function getUser()
+    {
+        try {
+            // Get POST data: userName, appToken
+            $this->requirePOSTRequest();
+            $inputData = $this->getAndCheckJSONData();
+            $userName = $this->checkForPropertyOnObject ( $inputData, "userName" );
+            $password = $this->checkForPropertyOnObject ( $inputData, "password" );
+            $incomingAppToken = $this->checkForPropertyOnObject ( $inputData, "appToken" );
+            $appToken = dbcreds::appToken;
+
+            // Validate appToken
+            if ($incomingAppToken != $appToken) {
+                throw new Exception("Invalid app token $incomingAppToken <> $appToken", 400);
+            }
+            // Check if userName already exists
+            $dbh = $this->getDatabaseHandle(dbcreds::host, dbcreds::name, dbcreds::user, dbcreds::pass);
+            $dbh->setAttribute(PDO::NULL_TO_STRING);
+            $statement = $dbh->prepare("SELECT * FROM 'user' WHERE username = :userName AND password = :password");
+            $statement->bindParam(":userName", $userName, PDO::PARAM_STR);
+            $statement->bindParam(":password", $password, PDO::PARAM_STR);
+            $statement->execute();
+            $result = $statement->fetch(PDO::FETCH_ASSOC);
+            if ($result) {
+                // Convert nulls to empty strings
+                foreach ($result as $key => $value) {
+                    if (is_null($value)) {
+                        $result[$key] = "";
+                    }
+                }
+                $this->returnResponse("success", $result);
+            } else {
+                $this->returnResponse("fail", null);
+            }
+        } catch ( Exception $e ) {
+            $this->returnError ( $e->getCode (), $e->getMessage () );
+        }
+    }
 
     /**
      * @Route("/get-records", name="api_get_records", methods={"POST"})
@@ -39,7 +80,7 @@ class APIController extends AbstractController
             // Make sure participant exists
             $dbh = $this->getDatabaseHandle(dbcreds::host, dbcreds::name, dbcreds::user, dbcreds::pass);
             $dbh->setAttribute(PDO::NULL_TO_STRING);
-            $statement = $dbh->prepare("SELECT * FROM participants WHERE participantId = :participantId AND token = :token");
+            $statement = $dbh->prepare("SELECT * FROM 'user' WHERE id = :participantId AND token = :token");
             $statement->bindParam(":participantId", $participantId, PDO::PARAM_INT);
             $statement->bindParam(":token", $userToken, PDO::PARAM_STR);
             $statement->execute();
@@ -215,7 +256,7 @@ class APIController extends AbstractController
 
             // Make sure participant exists
             $dbh = $this->getDatabaseHandle (dbcreds::host, dbcreds::name, dbcreds::user, dbcreds::pass);
-            $statement = $dbh->prepare("SELECT * FROM participants WHERE participantId = :participantId AND token = :token");
+            $statement = $dbh->prepare("SELECT * FROM 'user' WHERE 'id' = :participantId AND token = :token");
             $statement->bindParam(":participantId", $participantId, PDO::PARAM_INT);
             $statement->bindParam(":token", $userToken, PDO::PARAM_STR);
             $statement->execute();
@@ -347,7 +388,7 @@ class APIController extends AbstractController
 
             $statement =
                 $dbh->prepare(
-                    "SELECT * FROM participants WHERE participantId = :participantId AND token = :token");
+                    "SELECT * FROM 'user' WHERE 'id' = :participantId AND token = :token");
 
             $statement->bindParam(
                 ":participantId",
@@ -440,7 +481,7 @@ class APIController extends AbstractController
 
             // Make sure participant exists
             $dbh = $this->getDatabaseHandle (dbcreds::host, dbcreds::name, dbcreds::user, dbcreds::pass);
-            $statement = $dbh->prepare("SELECT * FROM participants WHERE participantId = :participantId AND token = :token");
+            $statement = $dbh->prepare("SELECT * FROM 'user' WHERE 'id' = :participantId AND token = :token");
             $statement->bindParam(":participantId", $participantId, PDO::PARAM_INT);
             $statement->bindParam(":token", $userToken, PDO::PARAM_STR);
             $statement->execute();
@@ -491,7 +532,7 @@ class APIController extends AbstractController
 
             // Make sure participant exists
             $dbh = $this->getDatabaseHandle (dbcreds::host, dbcreds::name, dbcreds::user, dbcreds::pass);
-            $statement = $dbh->prepare("SELECT * FROM participants WHERE userName = :userName AND participantId = :participantId AND token = :token");
+            $statement = $dbh->prepare("SELECT * FROM 'user' WHERE username = :userName AND id = :participantId AND token = :token");
             $statement->bindParam(":userName", $userName, PDO::PARAM_STR);
             $statement->bindParam(":participantId", $participantId, PDO::PARAM_INT);
             $statement->bindParam(":token", $userToken, PDO::PARAM_STR);
@@ -526,12 +567,12 @@ class APIController extends AbstractController
                 $golMEX = $this->checkForPropertyOnObject ( $inputData, "golMEX" );
                 $golWEX = $this->checkForPropertyOnObject ( $inputData, "golWEX" );
 
-                $query = "UPDATE participants SET lastUpdated_local = ?, lastUpdated_utcoffset = ?, lastLogin_local = ?, lastLogin_utcoffset = ?,
+                $query = "UPDATE 'user' SET lastUpdated_local = ?, lastUpdated_utcoffset = ?, lastLogin_local = ?, lastLogin_utcoffset = ?,
             name = ?, email = ?, birthday = ?, medicalConditions = ?, medications = ?, allergies = ?,
             address = ?, homePhone = ?, cellPhone = ?, doctorName = ?, doctorPhone = ?,
             alt2Name = ?, alt2Relation = ?, alt2Phone = ?, alt2AltPhone = ?,
             golPEX = ?, golMEX = ?, golWEX = ?
-            WHERE participantId = ?";
+            WHERE id = ?";
                 $values = [$lastUpdatedLocal, $lastUpdatedUTCOffset, $lastLoginLocal, $lastLoginUTCOffset,
                     $name, $email, $birthday, $medicalConditions, $medications, $allergies,
                     $address, $homePhone, $cellPhone, $doctorName, $doctorPhone,
@@ -572,7 +613,7 @@ class APIController extends AbstractController
 
             // Make sure participant exists
             $dbh = $this->getDatabaseHandle (dbcreds::host, dbcreds::name, dbcreds::user, dbcreds::pass);
-            $statement = $dbh->prepare("SELECT * FROM participants WHERE participantId = :participantId AND token = :token");
+            $statement = $dbh->prepare("SELECT * FROM 'user' WHERE id = :participantId AND token = :token");
             $statement->bindParam(":participantId", $participantId, PDO::PARAM_INT);
             $statement->bindParam(":token", $userToken, PDO::PARAM_STR);
             $statement->execute();
@@ -627,7 +668,7 @@ class APIController extends AbstractController
 
             // Make sure participant exists
             $dbh = $this->getDatabaseHandle (dbcreds::host, dbcreds::name, dbcreds::user, dbcreds::pass);
-            $statement = $dbh->prepare("SELECT * FROM participants WHERE participantId = :participantId AND token = :token");
+            $statement = $dbh->prepare("SELECT * FROM 'user' WHERE id = :participantId AND token = :token");
             $statement->bindParam(":participantId", $participantId, PDO::PARAM_INT);
             $statement->bindParam(":token", $userToken, PDO::PARAM_STR);
             $statement->execute();
@@ -661,36 +702,6 @@ class APIController extends AbstractController
         }
     }
 
-
-    /**
-	 * @Route("/user-log/add", name="api_user_log_add", methods={"GET", "POST"})
-	 * @param Request|null $request
-	 * @return Response
-	 */
-	public function userLogAdd(Request $request)
-	{
-		$message = "Success";
-		try {
-
-			$user = $this->getUser();
-			$entityManager = $this->getDoctrine()->getManager();
-			$userLog = new UserLog();
-
-			$userLog->setAction($request->query->get("action"));
-			$userLog->setObjectClicked($request->query->get("object"));
-			$userLog->setPageId($request->query->get("page"));
-			$userLog->setUserId($user->getId());
-
-			$entityManager->persist($userLog);
-			$entityManager->flush();
-
-		} catch (\Exception $e) {
-
-			$message = "Fail";
-		}
-
-		return new Response(json_encode($message));
-	}
 
     /**
      * @param $records
@@ -818,4 +829,5 @@ class dbcreds
     const name = "dmnback";
     const user = "dmnback";
     const pass = "kcab4nmd$";
+    const appToken = "48baadbeaf8be41667e769bbcd4772a2";
 }
