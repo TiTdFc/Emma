@@ -45,8 +45,8 @@ class APIController extends AbstractController
             }
             // Check if userName already exists
             $dbh = $this->getDatabaseHandle(dbcreds::host, dbcreds::name, dbcreds::user, dbcreds::pass);
-            $dbh->setAttribute(PDO::NULL_TO_STRING);
-            $statement = $dbh->prepare("SELECT * FROM 'user' WHERE username = :userName AND password = :password");
+            $dbh->setAttribute(PDO::NULL_TO_STRING, false);
+            $statement = $dbh->prepare("SELECT * FROM user WHERE username = :userName AND password = :password");
             $statement->bindParam(":userName", $userName, PDO::PARAM_STR);
             $statement->bindParam(":password", $password, PDO::PARAM_STR);
             $statement->execute();
@@ -63,8 +63,10 @@ class APIController extends AbstractController
                 $this->returnResponse("fail", null);
             }
         } catch ( Exception $e ) {
-            $this->returnError ( $e->getCode (), $e->getMessage () );
+            $this->returnError (400, $e->getCode (), $e->getMessage () );
         }
+
+        return new Response(json_encode(""));
     }
 
     /**
@@ -79,8 +81,8 @@ class APIController extends AbstractController
             $participantId = $this->checkForPropertyOnObject ( $inputData, "participantId" );
             // Make sure participant exists
             $dbh = $this->getDatabaseHandle(dbcreds::host, dbcreds::name, dbcreds::user, dbcreds::pass);
-            $dbh->setAttribute(PDO::NULL_TO_STRING);
-            $statement = $dbh->prepare("SELECT * FROM 'user' WHERE id = :participantId AND token = :token");
+            $dbh->setAttribute(PDO::NULL_TO_STRING, false);
+            $statement = $dbh->prepare("SELECT * FROM user WHERE id = :participantId AND token = :token");
             $statement->bindParam(":participantId", $participantId, PDO::PARAM_INT);
             $statement->bindParam(":token", $userToken, PDO::PARAM_STR);
             $statement->execute();
@@ -116,6 +118,8 @@ class APIController extends AbstractController
         } catch ( Exception $e ) {
             $this->returnError ( $e->getCode (), $e->getMessage () );
         }
+
+        return new Response(json_encode(""));
     }
 
     /**
@@ -164,6 +168,8 @@ class APIController extends AbstractController
         {
             $this->returnError ( $e->getCode (), $e->getMessage () );
         }
+
+        return new Response(json_encode(""));
     }
 
     /**
@@ -238,6 +244,8 @@ class APIController extends AbstractController
         {
             $this->returnError( $e->getCode (), $e->getMessage () );
         }
+
+        return new Response(json_encode(""));
     }
 
     /**
@@ -256,7 +264,7 @@ class APIController extends AbstractController
 
             // Make sure participant exists
             $dbh = $this->getDatabaseHandle (dbcreds::host, dbcreds::name, dbcreds::user, dbcreds::pass);
-            $statement = $dbh->prepare("SELECT * FROM 'user' WHERE 'id' = :participantId AND token = :token");
+            $statement = $dbh->prepare("SELECT * FROM user WHERE 'id' = :participantId AND token = :token");
             $statement->bindParam(":participantId", $participantId, PDO::PARAM_INT);
             $statement->bindParam(":token", $userToken, PDO::PARAM_STR);
             $statement->execute();
@@ -307,6 +315,7 @@ class APIController extends AbstractController
             $this->returnError ( $e->getCode (), $e->getMessage () );
         }
 
+        return new Response(json_encode(""));
     }
 
     /**
@@ -388,7 +397,7 @@ class APIController extends AbstractController
 
             $statement =
                 $dbh->prepare(
-                    "SELECT * FROM 'user' WHERE 'id' = :participantId AND token = :token");
+                    "SELECT * FROM user WHERE 'id' = :participantId AND token = :token");
 
             $statement->bindParam(
                 ":participantId",
@@ -463,6 +472,8 @@ class APIController extends AbstractController
             $this->returnError (
                 $e->getCode (), $e->getMessage () );
         }
+
+        return new Response(json_encode(""));
     }
 
     /**
@@ -481,7 +492,7 @@ class APIController extends AbstractController
 
             // Make sure participant exists
             $dbh = $this->getDatabaseHandle (dbcreds::host, dbcreds::name, dbcreds::user, dbcreds::pass);
-            $statement = $dbh->prepare("SELECT * FROM 'user' WHERE 'id' = :participantId AND token = :token");
+            $statement = $dbh->prepare("SELECT * FROM user WHERE 'id' = :participantId AND token = :token");
             $statement->bindParam(":participantId", $participantId, PDO::PARAM_INT);
             $statement->bindParam(":token", $userToken, PDO::PARAM_STR);
             $statement->execute();
@@ -514,6 +525,7 @@ class APIController extends AbstractController
             $this->returnError ( $e->getCode (), $e->getMessage () );
         }
 
+        return new Response(json_encode(""));
     }
 
     /**
@@ -532,7 +544,7 @@ class APIController extends AbstractController
 
             // Make sure participant exists
             $dbh = $this->getDatabaseHandle (dbcreds::host, dbcreds::name, dbcreds::user, dbcreds::pass);
-            $statement = $dbh->prepare("SELECT * FROM 'user' WHERE username = :userName AND id = :participantId AND token = :token");
+            $statement = $dbh->prepare("SELECT * FROM user WHERE username = :userName AND id = :participantId AND token = :token");
             $statement->bindParam(":userName", $userName, PDO::PARAM_STR);
             $statement->bindParam(":participantId", $participantId, PDO::PARAM_INT);
             $statement->bindParam(":token", $userToken, PDO::PARAM_STR);
@@ -567,7 +579,7 @@ class APIController extends AbstractController
                 $golMEX = $this->checkForPropertyOnObject ( $inputData, "golMEX" );
                 $golWEX = $this->checkForPropertyOnObject ( $inputData, "golWEX" );
 
-                $query = "UPDATE 'user' SET lastUpdated_local = ?, lastUpdated_utcoffset = ?, lastLogin_local = ?, lastLogin_utcoffset = ?,
+                $query = "UPDATE user SET lastUpdated_local = ?, lastUpdated_utcoffset = ?, lastLogin_local = ?, lastLogin_utcoffset = ?,
             name = ?, email = ?, birthday = ?, medicalConditions = ?, medications = ?, allergies = ?,
             address = ?, homePhone = ?, cellPhone = ?, doctorName = ?, doctorPhone = ?,
             alt2Name = ?, alt2Relation = ?, alt2Phone = ?, alt2AltPhone = ?,
@@ -595,6 +607,7 @@ class APIController extends AbstractController
             $this->returnError ( $e->getCode (), $e->getMessage () );
         }
 
+        return new Response(json_encode(""));
     }
 
     /**
@@ -613,7 +626,7 @@ class APIController extends AbstractController
 
             // Make sure participant exists
             $dbh = $this->getDatabaseHandle (dbcreds::host, dbcreds::name, dbcreds::user, dbcreds::pass);
-            $statement = $dbh->prepare("SELECT * FROM 'user' WHERE id = :participantId AND token = :token");
+            $statement = $dbh->prepare("SELECT * FROM user WHERE id = :participantId AND token = :token");
             $statement->bindParam(":participantId", $participantId, PDO::PARAM_INT);
             $statement->bindParam(":token", $userToken, PDO::PARAM_STR);
             $statement->execute();
@@ -651,6 +664,7 @@ class APIController extends AbstractController
             $this->returnError ( $e->getCode (), $e->getMessage () );
         }
 
+        return new Response(json_encode(""));
     }
 
     /**
@@ -668,7 +682,7 @@ class APIController extends AbstractController
 
             // Make sure participant exists
             $dbh = $this->getDatabaseHandle (dbcreds::host, dbcreds::name, dbcreds::user, dbcreds::pass);
-            $statement = $dbh->prepare("SELECT * FROM 'user' WHERE id = :participantId AND token = :token");
+            $statement = $dbh->prepare("SELECT * FROM user WHERE id = :participantId AND token = :token");
             $statement->bindParam(":participantId", $participantId, PDO::PARAM_INT);
             $statement->bindParam(":token", $userToken, PDO::PARAM_STR);
             $statement->execute();
@@ -700,6 +714,8 @@ class APIController extends AbstractController
         } catch ( Exception $e ) {
             $this->returnError ( $e->getCode (), $e->getMessage () );
         }
+
+        return new Response(json_encode(""));
     }
 
 
@@ -794,6 +810,7 @@ class APIController extends AbstractController
         $response->message = $responseMessage;
         $response->data = $responseData;
         print json_encode($response);
+//        return new Response(json_encode($response));
     }
 
     /**
@@ -808,6 +825,7 @@ class APIController extends AbstractController
         $error->message = $errorMessage;
         $error->data = $errorData;
         print json_encode($error);
+//        return new Response(json_encode($error));
     }
 
     /**
@@ -826,8 +844,8 @@ class APIController extends AbstractController
 class dbcreds
 {
     const host = "nas-cne.cpjdlraiuhea.us-west-2.rds.amazonaws.com";
-    const name = "dmnback";
-    const user = "dmnback";
-    const pass = "kcab4nmd$";
+    const name = "dmn-website";
+    const user = "dmnwebsite";
+    const pass = "JLRKVpgQ9jAYt@uW";
     const appToken = "48baadbeaf8be41667e769bbcd4772a2";
 }
