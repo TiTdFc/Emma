@@ -38,7 +38,7 @@ class APIController extends AbstractController
             $userName = $this->checkForPropertyOnObject ( $inputData, "userName" );
             $password = $this->checkForPropertyOnObject ( $inputData, "password" );
             $incomingAppToken = $this->checkForPropertyOnObject ( $inputData, "appToken" );
-            $appToken = dbcreds::appToken;
+            $appToken = $this->getParameter('api.app.token');
 
             // Validate appToken
             if ($incomingAppToken != $appToken) {
@@ -61,7 +61,7 @@ class APIController extends AbstractController
 
 
             // Check if userName already exists
-            $dbh = $this->getDatabaseHandle(dbcreds::host, dbcreds::name, dbcreds::user, dbcreds::pass);
+            $dbh = $this->getDatabaseHandle($this->getParameter('api.db.host'), $this->getParameter('api.db.name'), $this->getParameter('api.db.user'), $this->getParameter('api.db.pass'));
             $dbh->setAttribute(PDO::NULL_TO_STRING, false);
             $statement = $dbh->prepare("SELECT * FROM user WHERE username = :userName");
             $statement->bindParam(":userName", $userName, PDO::PARAM_STR);
@@ -96,7 +96,7 @@ class APIController extends AbstractController
             $userToken = $this->checkForPropertyOnObject ( $inputData, "token" );
             $participantId = $this->checkForPropertyOnObject ( $inputData, "participantId" );
             // Make sure participant exists
-            $dbh = $this->getDatabaseHandle(dbcreds::host, dbcreds::name, dbcreds::user, dbcreds::pass);
+            $dbh = $this->getDatabaseHandle($this->getParameter('api.db.host'), $this->getParameter('api.db.name'), $this->getParameter('api.db.user'), $this->getParameter('api.db.pass'));
             $dbh->setAttribute(PDO::NULL_TO_STRING, false);
             $statement = $dbh->prepare("SELECT * FROM user WHERE id = :participantId AND token = :token");
             $statement->bindParam(":participantId", $participantId, PDO::PARAM_INT);
@@ -149,7 +149,7 @@ class APIController extends AbstractController
 
             $query = "SELECT * FROM static_entries";
 
-            $dbh = $this->getDatabaseHandle(dbcreds::host, dbcreds::name, dbcreds::user, dbcreds::pass);
+            $dbh = $this->getDatabaseHandle($this->getParameter('api.db.host'), $this->getParameter('api.db.name'), $this->getParameter('api.db.user'), $this->getParameter('api.db.pass'));
 
             $statement = $dbh->prepare($query);
 
@@ -225,7 +225,7 @@ class APIController extends AbstractController
 
             $query = "SELECT * FROM $table_name";
 
-            $dbh = $this->getDatabaseHandle(dbcreds::host, dbcreds::name, dbcreds::user, dbcreds::pass);
+            $dbh = $this->getDatabaseHandle($this->getParameter('api.db.host'), $this->getParameter('api.db.name'), $this->getParameter('api.db.user'), $this->getParameter('api.db.pass'));
 
             $statement = $dbh->prepare($query);
 
@@ -279,7 +279,7 @@ class APIController extends AbstractController
             $entryId = $this->checkForPropertyOnObject( $inputData, "entryId" );
 
             // Make sure participant exists
-            $dbh = $this->getDatabaseHandle (dbcreds::host, dbcreds::name, dbcreds::user, dbcreds::pass);
+            $dbh = $this->getDatabaseHandle ($this->getParameter('api.db.host'), $this->getParameter('api.db.name'), $this->getParameter('api.db.user'), $this->getParameter('api.db.pass'));
             $statement = $dbh->prepare("SELECT * FROM user WHERE 'id' = :participantId AND token = :token");
             $statement->bindParam(":participantId", $participantId, PDO::PARAM_INT);
             $statement->bindParam(":token", $userToken, PDO::PARAM_STR);
@@ -409,7 +409,7 @@ class APIController extends AbstractController
             //
 
             $dbh =
-                $this->getDatabaseHandle (dbcreds::host, dbcreds::name, dbcreds::user, dbcreds::pass);
+                $this->getDatabaseHandle ($this->getParameter('api.db.host'), $this->getParameter('api.db.name'), $this->getParameter('api.db.user'), $this->getParameter('api.db.pass'));
 
             $statement =
                 $dbh->prepare(
@@ -507,7 +507,7 @@ class APIController extends AbstractController
             $interactionId = $this->checkForPropertyOnObject ( $inputData, "interactionId" );
 
             // Make sure participant exists
-            $dbh = $this->getDatabaseHandle (dbcreds::host, dbcreds::name, dbcreds::user, dbcreds::pass);
+            $dbh = $this->getDatabaseHandle ($this->getParameter('api.db.host'), $this->getParameter('api.db.name'), $this->getParameter('api.db.user'), $this->getParameter('api.db.pass'));
             $statement = $dbh->prepare("SELECT * FROM user WHERE 'id' = :participantId AND token = :token");
             $statement->bindParam(":participantId", $participantId, PDO::PARAM_INT);
             $statement->bindParam(":token", $userToken, PDO::PARAM_STR);
@@ -559,7 +559,7 @@ class APIController extends AbstractController
             $participantId = $this->checkForPropertyOnObject ( $inputData, "participantId" );
 
             // Make sure participant exists
-            $dbh = $this->getDatabaseHandle (dbcreds::host, dbcreds::name, dbcreds::user, dbcreds::pass);
+            $dbh = $this->getDatabaseHandle ($this->getParameter('api.db.host'), $this->getParameter('api.db.name'), $this->getParameter('api.db.user'), $this->getParameter('api.db.pass'));
             $statement = $dbh->prepare("SELECT * FROM user WHERE username = :userName AND id = :participantId AND token = :token");
             $statement->bindParam(":userName", $userName, PDO::PARAM_STR);
             $statement->bindParam(":participantId", $participantId, PDO::PARAM_INT);
@@ -641,7 +641,7 @@ class APIController extends AbstractController
             $eventId = $this->checkForPropertyOnObject ( $inputData, "eventId" );
 
             // Make sure participant exists
-            $dbh = $this->getDatabaseHandle (dbcreds::host, dbcreds::name, dbcreds::user, dbcreds::pass);
+            $dbh = $this->getDatabaseHandle ($this->getParameter('api.db.host'), $this->getParameter('api.db.name'), $this->getParameter('api.db.user'), $this->getParameter('api.db.pass'));
             $statement = $dbh->prepare("SELECT * FROM user WHERE id = :participantId AND token = :token");
             $statement->bindParam(":participantId", $participantId, PDO::PARAM_INT);
             $statement->bindParam(":token", $userToken, PDO::PARAM_STR);
@@ -697,7 +697,7 @@ class APIController extends AbstractController
             $interactionId = $this->checkForPropertyOnObject ( $inputData, "interactionId" );
 
             // Make sure participant exists
-            $dbh = $this->getDatabaseHandle (dbcreds::host, dbcreds::name, dbcreds::user, dbcreds::pass);
+            $dbh = $this->getDatabaseHandle ($this->getParameter('api.db.host'), $this->getParameter('api.db.name'), $this->getParameter('api.db.user'), $this->getParameter('api.db.pass'));
             $statement = $dbh->prepare("SELECT * FROM user WHERE id = :participantId AND token = :token");
             $statement->bindParam(":participantId", $participantId, PDO::PARAM_INT);
             $statement->bindParam(":token", $userToken, PDO::PARAM_STR);
@@ -855,13 +855,4 @@ class APIController extends AbstractController
         return $datetime;
     }
 
-}
-
-class dbcreds
-{
-    const host = "nas-cne.cpjdlraiuhea.us-west-2.rds.amazonaws.com";
-    const name = "dmn-website";
-    const user = "dmnwebsite";
-    const pass = "JLRKVpgQ9jAYt@uW";
-    const appToken = "48baadbeaf8be41667e769bbcd4772a2";
 }
