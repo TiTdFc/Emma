@@ -8,6 +8,7 @@
 
 namespace App\Controller;
 
+use App\Entity\User;
 use DateTime;
 use Exception;
 use PDO;
@@ -43,12 +44,27 @@ class APIController extends AbstractController
             if ($incomingAppToken != $appToken) {
                 throw new Exception("Invalid app token $incomingAppToken <> $appToken", 400);
             }
+
+            $doctrine = $this->getDoctrine();
+            $usersRepo = $doctrine->getRepository(User::class);
+            $user = $usersRepo->findOneBy(array('username' => $userName));
+
+            if ($user) {
+                $verified = password_verify($password, $user->getPassword());
+
+                if (!$verified) {
+                    throw new Exception("Authentication Failed");
+                }
+            } else {
+                throw new Exception("Invalid User");
+            }
+
+
             // Check if userName already exists
             $dbh = $this->getDatabaseHandle(dbcreds::host, dbcreds::name, dbcreds::user, dbcreds::pass);
             $dbh->setAttribute(PDO::NULL_TO_STRING, false);
-            $statement = $dbh->prepare("SELECT * FROM user WHERE username = :userName AND password = :password");
+            $statement = $dbh->prepare("SELECT * FROM user WHERE username = :userName");
             $statement->bindParam(":userName", $userName, PDO::PARAM_STR);
-            $statement->bindParam(":password", $password, PDO::PARAM_STR);
             $statement->execute();
             $result = $statement->fetch(PDO::FETCH_ASSOC);
             if ($result) {
@@ -63,7 +79,7 @@ class APIController extends AbstractController
                 $this->returnResponse("fail", null);
             }
         } catch ( Exception $e ) {
-            $this->returnError (400, $e->getCode (), $e->getMessage () );
+            $this->returnError(400, $e->getCode (), $e->getMessage ());
         }
 
         return new Response(json_encode(""));
