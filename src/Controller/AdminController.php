@@ -62,7 +62,11 @@ class AdminController extends AbstractController
             $encoded = $encoder->encodePassword($user, $plainPassword);
             $user->setPassword($encoded);
 
-            $user->setIsActive(1);
+            $user->setToken(md5(rand()));
+            $user->setRegisteredLocal(Date("Y-m-d G:i:s"));
+            $user->setRegisteredUtcoffset("-700");
+            $user->setLastLoginLocal(Date("Y-m-d G:i:s"));
+            $user->setLastLoginUtcoffset("-700");
             $em->persist($user);
             $em->flush();
 
@@ -100,7 +104,6 @@ class AdminController extends AbstractController
             $encoded = $encoder->encodePassword($user, $plainPassword);
             $user->setPassword($encoded);
 
-            $user->setIsActive(1);
             $em->persist($user);
             $em->flush();
 
