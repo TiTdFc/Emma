@@ -114,7 +114,7 @@ class APIController extends AbstractController
 			$this->returnError ($e->getCode (), $e->getMessage () );
 		}
 
-		return new Response(json_encode(""));
+		return new Response();
 	}
 
     /**
@@ -599,7 +599,7 @@ class APIController extends AbstractController
 
             // Make sure participant exists
             $dbh = $this->getDatabaseHandle ($this->getParameter('api.db.host'), $this->getParameter('api.db.name'), $this->getParameter('api.db.user'), $this->getParameter('api.db.pass'));
-            $statement = $dbh->prepare("SELECT * FROM user WHERE 'participantId' = :participantId AND token = :token");
+            $statement = $dbh->prepare("SELECT * FROM user WHERE participantId = :participantId AND token = :token");
             $statement->bindParam(":participantId", $participantId, PDO::PARAM_INT);
             $statement->bindParam(":token", $userToken, PDO::PARAM_STR);
             $statement->execute();
