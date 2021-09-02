@@ -26,6 +26,97 @@ use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
  */
 class APIController extends AbstractController
 {
+	/**
+	 * @Route("/update-database-408", name="api_update_database", methods={"POST"})
+	 */
+	public function updateDatabase()
+	{
+		try {
+			// Get POST data: token, participantId
+			$this->requirePOSTRequest();
+			$inputData = $this->getAndCheckJSONData();
+			$userToken = $this->checkForPropertyOnObject ( $inputData, "token" );
+			$participantId = $this->checkForPropertyOnObject ( $inputData, "participantId" );
+
+			// Make sure participant exists
+			$dbh = $this->getDatabaseHandle ($this->getParameter('api.db.host'), $this->getParameter('api.db.name'), $this->getParameter('api.db.user'), $this->getParameter('api.db.pass'));
+			$statement = $dbh->prepare("SELECT * FROM user WHERE id = :participantId AND token = :token");
+			$statement->bindParam(":participantId", $participantId, PDO::PARAM_INT);
+			$statement->bindParam(":token", $userToken, PDO::PARAM_STR);
+			$statement->execute();
+			$result = $statement->fetch();
+			if (!$result) {
+				throw new Exception("Participant not found.", 400);
+			}
+
+			// Update events where action="edit" (should go before processing action="create" events
+			$query = "SELECT * FROM events WHERE participantId = ? AND action = \"edit\"";
+			$values = [$participantId];
+			$statement = $dbh->prepare($query);
+			$result = $statement->execute($values);
+			if (!$result) {
+				throw new Exception("Problem updating edit events (1).", 400);
+			}
+			$events = $statement->fetchAll(PDO::FETCH_ASSOC);
+			foreach ($events as $event) {
+				$eventToken = $event["eventToken"];
+				$eventId = $event["eventId"];
+				// Get priorEvent = most recent event with same token and lower id
+				$query = "SELECT * FROM events WHERE participantId = ? AND eventToken = ? AND eventId < ? ORDER BY eventId DESC";
+				$values = [$participantId, $eventToken, $eventId];
+				$statement = $dbh->prepare($query);
+				$result = $statement->execute($values);
+				if (!$result) {
+					throw new Exception("Problem updating edit events (2).", 400);
+				}
+				if ($statement->rowCount() > 0) {
+					$priorEvent = $statement->fetch(PDO::FETCH_ASSOC);
+					if ($this->isCompletionEvent($event,$priorEvent)) {
+						$recurring = $priorEvent["recurring"];
+						$query = "UPDATE events SET action = \"complete\", recurring = ? WHERE eventId = ?";
+						$values = [$recurring, $eventId];
+						$statement = $dbh->prepare($query);
+						$result = $statement->execute($values);
+						if (!$result) {
+							throw new Exception("Problem updating edit events (3).", 400);
+						}
+						//print("Updated event $eventId, $eventToken \n");
+					}
+				}
+			}
+			// Update events where action="create"
+			$query = "UPDATE events SET completed = 0 WHERE participantId = ? AND action = \"create\" AND completed = 1";
+			$values = [$participantId];
+			$statement = $dbh->prepare($query);
+			$result = $statement->execute($values);
+			if (!$result) {
+				throw new Exception("Problem updating create events.", 400);
+			}
+			// Update events where action="delete"
+			$query = "UPDATE events SET completed = 0 WHERE participantId = ? AND action = \"delete\" AND completed = 1";
+			$values = [$participantId];
+			$statement = $dbh->prepare($query);
+			$result = $statement->execute($values);
+			if (!$result) {
+				throw new Exception("Problem updating delete events.", 400);
+			}
+			// Update smarthome_events where action="edit"
+			$query = "UPDATE smarthome_events SET action=\"complete\" WHERE participantId = ? AND action = \"edit\"";
+			$values = [$participantId];
+			$statement = $dbh->prepare($query);
+			$result = $statement->execute($values);
+			if (!$result) {
+				throw new Exception("Problem updating smarthome_events.", 400);
+			}
+			// Update successful
+			$this->returnResponse("success", null);
+		} catch ( Exception $e ) {
+			$this->returnError (400, $e->getCode (), $e->getMessage () );
+		}
+
+		return new Response(json_encode(""));
+	}
+
     /**
      * @Route("/get-user", name="api_get_user", methods={"POST"})
      */
@@ -855,5 +946,38 @@ class APIController extends AbstractController
         $datetime = DateTime::createFromFormat("Y-m-d H:i:s O", $timeString);
         return $datetime;
     }
+
+	/**
+	 * @param $event
+	 * @param $priorEvent
+	 *
+	 * @return bool
+	 */
+	function isCompletionEvent($event,$priorEvent) {
+		// Check that all fields are the same, except the "completed" field.
+		// Ignore fields: action, eventDate, eventId, eventToken, participantId, recurring, savedToServer, timestamp.
+		if ($event["action"] != "edit") return FALSE;
+		if ($priorEvent["completed"] == $event["completed"]) return FALSE;
+		if ($priorEvent["startTime"] != $event["startTime"]) return FALSE;
+		if ($priorEvent["endTime"] != $event["endTime"]) return FALSE;
+		if ($priorEvent["eventType"] != $event["eventType"]) return FALSE;
+		if ($priorEvent["noSpecifiedTime"] != $event["noSpecifiedTime"]) return FALSE;
+		if ($priorEvent["priority"] != $event["priority"]) return FALSE;
+		if ($priorEvent["reminderAtEvent"] != $event["reminderAtEvent"]) return FALSE;
+		if ($priorEvent["reminderPrior"] != $event["reminderPrior"]) return FALSE;
+		if ($priorEvent["taskDescription"] != $event["taskDescription"]) return FALSE;
+		if ($priorEvent["recurringStartDate"] != $event["recurringStartDate"]) return FALSE;
+		if ($priorEvent["recurringEndDate"] != $event["recurringEndDate"]) return FALSE;
+		if ($priorEvent["recurringFrequency"] != $event["recurringFrequency"]) return FALSE;
+		if ($priorEvent["recurringSunday"] != $event["recurringSunday"]) return FALSE;
+		if ($priorEvent["recurringMonday"] != $event["recurringMonday"]) return FALSE;
+		if ($priorEvent["recurringTuesday"] != $event["recurringTuesday"]) return FALSE;
+		if ($priorEvent["recurringWednesday"] != $event["recurringWednesday"]) return FALSE;
+		if ($priorEvent["recurringThursday"] != $event["recurringThursday"]) return FALSE;
+		if ($priorEvent["recurringFriday"] != $event["recurringFriday"]) return FALSE;
+		if ($priorEvent["recurringSaturday"] != $event["recurringSaturday"]) return FALSE;
+		if ($priorEvent["recurringHide"] != $event["recurringHide"]) return FALSE;
+		return TRUE;
+	}
 
 }
