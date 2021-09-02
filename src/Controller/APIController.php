@@ -40,7 +40,7 @@ class APIController extends AbstractController
 
 			// Make sure participant exists
 			$dbh = $this->getDatabaseHandle ($this->getParameter('api.db.host'), $this->getParameter('api.db.name'), $this->getParameter('api.db.user'), $this->getParameter('api.db.pass'));
-			$statement = $dbh->prepare("SELECT * FROM user WHERE id = :participantId AND token = :token");
+			$statement = $dbh->prepare("SELECT * FROM user WHERE participantId = :participantId AND token = :token");
 			$statement->bindParam(":participantId", $participantId, PDO::PARAM_INT);
 			$statement->bindParam(":token", $userToken, PDO::PARAM_STR);
 			$statement->execute();
@@ -111,7 +111,7 @@ class APIController extends AbstractController
 			// Update successful
 			$this->returnResponse("success", null);
 		} catch ( Exception $e ) {
-			$this->returnError (400, $e->getCode (), $e->getMessage () );
+			$this->returnError ($e->getCode (), $e->getMessage () );
 		}
 
 		return new Response(json_encode(""));
@@ -154,14 +154,14 @@ class APIController extends AbstractController
             // Check if userName already exists
             $dbh = $this->getDatabaseHandle($this->getParameter('api.db.host'), $this->getParameter('api.db.name'), $this->getParameter('api.db.user'), $this->getParameter('api.db.pass'));
             $dbh->setAttribute(PDO::NULL_TO_STRING, false);
-            $statement = $dbh->prepare("SELECT * FROM user WHERE username = :userName");
+            $statement = $dbh->prepare("SELECT * FROM user WHERE userName = :userName");
             $statement->bindParam(":userName", $userName, PDO::PARAM_STR);
             $statement->execute();
             $result = $statement->fetch(PDO::FETCH_ASSOC);
             if ($result) {
                 // Convert nulls to empty strings
                 foreach ($result as $key => $value) {
-                    if (is_null($value)) {
+                    if (is_null($value) || $key === "roles" || $key === "password") {
                         $result[$key] = "";
                     }
                 }
@@ -170,10 +170,10 @@ class APIController extends AbstractController
                 $this->returnResponse("fail", null);
             }
         } catch ( Exception $e ) {
-            $this->returnError(400, $e->getCode (), $e->getMessage ());
+            $this->returnError($e->getCode (), $e->getMessage ());
         }
 
-        return new Response(json_encode(""));
+        return new Response();
     }
 
     /**
@@ -189,7 +189,7 @@ class APIController extends AbstractController
             // Make sure participant exists
             $dbh = $this->getDatabaseHandle($this->getParameter('api.db.host'), $this->getParameter('api.db.name'), $this->getParameter('api.db.user'), $this->getParameter('api.db.pass'));
             $dbh->setAttribute(PDO::NULL_TO_STRING, false);
-            $statement = $dbh->prepare("SELECT * FROM user WHERE id = :participantId AND token = :token");
+            $statement = $dbh->prepare("SELECT * FROM user WHERE participantId = :participantId AND token = :token");
             $statement->bindParam(":participantId", $participantId, PDO::PARAM_INT);
             $statement->bindParam(":token", $userToken, PDO::PARAM_STR);
             $statement->execute();
@@ -223,10 +223,10 @@ class APIController extends AbstractController
                 throw new Exception("Participant not found.", 400);
             }
         } catch ( Exception $e ) {
-            $this->returnError (400, $e->getCode (), $e->getMessage () );
+            $this->returnError ($e->getCode (), $e->getMessage () );
         }
 
-        return new Response(json_encode(""));
+	    return new Response();
     }
 
     /**
@@ -273,10 +273,10 @@ class APIController extends AbstractController
         }
         catch ( Exception $e )
         {
-            $this->returnError (400, $e->getCode (), $e->getMessage () );
+            $this->returnError ($e->getCode (), $e->getMessage () );
         }
 
-        return new Response(json_encode(""));
+	    return new Response();
     }
 
     /**
@@ -350,10 +350,10 @@ class APIController extends AbstractController
         }
         catch ( Exception $e )
         {
-            $this->returnError(400, $e->getCode (), $e->getMessage () );
+            $this->returnError($e->getCode (), $e->getMessage () );
         }
 
-        return new Response(json_encode(""));
+	    return new Response();
     }
 
     /**
@@ -372,7 +372,7 @@ class APIController extends AbstractController
 
             // Make sure participant exists
             $dbh = $this->getDatabaseHandle ($this->getParameter('api.db.host'), $this->getParameter('api.db.name'), $this->getParameter('api.db.user'), $this->getParameter('api.db.pass'));
-            $statement = $dbh->prepare("SELECT * FROM user WHERE id = :participantId AND token = :token");
+            $statement = $dbh->prepare("SELECT * FROM user WHERE participantId = :participantId AND token = :token");
             $statement->bindParam(":participantId", $participantId, PDO::PARAM_INT);
             $statement->bindParam(":token", $userToken, PDO::PARAM_STR);
             $statement->execute();
@@ -420,10 +420,10 @@ class APIController extends AbstractController
                 throw new Exception("Participant not found.", 400);
             }
         } catch ( Exception $e ) {
-            $this->returnError (400, $e->getCode (), $e->getMessage () );
+            $this->returnError ($e->getCode (), $e->getMessage () );
         }
 
-        return new Response(json_encode(""));
+	    return new Response();
     }
 
     /**
@@ -505,7 +505,7 @@ class APIController extends AbstractController
 
             $statement =
                 $dbh->prepare(
-                    "SELECT * FROM user WHERE 'id' = :participantId AND token = :token");
+                    "SELECT * FROM user WHERE participantId = :participantId AND token = :token");
 
             $statement->bindParam(
                 ":participantId",
@@ -577,11 +577,10 @@ class APIController extends AbstractController
         }
         catch ( Exception $e )
         {
-            $this->returnError (400,
-                $e->getCode (), $e->getMessage () );
+            $this->returnError ($e->getCode (), $e->getMessage () );
         }
 
-        return new Response(json_encode(""));
+	    return new Response();
     }
 
     /**
@@ -600,7 +599,7 @@ class APIController extends AbstractController
 
             // Make sure participant exists
             $dbh = $this->getDatabaseHandle ($this->getParameter('api.db.host'), $this->getParameter('api.db.name'), $this->getParameter('api.db.user'), $this->getParameter('api.db.pass'));
-            $statement = $dbh->prepare("SELECT * FROM user WHERE 'id' = :participantId AND token = :token");
+            $statement = $dbh->prepare("SELECT * FROM user WHERE 'participantId' = :participantId AND token = :token");
             $statement->bindParam(":participantId", $participantId, PDO::PARAM_INT);
             $statement->bindParam(":token", $userToken, PDO::PARAM_STR);
             $statement->execute();
@@ -630,10 +629,10 @@ class APIController extends AbstractController
                 throw new Exception("Participant not found.", 400);
             }
         } catch ( Exception $e ) {
-            $this->returnError (400, $e->getCode (), $e->getMessage () );
+            $this->returnError ( $e->getCode (), $e->getMessage () );
         }
 
-        return new Response(json_encode(""));
+	    return new Response();
     }
 
     /**
@@ -652,7 +651,7 @@ class APIController extends AbstractController
 
             // Make sure participant exists
             $dbh = $this->getDatabaseHandle ($this->getParameter('api.db.host'), $this->getParameter('api.db.name'), $this->getParameter('api.db.user'), $this->getParameter('api.db.pass'));
-            $statement = $dbh->prepare("SELECT * FROM user WHERE username = :userName AND id = :participantId AND token = :token");
+            $statement = $dbh->prepare("SELECT * FROM user WHERE userName = :userName AND participantId = :participantId AND token = :token");
             $statement->bindParam(":userName", $userName, PDO::PARAM_STR);
             $statement->bindParam(":participantId", $participantId, PDO::PARAM_INT);
             $statement->bindParam(":token", $userToken, PDO::PARAM_STR);
@@ -692,7 +691,7 @@ class APIController extends AbstractController
             address = ?, homePhone = ?, cellPhone = ?, doctorName = ?, doctorPhone = ?,
             alt2Name = ?, alt2Relation = ?, alt2Phone = ?, alt2AltPhone = ?,
             golPEX = ?, golMEX = ?, golWEX = ?
-            WHERE id = ?";
+            WHERE participantId = ?";
                 $values = [$lastUpdatedLocal, $lastUpdatedUTCOffset, $lastLoginLocal, $lastLoginUTCOffset,
                     $name, $email, $birthday, $medicalConditions, $medications, $allergies,
                     $address, $homePhone, $cellPhone, $doctorName, $doctorPhone,
@@ -712,10 +711,10 @@ class APIController extends AbstractController
                 throw new Exception("Participant not found.", 400);
             }
         } catch ( Exception $e ) {
-            $this->returnError (400, $e->getCode (), $e->getMessage () );
+            $this->returnError ($e->getCode (), $e->getMessage () );
         }
 
-        return new Response(json_encode(""));
+	    return new Response();
     }
 
     /**
@@ -734,7 +733,7 @@ class APIController extends AbstractController
 
             // Make sure participant exists
             $dbh = $this->getDatabaseHandle ($this->getParameter('api.db.host'), $this->getParameter('api.db.name'), $this->getParameter('api.db.user'), $this->getParameter('api.db.pass'));
-            $statement = $dbh->prepare("SELECT * FROM user WHERE id = :participantId AND token = :token");
+            $statement = $dbh->prepare("SELECT * FROM user WHERE participantId = :participantId AND token = :token");
             $statement->bindParam(":participantId", $participantId, PDO::PARAM_INT);
             $statement->bindParam(":token", $userToken, PDO::PARAM_STR);
             $statement->execute();
@@ -769,10 +768,10 @@ class APIController extends AbstractController
                 throw new Exception("Participant not found.", 400);
             }
         } catch ( Exception $e ) {
-            $this->returnError (400, $e->getCode (), $e->getMessage () );
+            $this->returnError ( $e->getCode (), $e->getMessage () );
         }
 
-        return new Response(json_encode(""));
+	    return new Response();
     }
 
     /**
@@ -790,7 +789,7 @@ class APIController extends AbstractController
 
             // Make sure participant exists
             $dbh = $this->getDatabaseHandle ($this->getParameter('api.db.host'), $this->getParameter('api.db.name'), $this->getParameter('api.db.user'), $this->getParameter('api.db.pass'));
-            $statement = $dbh->prepare("SELECT * FROM user WHERE id = :participantId AND token = :token");
+            $statement = $dbh->prepare("SELECT * FROM user WHERE participantId = :participantId AND token = :token");
             $statement->bindParam(":participantId", $participantId, PDO::PARAM_INT);
             $statement->bindParam(":token", $userToken, PDO::PARAM_STR);
             $statement->execute();
@@ -820,10 +819,10 @@ class APIController extends AbstractController
                 throw new Exception("Participant not found.", 400);
             }
         } catch ( Exception $e ) {
-            $this->returnError (400, $e->getCode (), $e->getMessage () );
+            $this->returnError ($e->getCode (), $e->getMessage () );
         }
 
-        return new Response(json_encode(""));
+	    return new Response();
     }
 
 
