@@ -176,6 +176,20 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
      */
     private $program;
 
+	/**
+	 * @ORM\Column(name="golPEX", type="text", nullable=true)
+	 */
+    private $golPEX;
+
+	/**
+	 * @ORM\Column(name="golMEX", type="text", nullable=true)
+	 */
+	private $golMEX;
+
+	/**
+	 * @ORM\Column(name="golWEX", type="text", nullable=true)
+	 */
+	private $golWEX;
 
     /**
      * @return int|null
@@ -711,4 +725,46 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
     {
         $this->program = $program;
     }
+
+	/**
+	 * @return mixed
+	 */
+	public function getGolPEX() {
+		return $this->golPEX;
+	}
+
+	/**
+	 * @param mixed $golPEX
+	 */
+	public function setGolPEX( $golPEX ) {
+		$this->golPEX = $golPEX;
+	}
+
+	/**
+	 * @return mixed
+	 */
+	public function getGolMEX() {
+		return $this->golMEX;
+	}
+
+	/**
+	 * @param mixed $golMEX
+	 */
+	public function setGolMEX( $golMEX ) {
+		$this->golMEX = $golMEX;
+	}
+
+	/**
+	 * @return mixed
+	 */
+	public function getGolWEX() {
+		return $this->golWEX;
+	}
+
+	/**
+	 * @param mixed $golWEX
+	 */
+	public function setGolWEX( $golWEX ) {
+		$this->golWEX = $golWEX;
+	}
 }
