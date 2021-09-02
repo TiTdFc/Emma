@@ -63,10 +63,12 @@ class AdminController extends AbstractController
             $user->setPassword($encoded);
 
             $user->setToken(md5(rand()));
-            $user->setRegisteredLocal(Date("Y-m-d G:i:s"));
+            $user->setRegisteredLocal(new DateTime("now"));
             $user->setRegisteredUtcoffset("-700");
-            $user->setLastLoginLocal(Date("Y-m-d G:i:s"));
+            $user->setLastLoginLocal(new DateTime("now"));
             $user->setLastLoginUtcoffset("-700");
+            $user->setLastUpdatedLocal(new DateTime("now"));
+            $user->setLastUpdatedUtcoffset("-700");
             $em->persist($user);
             $em->flush();
 
