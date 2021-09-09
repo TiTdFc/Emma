@@ -171,24 +171,30 @@ class DownloadsController extends AbstractController
             if ($result) {
                 // Export CSV file
                 $fileName .= ".csv";
-                header("Content-Type: text/csv; charset=utf-8");
-                header("Content-Disposition: attachment; filename=\"$fileName\"");
-                $output = fopen("php://output", "w");
-                // Get headers
-                $headers = array();
-                foreach ($result[0] as $key => $value) {
-                    // echo $key;
-                    array_push($headers,$key);
-                }
-                fputcsv($output, $headers);
-                foreach ($result as $row) {
-                    $rowData = array();
-                    foreach ($headers as $key) { // Make sure we get the values in the same order as headers
-                        array_push($rowData,$row[$key]);
+
+                $response = new StreamedResponse();
+                $response->headers->set('Content-Type', 'text/csv; charset=utf-8');
+                $response->headers->set('Content-Disposition', "attachment; filename=\"$fileName\"");
+                $response->setCallback(function() use ($result) {
+                    $output = fopen("php://output", "w");
+                    // Get headers
+                    $headers = array();
+                    foreach ($result[0] as $key => $value) {
+                        // echo $key;
+                        array_push($headers, $key);
                     }
-                    fputcsv($output, $rowData);
-                }
-                fclose($output);
+                    fputcsv($output, $headers);
+                    foreach ($result as $row) {
+                        $rowData = array();
+                        foreach ($headers as $key) { // Make sure we get the values in the same order as headers
+                            array_push($rowData, $row[$key]);
+                        }
+                        fputcsv($output, $rowData);
+                    }
+                    fclose($output);
+                });
+
+                return $response;
             } else {
                 throw new Exception("No data exists for these parameters.", 400);
             }
