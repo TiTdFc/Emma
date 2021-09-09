@@ -3,11 +3,14 @@
 namespace App\Form;
 
 use App\Entity\User;
+use Doctrine\DBAL\Types\DateType;
 use Symfony\Component\Form\AbstractType;
+use Symfony\Component\Form\Extension\Core\Type\BirthdayType;
 use Symfony\Component\Form\Extension\Core\Type\CollectionType;
 use Symfony\Component\Form\Extension\Core\Type\HiddenType;
 use Symfony\Component\Form\Extension\Core\Type\IntegerType;
 use Symfony\Component\Form\Extension\Core\Type\PasswordType;
+use Symfony\Component\Form\Extension\Core\Type\TextareaType;
 use Symfony\Component\Form\Extension\Core\Type\TextType;
 use Symfony\Component\Form\Extension\Core\Type\TimezoneType;
 use Symfony\Component\Form\FormBuilderInterface;
@@ -33,6 +36,78 @@ class UserType extends AbstractType
 			    'attr' => array('class' => 'form-field'),
 			    'label_attr' => array('class' => 'form-label'),
 		    ))
+            ->add('name', TextType::class, array(
+                'attr' => array('class' => 'form-control'),
+                'label_attr' => array('class' => 'form-label'),
+                'label' => 'Name',
+                'required' => false
+            ))
+            ->add('participantType', IntegerType::class, array(
+                'attr' => array('class' => 'form-control'),
+                'label_attr' => array('class' => 'form-label'),
+                'label' => 'Participant Type',
+                'required' => false
+            ))
+            ->add('email', TextType::class, array(
+                'attr' => array('class' => 'form-control'),
+                'label_attr' => array('class' => 'form-label'),
+                'label' => 'Email',
+                'required' => false
+            ))
+            ->add('birthday', BirthdayType::class, array(
+                'attr' => array('class' => 'form-control'),
+                'label_attr' => array('class' => 'form-label'),
+                'label' => 'Birthday',
+                'required' => false
+            ))
+            ->add('medicalConditions', TextareaType::class, array(
+                'attr' => array('class' => 'form-control'),
+                'label_attr' => array('class' => 'form-label'),
+                'label' => 'Medical Conditions',
+                'required' => false
+            ))
+            ->add('medications', TextareaType::class, array(
+                'attr' => array('class' => 'form-control'),
+                'label_attr' => array('class' => 'form-label'),
+                'label' => 'Medications',
+                'required' => false
+            ))
+            ->add('allergies', TextareaType::class, array(
+                'attr' => array('class' => 'form-control'),
+                'label_attr' => array('class' => 'form-label'),
+                'label' => 'Allergies',
+                'required' => false
+            ))
+            ->add('address', TextareaType::class, array(
+                'attr' => array('class' => 'form-control'),
+                'label_attr' => array('class' => 'form-label'),
+                'label' => 'Address',
+                'required' => false
+            ))
+            ->add('homePhone', TextType::class, array(
+                'attr' => array('class' => 'form-control'),
+                'label_attr' => array('class' => 'form-label'),
+                'label' => 'Home Phone',
+                'required' => false
+            ))
+            ->add('cellPhone', TextType::class, array(
+                'attr' => array('class' => 'form-control'),
+                'label_attr' => array('class' => 'form-label'),
+                'label' => 'Cell Phone',
+                'required' => false
+            ))
+            ->add('doctorName', TextType::class, array(
+                'attr' => array('class' => 'form-control'),
+                'label_attr' => array('class' => 'form-label'),
+                'label' => 'Doctor Name',
+                'required' => false
+            ))
+            ->add('doctorPhone', TextType::class, array(
+                'attr' => array('class' => 'form-control'),
+                'label_attr' => array('class' => 'form-label'),
+                'label' => 'Doctor Phone',
+                'required' => false
+            ))
 	    ;
     }
 
