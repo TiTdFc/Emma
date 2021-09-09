@@ -680,7 +680,7 @@ class DownloadsController extends AbstractController
         $events->execute([$participantId]);
         $eventArray = $events->fetchAll(PDO::FETCH_ASSOC); //array of events
 
-        $arrayResults = findActiveTaps($interactions, $entryArray, $eventArray); //returns array for graph
+        $arrayResults = $this->findActiveTaps($interactions, $entryArray, $eventArray); //returns array for graph
         // $dataArray = MapAssocArray($arrayResults);
         return $arrayResults;
 
