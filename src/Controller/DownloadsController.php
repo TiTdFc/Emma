@@ -162,13 +162,12 @@ class DownloadsController extends AbstractController
                 // echo("Result: " . $result2["Date"] . "<br>");
                 // echo($result["newToDo"]);
                 $startDateTemp = date('Y-m-d', strtotime("+1 day", strtotime("$startDateTemp")));
-
             }
 
             //Converting to CSV
             $fileName =  "Summary_Data_" . $participantId;
 
-            if ($result) {
+            if ($result && count($result) !== 0) {
                 // Export CSV file
                 $fileName .= ".csv";
 
@@ -187,7 +186,11 @@ class DownloadsController extends AbstractController
                     foreach ($result as $row) {
                         $rowData = array();
                         foreach ($headers as $key) { // Make sure we get the values in the same order as headers
-                            array_push($rowData, $row[$key]);
+                            if (array_key_exists($key, $row)) {
+                                array_push($rowData, $row[$key]);
+                            } else {
+                                array_push($rowData, '');
+                            }
                         }
                         fputcsv($output, $rowData);
                     }
@@ -198,8 +201,6 @@ class DownloadsController extends AbstractController
             } else {
                 throw new Exception("No data exists for these parameters.", 400);
             }
-
-
         } catch ( Exception $e ) {
             print($e->getMessage());
         }
@@ -524,10 +525,14 @@ class DownloadsController extends AbstractController
         $totalWordsNotes = 0;
         $totalCharJournal = 0;
         $totalWordsJournal = 0;
+        $noteentryWords = 0;
         $titleWords = 0;
         $entryWords= 0;
         $textLength = 0;
         $titleLength = 0;
+        $journalentryWords = 0;
+        $notetextLength = 0;
+        $journaltextLength = 0;
 
         // print count($interactions) . "</br>";
         foreach($interactions as $interaction){
@@ -549,10 +554,10 @@ class DownloadsController extends AbstractController
         }
 
         foreach ($entries as $entry) {
-            $entryId= $entry['entryType'];
+            $entryId = $entry['entryType'];
             $entryParticipant = $entry['participantId'];
             $entryText= $entry['content'];
-            $entryAction= $entry['action'];
+            $entryAction = $entry['action'];
             $entryTitle = $entry['title'];
 
             switch ($entryId){
@@ -627,11 +632,11 @@ class DownloadsController extends AbstractController
         $trainingAlarm = 0;
 
         foreach($interactions as $interaction){
-            $elementType = $interaction["elementType"];
-            $action = $interaction["context3"];
+            $elementType = array_key_exists("elementType", $interaction) ? $interaction["elementType"]: '';
+            $action = array_key_exists("context3", $interaction) ? $interaction["context3"] : '';
             $from = $interaction["context2"];
             $typeAlert = $interaction["context1"];
-            $participant = $interaction["participantId"];
+            $participant = array_key_exists("participantId", $interaction) ? $interaction["participantId"] : '';
 
             switch ($typeAlert){
                 case "milestoneAlert":
@@ -717,15 +722,18 @@ class DownloadsController extends AbstractController
         $arrayResults = array();
         $arrayResults2 = array();
         $flag = true;
+
         // echo($results[0]["context2"]);
-        foreach($results[0] as $key => $value){
-            // echo($key . "</br>" . $results["context2"]);
-            if($results[0]["context2"] == "dismiss"){
-                $arrayResults = array("Dismiss" => $value);
-            }else{
-                $flag = false;
-                $arrayResults = array("Dismiss" => 0);
-                $arrayResults2 = array("Record Accomplishments" => $value);
+        if (count($results) !== 0) {
+            foreach ($results[0] as $key => $value) {
+                // echo($key . "</br>" . $results["context2"]);
+                if ($results[0]["context2"] == "dismiss") {
+                    $arrayResults = array("Dismiss" => $value);
+                } else {
+                    $flag = false;
+                    $arrayResults = array("Dismiss" => 0);
+                    $arrayResults2 = array("Record Accomplishments" => $value);
+                }
             }
         }
 
