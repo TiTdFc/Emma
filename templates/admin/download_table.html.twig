@@ -1,19 +1,35 @@
-<h1>Digital Memory Notebook</h1>
+{% extends 'portal_base.html.twig' %}
 
-<h2>Download Data</h2>
+{% block title %}Download Data{% endblock %}
 
-<form action="/downloads/table-download" method="GET">
-    Participant Id:
-    <input type="text" name="participantId" required><br><br>
-    Data:<br>
-    <select name="tableName" required>
-    <option value="entries">Entries</option>
-    <option value="events">Events</option>
-    <option value="interactions">Interactions</option>
-    <option value="smarthome_events">SmartHome Events</option>
-    <option value="smarthome_interations">SmartHome Interactions</option>
-    </select><br><br>
-    Begin Date: <input type="date" name="beginDate" />
-    End Date: <input type="date" name="endDate" /><br><br>
-    <input type="submit" name="submit" value="Download">
-</form>
+{% block body %}
+    <div class="">
+        <h1 class="text-center">Digital Memory Notebook</h1>
+
+        <a href="#" class="btn btn-success pull-right">Downloads</a>
+        <a href="#" class="btn btn-success pull-right">User List</a>
+        <a href="/logout" class="btn btn-info pull-left">Logout</a><br/><br/>
+
+        <hr />
+        <div class="centered">
+            <h2>Download Data</h2>
+
+            <form action="/downloads/table-download" method="GET">
+                Participant Id:
+                <input type="text" name="participantId" required><br /><br />
+                Data:
+                <select name="tableName" required>
+                    <option value="entries">Entries</option>
+                    <option value="events">Events</option>
+                    <option value="interactions">Interactions</option>
+                    <option value="smarthome_events">SmartHome Events</option>
+                    <option value="smarthome_interations">SmartHome Interactions</option>
+                </select>
+                <br /><br />
+                Begin Date: <input type="date" name="beginDate" />
+                End Date: <input type="date" name="endDate" /><br><br>
+                <input type="submit" name="submit" value="Download">
+            </form>
+        </div>
+    </div>
+{% endblock %}
