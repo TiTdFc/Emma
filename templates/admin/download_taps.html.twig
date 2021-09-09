@@ -1,0 +1,29 @@
+{% extends 'portal_base.html.twig' %}
+
+{% block title %}Download Data: Summary Data{% endblock %}
+
+{% block body %}
+    <div class="">
+        <h1 class="text-center">Digital Memory Notebook</h1>
+
+        <a href="#" class="btn btn-success pull-right">Downloads</a>
+        <a href="#" class="btn btn-success pull-right">User List</a>
+        <a href="/logout" class="btn btn-info pull-left">Logout</a><br/><br/>
+
+        <hr />
+        <div class="centered">
+
+            <h2>Download Data: Summary Data</h2>
+            <br />
+            <form action="/downloads/taps-download" method="GET">
+                Participant Id:
+                <input type="text" name="participantId" required><br /><br />
+                <br />
+                Begin Date: <input type="date" name="startDate" />
+                End Date: <input type="date" name="endDate" /><br /><br />
+                <input type="submit" name="submit" value="Download">
+            </form>
+        </div>
+    </div>
+
+{% endblock %}
