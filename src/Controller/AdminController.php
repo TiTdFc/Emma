@@ -118,4 +118,17 @@ class AdminController extends AbstractController
         ]);
     }
 
+
+    /**
+     * @Route("/download/table", name="admin_download_table", methods="GET|POST")
+     * @return Response
+     */
+    public function tableDownloadPage()
+    {
+
+        return $this->render('admin/download_table.html.twig', [
+
+        ]);
+    }
+
 }
