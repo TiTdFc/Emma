@@ -1,0 +1,19 @@
+<h1>Digital Memory Notebook</h1>
+
+<h2>Download Data</h2>
+
+<form action="/downloads/table-download" method="GET">
+    Participant Id:
+    <input type="text" name="participantId" required><br><br>
+    Data:<br>
+    <select name="tableName" required>
+    <option value="entries">Entries</option>
+    <option value="events">Events</option>
+    <option value="interactions">Interactions</option>
+    <option value="smarthome_events">SmartHome Events</option>
+    <option value="smarthome_interations">SmartHome Interactions</option>
+    </select><br><br>
+    Begin Date: <input type="date" name="beginDate" />
+    End Date: <input type="date" name="endDate" /><br><br>
+    <input type="submit" name="submit" value="Download">
+</form>
