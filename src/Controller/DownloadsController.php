@@ -108,11 +108,6 @@ class DownloadsController extends AbstractController
             $startDate = $request->query->get("startDate");
             $endDate = $request->query->get("endDate");
 
-//            $participantId = $_POST["participantId"];
-//            $startDate = $_POST["startDate"];
-//            $endDate = $_POST["endDate"];
-
-
             //Getting Summary Data into one associative array
             // PDO (PHP Data Object), connects to the database
             $dbh = $this->getDatabaseHandle($this->getParameter('api.db.host'), $this->getParameter('api.db.name'), $this->getParameter('api.db.user'), $this->getParameter('api.db.pass'));
@@ -134,33 +129,20 @@ class DownloadsController extends AbstractController
 
                 $startDatePlus = date('Y-m-d', strtotime("+1 day", strtotime("$startDateTemp")));
 
-                $totalTaps = array();
                 $totalTaps = $this->getArray6($dbh, $participantId, $startDateTemp, $startDatePlus); //total taps
-                $map = array();
                 $map = $this->getArray1($dbh, $participantId, $startDateTemp, $startDatePlus); //active taps detail
-                $map2 = array();
                 $map2 = $this->getArray2($dbh, $participantId, $startDateTemp, $startDatePlus);
-                $map3 = array();
                 $map3 = $this->getArray3($dbh, $participantId, $startDateTemp, $startDatePlus);
-                $map4 = array();
                 $map4 = $this->getArray4($dbh, $participantId, $startDateTemp, $startDatePlus);
-                $map7 = array();
                 $map7 = $this->getArray7($dbh, $participantId, $startDateTemp, $startDatePlus);
-                $map8 = array();
                 $map8 = $this->getArray8($dbh, $participantId, $startDateTemp, $startDatePlus);
-                // $map5 = array();
-                // $map5 = getArray5($dbh, $participantId, $startDate, $endDatePlus);
-                // // echo("Size of Map: " . sizeof($map) . "<br>");
-                // // array_merge($result, $map);
 
                 $numActiveTapsArray = $this->getTotalActiveTaps($map);
 
-                $result2 = $idArray + $dateArray + $totalTaps + $numActiveTapsArray + $map + $map2 + $map3 + $map4+ $map7 + $map8; // + $map3 + $map4 + $map5
-                // // $result3 = $dateArray + $map;
+                $result2 = $idArray + $dateArray + $totalTaps + $numActiveTapsArray + $map + $map2 + $map3 + $map4+ $map7 + $map8;
+
                 array_push($result, $result2);
-                // echo("Size of Result: " . sizeof($result) . " <br>");
-                // echo("Result: " . $result2["Date"] . "<br>");
-                // echo($result["newToDo"]);
+
                 $startDateTemp = date('Y-m-d', strtotime("+1 day", strtotime("$startDateTemp")));
             }
 
