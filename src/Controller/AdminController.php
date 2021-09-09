@@ -125,10 +125,16 @@ class AdminController extends AbstractController
      */
     public function tableDownloadPage()
     {
+        return $this->render('admin/download_table.html.twig', []);
+    }
 
-        return $this->render('admin/download_table.html.twig', [
-
-        ]);
+    /**
+     * @Route("/download/taps", name="admin_download_taps", methods="GET|POST")
+     * @return Response
+     */
+    public function tapsDownloadPage()
+    {
+        return $this->render('admin/download_taps.html.twig');
     }
 
 }
