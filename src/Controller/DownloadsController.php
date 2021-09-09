@@ -36,8 +36,6 @@ class DownloadsController extends AbstractController
             //    throw new Exception("Invalid request.", 400);
             //}
 
-            print("1 <br/>");
-
             // Construct query (and file name for later)
             $query = "SELECT * FROM " . $tableName . " WHERE participantId = " . $participantId;
             $fileName = $tableName . "_" . $participantId;
