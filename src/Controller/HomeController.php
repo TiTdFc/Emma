@@ -39,6 +39,12 @@ class HomeController extends AbstractController
 	 */
 	public function home()
 	{
+        $user = $this->getUser();
+
+        if ($this->isGranted('ROLE_ADMIN')) {
+            return $this->redirectToRoute("admin_home");
+        }
+
 		$hasYear = array_key_exists('y', $_GET);
 		$hasMonth = array_key_exists('m', $_GET);
 		$hasDay = array_key_exists('d', $_GET);
