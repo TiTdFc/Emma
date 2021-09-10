@@ -111,25 +111,25 @@ class UserType extends AbstractType
             ->add('alt1Name', TextType::class, array(
                 'attr' => array('class' => 'form-control'),
                 'label_attr' => array('class' => 'form-label'),
-                'label' => 'Alt 1 Name',
+                'label' => 'Alternate Contact Name',
                 'required' => false
             ))
             ->add('alt1Relation', TextType::class, array(
                 'attr' => array('class' => 'form-control'),
                 'label_attr' => array('class' => 'form-label'),
-                'label' => 'Alt 1 Relation',
+                'label' => 'Alternate Contact Relationship to Individual',
                 'required' => false
             ))
             ->add('alt1Phone', TextType::class, array(
                 'attr' => array('class' => 'form-control'),
                 'label_attr' => array('class' => 'form-label'),
-                'label' => 'Alt 1 Phone',
+                'label' => 'Alternate Contact Phone',
                 'required' => false
             ))
             ->add('alt1AltPhone', TextType::class, array(
                 'attr' => array('class' => 'form-control'),
                 'label_attr' => array('class' => 'form-label'),
-                'label' => 'Alt 1 Alt Phone',
+                'label' => 'Alternate Contact Alt Phone',
                 'required' => false
             ))
             ->add('program', TextType::class, array(
