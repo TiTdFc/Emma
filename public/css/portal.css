@@ -138,3 +138,7 @@ tr.lightblue-banded:nth-child(even)
     color: orange;
 }
 
+.margin-right-10 {
+    margin-right: 10px;
+}
+
