@@ -1,0 +1,38 @@
+{% extends 'portal_base.html.twig' %}
+
+{% block title %}Reports{% endblock %}
+
+{% block body %}
+
+    <div class="">
+        <h1 class="text-center">Reports</h1>
+
+        <a href="/admin/reports" class="btn btn-success pull-right">Reports</a>
+        <a href="/admin" class="btn btn-success pull-right margin-right-10">User List</a>
+        <a href="/logout" class="btn btn-info pull-left">Logout</a><br/><br/>
+
+        <hr />
+        <div class="centered">
+            <h2 class="text-center">Report Links:</h2>
+            <br />
+            <ul>
+                <li>
+                   <b><a href="/admin/download/table" class="">Download Data</a></b>
+                </li>
+                <br/>
+                <li>
+                    <b><a href="/admin/download/taps" class="">Download Data: Summary Data</a></b>
+                </li>
+            </ul>
+        </div>
+
+        <br />
+        <br />
+        <br />
+        <br />
+    </div>
+{% endblock %}
+
+
+
+
