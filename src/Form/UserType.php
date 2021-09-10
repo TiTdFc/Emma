@@ -108,6 +108,36 @@ class UserType extends AbstractType
                 'label' => 'Doctor Phone',
                 'required' => false
             ))
+            ->add('alt1Name', TextType::class, array(
+                'attr' => array('class' => 'form-control'),
+                'label_attr' => array('class' => 'form-label'),
+                'label' => 'Alt 1 Name',
+                'required' => false
+            ))
+            ->add('alt1Relation', TextType::class, array(
+                'attr' => array('class' => 'form-control'),
+                'label_attr' => array('class' => 'form-label'),
+                'label' => 'Alt 1 Relation',
+                'required' => false
+            ))
+            ->add('alt1Phone', TextType::class, array(
+                'attr' => array('class' => 'form-control'),
+                'label_attr' => array('class' => 'form-label'),
+                'label' => 'Alt 1 Phone',
+                'required' => false
+            ))
+            ->add('alt1AltPhone', TextType::class, array(
+                'attr' => array('class' => 'form-control'),
+                'label_attr' => array('class' => 'form-label'),
+                'label' => 'Alt 1 Alt Phone',
+                'required' => false
+            ))
+            ->add('program', TextType::class, array(
+                'attr' => array('class' => 'form-control'),
+                'label_attr' => array('class' => 'form-label'),
+                'label' => 'Program',
+                'required' => false
+            ))
 	    ;
     }
 
