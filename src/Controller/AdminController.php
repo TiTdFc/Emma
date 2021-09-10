@@ -48,6 +48,7 @@ class AdminController extends AbstractController
      * @param Request $request
      * @param UserPasswordEncoderInterface $encoder
      * @return Response
+     * @throws \Exception
      */
     public function adminUserAdd(Request $request, UserPasswordEncoderInterface $encoder)
     {
@@ -118,6 +119,14 @@ class AdminController extends AbstractController
         ]);
     }
 
+    /**
+     * @Route("/reports", name="admin_reports", methods="GET|POST")
+     * @return Response
+     */
+    public function reportsPage()
+    {
+        return $this->render('admin/reports.html.twig', []);
+    }
 
     /**
      * @Route("/download/table", name="admin_download_table", methods="GET|POST")
