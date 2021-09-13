@@ -1,0 +1,30 @@
+{% extends 'graph/graph_base.html.twig' %}
+
+{% block javascripts %}
+    {{ parent() }}
+
+    <script src="{{ asset('js/graph/goal-graph.js') }}"></script>
+    <script src="{{ asset('js/graph/day-graph.js') }}"></script>
+
+    <script>
+        $(document).ready( () => {
+            const element = document.querySelector('.js-goal-graph');
+            if (element) {
+                const exerciseGraph = GoalGraphFromElementAndDataset(element);
+                exerciseGraph.render();
+            }
+
+            const dayBreakdownElement = document.querySelector('.js-day-breakdown-graph');
+            if (dayBreakdownElement) {
+                const dayGraph = DayGraphFromElementAndDataset(dayBreakdownElement);
+                dayGraph.render();
+            }
+        });
+    </script>
+{% endblock %}
+
+{% block stylesheets %}
+    {{ parent() }}
+
+    <link rel="stylesheet" href="{{ asset('css/graph.css') }}">
+{% endblock %}

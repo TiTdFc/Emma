@@ -1,0 +1,17 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Graphs{% endblock %}
+
+{% block body %}
+    <div class="p-3">
+        <h2>Quick Links to Graphs</h2>
+        <ul>
+            <li><a href="{{ path('app_graph_physical', { participantId: 6 }) }}">Physical Day Graph</a></li>
+            <li><a href="{{ path('app_graph_physical_weekly', { participantId: 6 }) }}">Physical Weekly Graph</a></li>
+            <li><a href="{{ path('app_graph_mental', { participantId: 6 }) }}">Mental Day Graph</a></li>
+            <li><a href="{{ path('app_graph_mental_weekly', { participantId: 6 }) }}">Mental Weekly Graph</a></li>
+            <li><a href="{{ path('app_graph_wellbeing', { participantId: 6 }) }}">Wellbeing Day Graph</a></li>
+            <li><a href="{{ path('app_graph_wellbeing_weekly', { participantId: 6 }) }}">Wellbeing Week Graph</a></li>
+        </ul>
+    </div>
+{% endblock %}
