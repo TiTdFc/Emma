@@ -68,21 +68,65 @@ class WeeklyGraph {
                 show: false,
             },
             axisTicks: {
-                show: false,
+                show: true,
             },
+            type: 'category',
+            tickAmount: 12,
+            tickPlacement: 'between',
             labels: {
-                show: false,
-            },
-        }
+                show: true,
+                formatter: (input) => {
+                    if (input < 5) {
+                        return 'Jan';
+                    }
 
-        if (config.xaxis.title) {
-            xaxisConfig.title = {
-                text: config.xaxis.title,
-                style: {
-                    fontSize: 18,
-                    fontWeight: 400
+                    if (input < 9) {
+                        return 'Feb';
+                    }
+
+                    if (input < 13) {
+                        return 'Mar';
+                    }
+
+                    if (input < 18) {
+                        return 'Apr';
+                    }
+
+                    if (input < 22) {
+                        return 'May';
+                    }
+
+                    if (input < 25) {
+                        return 'Jun';
+                    }
+
+                    if (input < 30) {
+                        return 'Jul';
+                    }
+
+                    if (input < 35) {
+                        return 'Aug';
+                    }
+
+                    if (input < 39) {
+                        return 'Sept';
+                    }
+
+                    if (input < 43) {
+                        return 'Oct';
+                    }
+
+                    if (input < 47) {
+                        return 'Nov';
+                    }
+
+                    if (input < 52) {
+                        return 'Dec';
+                    }
+
+                    return '|';
                 }
-            }
+            },
         }
 
         const options = {
@@ -97,7 +141,7 @@ class WeeklyGraph {
                 show: true,
                 xaxis: {
                     lines: {
-                        show: false
+                        show: true
                     }
                 },
                 yaxis: {
