@@ -41,6 +41,7 @@ class UserType extends AbstractType
                 'attr' => array('class' => 'form-field'),
                 'label_attr' => array('class' => 'form-label'),
                 'choices' => array(
+                    '' => '',
                     'Davis' => 'davis',
                     'Emma' => 'emma'
                 ),
