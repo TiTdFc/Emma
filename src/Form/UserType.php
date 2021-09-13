@@ -6,6 +6,7 @@ use App\Entity\User;
 use Doctrine\DBAL\Types\DateType;
 use Symfony\Component\Form\AbstractType;
 use Symfony\Component\Form\Extension\Core\Type\BirthdayType;
+use Symfony\Component\Form\Extension\Core\Type\ChoiceType;
 use Symfony\Component\Form\Extension\Core\Type\CollectionType;
 use Symfony\Component\Form\Extension\Core\Type\HiddenType;
 use Symfony\Component\Form\Extension\Core\Type\IntegerType;
@@ -36,16 +37,20 @@ class UserType extends AbstractType
 			    'attr' => array('class' => 'form-field'),
 			    'label_attr' => array('class' => 'form-label'),
 		    ))
+            ->add('program', ChoiceType::class, array(
+                'attr' => array('class' => 'form-field'),
+                'label_attr' => array('class' => 'form-label'),
+                'choices' => array(
+                    'Davis' => 'davis',
+                    'Emma' => 'emma'
+                ),
+//                'preferred_choices' => array(1),
+                'required' => true,
+            ))
             ->add('name', TextType::class, array(
                 'attr' => array('class' => 'form-control'),
                 'label_attr' => array('class' => 'form-label'),
                 'label' => 'Name',
-                'required' => false
-            ))
-            ->add('participantType', IntegerType::class, array(
-                'attr' => array('class' => 'form-control'),
-                'label_attr' => array('class' => 'form-label'),
-                'label' => 'Participant Type',
                 'required' => false
             ))
             ->add('email', TextType::class, array(
@@ -132,10 +137,10 @@ class UserType extends AbstractType
                 'label' => 'Alternate Contact Alt Phone',
                 'required' => false
             ))
-            ->add('program', TextType::class, array(
+            ->add('participantType', IntegerType::class, array(
                 'attr' => array('class' => 'form-control'),
                 'label_attr' => array('class' => 'form-label'),
-                'label' => 'Program',
+                'label' => 'Participant Type',
                 'required' => false
             ))
 	    ;
