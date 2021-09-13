@@ -13,6 +13,10 @@ use Doctrine\ORM\Mapping as ORM;
  */
 class Event
 {
+    const TRACK_TYPE_PHYSICAL = 'phex';
+    const TRACK_TYPE_MENTAL = 'meex';
+    const TRACK_TYPE_WELLBEING = 'weelx';
+
 	/**
 	* @var int
 	*
@@ -26,7 +30,14 @@ class Event
 	{
 		return $this->eventId;
 	}
-	
+
+    /**
+     * @var string|null
+     *
+     * @ORM\Column(name="healthTrackData", type="string", length=255, nullable=true)
+     */
+    private $healthTrackData;
+
 	/**
 	 * @var int
 	 *
@@ -45,7 +56,49 @@ class Event
 		
 		return $this;
 	}
-	
+
+    /**
+     * @var string|null
+     *
+     * @ORM\Column(name="healthTrackType", type="string", length=255, nullable=true)
+     */
+    private $healthTrackType;
+
+    public function getHealthTrackType(): ?string
+    {
+        return $this->healthTrackType;
+    }
+
+    public function setHealthTrackType(string $healthTrackType): self
+    {
+        $this->healthTrackType = $healthTrackType;
+
+        return $this;
+    }
+
+    public function getHealthTrackDataFloat(): float
+    {
+        return floatval($this->healthTrackData);
+    }
+
+    /**
+     * @ORM\ManyToOne(targetEntity=Participant::class, inversedBy="events")
+     * @ORM\JoinColumn(name="participantId", nullable=false, referencedColumnName="participantId")
+     */
+    private $participant;
+
+    public function getParticipant(): ?Participant
+    {
+        return $this->participant;
+    }
+
+    public function setParticipant(?Participant $participant): self
+    {
+        $this->participant = $participant;
+
+        return $this;
+    }
+
 	/**
 	 * @var string
 	 *
