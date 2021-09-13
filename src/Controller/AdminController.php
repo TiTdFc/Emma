@@ -70,6 +70,13 @@ class AdminController extends AbstractController
             $user->setLastLoginUtcoffset("-700");
             $user->setLastUpdatedLocal(new DateTime("now"));
             $user->setLastUpdatedUtcoffset("-700");
+
+            if($request->request->get('user')['program'] === 'davis') {
+                $user->setGolPEX(150);
+                $user->setGolMEX(12);
+                $user->setGolWEX(3);
+            }
+
             $em->persist($user);
             $em->flush();
 
