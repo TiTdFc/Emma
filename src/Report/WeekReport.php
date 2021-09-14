@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Report;
 
 use App\Entity\Event;
+use DateInterval;
 use DateTime;
 
 class WeekReport
@@ -52,6 +53,16 @@ class WeekReport
      */
     private $finalRecords;
 
+    /**
+     * @var int
+     */
+    private $roundTo;
+
+    /**
+     * @var int
+     */
+    private $yAxisIncrement;
+
     public function __construct(DateTime $start, DateTime $end, float $goal)
     {
         $this->startTime = $start;
@@ -61,6 +72,8 @@ class WeekReport
         $this->total = 0;
         $this->graphMin = 0;
         $this->graphMax = 0;
+        $this->roundTo = 1;
+        $this->yAxisIncrement = 10;
     }
 
     public function getGoal(): float
@@ -96,7 +109,7 @@ class WeekReport
         if (!is_null($this->finalRecords)) {
             return $this->finalRecords;
         }
-        
+
         $results = [];
 
         ksort($this->records);
@@ -124,9 +137,20 @@ class WeekReport
             $results["$i"] = 0;
         }
 
-        $this->finalRecords = $results;
+        $month = intval($this->startTime->format('n'));
+        $year = (new DateTime())->format('Y');
+        $startString = $month . '/1/' . $year;
+        $when = new DateTime($startString);
+        $this->finalRecords[$startString] = null;
 
-        return $results;
+        $oneWeek = new DateInterval('P1W');
+        foreach($results as $weekNumber => $value) {
+            $when->add($oneWeek);
+            $key = $when->format('n/j/Y');
+            $this->finalRecords[$key] = $value;
+        }
+
+        return $this->finalRecords;
     }
 
     public function calculateStats() {
@@ -190,15 +214,25 @@ class WeekReport
         return $this;
     }
 
-    public function getGraphMax(int $roundTo = 20): float {
-        $differenceFromRound = $this->graphMax % $roundTo;
-        if ($differenceFromRound === 0) {
-            return $this->graphMax;
+    public function getGraphMax(): float {
+        $roundTo = $this->roundTo;
+
+        $max = intval($this->graphMax);
+
+        if ($max < $roundTo) {
+            return $roundTo;
         }
 
-        $max = $this->graphMax + ($roundTo - $differenceFromRound);
+        if ($max === $roundTo) {
+            return $max + $roundTo;
+        }
 
-        return $max;
+        $differenceFromRound = $max % $roundTo;
+        if ($differenceFromRound === 0) {
+            return $max;
+        }
+
+        return $max + ($roundTo - $differenceFromRound);
     }
 
     public function setGraphMax($graphMax)
@@ -207,9 +241,19 @@ class WeekReport
         return $this;
     }
 
-    public function ticksForYIncrement(int $amount = 20) {
-        $max = $this->getGraphMax();
+    public function setRoundTo(int $roundTo): self
+    {
+        $this->roundTo = $roundTo;
+        return $this;
+    }
 
-        return intval($max / $amount);
+    public function setYAxisIncrement(int $yAxisIncrement): self
+    {
+        $this->yAxisIncrement = $yAxisIncrement;
+        return $this;
+    }
+
+    public function ticks() {
+        return intval($this->getGraphMax() / $this->yAxisIncrement);
     }
 }

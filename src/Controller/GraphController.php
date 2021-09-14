@@ -162,6 +162,8 @@ class GraphController extends AbstractController
         $end = $dateRange->getEnd();
 
         $report = $reportService->physicalExerciseWeeklyReport($participant, $start, $end);
+        $report->setRoundTo(40);
+        $report->setYAxisIncrement(40);
 
         return $this->renderForm('graph/physical-weekly.html.twig', [
             'report' => $report,
@@ -190,6 +192,8 @@ class GraphController extends AbstractController
         $end = $dateRange->getEnd();
 
         $report = $reportService->mentalExerciseWeeklyReport($participant, $start, $end);
+        $report->setRoundTo(8);
+        $report->setYAxisIncrement(8);
 
         return $this->renderForm('graph/mental-weekly.html.twig', [
             'report' => $report,
@@ -218,6 +222,8 @@ class GraphController extends AbstractController
         $end = $dateRange->getEnd();
 
         $report = $reportService->wellbeingExerciseWeeklyReport($participant, $start, $end);
+        $report->setRoundTo(4);
+        $report->setYAxisIncrement(4);
 
         return $this->renderForm('graph/wellbeing-weekly.html.twig', [
             'report' => $report,

@@ -44,10 +44,9 @@
                 data-xaxis-title="Time (Weeks)"
                 data-yaxis-title="Activities (#)"
                 data-yaxis-min="{{ report.graphMin }}"
-                data-yaxis-tick-amount="9"
+                data-yaxis-tick-amount="{{ report.ticks }}"
                 data-yaxis-max="{{ report.graphMax }}"
                 data-series="{{ report.apexSeries|json_encode|e('html_attr') }}">
         </div>
-
     </div>
 {% endblock %}

@@ -9,10 +9,6 @@ function WeeklyGraphFromElementAndDataset(element) {
         throw new Error('Missing dataset.goal');
     }
 
-    if (!dataset.xaxisTitle) {
-        throw new Error('Missing dataset.xaxis-title');
-    }
-
     if (!dataset.yaxisMin) {
         throw new Error('Missing dataset.yaxis-min');
     }
@@ -64,69 +60,30 @@ class WeeklyGraph {
         const height = config.height ? config.height : 360;
 
         const xaxisConfig = {
-            axisBorder: {
-                show: false,
-            },
+            type: 'datetime',
             axisTicks: {
                 show: true,
             },
-            type: 'category',
-            tickAmount: 12,
-            tickPlacement: 'between',
             labels: {
                 show: true,
-                formatter: (input) => {
-                    if (input < 5) {
-                        return 'Jan';
-                    }
-
-                    if (input < 9) {
-                        return 'Feb';
-                    }
-
-                    if (input < 13) {
-                        return 'Mar';
-                    }
-
-                    if (input < 18) {
-                        return 'Apr';
-                    }
-
-                    if (input < 22) {
-                        return 'May';
-                    }
-
-                    if (input < 25) {
-                        return 'Jun';
-                    }
-
-                    if (input < 30) {
-                        return 'Jul';
-                    }
-
-                    if (input < 35) {
-                        return 'Aug';
-                    }
-
-                    if (input < 39) {
-                        return 'Sept';
-                    }
-
-                    if (input < 43) {
-                        return 'Oct';
-                    }
-
-                    if (input < 47) {
-                        return 'Nov';
-                    }
-
-                    if (input < 52) {
-                        return 'Dec';
-                    }
-
-                    return '|';
-                }
+                format: 'MMM'
             },
+            tooltip: {
+                show: true,
+            },
+            crosshairs: {
+                show: false,
+            }
+        }
+
+        if (config.xaxis.title) {
+            xaxisConfig.title = {
+                text: config.xaxis.title,
+                style: {
+                    fontSize: 18,
+                    fontWeight: 400
+                }
+            }
         }
 
         const options = {
@@ -165,11 +122,14 @@ class WeeklyGraph {
                 }
             },
             tooltip: {
-                enabled: true,
-                x: {
+                enabledOnSeries: [0],
+                marker: {
                     show: false
                 },
-                marker: {
+                x: {
+                    show: true
+                },
+                y: {
                     show: false
                 }
             },
@@ -206,7 +166,7 @@ class WeeklyGraph {
                     style: {
                         fontSize: 18
                     }
-                }
+                },
             },
             title: {
                 text: config.title,

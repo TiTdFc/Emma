@@ -2,6 +2,10 @@
 {# some of these, like bootstrap, might be moved into the base.html.twig file and then removed from here #}
 {% extends 'base.html.twig' %}
 
+{% block metas %}
+    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+{% endblock %}
+
 {% block javascripts %}
     {{ parent() }}
 
