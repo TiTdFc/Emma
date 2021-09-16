@@ -81,24 +81,6 @@ class Event
         return floatval($this->healthTrackData);
     }
 
-    /**
-     * @ORM\ManyToOne(targetEntity=Participant::class, inversedBy="events")
-     * @ORM\JoinColumn(name="participantId", nullable=false, referencedColumnName="participantId")
-     */
-    private $participant;
-
-    public function getParticipant(): ?Participant
-    {
-        return $this->participant;
-    }
-
-    public function setParticipant(?Participant $participant): self
-    {
-        $this->participant = $participant;
-
-        return $this;
-    }
-
 	/**
 	 * @var string
 	 *
