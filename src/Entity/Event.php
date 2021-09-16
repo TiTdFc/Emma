@@ -82,19 +82,19 @@ class Event
     }
 
     /**
-     * @ORM\ManyToOne(targetEntity=Participant::class, inversedBy="events")
+     * @ORM\ManyToOne(targetEntity=User::class, inversedBy="events")
      * @ORM\JoinColumn(name="participantId", nullable=false, referencedColumnName="participantId")
      */
-    private $participant;
+    private $user;
 
-    public function getParticipant(): ?Participant
+    public function getUser(): ?User
     {
-        return $this->participant;
+        return $this->user;
     }
 
-    public function setParticipant(?Participant $participant): self
+    public function setUser(?User $user): self
     {
-        $this->participant = $participant;
+        $this->user = $user;
 
         return $this;
     }

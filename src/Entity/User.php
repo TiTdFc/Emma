@@ -767,4 +767,49 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
 	public function setGolWEX( $golWEX ) {
 		$this->golWEX = $golWEX;
 	}
+
+    public function getPhysicalExerciseGoal(): float
+    {
+        if (is_null($this->golPEX)) {
+            return 0.0;
+        }
+
+        return floatval($this->golPEX);
+    }
+
+    public function setPhysicalExerciseGoal(?float $physicalExerciseGoal): self
+    {
+        $this->golPEX = $physicalExerciseGoal;
+        return $this;
+    }
+
+    public function getMentalExerciseGoal(): float
+    {
+        if (is_null($this->golMEX)) {
+            return 0.0;
+        }
+
+        return floatval($this->golMEX);
+    }
+
+    public function setMentalExerciseGoal(?float $mentalExerciseGoal): self
+    {
+        $this->golMEX = $mentalExerciseGoal;
+        return $this;
+    }
+
+    public function getWellbeingExerciseGoal(): float
+    {
+        if (is_null($this->golWEX)) {
+            return 0.0;
+        }
+
+        return floatval($this->golWEX);
+    }
+
+    public function setWellbeingExerciseGoal(?float $wellbeingExerciseGoal): self
+    {
+        $this->golWEX = $wellbeingExerciseGoal;
+        return $this;
+    }
 }

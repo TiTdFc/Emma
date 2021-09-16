@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Report;
 
-use App\Entity\Participant;
+use App\Entity\User;
 use App\Repository\EventRepository;
 use DateTime;
 
@@ -19,10 +19,10 @@ class ReportService
         $this->eventRepository = $eventRepository;
     }
 
-    public function physicalExerciseReport(Participant $participant, DateTime $start, DateTime $end): DayReport {
-        $report = new DayReport($start, $end, $participant->getPhysicalExerciseGoal());
+    public function physicalExerciseReport(User $user, DateTime $start, DateTime $end): DayReport {
+        $report = new DayReport($start, $end, $user->getPhysicalExerciseGoal());
 
-        $events = $this->eventRepository->getPhysicalExercise($participant, $start, $end);
+        $events = $this->eventRepository->getPhysicalExercise($user, $start, $end);
         foreach($events as $event) {
             $report->addEvent($event);
         }
@@ -30,10 +30,10 @@ class ReportService
         return $report;
     }
 
-    public function physicalExerciseWeeklyReport(Participant $participant, DateTime $start, DateTime $end): WeekReport {
-        $report = new WeekReport($start, $end, $participant->getPhysicalExerciseGoal());
+    public function physicalExerciseWeeklyReport(User $user, DateTime $start, DateTime $end): WeekReport {
+        $report = new WeekReport($start, $end, $user->getPhysicalExerciseGoal());
 
-        $events = $this->eventRepository->getPhysicalExercise($participant, $start, $end);
+        $events = $this->eventRepository->getPhysicalExercise($user, $start, $end);
         foreach($events as $event) {
             $report->addEvent($event);
         }
@@ -45,10 +45,10 @@ class ReportService
         return $report;
     }
 
-    public function mentalExerciseReport(Participant $participant, DateTime $start, DateTime $end): DayReport {
-        $report = new DayReport($start, $end, $participant->getMentalExerciseGoal());
+    public function mentalExerciseReport(User $user, DateTime $start, DateTime $end): DayReport {
+        $report = new DayReport($start, $end, $user->getMentalExerciseGoal());
 
-        $events = $this->eventRepository->getMentalExercise($participant, $start, $end);
+        $events = $this->eventRepository->getMentalExercise($user, $start, $end);
         foreach($events as $event) {
             $report->addEvent($event);
         }
@@ -56,10 +56,10 @@ class ReportService
         return $report;
     }
 
-    public function mentalExerciseWeeklyReport(Participant $participant, DateTime $start, DateTime $end): WeekReport {
-        $report = new WeekReport($start, $end, $participant->getMentalExerciseGoal());
+    public function mentalExerciseWeeklyReport(User $user, DateTime $start, DateTime $end): WeekReport {
+        $report = new WeekReport($start, $end, $user->getMentalExerciseGoal());
 
-        $events = $this->eventRepository->getMentalExercise($participant, $start, $end);
+        $events = $this->eventRepository->getMentalExercise($user, $start, $end);
         foreach($events as $event) {
             $report->addEvent($event);
         }
@@ -71,10 +71,10 @@ class ReportService
         return $report;
     }
 
-    public function wellbeingExerciseReport(Participant $participant, DateTime $start, DateTime $end): DayReport {
-        $report = new DayReport($start, $end, $participant->getWellbeingExerciseGoal());
+    public function wellbeingExerciseReport(User $user, DateTime $start, DateTime $end): DayReport {
+        $report = new DayReport($start, $end, $user->getWellbeingExerciseGoal());
 
-        $events = $this->eventRepository->getWellbeingExercise($participant, $start, $end);
+        $events = $this->eventRepository->getWellbeingExercise($user, $start, $end);
         foreach($events as $event) {
             $report->addEvent($event);
         }
@@ -82,10 +82,10 @@ class ReportService
         return $report;
     }
 
-    public function wellbeingExerciseWeeklyReport(Participant $participant, DateTime $start, DateTime $end): WeekReport {
-        $report = new WeekReport($start, $end, $participant->getWellbeingExerciseGoal());
+    public function wellbeingExerciseWeeklyReport(User $user, DateTime $start, DateTime $end): WeekReport {
+        $report = new WeekReport($start, $end, $user->getWellbeingExerciseGoal());
 
-        $events = $this->eventRepository->getWellbeingExercise($participant, $start, $end);
+        $events = $this->eventRepository->getWellbeingExercise($user, $start, $end);
         foreach($events as $event) {
             $report->addEvent($event);
         }
