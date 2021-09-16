@@ -232,7 +232,7 @@ class EventsController extends AbstractController
 			$participantId = $user->getId();
 			
 			$event = new Event();
-			$event->setParticipantId($participantId);
+            $event->setUser($user);
 			$event->setEventToken('');
 			$event->setAction('create');
 			$event->set_timestamp_local(new DateTime());
