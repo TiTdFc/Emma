@@ -112,7 +112,15 @@
    
       // render events:
       {% for e in events %}
-      renderEvent(context, "{{ e.title | escape('js') }}", largestLabelWidth + 3, (topMargin + {{ e.start }}), (topMargin + {{ e.end }}), (canvas.width - largestLabelWidth - 6), 12);
+      renderEvent(
+          context,
+          "{{ e.taskTitle | escape('js') }}",
+          largestLabelWidth + 3,
+          (topMargin + {{ e.startMinutesFromMidnight }}),
+          (topMargin + {{ e.endMinutesFromMidnight }}),
+          (canvas.width - largestLabelWidth - 6),
+          12
+      );
       {% endfor %}
    
       renderTimeline(context, secondsX, topMargin,  timeline, canvas);
@@ -241,9 +249,9 @@
 			jQuery("#cal-canvas").click(function(canv)
          {
             {% for e in events %}
-            if (isHit(canv.clientY, {{ e.start }}, {{ e.end }}))
+            if (isHit(canv.clientY, {{ e.startMinutesFromMidnight }}, {{ e.endMinutesFromMidnight }}))
             {
-               parent.openEventViewPopup("{{ e.title }}", "{{ e.description }}", {{ e.eventId }}, "{{ e.eventDate }}");
+               parent.openEventViewPopup("{{ e.taskTitle }}", "{{ e.taskDescription }}", {{ e.eventId }}, "{{ e.eventDate|date('F j, Y') }}");
                return;
             }
             

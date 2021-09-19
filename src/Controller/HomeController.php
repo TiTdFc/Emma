@@ -2,20 +2,17 @@
 
 namespace App\Controller;
 
-use App\Entity\ClientDate;
+use App\Buttons\ButtonService;
 use App\Entity\Event;
-use App\Utility\TimeSpec;
+use App\Form\DateInputFormType;
 use App\Utility\EventsFilter;
 
-use App\Entity\Page;
 use App\Entity\EventDate;
-use App\Entity\Buttons;
-use App\Entity\TimedEvent;
-use App\Entity\ToDoEvent;
+use Symfony\Component\Form\FormFactoryInterface;
+use Symfony\Component\HttpFoundation\Exception\BadRequestException;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Annotation\Route;
-use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use App\Utility\ButtonItem;
 
 /**
@@ -30,211 +27,111 @@ use App\Utility\ButtonItem;
  * @package App\Controller
  * @Route("/")
  */
-class HomeController extends AbstractController
+class HomeController extends BaseController
 {
 	/**
 	 * @Route("/", name="home")
-	 *
-	 * @return Response
 	 */
-	public function home()
+	public function home(
+        Request $request,
+        FormFactoryInterface $formFactory,
+        ButtonService $buttonService): Response
 	{
-        $user = $this->getUser();
-
         if ($this->isGranted('ROLE_ADMIN')) {
             return $this->redirectToRoute("admin_home");
         }
 
-		$hasYear = array_key_exists('y', $_GET);
-		$hasMonth = array_key_exists('m', $_GET);
-		$hasDay = array_key_exists('d', $_GET);
-		$hasClientDate = ($hasYear && $hasMonth && $hasDay);
-		
-		$clientDate = new ClientDate();
-		
-		if ($hasClientDate)
-		{
-			$y = $_GET['y'];
-			$m = $_GET['m'];
-			$d = $_GET['d'];
+        $clientDate = new EventDate();
+        $form = $formFactory->createNamed(
+            '',
+            DateInputFormType::class,
+            $clientDate, [
+                'method' => 'GET',
+                'csrf_protection' => false,
+            ]
+        );
 
-			$clientDate->set = true;
-			$clientDate->y = $y;
-			$clientDate->m = $m;
-			$clientDate->d = $d;
-		}
-		else
-		{
-			$clientDate->set = false;
-		}
-		
-		$buttons = new Buttons();
-		$buttons->items = array();
-		$buttons->navs = array();
-		$buttons->others = array();
-		
-		// navigation buttons:
-		
-		array_push($buttons->navs, new ButtonItem(
-			'home',
-			'TODAY',
-			'/',
-			false));
-		
-		array_push($buttons->navs, new ButtonItem(
-			'calendar',
-			'CALENDAR',
-			'/calendar',
-			true));
-		
-		array_push($buttons->navs, new ButtonItem(
-			'heart-icon',
-			'HEALTH',
-			'/health',
-			true));
-		
-		array_push($buttons->navs, new ButtonItem(
-			'note',
-			'NOTES',
-			'/notes',
-			true));
-		
-		array_push($buttons->others, new ButtonItem(
-			'circle-question',
-			'',
-			'/help',
-			true));
+        $form->handleRequest($request);
+        if ($form->isSubmitted() && !$form->isValid()) {
+            throw new BadRequestException('Bad data', 400);
+        }
 
 		return $this->render(
 			'views/day-view.html.twig',
 			array(
 				'clientDate' => $clientDate,
-				'navs' => $buttons->navs,
-				'others' => $buttons->others,
-				'items' => $buttons->items));
+				'navs' => $buttonService->createNavigationButtons(ButtonService::BUTTON_HOME),
+				'others' => [$buttonService->createHelpButton()],
+				'items' => []
+            )
+        );
 	}
 
-	
 	/**
 	 * @Route("/calendar", name="calendar")
-	 *
-	 * @return Response
 	 */
-	public function calendar()
+	public function calendar(
+        Request $request,
+        FormFactoryInterface $formFactory,
+        ButtonService $buttonService): Response
 	{
-		$buttons = new Buttons();
-		$buttons->items = array();
-		$buttons->navs = array();
-		$buttons->others = array();
-		
-		$suffix = '';
-		$y = '';
-		$m = '';
-		$d = '';
-		
-		$hasYear = array_key_exists('y', $_GET);
-		$hasMonth = array_key_exists('m', $_GET);
-		$hasDay = array_key_exists('d', $_GET);
-		$hasClientDate = ($hasYear && $hasMonth && $hasDay);
-		
-		$specifiedDate = new EventDate();
-		
-		if ($hasClientDate)
-		{
-			$y = $_GET['y'];
-			$m = $_GET['m'];
-			$d = $_GET['d'];
-			$suffix = '?y=' . $y . '&m=' . $m .'&d=' . $d;
-			
-			$specifiedDate->y = $y;
-			$specifiedDate->m = $m;
-			$specifiedDate->d = $d;
-		}
-		
-		
+        $clientDate = new EventDate();
+        $form = $formFactory->createNamed(
+            '',
+            DateInputFormType::class,
+            $clientDate, [
+                'method' => 'GET',
+                'csrf_protection' => false,
+            ]
+        );
+
+        $form->handleRequest($request);
+        if ($form->isSubmitted() && !$form->isValid()) {
+            throw new BadRequestException('Bad data', 400);
+        }
+
 		// navigation buttons:
+        $navigationButtons = $buttonService->createNavigationButtons(ButtonService::BUTTON_CALENDAR);
+        if ($clientDate->allDateFieldsSet()) {
+            $calendarButton = $buttonService->findButtonByName(ButtonService::BUTTON_CALENDAR, $navigationButtons);
+            if (null === $calendarButton) {
+                throw new BadRequestException('Unable to generate buttons', 500);
+            }
+
+            // Add the y/m/d query parameter to the route. This was done earlier, so keeping it the same.
+            $calendarButton->address = $this->generateUrl('calendar', [
+                'y' => $clientDate->y,
+                'm' => $clientDate->m,
+                'd' => $clientDate->d
+            ]);
+        }
 		
-		array_push($buttons->navs, new ButtonItem(
-			'home',
-			'TODAY',
-			'/',
-			true));
-		
-		array_push($buttons->navs, new ButtonItem(
-			'calendar',
-			'CALENDAR',
-			'/calendar' . $suffix,
-			false));
-		
-		array_push($buttons->navs, new ButtonItem(
-			'heart-icon',
-			'HEALTH',
-			'/health',
-			true));
-		
-		array_push($buttons->navs, new ButtonItem(
-			'note',
-			'NOTES',
-			'/notes',
-			true));
-		
-		// other buttons:
+		// other buttons: - comment left from previous code.
 		/*
 		array_push($buttons->others, new ButtonItem(
 			'profile',
 			''));
 		*/
-		array_push($buttons->others, new ButtonItem(
-			'circle-question',
-			'',
-			'/help',
-			true));
 
-		$eventDates = array();
-		
-		if (true)
-		{
-			$doctrine = $this->getDoctrine();
-			
-			$em = $doctrine->getManager();
-			
-			$eventsRepo = $doctrine->getRepository(Event::class);
-			
-			$user = $this->getUser();
-			
-			$participantId = $user->getId();
-			
-			$eventsCriteria =
-				array(
-					'participantId' => $participantId);
-			
-			$events =
-				$eventsRepo->findBy(
-					$eventsCriteria);
-			
-			foreach ($events as $event)
-			{
-				$eventDateField = $event->getEventDate();
-				
-				$eventDate = new EventDate();
-				
-				$eventDate->y = $eventDateField->format('Y');
-				$eventDate->m = $eventDateField->format('n');
-				$eventDate->d = $eventDateField->format('j');
-				
-				array_push($eventDates, $eventDate);
-			}
-		}
+        $user = $this->getUser();
+        $eventDates = array();
+        foreach ($user->getEvents() as $event)
+        {
+            $eventDate = EventDate::fromDateTime($event->getEventDate());
+            array_push($eventDates, $eventDate);
+        }
 
 		return $this->render(
 			'views/calendar-view.html.twig',
 			array(
-				'isDateSpecified' => $hasClientDate,
-				'specifiedDate' => $specifiedDate,
+				'isDateSpecified' => $clientDate->allDateFieldsSet(),
+				'specifiedDate' => $clientDate,
 				'eventDates' => $eventDates,
-				'navs' => $buttons->navs,
-				'others' => $buttons->others,
-				'items' => $buttons->items));
+				'navs' => $navigationButtons,
+				'others' => [$buttonService->createHelpButton()],
+				'items' => []
+            )
+        );
 	}
 	
 	/**
@@ -242,57 +139,23 @@ class HomeController extends AbstractController
 	 *
 	 * @return Response
 	 */
-	public function health()
+	public function health(ButtonService $buttonService)
 	{
-		$buttons = new Buttons();
-		$buttons->items = array();
-		$buttons->navs = array();
-		$buttons->others = array();
-		
-		// navigation buttons:
-		
-		array_push($buttons->navs, new ButtonItem(
-			'home',
-			'TODAY',
-			'/',
-			true));
-		
-		array_push($buttons->navs, new ButtonItem(
-			'calendar',
-			'CALENDAR',
-			'/calendar',
-			true));
-		
-		array_push($buttons->navs, new ButtonItem(
-			'heart-icon',
-			'HEALTH',
-			'/health',
-			false));
-		
-		array_push($buttons->navs, new ButtonItem(
-			'note',
-			'NOTES',
-			'/notes',
-			true));
-		
-		// other buttons:
+		// other buttons: comment left from earlier code
 		/*
 		array_push($buttons->others, new ButtonItem(
 			'profile',
 			''));
 		*/
-		array_push($buttons->others, new ButtonItem(
-			'circle-question',
-			'',
-			'/help',
-			true));
 		
 		return $this->render(
 			'views/health-view.html.twig',
 			array(
-				'navs' => $buttons->navs,
-				'others' => $buttons->others,
-				'items' => $buttons->items));
+				'navs' => $buttonService->createNavigationButtons(ButtonService::BUTTON_HEALTH),
+				'others' => [$buttonService->createHelpButton()],
+				'items' => []
+            )
+        );
 	}
 	
 	/**
@@ -300,57 +163,23 @@ class HomeController extends AbstractController
 	 *
 	 * @return Response
 	 */
-	public function notes()
+	public function notes(ButtonService $buttonService)
 	{
-		$buttons = new Buttons();
-		$buttons->items = array();
-		$buttons->navs = array();
-		$buttons->others = array();
-		
-		// navigation buttons:
-		
-		array_push($buttons->navs, new ButtonItem(
-			'home',
-			'TODAY',
-			'/',
-			true));
-		
-		array_push($buttons->navs, new ButtonItem(
-			'calendar',
-			'CALENDAR',
-			'/calendar',
-			true));
-		
-		array_push($buttons->navs, new ButtonItem(
-			'heart-icon',
-			'HEALTH',
-			'/health',
-			true));
-		
-		array_push($buttons->navs, new ButtonItem(
-			'note',
-			'NOTES',
-			'/notes',
-			false));
-		
-		// other buttons:
+		// other buttons: comment left from earlier code
 		/*
 		array_push($buttons->others, new ButtonItem(
 			'profile',
 			''));
 		*/
-		array_push($buttons->others, new ButtonItem(
-			'circle-question',
-			'',
-			'/help',
-			true));
 		
 		return $this->render(
 			'views/notes-view.html.twig',
 			array(
-				'navs' => $buttons->navs,
-				'others' => $buttons->others,
-				'items' => $buttons->items));
+				'navs' => $buttonService->createNavigationButtons(ButtonService::BUTTON_NOTES),
+				'others' => [$buttonService->createHelpButton()],
+				'items' => []
+            )
+        );
 	}
 	
 	/**
@@ -437,104 +266,42 @@ class HomeController extends AbstractController
 	 * @Route("/day/{year}/{month}/{day}", name="day_view")
 	 * @return Response
 	 */
-	public function dateView($year, $month, $day)
+	public function dateView(ButtonService $buttonService, int $year, int $month, int $day)
 	{
-		$buttons = new Buttons();
-		$buttons->items = array();
-		$buttons->navs = array();
-		$buttons->others = array();
-		
-		// navigation buttons:
-		
-		array_push($buttons->navs, new ButtonItem(
-			'home',
-			'TODAY',
-			'/',
-			true));
-		
-		array_push($buttons->navs, new ButtonItem(
-			'calendar',
-			'CALENDAR',
-			'/calendar',
-			true));
-		
-		array_push($buttons->navs, new ButtonItem(
-			'heart-icon',
-			'HEALTH',
-			'/health',
-			true));
-		
-		array_push($buttons->navs, new ButtonItem(
-			'note',
-			'NOTES',
-			'/notes',
-			true));
+        $clientDate = new EventDate($year, $month, $day);
+        $clientDate->set = true;
 
-		array_push($buttons->others, new ButtonItem(
-			'circle-question',
-			'',
-			'/help',
-			true));
-		
 		return $this->render(
 			'views/day-view.html.twig',
 			array(
-				'navs' => $buttons->navs,
-				'others' => $buttons->others,
-				'items' => $buttons->items));
+                'clientDate' => $clientDate,
+				'navs' => $buttonService->createNavigationButtons(),
+				'others' => [$buttonService->createHelpButton()],
+				'items' => []
+            )
+        );
 	}
 	
 	/**
 	 * @Route("/timeline/{year}/{month}/{day}", name="timeline")
 	 * @return Response
 	 */
-	public function timeline($year, $month, $day)
+	public function timeline($year, $month, $day): Response
 	{
 		$datestring = $year . '-' . $month . '-' . $day . ' 00:00:00' ;
-		
-		$relevantEvents = array();
-		
-		$doctrine = $this->getDoctrine();
-		
-		$eventsRepo = $doctrine->getRepository(Event::class);
-		
+
 		$user = $this->getUser();
-		
-		$participantId = $user->getId();
-		
-		$eventsCriteria =
-			array(
-				'participantId' => $participantId);
-		
-		$allEvents =
-			$eventsRepo->findBy(
-				$eventsCriteria);
-		
+		$allEvents = $user->getEvents();
 		$events = EventsFilter::filtered($allEvents, $datestring);
+
+        /** @var Event[] $relevantEvents */
+		$relevantEvents = [];
 
 		foreach ($events as $event)
 		{
-			$eventDate = $event->getEventDate();
-			$startTime = $event->getStartTime();
-			$endTime = $event->getEndTime();
-			$hasStart = ($startTime != NULL);
-			$hasEnd = ($endTime != NULL);
-			$hasTimes = ($hasStart && $hasEnd);
-			
-			if ($hasTimes)
+			if ($event->hasStartTime() && $event->hasEndTime())
 			{
-				$relevantEvent = new TimedEvent();
-				$relevantEvent->start = ((int)$startTime->format('H') * 60) + (int)$startTime->format('i');
-				$relevantEvent->end = ((int)$endTime->format('H') * 60) + (int)$endTime->format('i');
-				$relevantEvent->title = $event->getTaskTitle();
-				$relevantEvent->eventId = $event->getEventId();
-				$relevantEvent->description = $event->getTaskDescription();
-				$relevantEvent->eventDate = $eventDate->format(TimeSpec::longDateFormat);
-				$relevantEvent->year = (int)$eventDate->format('Y');
-				$relevantEvent->month = ((int)$eventDate->format('n') - 1);
-				$relevantEvent->day = (int)$eventDate->format('j');
-				
-				array_push($relevantEvents, $relevantEvent);
+                $relevantEvents[] = $event;
 			}
 		}
 		
@@ -544,76 +311,30 @@ class HomeController extends AbstractController
 				'events' => $relevantEvents,
 				'year' => $year,
 				'month' => $month,
-				'day' => $day));
+				'day' => $day
+            )
+        );
 	}
 	
 	/**
 	 * @Route("/todos/{year}/{month}/{day}", name="todos")
-	 * @return Response
 	 */
-	public function todos($year, $month, $day)
+	public function todos($year, $month, $day): Response
 	{
 		$datestring = $year . '-' . $month . '-' . $day . ' 00:00:00' ;
 		
-		$relevantEvents = array();
-		
-		$doctrine = $this->getDoctrine();
-
-		$eventsRepo = $doctrine->getRepository(Event::class);
-
 		$user = $this->getUser();
-		
-		$participantId = $user->getId();
-		
-		$eventsCriteria =
-			array(
-				'participantId' => $participantId);
-		
-		$allEvents =
-			$eventsRepo->findBy(
-				$eventsCriteria);
-		
+		$allEvents = $user->getEvents();
 		$events = EventsFilter::filtered($allEvents, $datestring);
-		
-		foreach ($events as $event)
-		{
-			//echo $event->getEventId();
-			
-			$relevantEvent = new ToDoEvent();
-			$relevantEvent->id = $event->getEventId();
-			$relevantEvent->title = $event->getTaskTitle();
-			$relevantEvent->description = $event->getTaskDescription();
-			$relevantEvent->isHiPri = $event->getPriority();
-			$relevantEvent->isHealthTrack = $event->getIsHealthTrack();
-			$relevantEvent->isRepeating = $event->getRecurring();
-			$startTime = $event->getStartTime();
-			$endTime = $event->getEndTime();
-			
-			$eventDate = $event->getEventDate();
-			$relevantEvent->eventDate = $eventDate->format(TimeSpec::longDateFormat);
-			$relevantEvent->year = (int)$eventDate->format('Y');
-			$relevantEvent->month = (int)$eventDate->format('n');
-			$relevantEvent->day = (int)$eventDate->format('j');
-			
-			if ($startTime)
-			{
-				$relevantEvent->startTime = $startTime->format('g:ia');
-			}
-			
-			if ($endTime)
-			{
-				$relevantEvent->endTime = $endTime->format('g:ia');
-			}
-			
-			array_push($relevantEvents, $relevantEvent);
-		}
 		
 		return $this->render(
 			'views/todo-list.html.twig',
 			array(
-				'events' => $relevantEvents,
+				'events' => $events,
 				'year' => $year,
 				'month' => $month,
-				'day' => $day));
+				'day' => $day
+            )
+        );
 	}
 }
