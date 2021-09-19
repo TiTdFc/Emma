@@ -3,6 +3,7 @@
 namespace App\Entity;
 
 use App\Repository\UserRepository;
+use Doctrine\Common\Collections\Collection;
 use Doctrine\ORM\Mapping as ORM;
 use Symfony\Component\Security\Core\User\PasswordAuthenticatedUserInterface;
 use Symfony\Component\Security\Core\User\UserInterface;
@@ -190,6 +191,13 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
 	 * @ORM\Column(name="golWEX", type="text", nullable=true)
 	 */
 	private $golWEX;
+
+    /**
+     * @var Event[]|Collection
+     *
+     * @ORM\OneToMany(targetEntity=Event::class, mappedBy="user")
+     */
+    private $events;
 
     /**
      * @return int|null
@@ -811,5 +819,13 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
     {
         $this->golWEX = $wellbeingExerciseGoal;
         return $this;
+    }
+
+    /**
+     * @return Event[]|Collection
+     */
+    public function getEvents()
+    {
+        return $this->events;
     }
 }

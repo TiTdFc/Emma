@@ -2,8 +2,10 @@
 
 namespace App\Entity;
 
+use App\Util\DateUtil;
 use DateTime;
 use Doctrine\ORM\Mapping as ORM;
+use LogicException;
 
 /**
  * Event
@@ -25,11 +27,16 @@ class Event
 	* @ORM\GeneratedValue(strategy="IDENTITY")
 	*/
 	private $eventId;
-	
-	public function getEventId(): int
+
+    public function getEventId(): int
 	{
 		return $this->eventId;
 	}
+
+    public function getId(): ?int
+    {
+        return $this->eventId;
+    }
 
     /**
      * @var string|null
@@ -82,17 +89,18 @@ class Event
     }
 
     /**
+     * @var User
      * @ORM\ManyToOne(targetEntity=User::class, inversedBy="events")
      * @ORM\JoinColumn(name="participantId", nullable=false, referencedColumnName="participantId")
      */
     private $user;
 
-    public function getUser(): ?User
+    public function getUser(): User
     {
         return $this->user;
     }
 
-    public function setUser(?User $user): self
+    public function setUser(User $user): self
     {
         $this->user = $user;
 
@@ -239,13 +247,25 @@ class Event
 	{
 		return $this->startTime;
 	}
-	
+
+    public function getStartMinutesFromMidnight(): int {
+        if (!$this->hasStartTime()) {
+            throw new LogicException('No start time');
+        }
+
+        return DateUtil::minutesFromMidnight($this->startTime);
+    }
+
+    public function hasStartTime(): bool
+    {
+        return null !== $this->startTime;
+    }
+
 	public function setStartTime(?DateTime $val): void
 	{
 		$this->startTime = $val;
 	}
-	
-	
+
 	/**
 	 * @var datetime
 	 *
@@ -257,7 +277,20 @@ class Event
 	{
 		return $this->endTime;
 	}
-	
+
+    public function hasEndTime(): bool
+    {
+        return null !== $this->endTime;
+    }
+
+    public function getEndMinutesFromMidnight(): int {
+        if (!$this->hasEndTime()) {
+            throw new LogicException('No end time');
+        }
+
+        return DateUtil::minutesFromMidnight($this->endTime);
+    }
+
 	public function setEndTime(?DateTime $val): void
 	{
 		$this->endTime = $val;
@@ -307,7 +340,8 @@ class Event
 	 * @ORM\Column(name="priority", type="integer", nullable=false)
 	 */
 	private $priority;
-	
+
+    // TODO is this an int, or a bool?
 	public function getPriority(): int
 	{
 		return $this->priority;
@@ -667,7 +701,8 @@ class Event
 	 * @ORM\Column(name="isHealthTrack", type="integer", nullable=false)
 	 */
 	private $isHealthTrack;
-	
+
+    // TODO is this an int or a bool?
 	public function getIsHealthTrack(): int
 	{
 		return $this->isHealthTrack;
@@ -679,4 +714,42 @@ class Event
 		
 		return $this;
 	}
+
+    public function __construct(User $user)
+    {
+        $now = new DateTime();
+
+        $this->setUser($user);
+        $this->setEventToken('');
+        $this->setAction('create');
+        $this->setEventType('');
+        $this->set_timestamp_local($now);
+        $this->set_timestamp_utcoffset('UTCo');
+        $this->setEventDate($now);
+        $this->setNoSpecifiedTime(0);
+        $this->setStartTime(NULL);
+        $this->setEndTime(NULL);
+        $this->setTaskTitle('');
+        $this->setTaskDescription('');
+        $this->setPriority(0);
+        $this->setReminderPriorSixth(0);
+        $this->setReminderPriorQuarter(0);
+        $this->setReminderPriorHalf(0);
+        $this->setReminderPriorWhole(0);
+        $this->setReminderAtEvent(0);
+        $this->setCompleted(0);
+        $this->setRecurring(0);
+        $this->setRecurringStartDate(NULL);
+        $this->setRecurringEndDate(NULL);
+        $this->setRecurringFrequency('');
+        $this->setRecurringSunday(0);
+        $this->setRecurringMonday(0);
+        $this->setRecurringTuesday(0);
+        $this->setRecurringWednesday(0);
+        $this->setRecurringThursday(0);
+        $this->setRecurringFriday(0);
+        $this->setRecurringSaturday(0);
+        $this->setRecurringHide(0);
+        $this->setIsHealthTrack(0);
+    }
 }
