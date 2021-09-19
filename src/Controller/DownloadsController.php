@@ -2,8 +2,13 @@
 
 namespace App\Controller;
 
+use App\Database\DatabaseExporter;
+use App\Form\Model\TableDownloadModel;
+use App\Form\TableDownloadFormType;
 use Exception;
 use PDO;
+use Symfony\Component\Form\FormFactoryInterface;
+use Symfony\Component\HttpFoundation\Exception\BadRequestException;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpFoundation\StreamedResponse;
@@ -20,88 +25,79 @@ class DownloadsController extends AbstractController
 {
     /**
      * @Route("/table-download", name="downloads_table_download", methods={"GET", "POST"})
-     * @param Request $request
-     * @return Response
      */
-    public function downloadTable(Request $request)
+    public function downloadTable(
+        Request $request,
+        FormFactoryInterface $formFactory,
+        DatabaseExporter $databaseExporter): Response
     {
-        try {
-            $participantId = $request->query->get("participantId");
-            $tableName = $request->query->get("tableName");
-            $beginDate = $request->query->get("beginDate");
-            $endDate = $request->query->get("endDate");
+        $model = new TableDownloadModel();
+        $form = $formFactory->createNamed(
+            '',
+            TableDownloadFormType::class,
+            $model, [
+                'csrf_protection' => false,
+                'method' => 'GET',
+            ]
+        );
 
-            //$incomingAppToken = $_POST["apptoken"];
-
-            // Validate appToken
-            //if ($incomingAppToken != $appToken) {
-            //    throw new Exception("Invalid request.", 400);
-            //}
-
-            // Construct query (and file name for later)
-            $query = "SELECT * FROM " . $tableName . " WHERE participantId = " . $participantId;
-            $fileName = $tableName . "_" . $participantId;
-            if (!empty($beginDate)) {
-                $beginDateTime = $beginDate . " 00:00:00";
-                $query .= " AND timestamp_local >= $beginDateTime";
-                $fileName .= "_" . $beginDate;
-            }
-            if (!empty($endDate)) {
-                $endDateTime = $endDate . " 23:59:59";
-                $query .= " AND timestamp_local <= $endDateTime";
-                $fileName .= "_" . $endDate;
-            }
-            // Get data
-            $dbh = $this->getDatabaseHandle ($this->getParameter('api.db.host'), $this->getParameter('api.db.name'), $this->getParameter('api.db.user'), $this->getParameter('api.db.pass'));
-            $statement = $dbh->prepare("SELECT * FROM " . $tableName . " WHERE participantId = :participantId AND timestamp_local >= :beginDateTime AND timestamp_local <= :endDateTime");
-            $statement->bindParam(":participantId", $participantId, PDO::PARAM_STR);
-            $statement->bindParam(":beginDateTime", $beginDateTime, PDO::PARAM_STR);
-            $statement->bindParam(":endDateTime", $endDateTime, PDO::PARAM_STR);
-            $statement->execute();
-            $result = $statement->fetchAll(PDO::FETCH_ASSOC);
-            if ($result) {
-                // Export CSV file
-                $fileName .= ".csv";
-
-                $response = new StreamedResponse();
-                $response->headers->set('Content-Type', 'text/csv; charset=utf-8');
-                $response->headers->set('Content-Disposition', "attachment; filename=\"$fileName\"");
-                $response->setCallback(function() use ($result) {
-                    $output = fopen("php://output", "w");
-                    // Get headers
-                    $headers = array();
-                    foreach ($result[0] as $key => $value) {
-                        array_push($headers,$key);
-                    }
-                    fputcsv($output, $headers);
-                    foreach ($result as $row) {
-                        $rowData = array();
-                        foreach ($headers as $key) { // Make sure we get the values in the same order as headers
-                            array_push($rowData,$row[$key]);
-                        }
-                        fputcsv($output, $rowData);
-                    }
-                    fclose($output);
-                });
-
-                return $response;
-            } else {
-                throw new HttpException(Response::HTTP_BAD_REQUEST, "No data exists for these parameters.");
-            }
-        } catch ( Exception $e ) {
-            print("<p>Error " . $e->getCode() . ": " . $e->getMessage() . "</p>");
+        $form->handleRequest($request);
+        if (!$form->isSubmitted()) {
+            throw new BadRequestException('Not enough information to download table');
+        }
+        if (!$form->isValid()) {
+            throw new BadRequestException($form->getErrors(true));
         }
 
+        $result = $databaseExporter->getDataForParticipant(
+            $model->getTableName(),
+            $model->getParticipantId(),
+            $model->getBeginDate(),
+            $model->getEndDate()
+        );
 
-        return new Response();
+        $fileName = $databaseExporter->generateFileName(
+            $model->getTableName(),
+            $model->getParticipantId(),
+            $model->getBeginDate(),
+            $model->getEndDate()
+        );
+        // Export CSV file
+        $fileName .= ".csv";
+
+        $response = new StreamedResponse();
+        $response->headers->set('Content-Type', 'text/csv; charset=utf-8');
+        $response->headers->set('Content-Disposition', "attachment; filename=\"$fileName\"");
+        $response->setCallback(function() use ($result) {
+            $output = fopen("php://output", "w");
+
+            // Get headers
+            $headers = array();
+            foreach ($result[0] as $key => $value) {
+                array_push($headers,$key);
+            }
+            fputcsv($output, $headers);
+
+            foreach ($result as $row) {
+                $rowData = array();
+
+                // Make sure we get the values in the same order as headers
+                foreach ($headers as $key) {
+                    array_push($rowData, $row[$key]);
+                }
+                fputcsv($output, $rowData);
+            }
+
+            fclose($output);
+        });
+
+        return $response;
     }
 
     /**
      * @Route("/taps-download", name="downloads_taps_download", methods={"GET", "POST"})
-     * @param Request $request
-     * @return Response
      */
-    public function downloadTaps(Request $request)
+    public function downloadTaps(Request $request): Response
     {
         try {
             $participantId = $request->query->get("participantId");
@@ -191,6 +187,7 @@ class DownloadsController extends AbstractController
     }
 
 
+    // TODO remove
     /**
      * @param $dbhost
      * @param $dbname
