@@ -16,9 +16,6 @@ use App\Repository\EventRepository;
 use App\Repository\InteractionRepository;
 use DateInterval;
 use DateTimeInterface;
-use Doctrine\ORM\EntityManagerInterface;
-use Exception;
-use PDO;
 use Symfony\Component\Form\FormFactoryInterface;
 use Symfony\Component\HttpFoundation\Exception\BadRequestException;
 use Symfony\Component\HttpFoundation\Request;
@@ -148,12 +145,10 @@ class DownloadsController extends AbstractController
             throw new BadRequestException($form->getErrors(true));
         }
 
-        $participantId = $request->query->get("participantId");
+        $participantId = $model->getParticipantId();
 
-        //Needs to be one more day after to include data during the latest date
+        // Needs to be one more day after to include data during the latest date
         $diffDays = $model->getDifferenceInDays() + 1;
-
-        $result = array();
 
         $left = clone $model->getStartDate();
         $right = clone $model->getStartDate();
@@ -161,6 +156,7 @@ class DownloadsController extends AbstractController
         $oneDay = new DateInterval('P1D');
         $right->add($oneDay);
 
+        $result = [];
         for($i = 0; $i < $diffDays; $i++) {
             $idArray = array("Participant ID" => $participantId);
             $dateArray = array("Date" => $left->format('Y-m-d'));
@@ -184,7 +180,7 @@ class DownloadsController extends AbstractController
             $map7 = $this->getArray7($participantId, $left, $right);
             $map8 = $this->getArray8($participantId, $left, $right);
 
-            $numActiveTapsArray = $this->getTotalActiveTaps($map);
+            $numActiveTapsArray = ["Total Active Taps " => array_sum($map)];
 
             $result2 = $idArray + $dateArray + $totalTaps + $numActiveTapsArray + $map + $map2 + $map3 + $map4+ $map7 + $map8;
 
@@ -308,16 +304,6 @@ class DownloadsController extends AbstractController
         );
 
         return $arrayResults;
-    }
-
-    function getTotalActiveTaps($array){
-        $total = 0;
-
-        foreach($array as $key => $value){
-            $total += $value;
-        }
-
-        return array("Total Active Taps " => "$total");
     }
 
     ////// Function for Graphing Part //////
@@ -709,18 +695,6 @@ class DownloadsController extends AbstractController
         }
 
         return $arrayResults + $arrayResults2;
-
-    }
-
-    function getArray6($dbh, $participantId, $startDate, $endDatePlus){
-        $statement = $dbh->prepare ("SELECT interactionId, timestamp_local, interaction FROM interactions WHERE participantId = ? AND (interaction = 'tapped' OR interaction = 'tap') AND timestamp_local >= '$startDate' AND timestamp_local <= '$endDatePlus'");
-        $statement->execute([$participantId]);
-        $interactions = $statement->fetchAll(PDO::FETCH_ASSOC); // associative array (dictionary)
-        // print " <h2> Total Number of Taps: " . count($interactions) . " </h2>";
-
-        $arrayResults = array("Total Taps" => count($interactions));
-
-        return $arrayResults;
     }
 
     //entries
