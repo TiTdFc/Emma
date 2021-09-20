@@ -77,6 +77,7 @@ class DownloadsController extends AbstractController
             $model, [
                 'csrf_protection' => false,
                 'method' => 'GET',
+                'allow_extra_fields' => true,
             ]
         );
 
@@ -134,6 +135,7 @@ class DownloadsController extends AbstractController
             $model, [
                 'csrf_protection' => false,
                 'method' => 'GET',
+                'allow_extra_fields' => true,
             ]
         );
 
