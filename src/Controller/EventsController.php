@@ -640,10 +640,7 @@ class EventsController extends BaseController
 					$_POST);
 			
 			$timeless = ($nosTime || $remNone);
-			
-			$user = $this->getUser();
-			
-			$event = new Event($user);
+            
 			$event->setNoSpecifiedTime($nosTime ? 1 : 0);
 			
 			foreach ($_POST as $key => $val)
