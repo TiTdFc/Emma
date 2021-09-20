@@ -153,13 +153,13 @@ class Event
 	}
 	
 	/**
-	 * @var datetime
+	 * @var Datetime
 	 *
 	 * @ORM\Column(name="timestamp_local", type="datetime", nullable=false)
 	 */
 	private $timestampLocal;
 	
-	public function getTimestampLocal(): DateTime
+	public function getTimestampLocal(): ?DateTime
 	{
 		return $this->timestampLocal;
 	}
@@ -743,7 +743,7 @@ class Event
         $this->setEventToken('');
         $this->setAction('create');
         $this->setEventType('');
-        $this->set_timestamp_local($now);
+        $this->setTimestampLocal($now);
         $this->set_timestamp_utcoffset('UTCo');
         $this->setEventDate($now);
         $this->setNoSpecifiedTime(0);
