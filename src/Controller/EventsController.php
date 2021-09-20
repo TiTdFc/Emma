@@ -23,12 +23,12 @@ use Symfony\Component\Routing\Annotation\Route;
 class EventsController extends BaseController
 {
 	public const dirb = 'dateIntervalRadioButtons';
-	
-	/**
-	 * @Route("/create", name="create_event")
-	 * @return Response
-	 */
+
 	// format: y=yyyy m=mm d=dd h=hh i=ii
+    /**
+     * @Route("/create", name="create_event")
+     * @return Response
+     */
 	public function create(EntityManagerInterface $entityManager)
 	{
 		$year = $_GET['y'];
