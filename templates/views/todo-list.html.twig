@@ -110,44 +110,23 @@
    {{ parent() }}
 
    <script>
-      function openEventViewPopup(eventId, title, description, date)
+      jQuery(document).ready(function ()
       {
-         $("#eventTitle").html(title);
-         $("#eventDesc").html(description);
-         $("#eventDate").html(date);
-
-         $("#eventId").val(eventId);
-
-         $("#eventViewEdit").on('click', () => {
-            window.location.href = "/events/edit/" + eventId;
+         {% for e in events %}
+         jQuery("#event-{{ e.id }}-view").click(function()
+         {
+            parent.openEventViewPopup("{{ e.taskTitle }}", "{{ e.taskDescription }}", {{ e.id }}, "{{ e.eventDate|date('F j, Y') }}");
          });
 
-         $("#event-view-popup").css('display', 'block');
-      }
+         {% endfor %}
 
-      $(document).ready(() => {
-         $("#eventViewCancel").on('click', () => {
-            $("#event-view-popup").css('display', 'none');
+         {% for e in events %}
+         jQuery("#event-{{ e.id }}-check").click(function()
+         {
+            select("#event-{{ e.id }}-check");
          });
 
-         $('.js-todo-view').on('click', (event) => {
-            const clickedButton = event.currentTarget;
-            const $todoContainer = $(clickedButton).parent().parent();
-
-            openEventViewPopup(
-                 $todoContainer.data('id'),
-                 $todoContainer.data('title'),
-                 $todoContainer.data('description'),
-                 $todoContainer.data('date')
-            )
-         });
-
-         $('.js-todo-checkbox').on('change', (event) => {
-            const $checkbox = $(event.currentTarget);
-            $checkbox.toggle('checked');
-
-            const isChecked = $checkbox.is(':checked');
-         });
+         {% endfor %}
       });
    </script>
 {% endblock %}
