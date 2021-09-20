@@ -2,8 +2,10 @@
 
 namespace App\Entity;
 
+use App\Util\DateUtil;
 use DateTime;
 use Doctrine\ORM\Mapping as ORM;
+use LogicException;
 
 /**
  * Event
@@ -17,6 +19,13 @@ class Event
     const TRACK_TYPE_MENTAL = 'meex';
     const TRACK_TYPE_WELLBEING = 'weelx';
 
+    const ACTION_CREATE = 'create';
+    const ACTION_EDIT = 'edit';
+    const ACTION_DELETE = 'delete';
+
+    const TYPE_SCHEDULED = 'scheduled';
+    const TYPE_TODO = 'todo';
+
 	/**
 	* @var int
 	*
@@ -25,11 +34,16 @@ class Event
 	* @ORM\GeneratedValue(strategy="IDENTITY")
 	*/
 	private $eventId;
-	
-	public function getEventId(): int
+
+    public function getEventId(): int
 	{
 		return $this->eventId;
 	}
+
+    public function getId(): ?int
+    {
+        return $this->eventId;
+    }
 
     /**
      * @var string|null
@@ -80,6 +94,25 @@ class Event
     {
         return floatval($this->healthTrackData);
     }
+        
+    /**
+     * @var User
+     * @ORM\ManyToOne(targetEntity=User::class, inversedBy="events")
+     * @ORM\JoinColumn(name="participantId", nullable=false, referencedColumnName="participantId")
+     */
+    private $user;
+
+    public function getUser(): User
+    {
+        return $this->user;
+    }
+
+    public function setUser(User $user): self
+    {
+        $this->user = $user;
+
+        return $this;
+    }
 
 	/**
 	 * @var string
@@ -120,20 +153,20 @@ class Event
 	}
 	
 	/**
-	 * @var datetime
+	 * @var Datetime
 	 *
 	 * @ORM\Column(name="timestamp_local", type="datetime", nullable=false)
 	 */
-	private $timestamp_local;
+	private $timestampLocal;
 	
-	public function get_timestamp_local(): DateTime
+	public function getTimestampLocal(): ?DateTime
 	{
-		return $this->timestamp_local;
+		return $this->timestampLocal;
 	}
 	
-	public function set_timestamp_local(DateTime $val): void
+	public function settimestampLocal(DateTime $val): void
 	{
-		$this->timestamp_local = $val;
+		$this->timestampLocal = $val;
 	}
 	
 	/**
@@ -175,7 +208,7 @@ class Event
 	}
 	
 	/**
-	 * @var datetime
+	 * @var Datetime
 	 *
 	 * @ORM\Column(name="eventDate", type="date", nullable=false)
 	 */
@@ -221,13 +254,25 @@ class Event
 	{
 		return $this->startTime;
 	}
-	
+
+    public function getStartMinutesFromMidnight(): int {
+        if (!$this->hasStartTime()) {
+            throw new LogicException('No start time');
+        }
+
+        return DateUtil::minutesFromMidnight($this->startTime);
+    }
+
+    public function hasStartTime(): bool
+    {
+        return null !== $this->startTime;
+    }
+
 	public function setStartTime(?DateTime $val): void
 	{
 		$this->startTime = $val;
 	}
-	
-	
+
 	/**
 	 * @var datetime
 	 *
@@ -239,7 +284,20 @@ class Event
 	{
 		return $this->endTime;
 	}
-	
+
+    public function hasEndTime(): bool
+    {
+        return null !== $this->endTime;
+    }
+
+    public function getEndMinutesFromMidnight(): int {
+        if (!$this->hasEndTime()) {
+            throw new LogicException('No end time');
+        }
+
+        return DateUtil::minutesFromMidnight($this->endTime);
+    }
+
 	public function setEndTime(?DateTime $val): void
 	{
 		$this->endTime = $val;
@@ -289,7 +347,8 @@ class Event
 	 * @ORM\Column(name="priority", type="integer", nullable=false)
 	 */
 	private $priority;
-	
+
+    // TODO is this an int, or a bool?
 	public function getPriority(): int
 	{
 		return $this->priority;
@@ -301,7 +360,28 @@ class Event
 		
 		return $this;
 	}
-	
+
+    /**
+     * @var int
+     *
+     * @ORM\Column(name="reminderPrior", type="integer", nullable=false)
+     */
+    private $reminderPrior;
+
+    /**
+     * @return int
+     */
+    public function getReminderPrior(): int
+    {
+        return $this->reminderPrior;
+    }
+
+    public function setReminderPrior(int $reminderPrior): self
+    {
+        $this->reminderPrior = $reminderPrior;
+        return $this;
+    }
+
 	/**
 	 * @var int
 	 *
@@ -379,18 +459,18 @@ class Event
 	}
 	
 	/**
-	 * @var int
+	 * @var bool
 	 *
-	 * @ORM\Column(name="reminderAtEvent", type="integer", nullable=false)
+	 * @ORM\Column(name="reminderAtEvent", type="boolean", nullable=false)
 	 */
 	private $reminderAtEvent;
 	
-	public function getReminderAtEvent(): int
+	public function hasReminderAtEvent(): bool
 	{
 		return $this->reminderAtEvent;
 	}
 	
-	public function setReminderAtEvent(int $val): self
+	public function setReminderAtEvent(bool $val): self
 	{
 		$this->reminderAtEvent = $val;
 		
@@ -400,38 +480,36 @@ class Event
 	/**
 	 * @var int
 	 *
-	 * @ORM\Column(name="completed", type="integer", nullable=false)
+	 * @ORM\Column(name="completed", type="boolean", nullable=false)
 	 */
 	private $completed;
 	
-	public function getCompleted(): int
+	public function isCompleted(): bool
 	{
 		return $this->completed;
 	}
 	
-	public function setCompleted(int $val): self
+	public function setCompleted(bool $val): self
 	{
 		$this->completed = $val;
-		
 		return $this;
 	}
 	
 	/**
-	 * @var int
+	 * @var bool
 	 *
-	 * @ORM\Column(name="recurring", type="integer", nullable=false)
+	 * @ORM\Column(name="recurring", type="boolean", nullable=false)
 	 */
 	private $recurring;
 	
-	public function getRecurring(): int
+	public function isRecurring(): bool
 	{
 		return $this->recurring;
 	}
 	
-	public function setRecurring(int $val): self
+	public function setRecurring(bool $val): self
 	{
 		$this->recurring = $val;
-		
 		return $this;
 	}
 	
@@ -649,7 +727,8 @@ class Event
 	 * @ORM\Column(name="isHealthTrack", type="integer", nullable=false)
 	 */
 	private $isHealthTrack;
-	
+
+    // TODO is this an int or a bool?
 	public function getIsHealthTrack(): int
 	{
 		return $this->isHealthTrack;
@@ -661,4 +740,43 @@ class Event
 		
 		return $this;
 	}
+
+    public function __construct(User $user)
+    {
+        $now = new DateTime();
+
+        $this->setUser($user);
+        $this->setEventToken('');
+        $this->setAction('create');
+        $this->setEventType('');
+        $this->setTimestampLocal($now);
+        $this->set_timestamp_utcoffset('UTCo');
+        $this->setEventDate($now);
+        $this->setNoSpecifiedTime(0);
+        $this->setStartTime(NULL);
+        $this->setEndTime(NULL);
+        $this->setTaskTitle('');
+        $this->setTaskDescription('');
+        $this->setPriority(0);
+        $this->setReminderPrior(0);
+        $this->setReminderPriorSixth(0);
+        $this->setReminderPriorQuarter(0);
+        $this->setReminderPriorHalf(0);
+        $this->setReminderPriorWhole(0);
+        $this->setReminderAtEvent(0);
+        $this->setCompleted(0);
+        $this->setRecurring(0);
+        $this->setRecurringStartDate(NULL);
+        $this->setRecurringEndDate(NULL);
+        $this->setRecurringFrequency('');
+        $this->setRecurringSunday(0);
+        $this->setRecurringMonday(0);
+        $this->setRecurringTuesday(0);
+        $this->setRecurringWednesday(0);
+        $this->setRecurringThursday(0);
+        $this->setRecurringFriday(0);
+        $this->setRecurringSaturday(0);
+        $this->setRecurringHide(0);
+        $this->setIsHealthTrack(0);
+    }
 }

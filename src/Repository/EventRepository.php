@@ -5,9 +5,10 @@ declare(strict_types=1);
 namespace App\Repository;
 
 use App\Entity\Event;
-use App\Entity\Participant;
+use App\Entity\User;
 use App\Traits\FindOrExceptionTrait;
 use DateTime;
+use DateTimeInterface;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
 use Doctrine\ORM\QueryBuilder;
 use Doctrine\Persistence\ManagerRegistry;
@@ -33,15 +34,15 @@ class EventRepository extends ServiceEntityRepository
         return $this->createQueryBuilder('event');
     }
 
-    public function getActivityQueryBuilder(Participant $participant, DateTime $start, DateTime $end, string $healthTrackType): QueryBuilder {
+    public function getActivityQueryBuilder(User $user, DateTime $start, DateTime $end, string $healthTrackType): QueryBuilder {
 
         $queryBuilder = $this->createDefaultQueryBuilder()
-            ->andWhere('event.participant = :participant')
+            ->andWhere('event.user = :user')
             ->andWhere('event.action = :action')
             ->andWhere('event.healthTrackType = :healthTrackType')
             ->andWhere('event.eventDate >= :start')
             ->andWhere('event.eventDate <= :end')
-            ->setParameter('participant', $participant)
+            ->setParameter('user', $user)
             ->setParameter('action', 'complete')
             ->setParameter('healthTrackType', $healthTrackType)
             ->setParameter('start', $start)
@@ -52,44 +53,94 @@ class EventRepository extends ServiceEntityRepository
     }
 
     /**
-     * @param Participant $participant
+     * @param User $user
      * @param DateTime $start
      * @param DateTime $end
      * @return Event[]
      */
-    public function getPhysicalExercise(Participant $participant, DateTime $start, DateTime $end): array
+    public function getPhysicalExercise(User $user, DateTime $start, DateTime $end): array
     {
-        return $this->getActivityQueryBuilder($participant, $start, $end, Event::TRACK_TYPE_PHYSICAL)
+        return $this->getActivityQueryBuilder($user, $start, $end, Event::TRACK_TYPE_PHYSICAL)
                     ->getQuery()
                     ->getResult()
         ;
     }
 
     /**
-     * @param Participant $participant
+     * @param User $user
      * @param DateTime $start
      * @param DateTime $end
      * @return Event[]
      */
-    public function getMentalExercise(Participant $participant, DateTime $start, DateTime $end): array
+    public function getMentalExercise(User $user, DateTime $start, DateTime $end): array
     {
-        return $this->getActivityQueryBuilder($participant, $start, $end, Event::TRACK_TYPE_MENTAL)
+        return $this->getActivityQueryBuilder($user, $start, $end, Event::TRACK_TYPE_MENTAL)
             ->getQuery()
             ->getResult()
         ;
     }
 
     /**
-     * @param Participant $participant
+     * @param User $user
      * @param DateTime $start
      * @param DateTime $end
      * @return Event[]
      */
-    public function getWellbeingExercise(Participant $participant, DateTime $start, DateTime $end): array
+    public function getWellbeingExercise(User $user, DateTime $start, DateTime $end): array
     {
-        return $this->getActivityQueryBuilder($participant, $start, $end, Event::TRACK_TYPE_WELLBEING)
+        return $this->getActivityQueryBuilder($user, $start, $end, Event::TRACK_TYPE_WELLBEING)
             ->getQuery()
             ->getResult()
         ;
+    }
+
+    /**
+     * @param int|User $participant either the user id as an integer, or the User entity
+     * @return Event[]
+     */
+    public function findForUserInTimeRange($participant, DateTimeInterface $start, DateTimeInterface $end)
+    {
+        $queryBuilder = $this->createQueryBuilder('event')
+            ->andWhere('event.user = :user')
+            ->andWhere('event.timestampLocal >= :start')
+            ->andWhere('event.timestampLocal <= :end')
+            ->andWhere('event.action IN (:actions)')
+            ->setParameters([
+                'user' => $participant,
+                'start' => $start,
+                'end' => $end,
+                'actions' => [Event::ACTION_CREATE, Event::ACTION_EDIT]
+            ])
+        ;
+
+        return $queryBuilder->getQuery()->getResult();
+    }
+
+    /**
+     * @param int|User $participant either the user id as an integer, or the User entity
+     * @return Event[]
+     */
+    public function findForUserWithMaxEventToken($participant, DateTimeInterface $start, DateTimeInterface $end) {
+        $maxQueryBuilder = $this->createQueryBuilder('event')
+                                ->select('MAX(event.timestampLocal)')
+                                ->groupBy('event.eventToken')
+        ;
+
+        $timestamps = $maxQueryBuilder->getQuery()->getResult();
+
+        $queryBuilder = $this->createQueryBuilder('event')
+            ->andWhere('event.user = :user')
+            ->andWhere('event.timestampLocal >= :start')
+            ->andWhere('event.timestampLocal <= :end')
+            ->andWhere('event.timestampLocal IN (:timestamps)')
+            ->setParameters([
+                'user' => $participant,
+                'start' => $start,
+                'end' => $end,
+                'timestamps' => $timestamps
+            ])
+        ;
+
+        return $queryBuilder->getQuery()->getResult();
     }
 }

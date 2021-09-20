@@ -2,12 +2,25 @@
 
 namespace App\Controller;
 
-use Exception;
-use PDO;
+use App\Database\DatabaseExporter;
+use App\Entity\Element;
+use App\Entity\Entry;
+use App\Entity\Event;
+use App\Entity\Interaction;
+use App\Form\Model\TableDownloadModel;
+use App\Form\Model\TapsDownloadModel;
+use App\Form\TableDownloadFormType;
+use App\Form\TapsDownloadFormType;
+use App\Repository\EntryRepository;
+use App\Repository\EventRepository;
+use App\Repository\InteractionRepository;
+use DateInterval;
+use DateTimeInterface;
+use Symfony\Component\Form\FormFactoryInterface;
+use Symfony\Component\HttpFoundation\Exception\BadRequestException;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpFoundation\StreamedResponse;
-use Symfony\Component\HttpKernel\Exception\HttpException;
 use Symfony\Component\Routing\Annotation\Route;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 
@@ -19,193 +32,192 @@ use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 class DownloadsController extends AbstractController
 {
     /**
-     * @Route("/table-download", name="downloads_table_download", methods={"GET", "POST"})
-     * @param Request $request
-     * @return Response
+     * @var InteractionRepository
      */
-    public function downloadTable(Request $request)
+    private $interactionRepository;
+
+    /**
+     * @var EntryRepository
+     */
+    private $entryRepository;
+
+    /**
+     * @var EventRepository
+     */
+    private $eventRepository;
+
+    /**
+     * @var DatabaseExporter
+     */
+    private $databaseExporter;
+
+    public function __construct(
+        InteractionRepository $interactionRepository,
+        EntryRepository $entryRepository,
+        EventRepository $eventRepository,
+        DatabaseExporter $databaseExporter)
     {
-        try {
-            $participantId = $request->query->get("participantId");
-            $tableName = $request->query->get("tableName");
-            $beginDate = $request->query->get("beginDate");
-            $endDate = $request->query->get("endDate");
+        $this->interactionRepository = $interactionRepository;
+        $this->entryRepository = $entryRepository;
+        $this->eventRepository = $eventRepository;
+        $this->databaseExporter = $databaseExporter;
+    }
 
-            //$incomingAppToken = $_POST["apptoken"];
+    /**
+     * @Route("/table-download", name="downloads_table_download", methods={"GET", "POST"})
+     */
+    public function downloadTable(
+        Request $request,
+        FormFactoryInterface $formFactory): Response
+    {
+        $model = new TableDownloadModel();
+        $form = $formFactory->createNamed(
+            '',
+            TableDownloadFormType::class,
+            $model, [
+                'csrf_protection' => false,
+                'method' => 'GET',
+                'allow_extra_fields' => true,
+            ]
+        );
 
-            // Validate appToken
-            //if ($incomingAppToken != $appToken) {
-            //    throw new Exception("Invalid request.", 400);
-            //}
-
-            // Construct query (and file name for later)
-            $query = "SELECT * FROM " . $tableName . " WHERE participantId = " . $participantId;
-            $fileName = $tableName . "_" . $participantId;
-            if (!empty($beginDate)) {
-                $beginDateTime = $beginDate . " 00:00:00";
-                $query .= " AND timestamp_local >= $beginDateTime";
-                $fileName .= "_" . $beginDate;
-            }
-            if (!empty($endDate)) {
-                $endDateTime = $endDate . " 23:59:59";
-                $query .= " AND timestamp_local <= $endDateTime";
-                $fileName .= "_" . $endDate;
-            }
-            // Get data
-            $dbh = $this->getDatabaseHandle ($this->getParameter('api.db.host'), $this->getParameter('api.db.name'), $this->getParameter('api.db.user'), $this->getParameter('api.db.pass'));
-            $statement = $dbh->prepare("SELECT * FROM " . $tableName . " WHERE participantId = :participantId AND timestamp_local >= :beginDateTime AND timestamp_local <= :endDateTime");
-            $statement->bindParam(":participantId", $participantId, PDO::PARAM_STR);
-            $statement->bindParam(":beginDateTime", $beginDateTime, PDO::PARAM_STR);
-            $statement->bindParam(":endDateTime", $endDateTime, PDO::PARAM_STR);
-            $statement->execute();
-            $result = $statement->fetchAll(PDO::FETCH_ASSOC);
-            if ($result) {
-                // Export CSV file
-                $fileName .= ".csv";
-
-                $response = new StreamedResponse();
-                $response->headers->set('Content-Type', 'text/csv; charset=utf-8');
-                $response->headers->set('Content-Disposition', "attachment; filename=\"$fileName\"");
-                $response->setCallback(function() use ($result) {
-                    $output = fopen("php://output", "w");
-                    // Get headers
-                    $headers = array();
-                    foreach ($result[0] as $key => $value) {
-                        array_push($headers,$key);
-                    }
-                    fputcsv($output, $headers);
-                    foreach ($result as $row) {
-                        $rowData = array();
-                        foreach ($headers as $key) { // Make sure we get the values in the same order as headers
-                            array_push($rowData,$row[$key]);
-                        }
-                        fputcsv($output, $rowData);
-                    }
-                    fclose($output);
-                });
-
-                return $response;
-            } else {
-                throw new HttpException(Response::HTTP_BAD_REQUEST, "No data exists for these parameters.");
-            }
-        } catch ( Exception $e ) {
-            print("<p>Error " . $e->getCode() . ": " . $e->getMessage() . "</p>");
+        $form->handleRequest($request);
+        if (!$form->isSubmitted()) {
+            throw new BadRequestException('Not enough information to download table');
+        }
+        if (!$form->isValid()) {
+            throw new BadRequestException($form->getErrors(true));
         }
 
+        $result = $this->databaseExporter->getDataForParticipant(
+            $model->getTableName(),
+            $model->getParticipantId(),
+            $model->getBeginDate(),
+            $model->getEndDate()
+        );
 
-        return new Response();
+        $fileName = $this->databaseExporter->generateFileName(
+            $model->getTableName(),
+            $model->getParticipantId(),
+            $model->getBeginDate(),
+            $model->getEndDate()
+        );
+        // Export CSV file
+        $fileName .= ".csv";
+
+        $response = new StreamedResponse();
+        $response->headers->set('Content-Type', 'text/csv; charset=utf-8');
+        $response->headers->set('Content-Disposition', "attachment; filename=\"$fileName\"");
+        $response->setCallback(function() use ($result) {
+            $output = fopen("php://output", "w");
+
+            foreach($this->databaseExporter->formatData($result) as $row) {
+                fputcsv($output, $row);
+            }
+
+            fclose($output);
+        });
+
+        return $response;
     }
 
     /**
      * @Route("/taps-download", name="downloads_taps_download", methods={"GET", "POST"})
-     * @param Request $request
-     * @return Response
      */
-    public function downloadTaps(Request $request)
+    public function downloadTaps(
+        Request $request,
+        FormFactoryInterface $formFactory): Response
     {
-        try {
-            $participantId = $request->query->get("participantId");
-            $startDate = $request->query->get("startDate");
-            $endDate = $request->query->get("endDate");
+        $model = new TapsDownloadModel();
+        $form = $formFactory->createNamed(
+            '',
+            TapsDownloadFormType::class,
+            $model, [
+                'csrf_protection' => false,
+                'method' => 'GET',
+                'allow_extra_fields' => true,
+            ]
+        );
 
-            //Getting Summary Data into one associative array
-            // PDO (PHP Data Object), connects to the database
-            $dbh = $this->getDatabaseHandle($this->getParameter('api.db.host'), $this->getParameter('api.db.name'), $this->getParameter('api.db.user'), $this->getParameter('api.db.pass'));
-
-            $start = date('Y-m-d', strtotime("$startDate"));
-
-            $endDatePlus = date('Y-m-d', strtotime("+1 day", strtotime("$startDate"))); //Needs to be the day after to include data during the lastest date
-            $endDatePlus2 = date('Y-m-d', strtotime("+1 day", strtotime("$endDate")));
-
-            $diff = abs(strtotime($endDatePlus2) - strtotime($start));
-            $diffDays = (int) floor(($diff/60)/1440);
-
-            $result = array();
-            $startDateTemp = $startDate;
-
-            for($i = 0; $i < $diffDays; $i++){
-                $idArray = array("Participant ID" => $participantId);
-                $dateArray = array("Date" => $startDateTemp);
-
-                $startDatePlus = date('Y-m-d', strtotime("+1 day", strtotime("$startDateTemp")));
-
-                $totalTaps = $this->getArray6($dbh, $participantId, $startDateTemp, $startDatePlus); //total taps
-                $map = $this->getArray1($dbh, $participantId, $startDateTemp, $startDatePlus); //active taps detail
-                $map2 = $this->getArray2($dbh, $participantId, $startDateTemp, $startDatePlus);
-                $map3 = $this->getArray3($dbh, $participantId, $startDateTemp, $startDatePlus);
-                $map4 = $this->getArray4($dbh, $participantId, $startDateTemp, $startDatePlus);
-                $map7 = $this->getArray7($dbh, $participantId, $startDateTemp, $startDatePlus);
-                $map8 = $this->getArray8($dbh, $participantId, $startDateTemp, $startDatePlus);
-
-                $numActiveTapsArray = $this->getTotalActiveTaps($map);
-
-                $result2 = $idArray + $dateArray + $totalTaps + $numActiveTapsArray + $map + $map2 + $map3 + $map4+ $map7 + $map8;
-
-                array_push($result, $result2);
-
-                $startDateTemp = date('Y-m-d', strtotime("+1 day", strtotime("$startDateTemp")));
-            }
-
-            //Converting to CSV
-            $fileName =  "Summary_Data_" . $participantId;
-
-            if ($result && count($result) !== 0) {
-                // Export CSV file
-                $fileName .= ".csv";
-
-                $response = new StreamedResponse();
-                $response->headers->set('Content-Type', 'text/csv; charset=utf-8');
-                $response->headers->set('Content-Disposition', "attachment; filename=\"$fileName\"");
-                $response->setCallback(function() use ($result) {
-                    $output = fopen("php://output", "w");
-                    // Get headers
-                    $headers = array();
-                    foreach ($result[0] as $key => $value) {
-                        // echo $key;
-                        array_push($headers, $key);
-                    }
-                    fputcsv($output, $headers);
-                    foreach ($result as $row) {
-                        $rowData = array();
-                        foreach ($headers as $key) { // Make sure we get the values in the same order as headers
-                            if (array_key_exists($key, $row)) {
-                                array_push($rowData, $row[$key]);
-                            } else {
-                                array_push($rowData, '');
-                            }
-                        }
-                        fputcsv($output, $rowData);
-                    }
-                    fclose($output);
-                });
-
-                return $response;
-            } else {
-                throw new Exception("No data exists for these parameters.", 400);
-            }
-        } catch ( Exception $e ) {
-            print($e->getMessage());
+        $form->handleRequest($request);
+        if (!$form->isSubmitted()) {
+            throw new BadRequestException('Not enough information to download table');
+        }
+        if (!$form->isValid()) {
+            throw new BadRequestException($form->getErrors(true));
         }
 
-        return new Response();
-    }
+        $participantId = $model->getParticipantId();
 
+        // Needs to be one more day after to include data during the latest date
+        $diffDays = $model->getDifferenceInDays() + 1;
+
+        $left = clone $model->getStartDate();
+        $right = clone $model->getStartDate();
+
+        $oneDay = new DateInterval('P1D');
+        $right->add($oneDay);
+
+        $result = [];
+        for($i = 0; $i < $diffDays; $i++) {
+            $idArray = array("Participant ID" => $participantId);
+            $dateArray = array("Date" => $left->format('Y-m-d'));
+
+            $interactions = $this->interactionRepository->findForUserInTimeRange(
+                $participantId,
+                $left,
+                $right,
+                [Interaction::INTERACTION_TAP, Interaction::INTERACTION_TAPPED]
+            );
+
+            $totalTaps = ['Total Taps' => count($interactions)];
+
+            $map = $this->getArray1($participantId, $left, $right); //active taps detail
+            $map2 = $this->findDistinctUses($interactions);
+            $map3 = $this->getArray3($participantId, $left, $right);
+
+            $events = $this->eventRepository->findForUserWithMaxEventToken($participantId, $left, $right);
+            $map4 = $this->eventTimes($events);
+
+            $map7 = $this->getArray7($participantId, $left, $right);
+            $map8 = $this->getArray8($participantId, $left, $right);
+
+            $numActiveTapsArray = ["Total Active Taps " => array_sum($map)];
+
+            $result2 = $idArray + $dateArray + $totalTaps + $numActiveTapsArray + $map + $map2 + $map3 + $map4+ $map7 + $map8;
+
+            array_push($result, $result2);
+
+            $left->add($oneDay);
+            $right->add($oneDay);
+        }
+
+        //Converting to CSV
+        $fileName =  "Summary_Data_{$participantId}.csv";
+
+        $response = new StreamedResponse();
+        $response->headers->set('Content-Type', 'text/csv; charset=utf-8');
+        $response->headers->set('Content-Disposition', "attachment; filename=\"$fileName\"");
+        $response->setCallback(function() use ($result) {
+            $output = fopen("php://output", "w");
+
+            foreach($this->databaseExporter->formatData($result) as $row) {
+                fputcsv($output, $row);
+            }
+
+            fclose($output);
+        });
+
+        return $response;
+    }
 
     /**
-     * @param $dbhost
-     * @param $dbname
-     * @param $dbuser
-     * @param $dbpass
-     * @return PDO
+     * @param Interaction[] $interactions
+     * @param Entry[] $entries
+     * @param Event[] $events
+     * @return string[]
      */
-    private function getDatabaseHandle($dbhost, $dbname, $dbuser, $dbpass) {
-        $dbh = new PDO("mysql:host=$dbhost;dbname=$dbname;charset=utf8mb4", $dbuser, $dbpass);
-        $dbh->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
-        $dbh->setAttribute(PDO::ATTR_PERSISTENT, false);
-        return $dbh;
-    }
-
-    function findActiveTaps($interactions, $entryArray, $eventArray){
+    function findActiveTaps($interactions, $entries, $events){
 
         /*
         Add new to-do list item: Count number of “create” entries in Events table
@@ -231,12 +243,11 @@ class DownloadsController extends AbstractController
         $useHelp = 0;
         $profile = 0;
 
-        foreach($interactions as $interactionEntry){
+        foreach($interactions as $interaction){
+            $interactionType = $interaction->getInteraction();
+            $id = $interaction->getElementId();
 
-            $interactionType = $interactionEntry['interaction'];
-            $id = $interactionEntry['elementId'];
-
-            if($interactionType == "present"){
+            if($interactionType === Interaction::INTERACTION_PRESENT){
                 if($id == 4){
                     $viewCal++; //View Calendar Tab: if "present" and elementId == 4
                 }
@@ -254,38 +265,33 @@ class DownloadsController extends AbstractController
 
         }
 
-        foreach($entryArray as $entry){
-            $type = $entry['entryType'];
-            $action = $entry['action'];
+        foreach($entries as $entry){
+            $type = $entry->getEntryType();
+            $action = $entry->getAction();
 
-            if($type == "note"){
-                if($action == "create"){
+            if($type === Entry::TYPE_NOTE){
+                if($action == Entry::ACTION_CREATE){
                     $addNote++;
                 }else{
                     $editNote++;
                 }
             }else{
-                if($action == "create"){
+                if($action == Entry::ACTION_CREATE){
                     $addJournal++;
                 }else{
                     $editJournal++;
                 }
             }
-
         }
 
-        foreach($eventArray as $events){
-            $action = $events['action'];
+        foreach($events as $event){
             //"todo" or "scheduled"
-            if($action == "create"){
+            if($event->getAction() == Event::ACTION_CREATE){
                 $newToDo++;
-            }else{
+            } else{
                 $editToDo++;
             }
-
         }
-
-        $numActiveTaps = $newToDo + $editToDo + $addJournal + $editJournal + $addNote + $editNote + $viewCal + $useHelp + $profile;
 
         $arrayResults = array(
             "newToDo" => "$newToDo",
@@ -297,22 +303,9 @@ class DownloadsController extends AbstractController
             "viewCalender" => "$viewCal",
             "useHelp" => "$useHelp",
             "profile" => "$profile"
-
         );
-        // echo("From function: " . $numActiveTaps . "\n");
 
         return $arrayResults;
-    }
-
-    function getTotalActiveTaps($array){
-        $total = 0;
-        foreach($array as $key => $value){
-            $total += $value;
-        }
-
-        $arrayResults = array("Total Active Taps " => "$total");
-        return $arrayResults;
-
     }
 
     ////// Function for Graphing Part //////
@@ -332,37 +325,39 @@ class DownloadsController extends AbstractController
     }
     //////////////////////////////////////
 
-    function findDistinctUses($interactions) {
+    /**
+     * @param Interaction[] $interactions
+     * @return array
+     */
+    function findDistinctUses($interactions): array {
         $total = 0;
         $perDay = 0;
-        $prev = null;
+        $prev = 0;
 
         //For graph
         $prevDate = NULL;
         $totalPerDay = 0;
         $i = 0;
         $arrayResults = array();
-        $array = array();
         foreach ($interactions as $interaction) {
-            $timestamp_local = $interaction['timestamp_local'];
+            $timestampLocal = $interaction->getTimestampLocal()->getTimestamp();
             $i++;
 
-            $diff = abs(strtotime($timestamp_local) - strtotime($prev));
+            $diff = abs($timestampLocal - $prev);
             $diffMin = ($diff / 60); //difference in minutes
             //print "</br> " . $diffMin;
 
             if($diffMin > 5.0){
                 //if inactivity is greater than 5 min == new use
                 // print "Greater than 5min";
-                $interactionId = $interaction['interactionId'];
                 $total++;
 
                 //For Line Graph
-                $dateFormatted = date("M/d", strtotime($timestamp_local));
+                $dateFormatted = date("M/d", $timestampLocal);
 
                 if($prevDate == $dateFormatted || $prevDate == NULL){
                     $totalPerDay++;
-                }else{
+                } else{
                     // $totalPerDay++;
                     $temp = array();
                     $temp["label"] = $prevDate;
@@ -370,8 +365,8 @@ class DownloadsController extends AbstractController
                     array_push($arrayResults, $temp);
                     $totalPerDay = 1;
                 }
-            }else{
-                $dateFormatted = date("M/d", strtotime($timestamp_local));
+            } else{
+                $dateFormatted = date("M/d", $timestampLocal);
 
                 //recheck
                 if($prevDate != $dateFormatted && $prevDate != NULL){
@@ -385,7 +380,7 @@ class DownloadsController extends AbstractController
             }
 
             if($i == count($interactions) - 1){
-                $dateFormatted = date("M/d", strtotime($timestamp_local));
+                $dateFormatted = date("M/d", $timestampLocal);
 
                 $temp = array();
                 $temp["label"] = $dateFormatted;
@@ -394,76 +389,63 @@ class DownloadsController extends AbstractController
                 // $totalPerDay = 1;
             }
 
-            $prev = $timestamp_local;
-            $prevDate = date("M/d", strtotime($timestamp_local));
+            $prev = $timestampLocal;
+            $prevDate = date("M/d", $timestampLocal);
         }
 
-        $array = array("Distinct Uses" => $totalPerDay);
-        return $array;
+        return array("Distinct Uses" => $totalPerDay);
     }
 
-    function eventTimes($events){
+    /**
+     * @param Event[] $events
+     * @return string[]
+     */
+    function eventTimes(array $events){
         $numEvents = count($events);
         $prospective = 0;
         $retrospective = 0;
         $todoCurrent= 0;
         $scheduledCurrent = 0;
         $completed = 0;
-
         $recurring = 0;
         $reminderPrior = 0;
         $reminderAtEvent = 0;
 
-        foreach($events as $event){
-            $timestamp = $event["timestamp_local"];
-            $typeEvent = $event["eventType"];
-            $sTime = $event["startTime"];
-            $eTime = $event["endTime"];
-            $participant = $event["participantId"];
-            $eDate = $event["eventDate"];
-            $id = $event["eventId"];
-            $t = $event["eventToken"];
-            $act = $event ["action"];
-            $comp = $event["completed"];
+        foreach($events as $event) {
+            // TODO - cdate and sdate are compared below - this is dangerous as it is a string
+            // I think the intent is to trim the value to a day and then compare - so hours, min, seconds don't matter.
+            $cdate = $event->getTimestampLocal()->format('m/d/Y');
+            $sdate = $event->getEventDate()->format('m/d/Y');
 
-            $recurring += $event["recurring"];
-            $reminderPrior += $event["reminderPrior"];
-            $reminderAtEvent += $event["reminderAtEvent"];
-
-            $cdt = strtotime($timestamp);
-            $sdt = strtotime($eDate);
-            $startTm = strtotime($sTime);
-            $endTm = strtotime($eTime);
-            $cdate = date('m/d/Y', $cdt);
-            $sdate = date('m/d/Y', $sdt);
-            $stm = date('H:i:s', $startTm);
-            $etm = date('H:i:s', $endTm);
-            $ctm = date('H:i:s', $cdt);
-
-            if($comp == 1){
-                $completed = $completed+1;
+            if (null !== $event->getStartTime()) {
+                $stm = $event->getStartTime()->format('H:i:s');
+            } else {
+                $stm = false;
             }
 
-            if ($typeEvent == 'scheduled' && $act != 'delete'){
-                if ($cdate < $sdate){
-                    $prospective = $prospective +1;
-                }
-                if ($cdate > $sdate){
-                    $retrospective = $retrospective +1;
+            if (null !== $event->getEndTime()) {
+                $etm = $event->getEndTime()->format('H:i:s');
+            } else {
+                $etm = false;
+            }
 
-                }
-                if($cdate == $sdate){
-                    if($ctm > $etm){
-                        $retrospective = $retrospective +1;
-                    }
-                    if($ctm < $stm){
-                        $prospective = $prospective +1;
-                    }
-                    if ($ctm <= $etm && $ctm >= $stm){
-                        $scheduledCurrent = $scheduledCurrent +1;
-                    }
-                }
-            } elseif ($typeEvent == 'todo' && $act != 'delete'){
+            $ctm = $event->getTimestampLocal()->format('H:i:s');
+
+            if ($event->isRecurring()) {
+                $recurring++;
+            }
+            if ($event->isCompleted()) {
+                $completed++;
+            }
+
+            // TODO - this is the same logic as it was before, but, maybe this should be a +1 if it's not 0?
+            $reminderPrior += $event->getReminderPrior();
+
+            if ($event->hasReminderAtEvent()) {
+                $reminderAtEvent++;
+            }
+
+            if ($event->getEventType() === Event::TYPE_SCHEDULED && $event->getAction() !== Event::ACTION_DELETE){
                 if ($cdate < $sdate){
                     $prospective++;
                 }
@@ -471,7 +453,25 @@ class DownloadsController extends AbstractController
                     $retrospective++;
                 }
                 if($cdate == $sdate){
-                    $todoCurrent = $todoCurrent +1;
+                    if($ctm > $etm){
+                        $retrospective++;
+                    }
+                    if($ctm < $stm){
+                        $prospective++;
+                    }
+                    if ($ctm <= $etm && $ctm >= $stm){
+                        $scheduledCurrent++;
+                    }
+                }
+            } elseif ($event->getEventType() === Event::TYPE_TODO && $event->getAction() !== Event::ACTION_DELETE){
+                if ($cdate < $sdate){
+                    $prospective++;
+                }
+                if ($cdate > $sdate){
+                    $retrospective++;
+                }
+                if ($cdate == $sdate){
+                    $todoCurrent++;
                 }
             }
         }
@@ -481,7 +481,7 @@ class DownloadsController extends AbstractController
         // print "<h1>current($todoCurrent)</h1>";
         // print "<h1> scheduledCurrent($scheduledCurrent)";
         // print "<h1> completedEvents ($completed)";
-        $arrayResults = array(
+        return array(
             "Total Events" => "$numEvents",
             "Retrospective" => "$retrospective",
             "Prospective" => "$prospective",
@@ -492,10 +492,14 @@ class DownloadsController extends AbstractController
             "Reminder(s) Set Before Event" => "$reminderPrior",
             "Reminder(s) Set On Event" => "$reminderAtEvent"
         );
-        return $arrayResults;
     }
 
-    function noteEntries($entries, $interactions) {
+    /**
+     * @param Entry[] $entries
+     * @param Entry[] $interactions
+     * @return string[]
+     */
+    function noteEntries(array $entries, $interactions) {
         $createdNotes = 0 ;
         $createdJournals = 0;
         $edittedJournals = 0;
@@ -519,51 +523,46 @@ class DownloadsController extends AbstractController
         // print count($interactions) . "</br>";
         foreach($interactions as $interaction){
             // print $interaction['entryId'] . " )  " . $interaction['entryToken'] . ", " . $interaction['timestamp_local'] ."</br>";
-            $texLength = strlen($interaction['content']);
-            $tLength = strlen($interaction['title']);
-            $eWords = str_word_count($interaction['content']);
-            $tWords = str_word_count($interaction['title']);
+            $texLength = strlen($interaction->getContent());
+            $tLength = strlen($interaction->getTitle());
+            $eWords = str_word_count($interaction->getContent());
+            $tWords = str_word_count($interaction->getTitle());
 
-            if($interaction['entryType'] == "note"){
+            if($interaction->getEntryType() == Entry::TYPE_NOTE){
                 $titleWords = $titleWords + $tWords;
                 $titleLength = $titleLength +$tLength;
                 $noteentryWords = $entryWords + $eWords;
                 $notetextLength = $textLength +$texLength;
-            }else{
+            } else {
                 $journalentryWords = $entryWords + $eWords;
                 $journaltextLength = $textLength +$texLength;
             }
         }
 
         foreach ($entries as $entry) {
-            $entryId = $entry['entryType'];
-            $entryParticipant = $entry['participantId'];
-            $entryText= $entry['content'];
-            $entryAction = $entry['action'];
-            $entryTitle = $entry['title'];
+            $entryAction = $entry->getAction();
 
-            switch ($entryId){
-                case "journal":
-                    if($entryAction =='create'){
-                        $createdJournals = $createdJournals +1;
-
+            switch ($entry->getEntryType()){
+                case Entry::TYPE_JOURNAL:
+                    if($entryAction == Entry::ACTION_CREATE){
+                        $createdJournals++;
                     }
-                    if($entryAction =='edit'){
-                        $edittedJournals = $edittedJournals +1;
+                    if($entryAction == Entry::ACTION_EDIT){
+                        $edittedJournals++;
                     }
-                    if($entryAction == 'delete'){
-                        $deletedJournal = $deletedJournal +1;
+                    if($entryAction == Entry::ACTION_DELETE){
+                        $deletedJournal++;
                     }
                     break;
-                case "note":
-                    if($entryAction =='create'){
-                        $createdNotes = $createdNotes +1;
+                case Entry::TYPE_NOTE:
+                    if($entryAction == Entry::ACTION_CREATE){
+                        $createdNotes++;
                     }
-                    if($entryAction =='edit'){
-                        $edittedNotes = $edittedNotes +1;
+                    if($entryAction == Entry::ACTION_EDIT){
+                        $edittedNotes++;
                     }
-                    if($entryAction == 'delete'){
-                        $deletedNotes = $deletedNotes +1;
+                    if($entryAction == Entry::ACTION_DELETE){
+                        $deletedNotes++;
                     }
                     break;
             }
@@ -614,24 +613,24 @@ class DownloadsController extends AbstractController
         $trainingAlarm = 0;
 
         foreach($interactions as $interaction){
-            $elementType = array_key_exists("elementType", $interaction) ? $interaction["elementType"]: '';
-            $action = array_key_exists("context3", $interaction) ? $interaction["context3"] : '';
+//            $elementType = array_key_exists("elementType", $interaction) ? $interaction["elementType"]: '';
+//            $action = array_key_exists("context3", $interaction) ? $interaction["context3"] : '';
             $from = $interaction["context2"];
             $typeAlert = $interaction["context1"];
-            $participant = array_key_exists("participantId", $interaction) ? $interaction["participantId"] : '';
+//            $participant = array_key_exists("participantId", $interaction) ? $interaction["participantId"] : '';
 
             switch ($typeAlert){
                 case "milestoneAlert":
                     if ($from == 'dismiss'){
-                        $dismissedMile = $dismissedMile + 1;
+                        $dismissedMile++;
                     }
                     if ($from == 'recordAccomplishment'){
-                        $milestoneAccomp = $milestoneAccomp +1;
+                        $milestoneAccomp++;
                     }
-                    $numbermilestones = $numbermilestones +1;
+                    $numbermilestones++;
                     break;
                 case 'trainingAlert':
-                    $trainingAlarm = $trainingAlarm +1;
+                    $trainingAlarm++;
                     break;
             }
         }
@@ -650,56 +649,24 @@ class DownloadsController extends AbstractController
         );
 
         return $arrayResults;
-
     }
 
-    function getArray1($dbh, $participantId, $startDate, $endDatePlus){
-        // echo($startDate);
+    /**
+     * @param int $participantId
+     * @param DateTimeInterface $start
+     * @param DateTimeInterface $end
+     * @return string[]
+     */
+    function getArray1(int $participantId, DateTimeInterface $start, DateTimeInterface $end) {
+        $interactions = $this->interactionRepository->findForUserInTimeRange($participantId, $start, $end);
+        $entries = $this->entryRepository->findForUserInTimeRange($participantId, $start, $end, [Entry::ACTION_CREATE, Entry::ACTION_EDIT]);
+        $events = $this->eventRepository->findForUserInTimeRange($participantId, $start, $end);
 
-
-        //Getting active taps
-        $elementId = $dbh->prepare ("SELECT elementId, interaction FROM interactions WHERE participantId = ? AND timestamp_local >= '$startDate' AND timestamp_local <= '$endDatePlus'");
-        $elementId->execute([$participantId]);
-        $interactions = $elementId->fetchAll(PDO::FETCH_ASSOC);
-
-        // echo("sizeof interactions" . sizeof($interactions));
-        //Getting entries
-        $entries = $dbh->prepare ("SELECT entryType, action FROM entries WHERE participantId = ? AND (action = 'create' OR action = 'edit') AND timestamp_local >= '$startDate' AND timestamp_local <= '$endDatePlus' ");
-        $entries->execute([$participantId]);
-        $entryArray = $entries->fetchAll(PDO::FETCH_ASSOC); //array of entries
-
-        //Getting events
-        $events = $dbh->prepare ("SELECT action FROM events WHERE participantId = ? AND (action = 'create' OR action = 'edit') AND timestamp_local >= '$startDate' AND timestamp_local <= '$endDatePlus'");
-        $events->execute([$participantId]);
-        $eventArray = $events->fetchAll(PDO::FETCH_ASSOC); //array of events
-
-        $arrayResults = $this->findActiveTaps($interactions, $entryArray, $eventArray); //returns array for graph
-        // $dataArray = MapAssocArray($arrayResults);
-        return $arrayResults;
-
+        return $this->findActiveTaps($interactions, $entries, $events); // returns array for graph
     }
 
-    function getArray2($dbh, $participantId, $startDate, $endDatePlus){
-
-        // Getting total number of taps and calculating number of distinct taps
-        $statement = $dbh->prepare ("SELECT interactionId, timestamp_local, interaction FROM interactions WHERE participantId = ? AND (interaction = 'tapped' OR interaction = 'tap') AND timestamp_local >= '$startDate' AND timestamp_local <= '$endDatePlus'");
-        $statement->execute([$participantId]);
-        $interactions = $statement->fetchAll(PDO::FETCH_ASSOC); // associative array (dictionary)
-        // print $participantId . ", " . $type . ", " . $startDate . ", " . $endDatePlus;
-        $arrayResults = $this->findDistinctUses($interactions);
-        // $dataArray = $arrayResults;
-        // print count($arrayResults);
-        return $arrayResults;
-
-    }
-
-    function getArray3($dbh, $participantId, $startDate, $endDatePlus){
-        $statement = $dbh->prepare ("SELECT elements.context2, elements.context1,  COUNT(*) FROM interactions
-                                                       INNER JOIN elements ON elements.elementId = interactions.elementId WHERE participantId = ? AND timestamp_local >= '$startDate' AND timestamp_local <= '$endDatePlus' AND context1 =
-                                                       'milestoneAlert' GROUP BY interactions.elementId ");
-        $statement->execute([$participantId]);
-        $results = $statement->fetchAll(PDO::FETCH_ASSOC);
-        // echo(sizeof($results) . "<br>");
+    function getArray3($participantId, DateTimeInterface $start, DateTimeInterface $end){
+        $results = $this->interactionRepository->findForElementContext($participantId, $start, $end, Element::CONTEXT_MILESTONE_ALERT);
 
         $arrayResults = array();
         $arrayResults2 = array();
@@ -730,57 +697,21 @@ class DownloadsController extends AbstractController
         }
 
         return $arrayResults + $arrayResults2;
-
-    }
-
-    function getArray4($dbh, $participantId, $startDate, $endDatePlus){
-        $eventArray = $dbh->prepare ("SELECT * FROM events WHERE participantId = ? AND timestamp_local >= '$startDate' AND timestamp_local <= '$endDatePlus' AND timestamp_local in (Select max(timestamp_local) FROM events group by eventToken)");
-        $eventArray->execute([$participantId]);
-        $eventArray2 = $eventArray->fetchAll(PDO::FETCH_ASSOC); //array of events
-        $arrayResults = $this->eventTimes($eventArray2); //returns array for graph
-        // $dataArray = MapAssocArray($arrayResults);
-        return $arrayResults;
-
-    }
-
-    function getArray6($dbh, $participantId, $startDate, $endDatePlus){
-        $statement = $dbh->prepare ("SELECT interactionId, timestamp_local, interaction FROM interactions WHERE participantId = ? AND (interaction = 'tapped' OR interaction = 'tap') AND timestamp_local >= '$startDate' AND timestamp_local <= '$endDatePlus'");
-        $statement->execute([$participantId]);
-        $interactions = $statement->fetchAll(PDO::FETCH_ASSOC); // associative array (dictionary)
-        // print " <h2> Total Number of Taps: " . count($interactions) . " </h2>";
-
-        $arrayResults = array("Total Taps" => count($interactions));
-
-        return $arrayResults;
-
     }
 
     //entries
-    function getArray7($dbh, $participantId, $startDate, $endDatePlus){
-        $statement = $dbh->prepare ("SELECT * FROM entries  WHERE participantId = ? AND timestamp_local >= '$startDate' AND timestamp_local <= '$endDatePlus' "); //Gets all entries within date range
-        $statement->execute([$participantId]);
-        $interactions = $statement->fetchAll(PDO::FETCH_ASSOC); // associative array
+    function getArray7($participantId, DateTimeInterface $start, DateTimeInterface $end){
+        $entries = $this->entryRepository->findForUserInTimeRange($participantId, $start, $end);
 
         //Gets all unique entries within date range
-        $wordc = $dbh->prepare ("SELECT * from entries where participantId = ? AND timestamp_local in (Select max(timestamp_local) FROM entries WHERE timestamp_local >= '$startDate' AND timestamp_local <= '$endDatePlus' AND (action = 'create' OR action = 'edit') group by entryToken)  ");
+        $wordInter = $this->entryRepository->findUniqueForUserWithinRange($participantId, $start, $end, [Entry::ACTION_CREATE, Entry::ACTION_EDIT]);
 
-        $wordc->execute([$participantId]);
-        $wordInter = $wordc->fetchAll(PDO::FETCH_ASSOC); // associative array
-        $arrayResults = $this->noteEntries($interactions, $wordInter);
-
-        $totalEntries = array("Total Entries" => count($wordInter)); // !!THIS NUM IS WRONG, CHECK AGAIN
-        return $arrayResults; // +$totalEntries
+        return $this->noteEntries($entries, $wordInter);
     }
 
-    function getArray8($dbh, $participantId, $startDate, $endDatePlus){
-        $statement = $dbh->prepare("SELECT elements.context1, elements.context2 FROM interactions
-                                INNER JOIN elements ON elements.elementId = interactions.elementId WHERE interactions.participantId = ? AND interactions.timestamp_local >= '$startDate' AND interactions.timestamp_local <= '$endDatePlus'");
-        $statement->execute([$participantId]);
-        $interactions = $statement->fetchAll(PDO::FETCH_ASSOC); // associative array
-        $arrayResults = $this->dataArray($interactions);
+    function getArray8($participantId, DateTimeInterface $start, DateTimeInterface $end) {
+        $interactions = $this->interactionRepository->findContextForElement($participantId, $start, $end);
 
-        return $arrayResults; // +$totalEntries
+        return $this->dataArray($interactions);
     }
-
-
 }

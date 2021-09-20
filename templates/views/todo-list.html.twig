@@ -3,31 +3,34 @@
 {% block title %}Folders{% endblock %}
 
 {% block body %}
-   
    <table class="vert-answers concise">
       {% for e in events %}
-         <tr class="todo-vert">
+         <tr class="todo-vert todo-item"
+             data-id="{{ e.id }}"
+             data-title="{{ e.taskTitle }}"
+             data-description="{{ e.taskDescription }}"
+             data-date="{{ e.eventDate|date('F j, Y') }}">
             <td class="stack-item todo-body">
                {% if e.endTime is not null%}
                   <label for="event-{{ e.id }}-check" class="static-fat-box">
                      <table class="concise">
                         <tr>
                            <td>
-                              <p class="duplet title">{{ e.title }}</p>
+                              <p class="duplet title">{{ e.taskTitle }}</p>
                            </td>
                         </tr>
                         <tr>
                            <td>
-                              <p class="duplet times">{{ e.startTime }} - {{ e.endTime }}</p>
+                              <p class="duplet times">{{ e.startTime|date('g:ia') }} - {{ e.endTime|date('g:ia') }}</p>
                            </td>
                         </tr>
                      </table>
-                     <input type="checkbox" name="event-{{ e.id }}-check" id="event-{{ e.id }}-check">
+                     <input type="checkbox" name="event-{{ e.id }}-check" id="event-{{ e.id }}-check" class="js-todo-checkbox">
                      <span class="static-fat-check"></span>
                   </label>
                {% else %}
-                  <label for="event-{{ e.id }}-check" class="static-fat-box">{{ e.title }}
-                     <input type="checkbox" name="event-{{ e.id }}-check" id="event-{{ e.id }}-check">
+                  <label for="event-{{ e.id }}-check" class="static-fat-box">{{ e.taskTitle }}
+                     <input type="checkbox" name="event-{{ e.id }}-check" id="event-{{ e.id }}-check" class="js-todo-checkbox">
                      <span class="static-fat-check"></span>
                   </label>
                {% endif %}
@@ -36,7 +39,7 @@
                <table class="concise">
                   <tr>
                      <td>
-                        {% if e.isHiPri %}
+                        {% if e.priority %}
                            <img class="todo-icon" src="/img/event_redflag_50x50.png">
                         {% endif %}
                      </td>
@@ -50,7 +53,7 @@
                   </tr>
                   <tr>
                      <td>
-                        {% if e.isRepeating %}
+                        {% if e.recurring %}
                            <img class="todo-icon" src="/img/recurring_icon_100x100.png">
                         {% endif %}
                      </td>
@@ -58,11 +61,53 @@
                </table>
             </td>
             <td class="stack-item todo-button">
-               <button type="button" id="event-{{ e.id }}-view" class="static-edition">View</button>
+               <button type="button" id="event-{{ e.id }}-view" class="static-edition js-todo-view">View</button>
             </td>
          </tr>
       {% endfor %}
    </table>
+
+   <form class="popup" id="event-view-popup">
+      <input type="hidden" id="eventId">
+      <div class="popup-container">
+         <p class="chunky self-centered">Entry/Event Details</p>
+         <table>
+            <tr>
+               <td>
+                  <p class="chunky">Date:</p>
+               </td>
+               <td class="bisect">
+                  <p  class="chunky" id="eventDate"></p>
+               </td>
+            </tr>
+            <tr>
+               <td>
+                  <p class="chunky">Title:</p>
+               </td>
+               <td class="bisect">
+                  <p  class="chunky" id="eventTitle"></p>
+               </td>
+            </tr>
+            <tr>
+               <td>
+                  <p class="chunky">Description:</p>
+               </td>
+            </tr>
+            <tr>
+               <td colspan="2" class="bisect">
+                  <p  class="chunky" id="eventDesc"></p>
+               </td>
+            </tr>
+         </table>
+         <button class="pos-southwest six-cyan" type="button" id="eventViewCancel">Cancel</button>
+         <button class="pos-south six-red" type="button" id="eventViewDelete">Delete</button>
+         <button class="pos-southeast six-cyan" type="button" id="eventViewEdit">Edit</button>
+      </div>
+   </form>
+{% endblock %}
+
+{% block javascripts %}
+   {{ parent() }}
 
    <script>
       jQuery(document).ready(function ()
@@ -70,20 +115,18 @@
          {% for e in events %}
          jQuery("#event-{{ e.id }}-view").click(function()
          {
-            parent.openEventViewPopup("{{ e.title }}", "{{ e.description }}", {{ e.id }}, "{{ e.eventDate }}");
+            parent.openEventViewPopup("{{ e.taskTitle }}", "{{ e.taskDescription }}", {{ e.id }}, "{{ e.eventDate|date('F j, Y') }}");
          });
-   
+
          {% endfor %}
-         
+
          {% for e in events %}
          jQuery("#event-{{ e.id }}-check").click(function()
          {
             select("#event-{{ e.id }}-check");
          });
-   
+
          {% endfor %}
       });
-
    </script>
-   
-   {% endblock %}
+{% endblock %}

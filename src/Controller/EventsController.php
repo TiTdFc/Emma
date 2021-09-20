@@ -2,44 +2,35 @@
 
 namespace App\Controller;
 
-use App\Entity\ClientDate;
 use App\Entity\Event;
-use App\Utility\ButtonItem;
-use App\Entity\Buttons;
-use App\Entity\TimedEvent;
-use App\Entity\ToDoEvent;
+use App\Repository\EventRepository;
 use App\Utility\GridCol;
 use App\Utility\GridRow;
 use App\Utility\GroupItem;
 use App\Utility\RadioGrid;
 use App\Utility\RadioGroup;
 use App\Utility\TimeSpec;
-use DateTime;
+use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Annotation\Route;
-use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 
 /**
  * Class ViewsController
  * @package App\Controller
  * @Route("/events")
  */
-class EventsController extends AbstractController
+class EventsController extends BaseController
 {
 	public const dirb = 'dateIntervalRadioButtons';
-	
-	/**
-	 * @Route("/create", name="create_event")
-	 * @return Response
-	 */
+
 	// format: y=yyyy m=mm d=dd h=hh i=ii
-	public function create()
+    /**
+     * @Route("/create", name="create_event")
+     * @return Response
+     */
+	public function create(EntityManagerInterface $entityManager)
 	{
-		$doctrine = $this->getDoctrine();
-		
-		$entityManager = $doctrine->getManager();
-		
 		$year = $_GET['y'];
 		$month = $_GET['m'];
 		$day = $_GET['d'];
@@ -228,42 +219,9 @@ class EventsController extends AbstractController
 			$timeless = ($nosTime || $remNone);
 			
 			$user = $this->getUser();
-			
-			$participantId = $user->getId();
-			
-			$event = new Event();
-			$event->setParticipantId($participantId);
-			$event->setEventToken('');
-			$event->setAction('create');
-			$event->set_timestamp_local(new DateTime());
-			$event->set_timestamp_utcoffset('UTCo');
-			$event->setEventType('');
-			$event->setEventDate(new DateTime());
+
+			$event = new Event($user);
 			$event->setNoSpecifiedTime($nosTime ? 1 : 0);
-			$event->setStartTime(NULL);
-			$event->setEndTime(NULL);
-			$event->setTaskTitle('');
-			$event->setTaskDescription('');
-			$event->setPriority(0);
-			$event->setReminderPriorSixth(0);
-			$event->setReminderPriorQuarter(0);
-			$event->setReminderPriorHalf(0);
-			$event->setReminderPriorWhole(0);
-			$event->setReminderAtEvent(0);
-			$event->setCompleted(0);
-			$event->setRecurring(0);
-			$event->setRecurringStartDate(NULL);
-			$event->setRecurringEndDate(NULL);
-			$event->setRecurringFrequency('');
-			$event->setRecurringSunday(0);
-			$event->setRecurringMonday(0);
-			$event->setRecurringTuesday(0);
-			$event->setRecurringWednesday(0);
-			$event->setRecurringThursday(0);
-			$event->setRecurringFriday(0);
-			$event->setRecurringSaturday(0);
-			$event->setRecurringHide(0);
-			$event->setIsHealthTrack(0);
 			
 			foreach ($_POST as $key => $val)
 			{
@@ -512,24 +470,15 @@ class EventsController extends AbstractController
 	
 	/**
 	 * @Route("/edit/{eventId}", name="edit_event")
-	 * @param int $eventId
 	 * @return Response
 	 */
-	public function edit($eventId)
+	public function edit(
+        Request $request,
+        int $eventId,
+        EventRepository $eventRepository,
+        EntityManagerInterface $entityManager): Response
 	{
-		$doctrine = $this->getDoctrine();
-		
-		$entityManager = $doctrine->getManager();
-
-		$eventsRepo = $doctrine->getRepository(Event::class);
-
-		$eventCriteria =
-			array(
-				'eventId' => $eventId);
-		
-		$event =
-			$eventsRepo->findOneBy(
-				$eventCriteria);
+		$event = $eventRepository->findOneByOrException(['eventId' => $eventId]);
 		
 		$startTime = NULL;
 		$endTime = NULL;
@@ -598,7 +547,7 @@ class EventsController extends AbstractController
 			new GroupItem('repeatDaysSa', 'Sat', '1', ($event->getRecurringSaturday() == 1)));
 		$repeatDaysGroup = new RadioGroup('repeatDays', $repeatDays);
 		
-		$remStart =  ($event->getReminderAtEvent() == 1);
+		$remStart =  $event->hasReminderAtEvent();
 		$remTen =  ($event->getReminderPriorSixth() == 1);
 		$remFifteen =  ($event->getReminderPriorQuarter() == 1);
 		$remThirty =  ($event->getReminderPriorHalf() == 1);
@@ -691,43 +640,8 @@ class EventsController extends AbstractController
 					$_POST);
 			
 			$timeless = ($nosTime || $remNone);
-			
-			$user = $this->getUser();
-			
-			$participantId = $user->getId();
-			
-			$event->setParticipantId($participantId);
-			$event->setEventToken('');
-			$event->setAction('create');
-			$event->set_timestamp_local(new DateTime());
-			$event->set_timestamp_utcoffset('UTCo');
-			$event->setEventType('');
-			$event->setEventDate(new DateTime());
+            
 			$event->setNoSpecifiedTime($nosTime ? 1 : 0);
-			$event->setStartTime(NULL);
-			$event->setEndTime(NULL);
-			$event->setTaskTitle('');
-			$event->setTaskDescription('');
-			$event->setPriority(0);
-			$event->setReminderPriorSixth(0);
-			$event->setReminderPriorQuarter(0);
-			$event->setReminderPriorHalf(0);
-			$event->setReminderPriorWhole(0);
-			$event->setReminderAtEvent(0);
-			$event->setCompleted(0);
-			$event->setRecurring(0);
-			$event->setRecurringStartDate(NULL);
-			$event->setRecurringEndDate(NULL);
-			$event->setRecurringFrequency('');
-			$event->setRecurringSunday(0);
-			$event->setRecurringMonday(0);
-			$event->setRecurringTuesday(0);
-			$event->setRecurringWednesday(0);
-			$event->setRecurringThursday(0);
-			$event->setRecurringFriday(0);
-			$event->setRecurringSaturday(0);
-			$event->setRecurringHide(0);
-			$event->setIsHealthTrack(0);
 			
 			foreach ($_POST as $key => $val)
 			{
@@ -984,27 +898,16 @@ class EventsController extends AbstractController
 
 	/**
 	 * @Route("/delete", name="delete_event")
-	 * @return Response
 	 */
-	public function delete()
+	public function delete(
+        EntityManagerInterface $entityManager,
+        EventRepository $eventRepository): Response
 	{
-		$doctrine = $this->getDoctrine();
-		
-		$entityManager = $doctrine->getManager();
-		$eventsRepo = $doctrine->getRepository(Event::class);
-		
 		if ($_SERVER['REQUEST_METHOD'] == 'POST')
 		{
-			$eventsCriteria =
-				array(
-					'eventId' => $_POST["deleteEventId"]);
-			
-			$eventToDelete =
-				$eventsRepo->findOneBy(
-					$eventsCriteria);
-			
+            $eventId = $_POST["deleteEventId"];
+			$eventToDelete = $eventRepository->findOneByOrException(['eventId' => $eventId]);
 			$entityManager->remove($eventToDelete);
-			
 			$entityManager->flush();
 		}
 		

@@ -13,6 +13,13 @@ use Doctrine\ORM\Mapping as ORM;
  */
 class Entry
 {
+    const ACTION_CREATE = 'create';
+    const ACTION_EDIT = 'edit';
+    const ACTION_DELETE = 'delete';
+
+    const TYPE_NOTE = 'note';
+    const TYPE_JOURNAL = 'journal';
+
 	/**
 	* @var int
 	*
@@ -45,6 +52,13 @@ class Entry
 		
 		return $this;
 	}
+
+    /**
+     * @var User
+     * @ORM\ManyToOne(targetEntity=User::class, inversedBy="entries")
+     * @ORM\JoinColumn(name="participantId", nullable=false, referencedColumnName="participantId")
+     */
+    private $user;
 	
 	/**
 	 * @var string
@@ -87,18 +101,18 @@ class Entry
 	/**
 	 * @var datetime
 	 *
-	 * @ORM\Column(name="timestamp_local", type="time", nullable=false)
+	 * @ORM\Column(name="timestamp_local", type="datetime", nullable=false)
 	 */
-	private $timestamp_local;
-	
-	public function get_timestamp_local(): DateTime
+	private $timestampLocal;
+
+	public function getTimestampLocal(): DateTime
 	{
-		return $this->timestamp_local;
+		return $this->timestampLocal;
 	}
 	
-	public function set_timestamp_local(DateTime $val): void
+	public function setTimestampLocal(DateTime $val): void
 	{
-		$this->timestamp_local = $val;
+		$this->timestampLocal = $val;
 	}
 	
 	/**
@@ -233,4 +247,9 @@ class Entry
 		
 		return $this;
 	}
+
+    public function getUser(): User
+    {
+        return $this->user;
+    }
 }

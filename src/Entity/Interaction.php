@@ -13,6 +13,10 @@ use Doctrine\ORM\Mapping as ORM;
  */
 class Interaction
 {
+    const INTERACTION_TAPPED = 'tapped';
+    const INTERACTION_TAP = 'tap';
+    const INTERACTION_PRESENT = 'present';
+
     /**
      * @ORM\Column(name="interactionId", type="integer", nullable=false)
      * @ORM\Id
@@ -31,7 +35,7 @@ class Interaction
     private $elementId;
 
     /**
-     * @ORM\Column(name="timestamp_local", type="time", nullable=false)
+     * @ORM\Column(name="timestamp_local", type="datetime", nullable=false)
      */
     private $timestampLocal;
 
@@ -45,11 +49,21 @@ class Interaction
      */
     private $interaction;
 
+    /**
+     * @var User
+     * @ORM\ManyToOne(targetEntity=User::class, inversedBy="interactions")
+     * @ORM\JoinColumn(name="participantId", nullable=false, referencedColumnName="participantId")
+     */
+    private $user;
 
     /**
-     * @return mixed
+     * @var Element|null
+     * @ORM\ManyToOne(targetEntity=Element::class, inversedBy="interactions")
+     * @ORM\JoinColumn(name="elementId", nullable=true, referencedColumnName="elementId")
      */
-    public function getInteractionId()
+    private $element;
+
+    public function getInteractionId(): int
     {
         return $this->interactionId;
     }
@@ -78,10 +92,7 @@ class Interaction
         $this->participantId = $participantId;
     }
 
-    /**
-     * @return mixed
-     */
-    public function getElementId()
+    public function getElementId(): int
     {
         return $this->elementId;
     }
@@ -94,10 +105,7 @@ class Interaction
         $this->elementId = $elementId;
     }
 
-    /**
-     * @return mixed
-     */
-    public function getTimestampLocal()
+    public function getTimestampLocal(): DateTime
     {
         return $this->timestampLocal;
     }
@@ -126,10 +134,7 @@ class Interaction
         $this->timestampUtcoffset = $timestampUtcoffset;
     }
 
-    /**
-     * @return mixed
-     */
-    public function getInteraction()
+    public function getInteraction(): string
     {
         return $this->interaction;
     }
@@ -142,5 +147,16 @@ class Interaction
         $this->interaction = $interaction;
     }
 
+    public function getUser(): User
+    {
+        return $this->user;
+    }
 
+    /**
+     * @return Element|null
+     */
+    public function getElement(): ?Element
+    {
+        return $this->element;
+    }
 }

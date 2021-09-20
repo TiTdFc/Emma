@@ -6,9 +6,12 @@ use App\Entity\Event;
 
 class EventsFilter
 {
-	public static function filtered(
-		array $events, string $thisDateString)
-			: array
+    /**
+     * @param iterable|Event[] $events
+     * @param string $thisDateString
+     * @return Event[]
+     */
+	public static function filtered(iterable $events, string $thisDateString): array
 	{
 		$filtered = array();
 		
@@ -22,7 +25,7 @@ class EventsFilter
 			//echo $event->getEventId();
 			
 			$eventDate = $event->getEventDate();
-			$isRecurring = ($event->getRecurring() > 0);
+			$isRecurring = $event->isRecurring();
 			$recurringFrequency = $event->getRecurringFrequency();
 			
 			$showEvent = false;
@@ -55,6 +58,8 @@ class EventsFilter
 			
 			// test for: event is recurring weekly:
 			$eventRecurringToday = false;
+            // TODO this should be in the event class
+            // something like - $event->isRecurring($dayOfWeek) and document that 0 = sun, 6 = sat
 			switch ($thisDOW)
 			{
 				case 0:

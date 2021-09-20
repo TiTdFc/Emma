@@ -5,7 +5,7 @@ namespace App\Controller;
 use App\Form\DateRangeFormType;
 use App\Form\Model\DateRangeModel;
 use App\Report\ReportService;
-use App\Repository\ParticipantRepository;
+use App\Repository\UserRepository;
 use App\Util\DateRange;
 use DateTime;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
@@ -60,24 +60,24 @@ class GraphController extends AbstractController
     }
 
     /**
-     * @Route("/downloads/graph/{participantId}/physical", name="app_graph_physical")
+     * @Route("/downloads/graph/{userId}/physical", name="app_graph_physical")
      * @return Response
      */
     public function physicalReport(
         Request $request,
         ReportService $reportService,
-        ParticipantRepository $participantRepository,
+        UserRepository $userRepository,
         FormFactoryInterface $formFactory,
-        int $participantId): Response
+        int $userId): Response
     {
-        $participant = $participantRepository->findOrException($participantId);
+        $user = $userRepository->findOrException($userId);
 
         $form = $this->createDateRangeForm($formFactory);
         $dateRange = $this->getDateRangeFromRequest($request, $form);
         $start = $dateRange->getStart();
         $end = $dateRange->getEnd();
 
-        $report = $reportService->physicalExerciseReport($participant, $start, $end);
+        $report = $reportService->physicalExerciseReport($user, $start, $end);
 
         return $this->renderForm('graph/physical.html.twig', [
             'report' => $report,
@@ -88,24 +88,24 @@ class GraphController extends AbstractController
     }
 
     /**
-     * @Route("/downloads/graph/{participantId}/mental", name="app_graph_mental")
+     * @Route("/downloads/graph/{userId}/mental", name="app_graph_mental")
      * @return Response
      */
     public function mentalReport(
         Request $request,
         ReportService $reportService,
-        ParticipantRepository $participantRepository,
+        UserRepository $userRepository,
         FormFactoryInterface $formFactory,
-        int $participantId): Response
+        int $userId): Response
     {
-        $participant = $participantRepository->findOrException($participantId);
+        $user = $userRepository->findOrException($userId);
 
         $form = $this->createDateRangeForm($formFactory);
         $dateRange = $this->getDateRangeFromRequest($request, $form);
         $start = $dateRange->getStart();
         $end = $dateRange->getEnd();
 
-        $report = $reportService->mentalExerciseReport($participant, $start, $end);
+        $report = $reportService->mentalExerciseReport($user, $start, $end);
 
         return $this->renderForm('graph/mental.html.twig', [
             'report' => $report,
@@ -116,24 +116,24 @@ class GraphController extends AbstractController
     }
 
     /**
-     * @Route("/downloads/graph/{participantId}/wellbeing", name="app_graph_wellbeing")
+     * @Route("/downloads/graph/{userId}/wellbeing", name="app_graph_wellbeing")
      * @return Response
      */
     public function wellbeingReport(
         Request $request,
         ReportService $reportService,
-        ParticipantRepository $participantRepository,
+        UserRepository $userRepository,
         FormFactoryInterface $formFactory,
-        int $participantId): Response
+        int $userId): Response
     {
-        $participant = $participantRepository->findOrException($participantId);
+        $user = $userRepository->findOrException($userId);
 
         $form = $this->createDateRangeForm($formFactory);
         $dateRange = $this->getDateRangeFromRequest($request, $form);
         $start = $dateRange->getStart();
         $end = $dateRange->getEnd();
 
-        $report = $reportService->wellbeingExerciseReport($participant, $start, $end);
+        $report = $reportService->wellbeingExerciseReport($user, $start, $end);
 
         return $this->renderForm('graph/wellbeing.html.twig', [
             'report' => $report,
@@ -144,24 +144,26 @@ class GraphController extends AbstractController
     }
 
     /**
-     * @Route("/downloads/graph/{participantId}/physical/weekly", name="app_graph_physical_weekly")
+     * @Route("/downloads/graph/{userId}/physical/weekly", name="app_graph_physical_weekly")
      * @return Response
      */
     public function weeklyPhysicalReport(
         Request $request,
         ReportService $reportService,
-        ParticipantRepository $participantRepository,
+        UserRepository $userRepository,
         FormFactoryInterface $formFactory,
-        int $participantId): Response
+        int $userId): Response
     {
-        $participant = $participantRepository->findOrException($participantId);
+        $user = $userRepository->findOrException($userId);
 
         $form = $this->createDateRangeForm($formFactory);
         $dateRange = $this->getDateRangeFromRequest($request, $form, true);
         $start = $dateRange->getStart();
         $end = $dateRange->getEnd();
 
-        $report = $reportService->physicalExerciseWeeklyReport($participant, $start, $end);
+        $report = $reportService->physicalExerciseWeeklyReport($user, $start, $end);
+        $report->setRoundTo(40);
+        $report->setYAxisIncrement(40);
 
         return $this->renderForm('graph/physical-weekly.html.twig', [
             'report' => $report,
@@ -172,24 +174,26 @@ class GraphController extends AbstractController
     }
 
     /**
-     * @Route("/downloads/graph/{participantId}/mental/weekly", name="app_graph_mental_weekly")
+     * @Route("/downloads/graph/{userId}/mental/weekly", name="app_graph_mental_weekly")
      * @return Response
      */
     public function weeklyMentalReport(
         Request $request,
         ReportService $reportService,
-        ParticipantRepository $participantRepository,
+        UserRepository $userRepository,
         FormFactoryInterface $formFactory,
-        int $participantId): Response
+        int $userId): Response
     {
-        $participant = $participantRepository->findOrException($participantId);
+        $user = $userRepository->findOrException($userId);
 
         $form = $this->createDateRangeForm($formFactory);
         $dateRange = $this->getDateRangeFromRequest($request, $form, true);
         $start = $dateRange->getStart();
         $end = $dateRange->getEnd();
 
-        $report = $reportService->mentalExerciseWeeklyReport($participant, $start, $end);
+        $report = $reportService->mentalExerciseWeeklyReport($user, $start, $end);
+        $report->setRoundTo(8);
+        $report->setYAxisIncrement(8);
 
         return $this->renderForm('graph/mental-weekly.html.twig', [
             'report' => $report,
@@ -200,24 +204,26 @@ class GraphController extends AbstractController
     }
 
     /**
-     * @Route("/downloads/graph/{participantId}/wellbeing/weekly", name="app_graph_wellbeing_weekly")
+     * @Route("/downloads/graph/{userId}/wellbeing/weekly", name="app_graph_wellbeing_weekly")
      * @return Response
      */
     public function weeklyWellbeingReport(
         Request $request,
         ReportService $reportService,
-        ParticipantRepository $participantRepository,
+        UserRepository $userRepository,
         FormFactoryInterface $formFactory,
-        int $participantId): Response
+        int $userId): Response
     {
-        $participant = $participantRepository->findOrException($participantId);
+        $user = $userRepository->findOrException($userId);
 
         $form = $this->createDateRangeForm($formFactory);
         $dateRange = $this->getDateRangeFromRequest($request, $form, true);
         $start = $dateRange->getStart();
         $end = $dateRange->getEnd();
 
-        $report = $reportService->wellbeingExerciseWeeklyReport($participant, $start, $end);
+        $report = $reportService->wellbeingExerciseWeeklyReport($user, $start, $end);
+        $report->setRoundTo(4);
+        $report->setYAxisIncrement(4);
 
         return $this->renderForm('graph/wellbeing-weekly.html.twig', [
             'report' => $report,

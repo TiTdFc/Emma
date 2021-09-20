@@ -3,6 +3,7 @@
 namespace App\Entity;
 
 use App\Repository\UserRepository;
+use Doctrine\Common\Collections\Collection;
 use Doctrine\ORM\Mapping as ORM;
 use Symfony\Component\Security\Core\User\PasswordAuthenticatedUserInterface;
 use Symfony\Component\Security\Core\User\UserInterface;
@@ -190,6 +191,27 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
 	 * @ORM\Column(name="golWEX", type="text", nullable=true)
 	 */
 	private $golWEX;
+
+    /**
+     * @var Event[]|Collection
+     *
+     * @ORM\OneToMany(targetEntity=Event::class, mappedBy="user")
+     */
+    private $events;
+
+    /**
+     * @var Event[]|Collection
+     *
+     * @ORM\OneToMany(targetEntity=Interaction::class, mappedBy="user")
+     */
+    private $interactions;
+
+    /**
+     * @var Entry[]|Collection
+     *
+     * @ORM\OneToMany(targetEntity=Entry::class, mappedBy="user")
+     */
+    private $entries;
 
     /**
      * @return int|null
@@ -767,4 +789,73 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
 	public function setGolWEX( $golWEX ) {
 		$this->golWEX = $golWEX;
 	}
+
+    public function getPhysicalExerciseGoal(): float
+    {
+        if (is_null($this->golPEX)) {
+            return 0.0;
+        }
+
+        return floatval($this->golPEX);
+    }
+
+    public function setPhysicalExerciseGoal(?float $physicalExerciseGoal): self
+    {
+        $this->golPEX = $physicalExerciseGoal;
+        return $this;
+    }
+
+    public function getMentalExerciseGoal(): float
+    {
+        if (is_null($this->golMEX)) {
+            return 0.0;
+        }
+
+        return floatval($this->golMEX);
+    }
+
+    public function setMentalExerciseGoal(?float $mentalExerciseGoal): self
+    {
+        $this->golMEX = $mentalExerciseGoal;
+        return $this;
+    }
+
+    public function getWellbeingExerciseGoal(): float
+    {
+        if (is_null($this->golWEX)) {
+            return 0.0;
+        }
+
+        return floatval($this->golWEX);
+    }
+
+    public function setWellbeingExerciseGoal(?float $wellbeingExerciseGoal): self
+    {
+        $this->golWEX = $wellbeingExerciseGoal;
+        return $this;
+    }
+
+    /**
+     * @return Event[]|Collection
+     */
+    public function getEvents()
+    {
+        return $this->events;
+    }
+
+    /**
+     * @return Interaction[]|Collection
+     */
+    public function getInteractions()
+    {
+        return $this->interactions;
+    }
+
+    /**
+     * @return Entry[]|Collection
+     */
+    public function getEntries()
+    {
+        return $this->entries;
+    }
 }
