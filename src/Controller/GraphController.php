@@ -4,6 +4,8 @@ namespace App\Controller;
 
 use App\Form\DateRangeFormType;
 use App\Form\Model\DateRangeModel;
+use App\Form\Model\UserDateRangeModel;
+use App\Form\UserDateRangeFormType;
 use App\Report\ReportService;
 use App\Repository\UserRepository;
 use App\Util\DateRange;
@@ -13,18 +15,21 @@ use Symfony\Component\Form\FormFactoryInterface;
 use Symfony\Component\Form\FormInterface;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
+use Symfony\Component\HttpKernel\Exception\BadRequestHttpException;
+use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 use Symfony\Component\Routing\Annotation\Route;
+use Symfony\Component\Security\Core\Encoder\UserPasswordEncoderInterface;
 
 class GraphController extends AbstractController
 {
-    private function createDateRangeForm(FormFactoryInterface $formFactory): FormInterface {
+    private function createDateRangeForm(FormFactoryInterface $formFactory, string $method = 'GET'): FormInterface {
         return $formFactory->createNamed(
             '',
             DateRangeFormType::class,
             new DateRangeModel(),
             [
                 'csrf_protection' => false,
-                'method' => 'GET',
+                'method' => $method,
             ]
         );
     }
@@ -61,7 +66,6 @@ class GraphController extends AbstractController
 
     /**
      * @Route("/downloads/graph/{userId}/physical", name="app_graph_physical")
-     * @return Response
      */
     public function physicalReport(
         Request $request,
@@ -145,7 +149,6 @@ class GraphController extends AbstractController
 
     /**
      * @Route("/downloads/graph/{userId}/physical/weekly", name="app_graph_physical_weekly")
-     * @return Response
      */
     public function weeklyPhysicalReport(
         Request $request,
@@ -168,6 +171,63 @@ class GraphController extends AbstractController
         return $this->renderForm('graph/physical-weekly.html.twig', [
             'report' => $report,
             'form' => $form,
+            'start' => $start,
+            'end' => $end
+        ]);
+    }
+
+    /**
+     * @Route("/api/graph/physical/weekly", name="app_api_graph_physical_weekly", methods={"POST"})
+     */
+    public function apiWeeklyPhysicalReport(
+        Request $request,
+        ReportService $reportService,
+        UserRepository $userRepository,
+        UserPasswordEncoderInterface $userPasswordEncoder,
+        FormFactoryInterface $formFactory): Response
+    {
+        $form = $formFactory->createNamed(
+            '',
+            UserDateRangeFormType::class,
+            new UserDateRangeModel(),
+            [
+                'csrf_protection' => false,
+                'method' => 'POST',
+            ]
+        );
+
+        $data = json_decode($request->getContent(), true);
+        $form->submit($data);
+        if (!$form->isSubmitted()) {
+            throw new BadRequestHttpException('No form data provided');
+        }
+
+        if (!$form->isValid()) {
+            throw new BadRequestHttpException('Form data is not valid');
+        }
+
+        /** @var UserDateRangeModel $data */
+        $data = $form->getData();
+
+        $user = $userRepository->findOneBy(['username' => $data->getUsername()]);
+        if (null === $user) {
+            throw new NotFoundHttpException("username '{$data->getUsername()}' not found");
+        }
+
+        $valid = $userPasswordEncoder->isPasswordValid($user, $data->getPassword());
+        if (!$valid) {
+            throw new BadRequestHttpException('Invalid user credentials');
+        }
+
+        $start = $data->getStart();
+        $end = $data->getEnd();
+
+        $report = $reportService->physicalExerciseWeeklyReport($user, $start, $end);
+        $report->setRoundTo(40);
+        $report->setYAxisIncrement(40);
+
+        return $this->renderForm('graph/physical-weekly-raw.html.twig', [
+            'report' => $report,
             'start' => $start,
             'end' => $end
         ]);

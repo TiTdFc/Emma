@@ -1,0 +1,22 @@
+{% extends 'graph/graph_weekly.html.twig' %}
+
+{% block title %}Physical Exercise{% endblock %}
+
+{% block body %}
+    <div class="p-3">
+        <div class="goal-title goal-box text-center mt-4">Weekly Physical Exercise Goal: {{ report.goal }} minutes</div>
+        <div class="graph-header mt-3">
+            <div class="graph-title">Total Weekly Physical Exercise</div>
+            <div class="graph-subtitle">{{ start|date('M j, Y') }} - {{ end|date('M j, Y') }}</div>
+        </div>
+        <div
+                class="js-weekly-graph"
+                data-goal="{{ report.apexGoal|json_encode|e('html_attr') }}"
+                data-yaxis-title="Physical Exercise (minutes)"
+                data-yaxis-min="{{ report.graphMin }}"
+                data-yaxis-tick-amount="{{ report.ticks }}"
+                data-yaxis-max="{{ report.graphMax }}"
+                data-series="{{ report.apexSeries|json_encode|e('html_attr') }}">
+        </div>
+    </div>
+{% endblock %}
