@@ -69,6 +69,24 @@ class InteractionRepository extends ServiceEntityRepository
         ;
     }
 
+    public function findContextForElement($participant, DateTimeInterface $start, DateTimeInterface $end)
+    {
+        $queryBuilder = $this->createQueryBuilder('interaction')
+            ->select('element.context1', 'element.context2')
+            ->join('interaction.element', 'element')
+            ->andWhere('interaction.user = :user')
+            ->andWhere('interaction.timestampLocal >= :start')
+            ->andWhere('interaction.timestampLocal <= :end')
+            ->setParameters([
+                'user' => $participant,
+                'start' => $start,
+                'end' => $end,
+            ])
+        ;
+
+        return $queryBuilder->getQuery()->getArrayResult();
+    }
+
     public function findForElementContext($participant, DateTimeInterface $start, DateTimeInterface $end, string $context)
     {
         $queryBuilder = $this->createQueryBuilder('interaction')

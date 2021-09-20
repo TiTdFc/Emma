@@ -53,4 +53,38 @@ class EntryRepository extends ServiceEntityRepository
 
         return $queryBuilder->getQuery()->getResult();
     }
+
+    public function findByMaxTimestampForEntryToken(DateTimeInterface $start, DateTimeInterface $end, array $actions = [])
+    {
+        $queryBuilder = $this->createQueryBuilder('entry')
+             ->select('MAX(entry.timestampLocal)')
+             ->andWhere('entry.timestampLocal >= :start')
+             ->andWhere('entry.timestampLocal <= :end')
+             ->andWhere('entry.action IN (:actions)')
+             ->setParameters([
+                'start' => $start,
+                'end' => $end,
+                'actions' => $actions
+             ])
+             ->groupBy('entry.entryToken')
+        ;
+
+        return $queryBuilder->getQuery()->getResult();
+    }
+
+    public function findUniqueForUserWithinRange($participant, DateTimeInterface $start, DateTimeInterface $end, array $actions = [])
+    {
+        $timestamps = $this->findByMaxTimestampForEntryToken($start, $end, $actions);
+
+        $queryBuilder = $this->createQueryBuilder('entry')
+             ->andWhere('entry.user = :user')
+             ->andWhere('entry.timestampLocal IN (:timestamps)')
+             ->setParameters([
+                 'user' => $participant,
+                 'timestamps' => $timestamps
+             ])
+        ;
+
+        return $queryBuilder->getQuery()->getResult();
+    }
 }

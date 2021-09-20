@@ -150,10 +150,6 @@ class DownloadsController extends AbstractController
 
         $participantId = $request->query->get("participantId");
 
-        //Getting Summary Data into one associative array
-        // PDO (PHP Data Object), connects to the database
-        $dbh = $this->getDatabaseHandle($this->getParameter('api.db.host'), $this->getParameter('api.db.name'), $this->getParameter('api.db.user'), $this->getParameter('api.db.pass'));
-
         //Needs to be one more day after to include data during the latest date
         $diffDays = $model->getDifferenceInDays() + 1;
 
@@ -185,8 +181,8 @@ class DownloadsController extends AbstractController
             $events = $this->eventRepository->findForUserWithMaxEventToken($participantId, $left, $right);
             $map4 = $this->eventTimes($events);
 
-            $map7 = $this->getArray7($dbh, $participantId, $left, $right);
-            $map8 = $this->getArray8($dbh, $participantId, $left, $right);
+            $map7 = $this->getArray7($participantId, $left, $right);
+            $map8 = $this->getArray8($participantId, $left, $right);
 
             $numActiveTapsArray = $this->getTotalActiveTaps($map);
 
@@ -215,22 +211,6 @@ class DownloadsController extends AbstractController
         });
 
         return $response;
-    }
-
-
-    // TODO remove
-    /**
-     * @param $dbhost
-     * @param $dbname
-     * @param $dbuser
-     * @param $dbpass
-     * @return PDO
-     */
-    private function getDatabaseHandle($dbhost, $dbname, $dbuser, $dbpass) {
-        $dbh = new PDO("mysql:host=$dbhost;dbname=$dbname;charset=utf8mb4", $dbuser, $dbpass);
-        $dbh->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
-        $dbh->setAttribute(PDO::ATTR_PERSISTENT, false);
-        return $dbh;
     }
 
     /**
@@ -528,7 +508,7 @@ class DownloadsController extends AbstractController
 
     /**
      * @param Entry[] $entries
-     * @param $interactions
+     * @param Entry[] $interactions
      * @return string[]
      */
     function noteEntries(array $entries, $interactions) {
@@ -555,17 +535,17 @@ class DownloadsController extends AbstractController
         // print count($interactions) . "</br>";
         foreach($interactions as $interaction){
             // print $interaction['entryId'] . " )  " . $interaction['entryToken'] . ", " . $interaction['timestamp_local'] ."</br>";
-            $texLength = strlen($interaction['content']);
-            $tLength = strlen($interaction['title']);
-            $eWords = str_word_count($interaction['content']);
-            $tWords = str_word_count($interaction['title']);
+            $texLength = strlen($interaction->getContent());
+            $tLength = strlen($interaction->getTitle());
+            $eWords = str_word_count($interaction->getContent());
+            $tWords = str_word_count($interaction->getTitle());
 
-            if($interaction['entryType'] == "note"){
+            if($interaction->getEntryType() == Entry::TYPE_NOTE){
                 $titleWords = $titleWords + $tWords;
                 $titleLength = $titleLength +$tLength;
                 $noteentryWords = $entryWords + $eWords;
                 $notetextLength = $textLength +$texLength;
-            }else{
+            } else {
                 $journalentryWords = $entryWords + $eWords;
                 $journaltextLength = $textLength +$texLength;
             }
@@ -645,24 +625,24 @@ class DownloadsController extends AbstractController
         $trainingAlarm = 0;
 
         foreach($interactions as $interaction){
-            $elementType = array_key_exists("elementType", $interaction) ? $interaction["elementType"]: '';
-            $action = array_key_exists("context3", $interaction) ? $interaction["context3"] : '';
+//            $elementType = array_key_exists("elementType", $interaction) ? $interaction["elementType"]: '';
+//            $action = array_key_exists("context3", $interaction) ? $interaction["context3"] : '';
             $from = $interaction["context2"];
             $typeAlert = $interaction["context1"];
-            $participant = array_key_exists("participantId", $interaction) ? $interaction["participantId"] : '';
+//            $participant = array_key_exists("participantId", $interaction) ? $interaction["participantId"] : '';
 
             switch ($typeAlert){
                 case "milestoneAlert":
                     if ($from == 'dismiss'){
-                        $dismissedMile = $dismissedMile + 1;
+                        $dismissedMile++;
                     }
                     if ($from == 'recordAccomplishment'){
-                        $milestoneAccomp = $milestoneAccomp +1;
+                        $milestoneAccomp++;
                     }
-                    $numbermilestones = $numbermilestones +1;
+                    $numbermilestones++;
                     break;
                 case 'trainingAlert':
-                    $trainingAlarm = $trainingAlarm +1;
+                    $trainingAlarm++;
                     break;
             }
         }
@@ -681,7 +661,6 @@ class DownloadsController extends AbstractController
         );
 
         return $arrayResults;
-
     }
 
     /**
@@ -745,35 +724,18 @@ class DownloadsController extends AbstractController
     }
 
     //entries
-    function getArray7($dbh, $participantId, DateTimeInterface $start, DateTimeInterface $end){
-        $startDate = $start->format('Y-m-d');
-        $endDatePlus = $end->format('Y-m-d');
-
+    function getArray7($participantId, DateTimeInterface $start, DateTimeInterface $end){
         $entries = $this->entryRepository->findForUserInTimeRange($participantId, $start, $end);
 
         //Gets all unique entries within date range
-        $wordc = $dbh->prepare ("SELECT * from entries where participantId = ? AND timestamp_local in (Select max(timestamp_local) FROM entries WHERE timestamp_local >= '$startDate' AND timestamp_local <= '$endDatePlus' AND (action = 'create' OR action = 'edit') group by entryToken)  ");
+        $wordInter = $this->entryRepository->findUniqueForUserWithinRange($participantId, $start, $end, [Entry::ACTION_CREATE, Entry::ACTION_EDIT]);
 
-        $wordc->execute([$participantId]);
-        $wordInter = $wordc->fetchAll(PDO::FETCH_ASSOC); // associative array
-        $arrayResults = $this->noteEntries($entries, $wordInter);
-
-        $totalEntries = array("Total Entries" => count($wordInter)); // !!THIS NUM IS WRONG, CHECK AGAIN
-        return $arrayResults; // +$totalEntries
+        return $this->noteEntries($entries, $wordInter);
     }
 
-    function getArray8($dbh, $participantId, DateTimeInterface $start, DateTimeInterface $end){
-        $startDate = $start->format('Y-m-d');
-        $endDatePlus = $end->format('Y-m-d');
+    function getArray8($participantId, DateTimeInterface $start, DateTimeInterface $end) {
+        $interactions = $this->interactionRepository->findContextForElement($participantId, $start, $end);
 
-        $statement = $dbh->prepare("SELECT elements.context1, elements.context2 FROM interactions
-                                INNER JOIN elements ON elements.elementId = interactions.elementId WHERE interactions.participantId = ? AND interactions.timestamp_local >= '$startDate' AND interactions.timestamp_local <= '$endDatePlus'");
-        $statement->execute([$participantId]);
-        $interactions = $statement->fetchAll(PDO::FETCH_ASSOC); // associative array
-        $arrayResults = $this->dataArray($interactions);
-
-        return $arrayResults; // +$totalEntries
+        return $this->dataArray($interactions);
     }
-
-
 }
