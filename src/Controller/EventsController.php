@@ -547,7 +547,7 @@ class EventsController extends BaseController
 			new GroupItem('repeatDaysSa', 'Sat', '1', ($event->getRecurringSaturday() == 1)));
 		$repeatDaysGroup = new RadioGroup('repeatDays', $repeatDays);
 		
-		$remStart =  ($event->getReminderAtEvent() == 1);
+		$remStart =  $event->hasReminderAtEvent();
 		$remTen =  ($event->getReminderPriorSixth() == 1);
 		$remFifteen =  ($event->getReminderPriorQuarter() == 1);
 		$remThirty =  ($event->getReminderPriorHalf() == 1);

@@ -375,7 +375,13 @@ class Event
     {
         return $this->reminderPrior;
     }
-	
+
+    public function setReminderPrior(int $reminderPrior): self
+    {
+        $this->reminderPrior = $reminderPrior;
+        return $this;
+    }
+
 	/**
 	 * @var int
 	 *
@@ -752,6 +758,7 @@ class Event
         $this->setTaskTitle('');
         $this->setTaskDescription('');
         $this->setPriority(0);
+        $this->setReminderPrior(0);
         $this->setReminderPriorSixth(0);
         $this->setReminderPriorQuarter(0);
         $this->setReminderPriorHalf(0);
