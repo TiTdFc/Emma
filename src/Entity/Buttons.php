@@ -4,6 +4,7 @@ namespace App\Entity;
 
 use App\Utility\ButtonItem;
 
+// TODO remove
 class Buttons
 {
     public $items;

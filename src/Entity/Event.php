@@ -19,6 +19,13 @@ class Event
     const TRACK_TYPE_MENTAL = 'meex';
     const TRACK_TYPE_WELLBEING = 'weelx';
 
+    const ACTION_CREATE = 'create';
+    const ACTION_EDIT = 'edit';
+    const ACTION_DELETE = 'delete';
+
+    const TYPE_SCHEDULED = 'scheduled';
+    const TYPE_TODO = 'todo';
+
 	/**
 	* @var int
 	*
@@ -150,16 +157,16 @@ class Event
 	 *
 	 * @ORM\Column(name="timestamp_local", type="datetime", nullable=false)
 	 */
-	private $timestamp_local;
+	private $timestampLocal;
 	
-	public function get_timestamp_local(): DateTime
+	public function getTimestampLocal(): DateTime
 	{
-		return $this->timestamp_local;
+		return $this->timestampLocal;
 	}
 	
-	public function set_timestamp_local(DateTime $val): void
+	public function settimestampLocal(DateTime $val): void
 	{
-		$this->timestamp_local = $val;
+		$this->timestampLocal = $val;
 	}
 	
 	/**
@@ -201,7 +208,7 @@ class Event
 	}
 	
 	/**
-	 * @var datetime
+	 * @var Datetime
 	 *
 	 * @ORM\Column(name="eventDate", type="date", nullable=false)
 	 */
@@ -353,6 +360,21 @@ class Event
 		
 		return $this;
 	}
+
+    /**
+     * @var int
+     *
+     * @ORM\Column(name="reminderPrior", type="integer", nullable=false)
+     */
+    private $reminderPrior;
+
+    /**
+     * @return int
+     */
+    public function getReminderPrior(): int
+    {
+        return $this->reminderPrior;
+    }
 	
 	/**
 	 * @var int
@@ -431,18 +453,18 @@ class Event
 	}
 	
 	/**
-	 * @var int
+	 * @var bool
 	 *
-	 * @ORM\Column(name="reminderAtEvent", type="integer", nullable=false)
+	 * @ORM\Column(name="reminderAtEvent", type="boolean", nullable=false)
 	 */
 	private $reminderAtEvent;
 	
-	public function getReminderAtEvent(): int
+	public function hasReminderAtEvent(): bool
 	{
 		return $this->reminderAtEvent;
 	}
 	
-	public function setReminderAtEvent(int $val): self
+	public function setReminderAtEvent(bool $val): self
 	{
 		$this->reminderAtEvent = $val;
 		
@@ -452,38 +474,36 @@ class Event
 	/**
 	 * @var int
 	 *
-	 * @ORM\Column(name="completed", type="integer", nullable=false)
+	 * @ORM\Column(name="completed", type="boolean", nullable=false)
 	 */
 	private $completed;
 	
-	public function getCompleted(): int
+	public function isCompleted(): bool
 	{
 		return $this->completed;
 	}
 	
-	public function setCompleted(int $val): self
+	public function setCompleted(bool $val): self
 	{
 		$this->completed = $val;
-		
 		return $this;
 	}
 	
 	/**
-	 * @var int
+	 * @var bool
 	 *
-	 * @ORM\Column(name="recurring", type="integer", nullable=false)
+	 * @ORM\Column(name="recurring", type="boolean", nullable=false)
 	 */
 	private $recurring;
 	
-	public function getRecurring(): int
+	public function isRecurring(): bool
 	{
 		return $this->recurring;
 	}
 	
-	public function setRecurring(int $val): self
+	public function setRecurring(bool $val): self
 	{
 		$this->recurring = $val;
-		
 		return $this;
 	}
 	

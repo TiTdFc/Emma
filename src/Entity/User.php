@@ -200,6 +200,20 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
     private $events;
 
     /**
+     * @var Event[]|Collection
+     *
+     * @ORM\OneToMany(targetEntity=Interaction::class, mappedBy="user")
+     */
+    private $interactions;
+
+    /**
+     * @var Entry[]|Collection
+     *
+     * @ORM\OneToMany(targetEntity=Entry::class, mappedBy="user")
+     */
+    private $entries;
+
+    /**
      * @return int|null
      */
     public function getId(): ?int
@@ -827,5 +841,21 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
     public function getEvents()
     {
         return $this->events;
+    }
+
+    /**
+     * @return Interaction[]|Collection
+     */
+    public function getInteractions()
+    {
+        return $this->interactions;
+    }
+
+    /**
+     * @return Entry[]|Collection
+     */
+    public function getEntries()
+    {
+        return $this->entries;
     }
 }

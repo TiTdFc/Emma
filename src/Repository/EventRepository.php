@@ -8,6 +8,7 @@ use App\Entity\Event;
 use App\Entity\User;
 use App\Traits\FindOrExceptionTrait;
 use DateTime;
+use DateTimeInterface;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
 use Doctrine\ORM\QueryBuilder;
 use Doctrine\Persistence\ManagerRegistry;
@@ -91,5 +92,55 @@ class EventRepository extends ServiceEntityRepository
             ->getQuery()
             ->getResult()
         ;
+    }
+
+    /**
+     * @param int|User $participant either the user id as an integer, or the User entity
+     * @return Event[]
+     */
+    public function findForUserInTimeRange($participant, DateTimeInterface $start, DateTimeInterface $end)
+    {
+        $queryBuilder = $this->createQueryBuilder('event')
+            ->andWhere('event.user = :user')
+            ->andWhere('event.timestampLocal >= :start')
+            ->andWhere('event.timestampLocal <= :end')
+            ->andWhere('event.action IN (:actions)')
+            ->setParameters([
+                'user' => $participant,
+                'start' => $start,
+                'end' => $end,
+                'actions' => [Event::ACTION_CREATE, Event::ACTION_EDIT]
+            ])
+        ;
+
+        return $queryBuilder->getQuery()->getResult();
+    }
+
+    /**
+     * @param int|User $participant either the user id as an integer, or the User entity
+     * @return Event[]
+     */
+    public function findForUserWithMaxEventToken($participant, DateTimeInterface $start, DateTimeInterface $end) {
+        $maxQueryBuilder = $this->createQueryBuilder('event')
+                                ->select('MAX(event.timestampLocal)')
+                                ->groupBy('event.eventToken')
+        ;
+
+        $timestamps = $maxQueryBuilder->getQuery()->getResult();
+
+        $queryBuilder = $this->createQueryBuilder('event')
+            ->andWhere('event.user = :user')
+            ->andWhere('event.timestampLocal >= :start')
+            ->andWhere('event.timestampLocal <= :end')
+            ->andWhere('event.timestampLocal IN (:timestamps)')
+            ->setParameters([
+                'user' => $participant,
+                'start' => $start,
+                'end' => $end,
+                'timestamps' => $timestamps
+            ])
+        ;
+
+        return $queryBuilder->getQuery()->getResult();
     }
 }

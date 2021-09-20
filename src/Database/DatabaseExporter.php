@@ -56,4 +56,56 @@ class DatabaseExporter
 
         return $result->fetchAllAssociative();
     }
+
+    /**
+     * Formats a raw database query, input as an associative array, into
+     * the keys of the data, followed by the values.
+     * The values are output so that the order matches the keys of the data.
+     *
+     * For example
+     * [
+     *  ['name' => 'cat', 'age' => 5],
+     *  ['name' => 'dog', 'age' => 6]
+     * ]
+     *
+     * would result in
+     *  ['name', 'age']
+     *  ['cat',    5  ]
+     *  ['dog',    6  ]
+     *
+     * The result is an empty array if there is no data.
+     * Otherwise, it is a \Generator.
+     *
+     * The best way to use this is with a foreach loop.
+     *   foreach($data as $row) {
+     *      // do something with row
+     *   }
+     *
+     * @param array $data
+     * @return array|\Generator
+     */
+    public function formatData(array $data)
+    {
+        if (count($data) === 0) {
+            return [];
+        }
+
+        $headers = array_keys($data[0]);
+        yield $headers;
+
+        foreach ($data as $row) {
+            $rowData = [];
+
+            // Make sure we get the values in the same order as headers
+            foreach($headers as $key) {
+                if (array_key_exists($key, $row)) {
+                    $rowData[] = $row[$key];
+                } else {
+                    $rowData[] = '';
+                }
+            }
+
+            yield $rowData;
+        }
+    }
 }

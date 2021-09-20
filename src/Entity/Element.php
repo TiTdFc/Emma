@@ -9,6 +9,7 @@
 namespace App\Entity;
 
 use DateTime;
+use Doctrine\Common\Collections\Collection;
 use Doctrine\ORM\Mapping as ORM;
 
 /**
@@ -19,6 +20,8 @@ use Doctrine\ORM\Mapping as ORM;
  */
 class Element
 {
+    const CONTEXT_MILESTONE_ALERT = 'milestoneAlert';
+
 	/**
 	 * @ORM\Column(name="elementId", type="integer", nullable=false)
 	 * @ORM\Id
@@ -32,20 +35,26 @@ class Element
 	private $elementType;
 
 	/**
-	 * @ORM\Column(name="context1", type="time", nullable=true)
+	 * @ORM\Column(name="context1", type="string", nullable=true)
 	 */
 	private $context1;
 
 	/**
-	 * @ORM\Column(name="context2", type="time", nullable=true)
+	 * @ORM\Column(name="context2", type="string", nullable=true)
 	 */
 	private $context2;
 
 	/**
-	 * @ORM\Column(name="context3", type="time", nullable=true)
+	 * @ORM\Column(name="context3", type="string", nullable=true)
 	 */
 	private $context3;
 
+    /**
+     * @var Event[]|Collection
+     *
+     * @ORM\OneToMany(targetEntity=Interaction::class, mappedBy="element")
+     */
+    private $interactions;
 
 	/**
 	 * @return mixed
@@ -117,5 +126,11 @@ class Element
 		$this->context3 = $context3;
 	}
 
-
+    /**
+     * @return Event[]|Collection
+     */
+    public function getInteractions()
+    {
+        return $this->interactions;
+    }
 }

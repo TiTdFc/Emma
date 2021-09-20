@@ -25,7 +25,7 @@ class EventsFilter
 			//echo $event->getEventId();
 			
 			$eventDate = $event->getEventDate();
-			$isRecurring = ($event->getRecurring() > 0);
+			$isRecurring = $event->isRecurring();
 			$recurringFrequency = $event->getRecurringFrequency();
 			
 			$showEvent = false;
