@@ -743,7 +743,7 @@ class Event
         $this->setEventToken('');
         $this->setAction('create');
         $this->setEventType('');
-        $this->getTimestampLocal($now);
+        $this->setTimestampLocal($now);
         $this->set_timestamp_utcoffset('UTCo');
         $this->setEventDate($now);
         $this->setNoSpecifiedTime(0);
