@@ -193,6 +193,11 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
 	private $golWEX;
 
     /**
+     * @ORM\Column(name="davisId", type="integer", nullable=true)
+     */
+    private $davisId;
+
+    /**
      * @var Event[]|Collection
      *
      * @ORM\OneToMany(targetEntity=Event::class, mappedBy="user")
@@ -857,5 +862,21 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
     public function getEntries()
     {
         return $this->entries;
+    }
+
+    /**
+     * @return mixed
+     */
+    public function getDavisId()
+    {
+        return $this->davisId;
+    }
+
+    /**
+     * @param mixed $davisId
+     */
+    public function setDavisId($davisId): void
+    {
+        $this->davisId = $davisId;
     }
 }

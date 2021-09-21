@@ -48,6 +48,12 @@ class UserType extends AbstractType
 //                'preferred_choices' => array(1),
                 'required' => true,
             ))
+            ->add('davisId', IntegerType::class, array(
+                'attr' => array('class' => 'form-control'),
+                'label_attr' => array('class' => 'form-label'),
+                'label' => 'Davis ID',
+                'required' => false
+            ))
             ->add('name', TextType::class, array(
                 'attr' => array('class' => 'form-control'),
                 'label_attr' => array('class' => 'form-label'),
