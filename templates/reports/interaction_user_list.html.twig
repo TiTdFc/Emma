@@ -1,0 +1,48 @@
+{% extends 'portal_base.html.twig' %}
+
+{% block title %}Interaction Reports By User{% endblock %}
+
+{% block body %}
+
+    <div class="">
+        <h1 class="text-center">Interaction Reports By User</h1>
+
+        <a href="/admin/reports" class="btn btn-success pull-right">Reports</a>
+        <a href="/logout" class="btn btn-info pull-left">Logout</a><br/><br/>
+
+        <hr />
+        <div>
+            <h2 class="text-center">Users:</h2>
+            <br />
+            <table class="centered doublewide" cellspacing="0" cellpadding="10">
+                <tr>
+                    <td><b>Name</b></td>
+                    <td><b>Report</b></td>
+                </tr>
+                {% for user in users %}
+                    {% if loop.index % 2 == 1 %}
+                        <tr class="lightblue-bg">
+                    {% else %}
+                        <tr>
+                    {% endif %}
+                    <td class="padding-top-5">{{ user.getUsername }}</a></td>
+                    <td>
+                        <a href="/reports/interactions/{{ user.getId() }}">View Report</a>
+                    </td>
+                    </tr>
+                {% else %}
+                    <tr><td colspan="2">No Results Currently Found</td></tr>
+                {% endfor %}
+            </table>
+        </div>
+
+        <br />
+        <br />
+        <br />
+        <br />
+    </div>
+{% endblock %}
+
+
+
+

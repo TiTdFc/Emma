@@ -1,0 +1,55 @@
+<?php
+
+namespace App\Controller;
+
+use App\Entity\Interaction;
+use App\Entity\User;
+use App\Repository\InteractionRepository;
+use App\Repository\UserRepository;
+use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
+use Symfony\Component\HttpFoundation\Request;
+use Symfony\Component\HttpFoundation\Response;
+use Symfony\Component\Routing\Annotation\Route;
+
+/**
+ * Class ReportsController
+ * @package App\Controller
+ * @Route("/reports")
+ */
+class ReportsController extends AbstractController
+{
+    /**
+     * @Route("/interactions", name="interactions_user_list")
+     * @param UserRepository $userRepository
+     * @return Response
+     */
+    public function interactionUserList(UserRepository $userRepository)
+    {
+        $users = $userRepository->findAll();
+
+        return $this->render('reports/interaction_user_list.html.twig',
+            array(
+                'users' => $users
+            ));
+    }
+
+    /**
+     * @Route("/interactions/{userId}", name="interactions_by_user")
+     * @param UserRepository $userRepository
+     * @param InteractionRepository $interactionRepository
+     * @param int $userId
+     * @return Response
+     */
+    public function interactionsByUser(UserRepository $userRepository, InteractionRepository $interactionRepository, int $userId): Response
+    {
+        $user = $userRepository->findOrException($userId);
+        $interactions = $interactionRepository->findBy(array('participantId' => $userId));
+
+        return $this->render('reports/interactions_by_user.html.twig',
+            array(
+                'user'          => $user,
+                'interactions'  => $interactions
+            ));
+    }
+
+}
