@@ -2,6 +2,7 @@
 
 namespace App\Controller;
 
+use App\Entity\User;
 use App\Form\DateRangeFormType;
 use App\Form\Model\DateRangeModel;
 use App\Form\Model\UserDateRangeModel;
@@ -34,6 +35,18 @@ class GraphController extends AbstractController
         );
     }
 
+    private function createUserDateRangeForm(FormFactoryInterface $formFactory, string $method = 'POST'): FormInterface {
+        return $formFactory->createNamed(
+            '',
+            UserDateRangeFormType::class,
+            new UserDateRangeModel(),
+            [
+                'csrf_protection' => false,
+                'method' => $method,
+            ]
+        );
+    }
+
     private function getDateRangeFromRequest(Request $request, FormInterface $form, bool $useYear = false): DateRange
     {
         $form->handleRequest($request);
@@ -56,12 +69,45 @@ class GraphController extends AbstractController
         return new DateRange($start, $end);
     }
 
+    private function submitJsonForm(Request $request, FormInterface $form): FormInterface
+    {
+        $data = json_decode($request->getContent(), true);
+        $form->submit($data);
+        if (!$form->isSubmitted()) {
+            throw new BadRequestHttpException('No form data provided');
+        }
+
+        if (!$form->isValid()) {
+            throw new BadRequestHttpException('Form data is not valid');
+        }
+
+        return $form;
+    }
+
+    private function getUserFromCredentials(
+        UserRepository $userRepository,
+        UserPasswordEncoderInterface $userPasswordEncoder,
+        string $username,
+        string $password): User
+    {
+        $user = $userRepository->findOneBy(['username' => $username]);
+        if (null === $user) {
+            throw new NotFoundHttpException("username '$username' not found");
+        }
+
+        $valid = $userPasswordEncoder->isPasswordValid($user, $password);
+        if (!$valid) {
+            throw new BadRequestHttpException('Invalid user credentials');
+        }
+
+        return $user;
+    }
+
     /**
      * @Route("/downloads/graph", name="app_graph_index")
-     * @return Response
      */
-    public function index() {
-        return $this->renderForm('graph/index.html.twig');
+    public function index(): Response {
+        return $this->render('graph/index.html.twig');
     }
 
     /**
@@ -93,7 +139,6 @@ class GraphController extends AbstractController
 
     /**
      * @Route("/downloads/graph/{userId}/mental", name="app_graph_mental")
-     * @return Response
      */
     public function mentalReport(
         Request $request,
@@ -186,38 +231,12 @@ class GraphController extends AbstractController
         UserPasswordEncoderInterface $userPasswordEncoder,
         FormFactoryInterface $formFactory): Response
     {
-        $form = $formFactory->createNamed(
-            '',
-            UserDateRangeFormType::class,
-            new UserDateRangeModel(),
-            [
-                'csrf_protection' => false,
-                'method' => 'POST',
-            ]
-        );
-
-        $data = json_decode($request->getContent(), true);
-        $form->submit($data);
-        if (!$form->isSubmitted()) {
-            throw new BadRequestHttpException('No form data provided');
-        }
-
-        if (!$form->isValid()) {
-            throw new BadRequestHttpException('Form data is not valid');
-        }
+        $form = $this->createUserDateRangeForm($formFactory);
+        $this->submitJsonForm($request, $form);
 
         /** @var UserDateRangeModel $data */
         $data = $form->getData();
-
-        $user = $userRepository->findOneBy(['username' => $data->getUsername()]);
-        if (null === $user) {
-            throw new NotFoundHttpException("username '{$data->getUsername()}' not found");
-        }
-
-        $valid = $userPasswordEncoder->isPasswordValid($user, $data->getPassword());
-        if (!$valid) {
-            throw new BadRequestHttpException('Invalid user credentials');
-        }
+        $user = $this->getUserFromCredentials($userRepository, $userPasswordEncoder, $data->getUsername(), $data->getPassword());
 
         $start = $data->getStart();
         $end = $data->getEnd();
@@ -235,7 +254,6 @@ class GraphController extends AbstractController
 
     /**
      * @Route("/downloads/graph/{userId}/mental/weekly", name="app_graph_mental_weekly")
-     * @return Response
      */
     public function weeklyMentalReport(
         Request $request,
@@ -256,6 +274,38 @@ class GraphController extends AbstractController
         $report->setYAxisIncrement(8);
 
         return $this->renderForm('graph/mental-weekly.html.twig', [
+            'report' => $report,
+            'form' => $form,
+            'start' => $start,
+            'end' => $end
+        ]);
+    }
+
+    /**
+     * @Route("/api/graph/mental/weekly", name="app_api_graph_mental_weekly", methods={"POST"})
+     */
+    public function apiWeeklyMentalReport(
+        Request $request,
+        ReportService $reportService,
+        UserRepository $userRepository,
+        UserPasswordEncoderInterface $userPasswordEncoder,
+        FormFactoryInterface $formFactory): Response
+    {
+        $form = $this->createUserDateRangeForm($formFactory);
+        $this->submitJsonForm($request, $form);
+
+        /** @var UserDateRangeModel $data */
+        $data = $form->getData();
+        $user = $this->getUserFromCredentials($userRepository, $userPasswordEncoder, $data->getUsername(), $data->getPassword());
+
+        $start = $data->getStart();
+        $end = $data->getEnd();
+
+        $report = $reportService->mentalExerciseWeeklyReport($user, $start, $end);
+        $report->setRoundTo(8);
+        $report->setYAxisIncrement(8);
+
+        return $this->renderForm('graph/mental-weekly-raw.html.twig', [
             'report' => $report,
             'form' => $form,
             'start' => $start,
@@ -286,6 +336,38 @@ class GraphController extends AbstractController
         $report->setYAxisIncrement(4);
 
         return $this->renderForm('graph/wellbeing-weekly.html.twig', [
+            'report' => $report,
+            'form' => $form,
+            'start' => $start,
+            'end' => $end
+        ]);
+    }
+
+    /**
+     * @Route("/api/graph/wellbeing/weekly", name="app_api_graph_wellbeing_weekly", methods={"POST"})
+     */
+    public function apiWeeklyWellbeingReport(
+        Request $request,
+        ReportService $reportService,
+        UserRepository $userRepository,
+        UserPasswordEncoderInterface $userPasswordEncoder,
+        FormFactoryInterface $formFactory): Response
+    {
+        $form = $this->createUserDateRangeForm($formFactory);
+        $this->submitJsonForm($request, $form);
+
+        /** @var UserDateRangeModel $data */
+        $data = $form->getData();
+        $user = $this->getUserFromCredentials($userRepository, $userPasswordEncoder, $data->getUsername(), $data->getPassword());
+
+        $start = $data->getStart();
+        $end = $data->getEnd();
+
+        $report = $reportService->wellbeingExerciseWeeklyReport($user, $start, $end);
+        $report->setRoundTo(4);
+        $report->setYAxisIncrement(4);
+
+        return $this->renderForm('graph/wellbeing-weekly-raw.html.twig', [
             'report' => $report,
             'form' => $form,
             'start' => $start,
