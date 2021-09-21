@@ -14,4 +14,9 @@ class DateUtil {
                 (int)$when->format('i')
         ;
     }
+
+    static function differenceInYears(DateTime $start, DateTime $end): int
+    {
+        return $end->diff($start)->y;
+    }
 }

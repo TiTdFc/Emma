@@ -29,9 +29,19 @@ class UserDateRangeModel
         return $this;
     }
 
+    public function hasStart(): bool
+    {
+        return null !== $this->start;
+    }
+
     public function getEnd(): ?DateTime
     {
         return $this->end;
+    }
+
+    public function hasEnd(): bool
+    {
+        return null !== $this->end;
     }
 
     public function setEnd(?DateTime $end): self

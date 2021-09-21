@@ -66,7 +66,7 @@ class WeeklyGraph {
             },
             labels: {
                 show: true,
-                format: 'MMM'
+                format: 'MMM yy'
             },
             tooltip: {
                 show: true,

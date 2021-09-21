@@ -2,14 +2,17 @@
 
 namespace App\Controller;
 
+use App\Entity\Event;
 use App\Entity\User;
 use App\Form\DateRangeFormType;
 use App\Form\Model\DateRangeModel;
 use App\Form\Model\UserDateRangeModel;
 use App\Form\UserDateRangeFormType;
 use App\Report\ReportService;
+use App\Repository\EventRepository;
 use App\Repository\UserRepository;
 use App\Util\DateRange;
+use DateInterval;
 use DateTime;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\Form\FormFactoryInterface;
@@ -222,17 +225,26 @@ class GraphController extends AbstractController
     }
 
     /**
-     * @Route("/api/graph/physical/weekly", name="app_api_graph_physical_weekly", methods={"POST"})
+     * @Route("/api/graph/physical/weekly", name="app_api_graph_physical_weekly", methods={"GET", "POST"})
      */
     public function apiWeeklyPhysicalReport(
         Request $request,
         ReportService $reportService,
         UserRepository $userRepository,
         UserPasswordEncoderInterface $userPasswordEncoder,
+        EventRepository $eventRepository,
         FormFactoryInterface $formFactory): Response
     {
-        $form = $this->createUserDateRangeForm($formFactory);
-        $this->submitJsonForm($request, $form);
+        $form = $this->createUserDateRangeForm($formFactory, $request->getMethod());
+
+        if ($request->getContentType() === 'json') {
+            $this->submitJsonForm($request, $form);
+        } else {
+            $form->handleRequest($request);
+            if (!$form->isSubmitted() || !$form->isValid()) {
+                throw new BadRequestHttpException('Form is not submitted or valid');
+            }
+        }
 
         /** @var UserDateRangeModel $data */
         $data = $form->getData();
@@ -241,11 +253,23 @@ class GraphController extends AbstractController
         $start = $data->getStart();
         $end = $data->getEnd();
 
+        if (!$data->hasStart() || !$data->hasEnd()) {
+            $newStart = $eventRepository->getFirstActivity($user, Event::TRACK_TYPE_PHYSICAL);
+            if (null === $newStart) {
+                $newStart = new DateTime();
+            }
+            $start = $newStart;
+
+            $end = clone $newStart;
+            $end->add(new DateInterval('P18M'));
+        }
+
         $report = $reportService->physicalExerciseWeeklyReport($user, $start, $end);
         $report->setRoundTo(40);
         $report->setYAxisIncrement(40);
 
         return $this->renderForm('graph/physical-weekly-raw.html.twig', [
+            'form' => $form,
             'report' => $report,
             'start' => $start,
             'end' => $end
@@ -289,10 +313,19 @@ class GraphController extends AbstractController
         ReportService $reportService,
         UserRepository $userRepository,
         UserPasswordEncoderInterface $userPasswordEncoder,
+        EventRepository $eventRepository,
         FormFactoryInterface $formFactory): Response
     {
-        $form = $this->createUserDateRangeForm($formFactory);
-        $this->submitJsonForm($request, $form);
+        $form = $this->createUserDateRangeForm($formFactory, $request->getMethod());
+
+        if ($request->getContentType() === 'json') {
+            $this->submitJsonForm($request, $form);
+        } else {
+            $form->handleRequest($request);
+            if (!$form->isSubmitted() || !$form->isValid()) {
+                throw new BadRequestHttpException('Form is not submitted or valid');
+            }
+        }
 
         /** @var UserDateRangeModel $data */
         $data = $form->getData();
@@ -300,6 +333,17 @@ class GraphController extends AbstractController
 
         $start = $data->getStart();
         $end = $data->getEnd();
+
+        if (!$data->hasStart() || !$data->hasEnd()) {
+            $newStart = $eventRepository->getFirstActivity($user, Event::TRACK_TYPE_MENTAL);
+            if (null === $newStart) {
+                $newStart = new DateTime();
+            }
+            $start = $newStart;
+
+            $end = clone $newStart;
+            $end->add(new DateInterval('P18M'));
+        }
 
         $report = $reportService->mentalExerciseWeeklyReport($user, $start, $end);
         $report->setRoundTo(8);
@@ -351,10 +395,19 @@ class GraphController extends AbstractController
         ReportService $reportService,
         UserRepository $userRepository,
         UserPasswordEncoderInterface $userPasswordEncoder,
+        EventRepository $eventRepository,
         FormFactoryInterface $formFactory): Response
     {
-        $form = $this->createUserDateRangeForm($formFactory);
-        $this->submitJsonForm($request, $form);
+        $form = $this->createUserDateRangeForm($formFactory, $request->getMethod());
+
+        if ($request->getContentType() === 'json') {
+            $this->submitJsonForm($request, $form);
+        } else {
+            $form->handleRequest($request);
+            if (!$form->isSubmitted() || !$form->isValid()) {
+                throw new BadRequestHttpException('Form is not submitted or valid');
+            }
+        }
 
         /** @var UserDateRangeModel $data */
         $data = $form->getData();
@@ -362,6 +415,17 @@ class GraphController extends AbstractController
 
         $start = $data->getStart();
         $end = $data->getEnd();
+
+        if (!$data->hasStart() || !$data->hasEnd()) {
+            $newStart = $eventRepository->getFirstActivity($user, Event::TRACK_TYPE_WELLBEING);
+            if (null === $newStart) {
+                $newStart = new DateTime();
+            }
+            $start = $newStart;
+
+            $end = clone $newStart;
+            $end->add(new DateInterval('P18M'));
+        }
 
         $report = $reportService->wellbeingExerciseWeeklyReport($user, $start, $end);
         $report->setRoundTo(4);

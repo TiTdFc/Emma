@@ -17,7 +17,7 @@ class Event
 {
     const TRACK_TYPE_PHYSICAL = 'phex';
     const TRACK_TYPE_MENTAL = 'meex';
-    const TRACK_TYPE_WELLBEING = 'weelx';
+    const TRACK_TYPE_WELLBEING = 'wellx';
 
     const ACTION_CREATE = 'create';
     const ACTION_EDIT = 'edit';

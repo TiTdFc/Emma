@@ -143,4 +143,23 @@ class EventRepository extends ServiceEntityRepository
 
         return $queryBuilder->getQuery()->getResult();
     }
+
+    public function getFirstActivity($user, string $healthTrackType): ?DateTime
+    {
+        $queryBuilder = $this->createDefaultQueryBuilder()
+            ->select('MIN(event.timestampLocal)')
+            ->andWhere('event.healthTrackType = :healthTrackType')
+            ->andWhere('event.user = :user')
+            ->setParameters([
+                'user' => $user,
+                'healthTrackType' => $healthTrackType
+            ]);
+
+        $result = $queryBuilder->getQuery()->getSingleScalarResult();
+        if (null === $result) {
+            return null;
+        }
+
+        return new DateTime($result);
+    }
 }
