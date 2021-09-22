@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Report;
 
 use App\Entity\Event;
+use App\Util\DateUtil;
 use DateInterval;
 use DateTime;
 
@@ -84,8 +85,9 @@ class WeekReport
     public function addEvent(Event $event)
     {
         $when = $event->getEventDate();
+        $yearWeeks = DateUtil::differenceInYears($this->startTime, $when) * 52;
         // $key is the week number
-        $key = intval($when->format('W'));
+        $key = intval($when->format('W')) + $yearWeeks;
         $amount = $event->getHealthTrackDataFloat();
 
         if (array_key_exists($key, $this->records)) {
@@ -132,7 +134,8 @@ class WeekReport
             $key = $weekNumber;
         }
 
-        $endWeekNumber = intval($this->endTime->format('W'));
+        $years = DateUtil::differenceInYears($this->startTime, $this->endTime);
+        $endWeekNumber = intval($this->endTime->format('W')) + (52 * $years);
         for($i = $lastWeekNumber + 1; $i < $endWeekNumber; $i++) {
             $results["$i"] = 0;
         }

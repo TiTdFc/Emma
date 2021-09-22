@@ -7,7 +7,7 @@ namespace App\Form;
 use App\Form\Model\UserDateRangeModel;
 use Symfony\Component\Form\AbstractType;
 use Symfony\Component\Form\Extension\Core\Type\DateType;
-use Symfony\Component\Form\Extension\Core\Type\TextType;
+use Symfony\Component\Form\Extension\Core\Type\HiddenType;
 use Symfony\Component\Form\FormBuilderInterface;
 use Symfony\Component\OptionsResolver\OptionsResolver;
 
@@ -24,10 +24,10 @@ class UserDateRangeFormType extends AbstractType
                 'widget' => 'single_text',
                 'required' => false,
             ])
-            ->add('username', TextType::class, [
+            ->add('username', HiddenType::class, [
                 'required' => false,
             ])
-            ->add('password', TextType::class, [
+            ->add('password', HiddenType::class, [
                 'required' => false,
             ])
         ;
