@@ -28,11 +28,14 @@
                     {% else %}
                         <tr>
                     {% endif %}
-                    <td class="padding-top-5">{{ interaction.getInteractionId() }}</a></td>
-                    <td class="">{{ interaction.getTimestampLocal() | date("m/d/Y g:ia") }}</a></td>
-                    <td class="">{{ interaction.getElementId() }}</a></td>
-                    <td class="">{{ interaction.getInteraction() }}</a></td>
-
+                        <td class="padding-top-5">{{ interaction.getInteractionId() }}</td>
+                        <td class="">{{ interaction.getTimestampLocal() | date("m/d/Y g:ia") }}</td>
+                        <td class="">
+                            {% if interaction.getElement() %}
+                                {{ interaction.element.allContext }}
+                            {% endif %}
+                        </td>
+                        <td class="">{{ interaction.getInteraction() }}</td>
                     </tr>
                 {% else %}
                     <tr><td colspan="4">No Results Currently Found</td></tr>
