@@ -30,7 +30,7 @@ class Element
 	private $elementId;
 
 	/**
-	 * @ORM\Column(name="elementType", type="time", nullable=false)
+	 * @ORM\Column(name="elementType", type="string", nullable=false)
 	 */
 	private $elementType;
 
@@ -48,6 +48,11 @@ class Element
 	 * @ORM\Column(name="context3", type="string", nullable=true)
 	 */
 	private $context3;
+
+    /**
+     * @ORM\Column(name="tableName", type="string", nullable=true)
+     */
+    private $tableName;
 
     /**
      * @var Event[]|Collection
@@ -83,6 +88,14 @@ class Element
 	public function setElementType( $elementType ) {
 		$this->elementType = $elementType;
 	}
+
+    /**
+     * @return string
+     */
+	public function getAllContext()
+    {
+        return $this->context1 . ":" . $this->context2 . ":" . $this->context3;
+    }
 
 	/**
 	 * @return mixed
@@ -132,5 +145,21 @@ class Element
     public function getInteractions()
     {
         return $this->interactions;
+    }
+
+    /**
+     * @return mixed
+     */
+    public function getTableName()
+    {
+        return $this->tableName;
+    }
+
+    /**
+     * @param mixed $tableName
+     */
+    public function setTableName($tableName): void
+    {
+        $this->tableName = $tableName;
     }
 }
