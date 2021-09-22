@@ -32,8 +32,7 @@ class WeekReport
     private $total;
 
     /**
-     * @var array maps date yyyy-mm-dd to a DayStatistic
-     * We track the date so it is easy to find if there is already a record for that day.
+     * @var Event[]
      */
     private $records;
 
@@ -84,19 +83,9 @@ class WeekReport
 
     public function addEvent(Event $event)
     {
-        $when = $event->getEventDate();
-        $yearWeeks = DateUtil::differenceInYears($this->startTime, $when) * 52;
-        // $key is the week number
-        $key = intval($when->format('W')) + $yearWeeks;
-        $amount = $event->getHealthTrackDataFloat();
+        $this->records[] = $event;
 
-        if (array_key_exists($key, $this->records)) {
-            $this->records[$key] += $amount;
-        } else {
-            $this->records[$key] = $amount;
-        }
-
-        $this->total += $amount;
+        $this->total += $event->getHealthTrackDataFloat();
 
         return $this;
     }
@@ -112,46 +101,38 @@ class WeekReport
             return $this->finalRecords;
         }
 
-        $results = [];
+        $dateFormat = 'n/j/Y';
 
-        ksort($this->records);
+        $results = [$this->startTime->format($dateFormat) => null];
 
-        $firstKey = intval($this->startTime->format('W'));
-        $results[$firstKey] = 0;
-
-        $key = $firstKey;
-
-        $lastWeekNumber = $firstKey;
-        foreach($this->records as $weekNumber => $value) {
-            $difference = $weekNumber - $key;
-            for($i = 1; $i < $difference; $i++) {
-                $key++;
-                $results["$key"] = 0;
-            }
-
-            $results[$weekNumber] = $value;
-            $lastWeekNumber = $weekNumber;
-            $key = $weekNumber;
+        $oneDay = new DateInterval('P1D');
+        $when = clone $this->startTime;
+        $week = $when->format('W');
+        while($week === $when->format('W')) {
+            $when->add($oneDay);
         }
-
-        $years = DateUtil::differenceInYears($this->startTime, $this->endTime);
-        $endWeekNumber = intval($this->endTime->format('W')) + (52 * $years);
-        for($i = $lastWeekNumber + 1; $i < $endWeekNumber; $i++) {
-            $results["$i"] = 0;
-        }
-
-        $month = intval($this->startTime->format('n'));
-        $year = (new DateTime())->format('Y');
-        $startString = $month . '/1/' . $year;
-        $when = new DateTime($startString);
-        $this->finalRecords[$startString] = null;
+        $when->sub($oneDay);
+        $results[$when->format($dateFormat)] = 0;
 
         $oneWeek = new DateInterval('P1W');
-        foreach($results as $weekNumber => $value) {
+        while($when < $this->endTime) {
+            $results[$when->format($dateFormat)] = 0;
             $when->add($oneWeek);
-            $key = $when->format('n/j/Y');
-            $this->finalRecords[$key] = $value;
         }
+
+        /** @var Event $record */
+        foreach($this->records as $record) {
+            $when = clone $record->getEventDate();
+            $dayOfWeek = intval($record->getEventDate()->format('w'));
+            if ($dayOfWeek !== 0) {
+                $daysTillSunday = 7 - $dayOfWeek;
+                $when->add(new DateInterval("P${daysTillSunday}D"));
+            }
+
+            $results[$when->format($dateFormat)] = $record->getHealthTrackDataFloat();
+        }
+
+        $this->finalRecords = $results;
 
         return $this->finalRecords;
     }
