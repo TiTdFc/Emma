@@ -19,6 +19,7 @@
                 <tr>
                     <td><b>Interaction ID</b></td>
                     <td><b>Timestamp</b></td>
+                    <td><b>Element ID</b></td>
                     <td><b>Element</b></td>
                     <td><b>Interaction</b></td>
                 </tr>
@@ -32,13 +33,18 @@
                         <td class="">{{ interaction.getTimestampLocal() | date("m/d/Y g:ia") }}</td>
                         <td class="">
                             {% if interaction.getElement() %}
+                                {{ interaction.element.elementId }}
+                            {% endif %}
+                        </td>
+                        <td class="">
+                            {% if interaction.getElement() %}
                                 {{ interaction.element.allContext }}
                             {% endif %}
                         </td>
                         <td class="">{{ interaction.getInteraction() }}</td>
                     </tr>
                 {% else %}
-                    <tr><td colspan="4">No Results Currently Found</td></tr>
+                    <tr><td colspan="5">No Results Currently Found</td></tr>
                 {% endfor %}
             </table>
         </div>
