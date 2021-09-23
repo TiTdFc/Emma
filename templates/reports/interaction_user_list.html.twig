@@ -14,8 +14,9 @@
         <div>
             <h2 class="text-center">Users:</h2>
             <br />
-            <table class="centered doublewide" cellspacing="0" cellpadding="10">
+            <table class="centered triplewide" cellspacing="0" cellpadding="10">
                 <tr>
+                    <td><b>Participant Id</b></td>
                     <td><b>Name</b></td>
                     <td><b>Report</b></td>
                 </tr>
@@ -25,13 +26,14 @@
                     {% else %}
                         <tr>
                     {% endif %}
-                    <td class="padding-top-5">{{ user.getUsername }}</a></td>
-                    <td>
-                        <a href="/reports/interactions/{{ user.getId() }}">View Report</a>
-                    </td>
+                        <td class="padding-top-5">{{ user.getId }}</a></td>
+                        <td class="">{{ user.getUsername }}</a></td>
+                        <td>
+                            <a href="/reports/interactions/{{ user.getId() }}">View Report</a>
+                        </td>
                     </tr>
                 {% else %}
-                    <tr><td colspan="2">No Results Currently Found</td></tr>
+                    <tr><td colspan="3">No Results Currently Found</td></tr>
                 {% endfor %}
             </table>
         </div>
