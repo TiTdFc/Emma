@@ -22,6 +22,7 @@ use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpKernel\Exception\BadRequestHttpException;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 use Symfony\Component\Routing\Annotation\Route;
+use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 use Symfony\Component\Security\Core\Encoder\UserPasswordEncoderInterface;
 
 class GraphController extends AbstractController
@@ -38,15 +39,21 @@ class GraphController extends AbstractController
         );
     }
 
-    private function createUserDateRangeForm(FormFactoryInterface $formFactory, string $method = 'POST'): FormInterface {
+    private function createUserDateRangeForm(FormFactoryInterface $formFactory, string $method = 'POST', string $action = null): FormInterface {
+        $options = [
+            'csrf_protection' => false,
+            'method' => $method,
+        ];
+
+        if (null !== $action) {
+            $options['action'] = $action;
+        }
+
         return $formFactory->createNamed(
             '',
             UserDateRangeFormType::class,
             new UserDateRangeModel(),
-            [
-                'csrf_protection' => false,
-                'method' => $method,
-            ]
+            $options
         );
     }
 
@@ -235,7 +242,11 @@ class GraphController extends AbstractController
         EventRepository $eventRepository,
         FormFactoryInterface $formFactory): Response
     {
-        $form = $this->createUserDateRangeForm($formFactory, $request->getMethod());
+        $form = $this->createUserDateRangeForm(
+            $formFactory,
+            $request->getMethod(),
+            $this->generateUrl('app_api_graph_physical_weekly', [], UrlGeneratorInterface::ABSOLUTE_URL)
+        );
 
         if ($request->getContentType() === 'json') {
             $this->submitJsonForm($request, $form);
@@ -316,7 +327,11 @@ class GraphController extends AbstractController
         EventRepository $eventRepository,
         FormFactoryInterface $formFactory): Response
     {
-        $form = $this->createUserDateRangeForm($formFactory, $request->getMethod());
+        $form = $this->createUserDateRangeForm(
+            $formFactory,
+            $request->getMethod(),
+            $this->generateUrl('app_api_graph_mental_weekly', [], UrlGeneratorInterface::ABSOLUTE_URL)
+        );
 
         if ($request->getContentType() === 'json') {
             $this->submitJsonForm($request, $form);
@@ -398,7 +413,11 @@ class GraphController extends AbstractController
         EventRepository $eventRepository,
         FormFactoryInterface $formFactory): Response
     {
-        $form = $this->createUserDateRangeForm($formFactory, $request->getMethod());
+        $form = $this->createUserDateRangeForm(
+            $formFactory,
+            $request->getMethod(),
+            $this->generateUrl('app_api_graph_wellbeing_weekly', [], UrlGeneratorInterface::ABSOLUTE_URL)
+        );
 
         if ($request->getContentType() === 'json') {
             $this->submitJsonForm($request, $form);
@@ -412,7 +431,7 @@ class GraphController extends AbstractController
         /** @var UserDateRangeModel $data */
         $data = $form->getData();
         $user = $this->getUserFromCredentials($userRepository, $userPasswordEncoder, $data->getUsername(), $data->getPassword());
-
+        
         $start = $data->getStart();
         $end = $data->getEnd();
 
