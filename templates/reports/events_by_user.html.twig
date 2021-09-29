@@ -1,0 +1,53 @@
+{% extends 'portal_base.html.twig' %}
+
+{% block title %}Events Reports By User{% endblock %}
+
+{% block body %}
+
+    <div class="">
+        <h1 class="text-center">Events By User</h1>
+
+        <a href="/admin/reports" class="btn btn-success pull-right">Reports</a>
+        <a href="/reports/interactions" class="btn btn-success pull-right margin-right-10">Interaction/Event Reports</a>
+        <a href="/logout" class="btn btn-info pull-left">Logout</a><br/><br/>
+
+        <hr />
+        <div>
+            <h2 class="text-center">Events:</h2>
+            <br />
+            <table class="centered width-100">
+                <tr>
+                    <td><b>Event ID</b></td>
+                    <td><b>Health Track Type</b></td>
+                    <td><b>Event Token</b></td>
+                    <td><b>Action</b></td>
+                    <td><b>Timestamp</b></td>
+                </tr>
+                {% for event in events %}
+                    {% if loop.index % 2 == 1 %}
+                        <tr class="lightblue-bg">
+                    {% else %}
+                        <tr>
+                    {% endif %}
+                        <td class="padding-top-5">{{ event.eventId }}</td>
+                        <td class="">{{ event.healthTrackType }}</td>
+                        <td class="">{{ event.eventToken }}</td>
+                        <td class="">{{ event.action }}</td>
+                        <td class="">{{ event.timestampLocal | date("m/d/Y g:ia")  }}</td>
+                    </tr>
+                {% else %}
+                    <tr><td colspan="5">No Results Currently Found</td></tr>
+                {% endfor %}
+            </table>
+        </div>
+
+        <br />
+        <br />
+        <br />
+        <br />
+    </div>
+{% endblock %}
+
+
+
+
