@@ -50,6 +50,17 @@ class Interaction
     private $interaction;
 
     /**
+     * @ORM\Column(name="token", type="text", nullable=true)
+     */
+    private $token;
+
+    /**
+     * @ORM\Column(name="type", type="text", nullable=true)
+     */
+    private $type;
+
+
+    /**
      * @var User
      * @ORM\ManyToOne(targetEntity=User::class, inversedBy="interactions")
      * @ORM\JoinColumn(name="participantId", nullable=false, referencedColumnName="participantId")
@@ -158,5 +169,37 @@ class Interaction
     public function getElement(): ?Element
     {
         return $this->element;
+    }
+
+    /**
+     * @return mixed
+     */
+    public function getToken()
+    {
+        return $this->token;
+    }
+
+    /**
+     * @param mixed $token
+     */
+    public function setToken($token): void
+    {
+        $this->token = $token;
+    }
+
+    /**
+     * @return mixed
+     */
+    public function getType()
+    {
+        return $this->type;
+    }
+
+    /**
+     * @param mixed $type
+     */
+    public function setType($type): void
+    {
+        $this->type = $type;
     }
 }
