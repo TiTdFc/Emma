@@ -588,7 +588,6 @@ class APIController extends AbstractController
      */
     public function storeInteraction()
     {
-
         try {
             // Get POST data: interactionId, token
             $this->requirePOSTRequest();
@@ -609,13 +608,17 @@ class APIController extends AbstractController
                 $timestampUTCOffset = $this->checkForPropertyOnObject ( $inputData, "timestamp_utcoffset" );
                 $elementId = $this->checkForPropertyOnObject ( $inputData, "elementId" );
                 $interaction = $this->checkForPropertyOnObject ( $inputData, "interaction" );
-                $statement = $dbh->prepare("INSERT INTO interactions (participantId, timestamp_local, timestamp_utcoffset, elementId, interaction)
-                                    VALUES (:participantId, :timestampLocal, :timestampUTCOffset, :elementId, :interaction)");
+                $itemType = $this->checkForPropertyOnObject ( $inputData, "itemType" );
+                $itemToken = $this->checkForPropertyOnObject ( $inputData, "itemToken" );
+                $statement = $dbh->prepare("INSERT INTO interactions (participantId, timestamp_local, timestamp_utcoffset, elementId, interaction, type, token)
+                                    VALUES (:participantId, :timestampLocal, :timestampUTCOffset, :elementId, :interaction, :type, :token)");
                 $statement->bindParam(":participantId", $participantId, PDO::PARAM_INT);
                 $statement->bindParam(":timestampLocal", $timestampLocal, PDO::PARAM_STR);
                 $statement->bindParam(":timestampUTCOffset", $timestampUTCOffset, PDO::PARAM_STR);
                 $statement->bindParam(":elementId", $elementId, PDO::PARAM_INT);
                 $statement->bindParam(":interaction", $interaction, PDO::PARAM_STR);
+                $statement->bindParam(":type", $itemType, PDO::PARAM_STR);
+                $statement->bindParam(":token", $itemToken, PDO::PARAM_STR);
                 $result = $statement->execute();
                 if ($result) {
                     // Interaction successfully stored; return success along with given interactionId
