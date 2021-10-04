@@ -22,6 +22,8 @@
                     <td><b>Element ID</b></td>
                     <td><b>Element</b></td>
                     <td><b>Interaction</b></td>
+                    <td><b>Token</b></td>
+                    <td><b>Type</b></td>
                 </tr>
                 {% for interaction in interactions %}
                     {% if loop.index % 2 == 1 %}
@@ -42,6 +44,8 @@
                             {% endif %}
                         </td>
                         <td class="">{{ interaction.getInteraction() }}</td>
+                        <td class="">{{ interaction.getToken() }}</td>
+                        <td class="">{{ interaction.getType() }}</td>
                     </tr>
                 {% else %}
                     <tr><td colspan="5">No Results Currently Found</td></tr>
