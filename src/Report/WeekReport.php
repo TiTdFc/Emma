@@ -129,7 +129,7 @@ class WeekReport
                 $when->add(new DateInterval("P${daysTillSunday}D"));
             }
 
-            $results[$when->format($dateFormat)] = $record->getHealthTrackDataFloat();
+            $results[$when->format($dateFormat)] += $record->getHealthTrackDataFloat();
         }
 
         $this->finalRecords = $results;
