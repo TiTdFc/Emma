@@ -203,4 +203,13 @@ class Interaction
         $this->type = $type;
     }
 
+    /**
+     * @param $doctrine
+     * @return mixed
+     */
+    public function getStaticEntryByToken($doctrine)
+    {
+        $staticEntriesRepo = $doctrine->getRepository(StaticEntries::class);
+        return $staticEntriesRepo->findOneBy(array('entryToken' => $this->token));
+    }
 }
