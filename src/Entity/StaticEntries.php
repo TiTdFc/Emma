@@ -3,6 +3,8 @@
 namespace App\Entity;
 
 use DateTime;
+use Doctrine\Common\Collections\ArrayCollection;
+use Doctrine\Common\Collections\Collection;
 use Doctrine\ORM\Mapping as ORM;
 
 /**
@@ -26,7 +28,7 @@ class StaticEntries
     private $participantId;
 
     /**
-     * @ORM\Column(name="timestamp_local", type="time", nullable=false)
+     * @ORM\Column(name="timestamp_local", type="datetime", nullable=false)
      */
     private $timestampLocal;
 
@@ -66,7 +68,7 @@ class StaticEntries
     private $imageSaved;
 
     /**
-     * @ORM\Column(name="folderEntryId", type=integer, nullable=true)
+     * @ORM\Column(name="folderEntryId", type="integer", nullable=true)
      */
     private $folderEntryId;
 
@@ -89,6 +91,16 @@ class StaticEntries
      * @ORM\Column(name="isStatic", type="integer", nullable=false)
      */
     private $isStatic;
+
+//    /**
+//     * @ORM\OneToMany(targetEntity=Interaction::class, mappedBy="staticEntry")
+//     */
+//    private $interactions;
+
+    public function __construct()
+    {
+//        $this->interactions = new ArrayCollection();
+    }
 
 
     /**
@@ -330,5 +342,35 @@ class StaticEntries
     {
         $this->isStatic = $isStatic;
     }
+
+//    /**
+//     * @return Collection|Interaction[]
+//     */
+//    public function getInteractions(): Collection
+//    {
+//        return $this->interactions;
+//    }
+//
+//    public function addInteraction(Interaction $interaction): self
+//    {
+//        if (!$this->interactions->contains($interaction)) {
+//            $this->interactions[] = $interaction;
+//            $interaction->setStaticEntry($this);
+//        }
+//
+//        return $this;
+//    }
+//
+//    public function removeInteraction(Interaction $interaction): self
+//    {
+//        if ($this->interactions->removeElement($interaction)) {
+//            // set the owning side to null (unless already changed)
+//            if ($interaction->getStaticEntry() === $this) {
+//                $interaction->setStaticEntry(null);
+//            }
+//        }
+//
+//        return $this;
+//    }
 
 }

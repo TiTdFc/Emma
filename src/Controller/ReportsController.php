@@ -6,6 +6,7 @@ use App\Entity\Interaction;
 use App\Entity\User;
 use App\Repository\EventRepository;
 use App\Repository\InteractionRepository;
+use App\Repository\StaticEntryRepository;
 use App\Repository\UserRepository;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
@@ -41,10 +42,24 @@ class ReportsController extends AbstractController
      * @param int $userId
      * @return Response
      */
-    public function interactionsByUser(UserRepository $userRepository, InteractionRepository $interactionRepository, int $userId): Response
+    public function interactionsByUser(UserRepository $userRepository, InteractionRepository $interactionRepository, int $userId, StaticEntryRepository $staticEntryRepository): Response
     {
         $user = $userRepository->findOrException($userId);
-        $interactions = $interactionRepository->findBy(array('participantId' => $userId));
+
+        $staticEntry = $staticEntryRepository->find(1);
+
+//        dd($staticEntry);
+
+        $interactions = $interactionRepository->findBy(array('participantId' => $userId, 'token' => 'BE3D7B47-50CE-42F2-B97F-E325FF011DB0'));
+
+//        foreach($interactions as $interaction) {
+//            foreach($interaction->getStaticEntry() as $staticEntry) {
+//                dump($staticEntry);
+//            }
+//            die;
+//        }
+//
+//        dd($interactions);
 
         return $this->render('reports/interactions_by_user.html.twig',
             array(

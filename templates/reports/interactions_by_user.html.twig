@@ -45,7 +45,14 @@
                         </td>
                         <td class="">{{ interaction.getInteraction() }}</td>
                         <td class="">{{ interaction.getToken() }}</td>
-                        <td class="">{{ interaction.getType() }}</td>
+                        <td class="">
+                            {% for entry in interaction.staticEntry %}
+                                {{ entry.title }}
+                            {% endfor %}
+{#                            {% if interaction.staticEntry %}#}
+{#                                {{ interaction.staticEntry.title }}#}
+{#                            {% endif %}#}
+                        </td>
                     </tr>
                 {% else %}
                     <tr><td colspan="5">No Results Currently Found</td></tr>
