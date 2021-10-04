@@ -42,16 +42,19 @@ class ReportsController extends AbstractController
      * @param int $userId
      * @return Response
      */
-    public function interactionsByUser(UserRepository $userRepository, InteractionRepository $interactionRepository, int $userId, StaticEntryRepository $staticEntryRepository): Response
+    public function interactionsByUser(UserRepository $userRepository, InteractionRepository $interactionRepository, int $userId): Response
     {
         $user = $userRepository->findOrException($userId);
 
         $interactions = $interactionRepository->findBy(array('participantId' => $userId));
 
+        $doctrine = $this->getDoctrine();
+
         return $this->render('reports/interactions_by_user.html.twig',
             array(
                 'user'          => $user,
-                'interactions'  => $interactions
+                'interactions'  => $interactions,
+                'doctrine'      => $doctrine
             ));
     }
 
