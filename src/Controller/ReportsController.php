@@ -46,20 +46,7 @@ class ReportsController extends AbstractController
     {
         $user = $userRepository->findOrException($userId);
 
-        $staticEntry = $staticEntryRepository->find(1);
-
-//        dd($staticEntry);
-
-        $interactions = $interactionRepository->findBy(array('participantId' => $userId, 'token' => 'BE3D7B47-50CE-42F2-B97F-E325FF011DB0'));
-
-//        foreach($interactions as $interaction) {
-//            foreach($interaction->getStaticEntry() as $staticEntry) {
-//                dump($staticEntry);
-//            }
-//            die;
-//        }
-//
-//        dd($interactions);
+        $interactions = $interactionRepository->findBy(array('participantId' => $userId));
 
         return $this->render('reports/interactions_by_user.html.twig',
             array(

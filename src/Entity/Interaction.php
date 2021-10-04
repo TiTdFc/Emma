@@ -74,12 +74,6 @@ class Interaction
      */
     private $element;
 
-    /**
-     * @ORM\OneToMany (targetEntity=StaticEntries::class, mappedBy="interactions")
-     * @ORM\JoinColumn(name="token", nullable=true, referencedColumnName="entryToken")
-     */
-    private $staticEntry;
-
     public function getInteractionId(): int
     {
         return $this->interactionId;
@@ -209,16 +203,4 @@ class Interaction
         $this->type = $type;
     }
 
-    // ?StaticEntries
-    public function getStaticEntry()
-    {
-        return $this->staticEntry;
-    }
-
-    public function setStaticEntry(?StaticEntries $staticEntry): self
-    {
-        $this->staticEntry = $staticEntry;
-
-        return $this;
-    }
 }

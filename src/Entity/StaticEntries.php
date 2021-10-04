@@ -92,17 +92,6 @@ class StaticEntries
      */
     private $isStatic;
 
-//    /**
-//     * @ORM\OneToMany(targetEntity=Interaction::class, mappedBy="staticEntry")
-//     */
-//    private $interactions;
-
-    public function __construct()
-    {
-//        $this->interactions = new ArrayCollection();
-    }
-
-
     /**
      * @return mixed
      */
