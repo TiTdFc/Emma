@@ -217,8 +217,29 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
      * @ORM\OneToMany(targetEntity=Entry::class, mappedBy="user")
      */
     private $entries;
-
-    /**
+	
+	/**
+	 * @ORM\Column(name="mteId1", type="integer")
+	 */
+	private $mteId1;
+	
+	/**
+	 * @ORM\Column(name="mteId2", type="integer")
+	 */
+	private $mteId2;
+	
+	/**
+	 * @ORM\Column(name="mteId3", type="integer")
+	 */
+	private $mteId3;
+	
+	/**
+	 * @ORM\Column(name="mteId4", type="integer")
+	 */
+	private $mteId4;
+	
+	
+	/**
      * @return int|null
      */
     public function getId(): ?int
@@ -879,4 +900,49 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
     {
         $this->davisId = $davisId;
     }
+	
+	
+	public function getMteId1() : int
+	{
+		return $this->mteId1;
+	}
+	
+	public function getMteId2() : int
+	{
+		return $this->mteId2;
+	}
+	
+	public function getMteId3() : int
+	{
+		return $this->mteId3;
+	}
+	
+	public function getMteId4() : int
+	{
+		return $this->mteId4;
+	}
+
+	public function setMteId1(int $val): self
+	{
+		$this->mteId1 = $val;
+		return $this;
+	}
+	
+	public function setMteId2(int $val): self
+	{
+		$this->mteId2 = $val;
+		return $this;
+	}
+	
+	public function setMteId3(int $val): self
+	{
+		$this->mteId3 = $val;
+		return $this;
+	}
+	
+	public function setMteId4(int $val): self
+	{
+		$this->mteId4 = $val;
+		return $this;
+	}
 }

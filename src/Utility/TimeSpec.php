@@ -155,4 +155,9 @@ class TimeSpec
 	{
 		return $this->dateTime->format(self::twelveHourTimeFormat);
 	}
+	
+	public function getTimeString()
+	{
+		return $this->dateTime->format(self::timeFormat);
+	}
 }

@@ -8,8 +8,11 @@
 
 namespace App\Controller;
 
+use App\Entity\Event;
 use App\Entity\User;
 use App\Form\UserType;
+use App\Utility\TimeSpec;
+use App\Utility\TrEx;
 use DateTime;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
@@ -75,7 +78,12 @@ class AdminController extends AbstractController
                 $user->setGolPEX(150);
                 $user->setGolMEX(12);
                 $user->setGolWEX(3);
-            }
+            } else {
+				$user->setMteId1(addSpecEvent($user, '08:00:00', 'Morning'));
+				$user->setMteId2(addSpecEvent($user, '12:00:00', 'Noon'));
+				$user->setMteId3(addSpecEvent($user, '17:00:00', 'Evening'));
+				$user->setMteId4(addSpecEvent($user, '20:00:00', 'Night'));
+			}
 
             $em->persist($user);
             $em->flush();
@@ -88,9 +96,55 @@ class AdminController extends AbstractController
             'form' => $form->createView(),
         ]);
     }
-
-
-    /**
+    
+    public function addSpecEvent($user, $startTime, $title)
+	{
+		$doctrine = $this->getDoctrine();
+		
+		$em = $doctrine->getManager();
+		
+		$startTimeSpec = new TimeSpec($startTime, TimeSpec::timeFormat);
+		
+		$event = new Event($user);
+			
+		$event->setStartTime($startTimeSpec->getTimeString());
+		
+		$endTimeSpec = $startTimeSpec->getNextHour();
+		
+		$event->setEndTime($endTimeSpec->getTimeString());
+		
+		$event->setTaskTitle($title . " Medications");
+		
+		$event->setTaskDescription('');
+		
+		$event->setReminderAtEvent(0);
+		$event->setRecurring(0);
+		$event->setRecurringFrequency('');
+		
+		$event->setEventToken(self::guidv4());
+		
+		$em->persist($event);
+		$em->flush();
+		
+		return $event->getId();
+	}
+	
+	public static function guidv4($data = null)
+	{
+		// Generate 16 bytes (128 bits) of random data or use the data passed into the function.
+		$data = $data ?? random_bytes(16);
+		assert(strlen($data) == 16);
+		
+		// Set version to 0100
+		$data[6] = chr(ord($data[6]) & 0x0f | 0x40);
+		// Set bits 6-7 to 10
+		$data[8] = chr(ord($data[8]) & 0x3f | 0x80);
+		
+		// Output the 36 character UUID.
+		return vsprintf('%s%s-%s-%s-%s-%s%s%s', str_split(bin2hex($data), 4));
+	}
+	
+	/**
      * @Route("/user/edit/{id}", name="admin_user_edit", methods="GET|POST")
      * @param Request $request
      * @param $id

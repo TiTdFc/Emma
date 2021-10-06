@@ -54,7 +54,7 @@ class UserOps
 		return $verified;
 	}
 	
-	/**
+	/**  DLR: Changed: filed is now 'username'
 	 * returns 'true' if user with name 'email' has 'password'
 	 *
 	 * @param object $doctrine doctrine
@@ -81,9 +81,9 @@ class UserOps
 			
 			if ($bContinue)
 			{
-				$email = '';
+				$username = '';
 				
-				if (TrEx::getVal($params, 'email', $email))
+				if (TrEx::getVal($params, 'username', $username))
 				{
 					$password = '';
 					
@@ -94,7 +94,7 @@ class UserOps
 						$verified =
 							self::authenticUser(
 								$doctrine,
-								$email,
+								$username,
 								$password,
 								$u);
 						

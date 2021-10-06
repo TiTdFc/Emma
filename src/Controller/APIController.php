@@ -8,7 +8,11 @@
 
 namespace App\Controller;
 
+use App\Entity\Event;
 use App\Entity\User;
+use App\Utility\TimeSpec;
+use App\Utility\TrEx;
+use App\Utility\UserOps;
 use DateTime;
 use Exception;
 use PDO;
@@ -26,6 +30,93 @@ use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
  */
 class APIController extends AbstractController
 {
+	/**
+	 * @Route("/update-spec-event", name="api_update_spec_event", methods={"POST"})
+	 */
+	public function updateSpecEvent(Request $request)
+	{
+		$doctrine = $this->getDoctrine();
+		
+		$em = $doctrine->getManager();
+		
+		$content = $request->getContent();
+		
+		$user = NULL;
+		$params = NULL;
+		$error = '';
+		
+		$response = new ResponsePack();
+		
+		$response->verified =
+			UserOps::authenticUserJson(
+				$doctrine,
+				$content,
+				$user,
+				$params,
+				$error);
+		
+		if ($response->verified)
+		{
+			$eventId = '';
+			if (TrEx::getVal($params, 'eventId', $eventId))
+			{
+				$eventsRepo = $doctrine->getRepository(Event::class);
+				
+				$event = $eventsRepo->findOneBy(array('eventId' => $eventId));
+				
+				if ($event)
+				{
+					$startTime = '';
+					if (TrEx::getVal($params, 'startTime', $startTime))
+					{
+						$startTimeSpec = new TimeSpec($startTime, TimeSpec::timeFormat);
+						
+						$event->setStartTime($startTimeSpec->getTimeString());
+						
+						// auto set end time to an hour later:
+						
+						$endTimeSpec = $startTimeSpec->getNextHour();
+						
+						$event->setEndTime($endTimeSpec->getTimeString());
+					}
+					
+					$title = '';
+					if (TrEx::getVal($params, 'taskTitle', $title))
+					{
+						$event->setTaskTitle($title . " Medications");
+					}
+					
+					$desc = '';
+					if (TrEx::getVal($params, 'taskDescription', $desc))
+					{
+						$event->setTaskDescription($desc);
+					}
+					
+					$enable = '';
+					if (TrEx::getVal($params, 'enable', $enable))
+					{
+						if ($enable == '1')
+						{
+							$event->setReminderAtEvent(1);
+							$event->setRecurring(1);
+							$event->setRecurringFrequency('daily');
+						}
+						else
+						{
+							$event->setReminderAtEvent(0);
+							$event->setRecurring(0);
+							$event->setRecurringFrequency('');
+						}
+					}
+
+					$em->persist($event);
+					$em->flush();
+					// return $event->getId();
+				}
+			}
+		}
+	}
+	
 	/**
 	 * @Route("/update-database-408", name="api_update_database", methods={"POST"})
 	 */
@@ -425,165 +516,165 @@ class APIController extends AbstractController
 
 	    return new Response();
     }
-
-    /**
-     * @Route("/store-event", name="api_store_event", methods={"GET", "POST"})
-     */
-    public function getStoreEvent()
-    {
-
-        try {
-            $fieldNames =
-                array(
-                    //'eventId'           ,
-                    'participantId'       ,
-                    'eventToken'          ,
-                    'action'              ,
-                    'timestamp_local'     ,
-                    'timestamp_utcoffset' ,
-                    'eventType'           ,
-                    'eventDate'           ,
-                    'noSpecifiedTime'     ,
-                    'startTime'           ,
-                    'endTime'             ,
-                    'taskTitle'           ,
-                    'taskDescription'     ,
-                    'priority'            ,
-                    'reminderPrior'       ,
-                    'reminderPriorSixth'  ,
-                    'reminderPriorQuarter',
-                    'reminderPriorHalf'   ,
-                    'reminderPriorWhole'  ,
-                    'reminderAtEvent'     ,
-                    'completed'           ,
-                    'recurring'           ,
-                    'recurringStartDate'  ,
-                    'recurringEndDate'    ,
-                    'recurringFrequency'  ,
-                    'recurringSunday'     ,
-                    'recurringMonday'     ,
-                    'recurringTuesday'    ,
-                    'recurringWednesday'  ,
-                    'recurringThursday'   ,
-                    'recurringFriday'     ,
-                    'recurringSaturday'   ,
-                    'recurringHide'       ,
-                    'isHealthTrack'       ,
-                    'healthTrackGoal'     ,
-                    'healthTrackData'     ,
-                    'healthTrackType'
-                );
-
-
-            //
-            // Get POST data: participantId, token, eventId
-            //
-
-            $this->requirePOSTRequest();
-
-            $inputData =
-                $this->getAndCheckJSONData();
-
-            $userToken =
-                $this->checkForPropertyOnObject (
-                    $inputData, "token" );
-
-            $participantId =
-                $this->checkForPropertyOnObject (
-                    $inputData, "participantId" );
-
-            $eventId =
-                $this->checkForPropertyOnObject (
-                    $inputData, "eventId" );
-
-            //
-            // Make sure participant exists
-            //
-
-            $dbh =
-                $this->getDatabaseHandle ($this->getParameter('api.db.host'), $this->getParameter('api.db.name'), $this->getParameter('api.db.user'), $this->getParameter('api.db.pass'));
-
-            $statement =
-                $dbh->prepare(
-                    "SELECT * FROM user WHERE participantId = :participantId AND token = :token");
-
-            $statement->bindParam(
-                ":participantId",
-                $participantId,
-                PDO::PARAM_INT);
-
-            $statement->bindParam(
-                ":token",
-                $userToken,
-                PDO::PARAM_STR);
-
-            $statement->execute();
-
-            $result = $statement->fetch();
-
-            if ($result)
-            {
-                $values = array();
-                $markers = array();
-
-                foreach ($fieldNames as $fieldName)
-                {
-                    $value =
-                        $this->checkForPropertyOnObject(
-                            $inputData, $fieldName );
-
-                    // push a value to values array:
-                    array_push($values, $value);
-
-                    // push a '?' to markers array:
-                    array_push($markers, '?');
-                }
-
-                // generate query from arrays:
-                // format: 'INSERT INTO table ( fieldName, ... ) VALUES ( ?, ... )'
-                $query =
-                    'INSERT INTO events (' .
-                    join(',', $fieldNames) .
-                    ') VALUES (' .
-                    join(',', $markers) .
-                    ')';
-
-                $statement =
-                    $dbh->prepare($query);
-
-                $result =
-                    $statement->execute($values);
-
-                if ($result)
-                {
-                    // Event successfully stored; return success along with given eventId
-                    $responseData = new StdClass();
-
-                    $responseData->eventId = $eventId;
-
-                    $this->returnResponse("success", $responseData);
-                }
-                else
-                {
-                    throw new Exception(
-                        "Problem storing event.", 401);
-                }
-            }
-            else
-            {
-                throw new Exception(
-                    "Participant not found.", 400);
-            }
-        }
-        catch ( Exception $e )
-        {
-            $this->returnError ($e->getCode (), $e->getMessage () );
-        }
-
-	    return new Response();
-    }
-
-    /**
+	
+	/**
+	 * @Route("/store-event", name="api_store_event", methods={"GET", "POST"})
+	 */
+	public function getStoreEvent()
+	{
+		
+		try {
+			$fieldNames =
+				array(
+					//'eventId'           ,
+					'participantId'       ,
+					'eventToken'          ,
+					'action'              ,
+					'timestamp_local'     ,
+					'timestamp_utcoffset' ,
+					'eventType'           ,
+					'eventDate'           ,
+					'noSpecifiedTime'     ,
+					'startTime'           ,
+					'endTime'             ,
+					'taskTitle'           ,
+					'taskDescription'     ,
+					'priority'            ,
+					'reminderPrior'       ,
+					'reminderPriorSixth'  ,
+					'reminderPriorQuarter',
+					'reminderPriorHalf'   ,
+					'reminderPriorWhole'  ,
+					'reminderAtEvent'     ,
+					'completed'           ,
+					'recurring'           ,
+					'recurringStartDate'  ,
+					'recurringEndDate'    ,
+					'recurringFrequency'  ,
+					'recurringSunday'     ,
+					'recurringMonday'     ,
+					'recurringTuesday'    ,
+					'recurringWednesday'  ,
+					'recurringThursday'   ,
+					'recurringFriday'     ,
+					'recurringSaturday'   ,
+					'recurringHide'       ,
+					'isHealthTrack'       ,
+					'healthTrackGoal'     ,
+					'healthTrackData'     ,
+					'healthTrackType'
+				);
+			
+			
+			//
+			// Get POST data: participantId, token, eventId
+			//
+			
+			$this->requirePOSTRequest();
+			
+			$inputData =
+				$this->getAndCheckJSONData();
+			
+			$userToken =
+				$this->checkForPropertyOnObject (
+					$inputData, "token" );
+			
+			$participantId =
+				$this->checkForPropertyOnObject (
+					$inputData, "participantId" );
+			
+			$eventId =
+				$this->checkForPropertyOnObject (
+					$inputData, "eventId" );
+			
+			//
+			// Make sure participant exists
+			//
+			
+			$dbh =
+				$this->getDatabaseHandle ($this->getParameter('api.db.host'), $this->getParameter('api.db.name'), $this->getParameter('api.db.user'), $this->getParameter('api.db.pass'));
+			
+			$statement =
+				$dbh->prepare(
+					"SELECT * FROM user WHERE participantId = :participantId AND token = :token");
+			
+			$statement->bindParam(
+				":participantId",
+				$participantId,
+				PDO::PARAM_INT);
+			
+			$statement->bindParam(
+				":token",
+				$userToken,
+				PDO::PARAM_STR);
+			
+			$statement->execute();
+			
+			$result = $statement->fetch();
+			
+			if ($result)
+			{
+				$values = array();
+				$markers = array();
+				
+				foreach ($fieldNames as $fieldName)
+				{
+					$value =
+						$this->checkForPropertyOnObject(
+							$inputData, $fieldName );
+					
+					// push a value to values array:
+					array_push($values, $value);
+					
+					// push a '?' to markers array:
+					array_push($markers, '?');
+				}
+				
+				// generate query from arrays:
+				// format: 'INSERT INTO table ( fieldName, ... ) VALUES ( ?, ... )'
+				$query =
+					'INSERT INTO events (' .
+					join(',', $fieldNames) .
+					') VALUES (' .
+					join(',', $markers) .
+					')';
+				
+				$statement =
+					$dbh->prepare($query);
+				
+				$result =
+					$statement->execute($values);
+				
+				if ($result)
+				{
+					// Event successfully stored; return success along with given eventId
+					$responseData = new StdClass();
+					
+					$responseData->eventId = $eventId;
+					
+					$this->returnResponse("success", $responseData);
+				}
+				else
+				{
+					throw new Exception(
+						"Problem storing event.", 401);
+				}
+			}
+			else
+			{
+				throw new Exception(
+					"Participant not found.", 400);
+			}
+		}
+		catch ( Exception $e )
+		{
+			$this->returnError ($e->getCode (), $e->getMessage () );
+		}
+		
+		return new Response();
+	}
+	
+	/**
      * @Route("/store-interaction", name="api_store_interaction", methods={"GET", "POST"})
      */
     public function storeInteraction()
@@ -982,4 +1073,11 @@ class APIController extends AbstractController
 		return TRUE;
 	}
 
+}
+
+class ResponsePack
+{
+	public $verified;
+	public $success;
+	public $error;
 }
