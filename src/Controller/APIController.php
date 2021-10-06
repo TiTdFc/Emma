@@ -71,13 +71,13 @@ class APIController extends AbstractController
 					{
 						$startTimeSpec = new TimeSpec($startTime, TimeSpec::timeFormat);
 						
-						$event->setStartTime($startTimeSpec->getTimeString());
+						$event->setStartTime($startTimeSpec->dateTime);
 						
 						// auto set end time to an hour later:
 						
 						$endTimeSpec = $startTimeSpec->getNextHour();
 						
-						$event->setEndTime($endTimeSpec->getTimeString());
+						$event->setEndTime($endTimeSpec->dateTime);
 					}
 					
 					$title = '';

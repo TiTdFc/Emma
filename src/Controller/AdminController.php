@@ -93,6 +93,9 @@ class AdminController extends AbstractController
 			$user->setMteId3(addSpecEvent($user, '17:00:00', 'Evening'));
 			$user->setMteId4(addSpecEvent($user, '20:00:00', 'Night'));
 	
+			$em->persist($user);
+			$em->flush();
+
 			return $this->redirectToRoute('admin_home');
         }
 
@@ -112,11 +115,11 @@ class AdminController extends AbstractController
 		
 		$event = new Event($user);
 			
-		$event->setStartTime($startTimeSpec->getTimeString());
+		$event->setStartTime($startTimeSpec->dateTime);
 		
 		$endTimeSpec = $startTimeSpec->getNextHour();
 		
-		$event->setEndTime($endTimeSpec->getTimeString());
+		$event->setEndTime($endTimeSpec->dateTime);
 		
 		$event->setTaskTitle($title . " Medications");
 		
