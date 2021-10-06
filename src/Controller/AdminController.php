@@ -80,6 +80,11 @@ class AdminController extends AbstractController
                 $user->setGolWEX(3);
             }
 
+			$user->setMteId1(0);
+			$user->setMteId2(0);
+			$user->setMteId3(0);
+			$user->setMteId4(0);
+
             $em->persist($user);
             $em->flush();
 	
