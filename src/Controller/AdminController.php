@@ -78,17 +78,17 @@ class AdminController extends AbstractController
                 $user->setGolPEX(150);
                 $user->setGolMEX(12);
                 $user->setGolWEX(3);
-            } else {
-				$user->setMteId1(addSpecEvent($user, '08:00:00', 'Morning'));
-				$user->setMteId2(addSpecEvent($user, '12:00:00', 'Noon'));
-				$user->setMteId3(addSpecEvent($user, '17:00:00', 'Evening'));
-				$user->setMteId4(addSpecEvent($user, '20:00:00', 'Night'));
-			}
+            }
 
             $em->persist($user);
             $em->flush();
-
-            return $this->redirectToRoute('admin_home');
+	
+			$user->setMteId1(addSpecEvent($user, '08:00:00', 'Morning'));
+			$user->setMteId2(addSpecEvent($user, '12:00:00', 'Noon'));
+			$user->setMteId3(addSpecEvent($user, '17:00:00', 'Evening'));
+			$user->setMteId4(addSpecEvent($user, '20:00:00', 'Night'));
+	
+			return $this->redirectToRoute('admin_home');
         }
 
         return $this->render('user/new.html.twig', [
