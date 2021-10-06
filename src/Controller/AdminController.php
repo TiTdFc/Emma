@@ -88,10 +88,10 @@ class AdminController extends AbstractController
             $em->persist($user);
             $em->flush();
 	
-			$user->setMteId1(addSpecEvent($user, '08:00:00', 'Morning'));
-			$user->setMteId2(addSpecEvent($user, '12:00:00', 'Noon'));
-			$user->setMteId3(addSpecEvent($user, '17:00:00', 'Evening'));
-			$user->setMteId4(addSpecEvent($user, '20:00:00', 'Night'));
+			$user->setMteId1($this->addSpecEvent($user, '08:00:00', 'Morning'));
+			$user->setMteId2($this->addSpecEvent($user, '12:00:00', 'Noon'));
+			$user->setMteId3($this->addSpecEvent($user, '17:00:00', 'Evening'));
+			$user->setMteId4($this->addSpecEvent($user, '20:00:00', 'Night'));
 	
 			return $this->redirectToRoute('admin_home');
         }
