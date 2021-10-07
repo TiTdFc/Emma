@@ -1,0 +1,218 @@
+.header-nav {
+    display: flex;
+}
+
+.header-nav .nav-link {
+    margin-left: 2px;
+}
+
+.header-nav :first-child {
+    margin-left: unset;
+}
+
+.img-btn {
+    display: inline-flex;
+    align-items: center;
+    padding: 4px;
+    border-radius: 6px;
+    border: solid black 3px;
+}
+
+.nav-link {
+    text-transform: uppercase;
+    background-color: cyan;
+    text-decoration: none;
+}
+
+.nav-link.full-width {
+    flex-grow: 1;
+    width: 100%;
+}
+
+.nav-link :hover {
+    text-decoration: underline;
+}
+
+.nav-link.active {
+    background-color: lightgray;
+}
+
+.nav-link img {
+    width: 50px;
+    height: 50px;
+}
+
+.nav-link .label {
+    font: normal 27px Arial, Helvetica, sans-serif;
+    color: black;
+    font-weight: bold;
+    padding-left: 2px;
+}
+
+.big-text {
+    font: normal 27px Arial, Helvetica, sans-serif;
+    color: black;
+    font-weight: bold;
+}
+
+.underline-on-hover {
+    text-decoration: none;
+}
+
+.underline-on-hover :hover {
+    text-decoration: underline;
+}
+
+.text-left {
+    text-align: left;
+}
+
+.border-box * {
+    box-sizing: border-box;
+}
+
+/* Fake some classes from bootstrap 4 until we upgrade */
+.d-flex {
+    display: flex !important;
+}
+
+.d-flex-inline {
+    display: inline-flex !important;
+}
+
+.flex-column {
+    flex-direction: column !important;
+}
+
+.border {
+    border: 1px solid #dee2e6 !important;
+}
+
+.border-bottom {
+    border-bottom: 1px solid #dee2e6 !important;
+}
+
+.flex-grow-1 {
+    flex-grow: 1 !important;
+}
+
+.align-center {
+    align-items: center !important;
+}
+
+.p-1 {
+    padding: 0.25rem !important;
+}
+
+.p-2 {
+    padding: 0.50rem !important;
+}
+
+.p-3 {
+    padding: 1rem !important;
+}
+
+.pt-1 {
+    padding-top: 0.25rem !important;
+}
+
+.pt-2 {
+    padding-top: 0.50rem !important;
+}
+
+.pt-3 {
+    padding-top: 1rem !important;
+}
+
+.mr-3 {
+    margin-right: 1rem !important;
+}
+
+.mb-3 {
+    margin-bottom: 1rem !important;
+}
+
+.mt-3 {
+    margin-top: 1rem !important;
+}
+
+.mt-4 {
+    margin-top: 1.5rem !important
+}
+
+.ml-2-p {
+    margin-left: 2px;
+}
+
+.w-100 {
+    width: 100% !important;
+}
+
+.h-100 {
+    height: 100% !important;
+}
+
+.font-bold {
+    font-weight: bold;
+}
+
+.d-none {
+    display: none !important;
+}
+
+.app-btn {
+    height: 50px;
+    font: normal 27px Arial, Helvetica, sans-serif;
+    color: black;
+    font-weight: bold;
+}
+
+.app-btn-list .app-btn {
+    margin-left: 2px;
+    background-color: cyan;
+}
+
+.app-btn-list .app-btn.active {
+    background-color: lightgray;
+}
+
+.app-btn-list .app-btn:first-child {
+    margin-left: unset;
+}
+
+.d-flex-only-phone {
+    display: none !important;
+}
+
+.d-block-only-phone {
+    display: none !important;
+}
+
+@media (max-width: 576px) {
+    .d-no-phone {
+        display: none !important;
+    }
+
+    .d-flex-only-phone {
+        display: flex !important;
+    }
+
+    .d-block-only-phone {
+        display: block !important;
+    }
+
+    .nav-link {
+        justify-content: center;
+    }
+
+    /* Custom overrides for new Styling */
+    .time-frame-with-nav
+    {
+        height: calc(100vh - 210px) !important;
+    }
+
+    .todo-frame-with-nav
+    {
+        height: calc(100vh - 193px) !important;
+    }
+}
