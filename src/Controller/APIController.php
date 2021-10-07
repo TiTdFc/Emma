@@ -46,44 +46,53 @@ class APIController extends AbstractController
 		$error = '';
 		
 		$response = new ResponsePack();
+		$response->verified = '0';
+		$response->success = '0';
+		$response->eventId = '';
+		$response->error = 'User not verified';
 		
-		$response->verified =
+		$verified =
 			UserOps::authenticUserJson(
 				$doctrine,
 				$content,
 				$user,
 				$params,
 				$error);
-		
-		if ($response->verified)
+
+		if ($verified)
 		{
+			$response->verified = '1';
+			$response->error = '';
+			
 			$eventId = '';
 			if (TrEx::getVal($params, 'eventId', $eventId))
 			{
 				$eventsRepo = $doctrine->getRepository(Event::class);
 				
-				$event = $eventsRepo->findOneBy(array('eventId' => $eventId));
+				$event = $eventsRepo->findOneBy(array('eventId' => (int)$eventId));
 				
 				if ($event)
 				{
 					$startTime = '';
 					if (TrEx::getVal($params, 'startTime', $startTime))
 					{
-						$startTimeSpec = new TimeSpec($startTime, TimeSpec::timeFormat);
+						$timeSpec = new TimeSpec($startTime, TimeSpec::timeFormat);
 						
-						$event->setStartTime($startTimeSpec->dateTime);
+						$event->setStartTime($timeSpec->dateTime);
+					}
+					
+					$endTime = '';
+					if (TrEx::getVal($params, 'endTime', $endTime))
+					{
+						$timeSpec = new TimeSpec($endTime, TimeSpec::timeFormat);
 						
-						// auto set end time to an hour later:
-						
-						$endTimeSpec = $startTimeSpec->getNextHour();
-						
-						$event->setEndTime($endTimeSpec->dateTime);
+						$event->setEndTime($timeSpec->dateTime);
 					}
 					
 					$title = '';
 					if (TrEx::getVal($params, 'taskTitle', $title))
 					{
-						$event->setTaskTitle($title . " Medications");
+						$event->setTaskTitle($title);
 					}
 					
 					$desc = '';
@@ -92,29 +101,56 @@ class APIController extends AbstractController
 						$event->setTaskDescription($desc);
 					}
 					
-					$enable = '';
-					if (TrEx::getVal($params, 'enable', $enable))
+					$reminder = '';
+					if (TrEx::getVal($params, 'reminder', $reminder))
 					{
-						if ($enable == '1')
+						if ($reminder == '1')
 						{
 							$event->setReminderAtEvent(1);
-							$event->setRecurring(1);
-							$event->setRecurringFrequency('daily');
 						}
 						else
 						{
 							$event->setReminderAtEvent(0);
-							$event->setRecurring(0);
-							$event->setRecurringFrequency('');
 						}
 					}
-
+					
+					$recurring = '';
+					if (TrEx::getVal($params, 'recurring', $recurring))
+					{
+						if ($recurring == '1')
+						{
+							$event->setRecurring(1);
+						}
+						else
+						{
+							$event->setRecurring(0);
+						}
+					}
+					
+					$frequency = '';
+					if (TrEx::getVal($params, 'frequency', $frequency))
+					{
+						$event->setRecurringFrequency($frequency);
+					}
+					
 					$em->persist($event);
 					$em->flush();
-					// return $event->getId();
+					$response->eventId = (string)$event->getId();
+					
+					$response->success = '1';
+				}
+				else
+				{
+					$response->error = "Event with eventId of $eventId not found";
 				}
 			}
+			else
+			{
+				$response->error = 'eventId parameter not present';
+			}
 		}
+		
+		return UserOps::jsonResponse(json_encode($response));
 	}
 	
 	/**
@@ -1079,5 +1115,6 @@ class ResponsePack
 {
 	public $verified;
 	public $success;
+	public $eventId;
 	public $error;
 }
