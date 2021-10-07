@@ -67,6 +67,40 @@ class HomeController extends BaseController
         );
 	}
 
+    /**
+     * @Route("/home2", name="home2")
+     */
+    public function home2(
+        Request $request,
+        FormFactoryInterface $formFactory): Response
+    {
+        if ($this->isGranted('ROLE_ADMIN')) {
+            return $this->redirectToRoute("admin_home");
+        }
+
+        $clientDate = new EventDate();
+        $form = $formFactory->createNamed(
+            '',
+            DateInputFormType::class,
+            $clientDate, [
+                'method' => 'GET',
+                'csrf_protection' => false,
+            ]
+        );
+
+        $form->handleRequest($request);
+        if ($form->isSubmitted() && !$form->isValid()) {
+            throw new BadRequestException('Bad data', 400);
+        }
+
+        return $this->render(
+            'views/day-view-2.html.twig',
+            array(
+                'clientDate' => $clientDate,
+            )
+        );
+    }
+
 	/**
 	 * @Route("/calendar", name="calendar")
 	 */
@@ -133,7 +167,48 @@ class HomeController extends BaseController
             )
         );
 	}
-	
+
+    /**
+     * @Route("/calendar2", name="calendar2")
+     */
+    public function calendar2(
+        Request $request,
+        FormFactoryInterface $formFactory,
+        ButtonService $buttonService): Response
+    {
+        $clientDate = new EventDate();
+        $form = $formFactory->createNamed(
+            '',
+            DateInputFormType::class,
+            $clientDate, [
+                'method' => 'GET',
+                'csrf_protection' => false,
+            ]
+        );
+
+        $form->handleRequest($request);
+        if ($form->isSubmitted() && !$form->isValid()) {
+            throw new BadRequestException('Bad data', 400);
+        }
+
+        $user = $this->getUser();
+        $eventDates = array();
+        foreach ($user->getEvents() as $event)
+        {
+            $eventDate = EventDate::fromDateTime($event->getEventDate());
+            array_push($eventDates, $eventDate);
+        }
+
+        return $this->render(
+            'views/calendar-view-2.html.twig',
+            array(
+                'isDateSpecified' => $clientDate->allDateFieldsSet(),
+                'specifiedDate' => $clientDate,
+                'eventDates' => $eventDates,
+            )
+        );
+    }
+
 	/**
 	 * @Route("/health", name="health")
 	 *
@@ -157,6 +232,16 @@ class HomeController extends BaseController
             )
         );
 	}
+
+    /**
+     * @Route("/health2", name="health2")
+     *
+     * @return Response
+     */
+    public function health2()
+    {
+        return $this->render('views/health-view-2.html.twig');
+    }
 	
 	/**
 	 * @Route("/notes", name="notes")
@@ -181,6 +266,18 @@ class HomeController extends BaseController
             )
         );
 	}
+
+    /**
+     * @Route("/notes2", name="notes2")
+     *
+     * @return Response
+     */
+    public function notes2()
+    {
+        return $this->render(
+            'views/notes-view-2.html.twig'
+        );
+    }
 	
 	/**
 	 * @Route("/notes/list", name="notes_list")

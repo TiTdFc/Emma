@@ -1,0 +1,14 @@
+<div class="header-nav">
+    {% for nav in navs %}
+    <a id="id{{ nav.name }}" href="{{ nav.address }}" class="nav-link hover-link flex-grow-1 w-100 {% if not nav.enabled %}active{% endif %}">
+        <img src="/img/{{ nav.image }}.png" />
+        <span class="label flex-grow-1">{{ nav.name }}</span>
+    </a>
+    {% endfor %}
+
+    {% for other in others %}
+    <a href="{{ other.address }}" class="nav-link nav-space">
+        <img src="/img/{{ other.image }}.png" />
+    </a>
+    {% endfor %}
+</div>

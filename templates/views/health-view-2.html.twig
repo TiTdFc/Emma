@@ -1,0 +1,46 @@
+{% extends 'mobileframe_base.html.twig' %}
+
+{% block title %}Health{% endblock %}
+
+{% block stylesheets %}
+    {{ parent() }}
+
+    <link rel="stylesheet" href="{{ absolute_url(asset('css/layout.css')) }}">
+{% endblock %}
+
+{% block body %}
+<div class="p-1">
+    {{ include('components/header.html.twig', {active: 'health'}) }}
+
+    <table class="bisect pt-2">
+        <tr class="bisect">
+            <td class="auto-layout bisect">
+                <div class="button-shell bisect color-orange">
+                    <a class="link-button" href="#">
+                        <table class="button-comps">
+                            <tr>
+                                <td class="button-text-cell">
+                                    <p class="bisect">Tracked Health Events</p>
+                                </td>
+                            </tr>
+                        </table>
+                    </a>
+                </div>
+            </td>
+            <td class="auto-layout bisect">
+                <div class="button-shell bisect color-orange">
+                    <a class="link-button" href="#">
+                        <table class="button-comps">
+                            <tr>
+                                <td class="button-text-cell">
+                                    <p class="bisect">Medical Information</p>
+                                </td>
+                            </tr>
+                        </table>
+                    </a>
+                </div>
+            </td>
+        </tr>
+    </table>
+</div>
+{% endblock %}

@@ -1,0 +1,41 @@
+{% extends 'mobileframe_base.html.twig' %}
+
+{% block title %}Notes{% endblock %}
+
+{% block stylesheets %}
+    {{ parent() }}
+
+    <link rel="stylesheet" href="{{ absolute_url(asset('css/layout.css')) }}">
+
+    <style>
+        body, html
+        {
+            height: 100%;
+        }
+
+        div.bg
+        {
+            /* The image used */
+            background-image: url("/img/folders.jpeg");
+
+            /* Full width */
+            width: 100%;
+
+            /*height: calc(100vh - 58px);*/
+
+            /* Center and scale the image nicely */
+            background-position: center;
+            background-repeat: no-repeat;
+            background-size: contain;
+        }
+    </style>
+{% endblock %}
+
+{% block body %}
+<div class="p-1 h-100 d-flex flex-column">
+    {{ include('components/header.html.twig', {active: 'notes'}) }}
+
+    <div class="bg flex-grow-1">
+    </div>
+</div>
+{% endblock %}
