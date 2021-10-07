@@ -46,11 +46,12 @@ class GoalGraph {
         }
 
         const max = Math.max(config.amount, config.goal);
-        const height = config.height ? config.height : 170;
+        const height = config.height ? config.height : 120;
 
         const options = {
             chart: {
                 type: 'bar',
+                parentHeightOffset: 0,
                 height: height,
                 width: '100%',
                 stacked: true,
@@ -66,7 +67,6 @@ class GoalGraph {
                     color: '#000',
                     opacity: 0.35
                 }
-
             },
             series: [{
                 name: 'Amount',
@@ -118,14 +118,6 @@ class GoalGraph {
                 },
                 min: 0,
                 max: max,
-                title: {
-                    text: config.xaxis.title,
-                    offsetY: 10,
-                    style: {
-                        fontSize: '16px',
-                        fontWeight: 400,
-                    }
-                },
                 labels: {
                     style: {
                         fontSize: 18
@@ -135,10 +127,14 @@ class GoalGraph {
             yaxis: {
                 show: false,
             },
-            title: {
+
+        }
+
+        if (config.title) {
+            options.title = {
                 text: config.title,
-                align: 'center',
-                style: {
+                    align: 'center',
+                    style: {
                     fontSize: '18px'
                 }
             }
