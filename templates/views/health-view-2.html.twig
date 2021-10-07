@@ -9,38 +9,16 @@
 {% endblock %}
 
 {% block body %}
-<div class="p-1">
+<div class="p-1 border-box d-flex flex-column vh-100">
     {{ include('components/header.html.twig', {active: 'health'}) }}
 
-    <table class="bisect pt-2">
-        <tr class="bisect">
-            <td class="auto-layout bisect">
-                <div class="button-shell bisect color-orange">
-                    <a class="link-button" href="#">
-                        <table class="button-comps">
-                            <tr>
-                                <td class="button-text-cell">
-                                    <p class="bisect">Tracked Health Events</p>
-                                </td>
-                            </tr>
-                        </table>
-                    </a>
-                </div>
-            </td>
-            <td class="auto-layout bisect">
-                <div class="button-shell bisect color-orange">
-                    <a class="link-button" href="#">
-                        <table class="button-comps">
-                            <tr>
-                                <td class="button-text-cell">
-                                    <p class="bisect">Medical Information</p>
-                                </td>
-                            </tr>
-                        </table>
-                    </a>
-                </div>
-            </td>
-        </tr>
-    </table>
+    <div class="d-flex pt-2 flex-grow-1">
+        <div class="w-100 flex-grow-1 strong-border text-center color-orange big-text center-child">
+            Tracked Health Events
+        </div>
+        <div class="w-100 flex-grow-1 strong-border text-center color-orange big-text center-child ml-1">
+            Medical Information
+        </div>
+    </div>
 </div>
 {% endblock %}
