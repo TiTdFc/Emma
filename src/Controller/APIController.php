@@ -277,7 +277,6 @@ class APIController extends AbstractController
                 throw new Exception("Invalid User");
             }
 
-
             // Check if userName already exists
             $dbh = $this->getDatabaseHandle($this->getParameter('api.db.host'), $this->getParameter('api.db.name'), $this->getParameter('api.db.user'), $this->getParameter('api.db.pass'));
             $dbh->setAttribute(PDO::NULL_TO_STRING, false);
