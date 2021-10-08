@@ -219,22 +219,22 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
     private $entries;
 	
 	/**
-	 * @ORM\Column(name="mtet1", type="integer")
+	 * @ORM\Column(name="mtet1", type="text", nullable=true)
 	 */
 	private $mtet1;
 	
 	/**
-	 * @ORM\Column(name="mtet2", type="integer")
+	 * @ORM\Column(name="mtet2", type="text", nullable=true)
 	 */
 	private $mtet2;
 	
 	/**
-	 * @ORM\Column(name="mtet3", type="integer")
+	 * @ORM\Column(name="mtet3", type="text", nullable=true)
 	 */
 	private $mtet3;
 	
 	/**
-	 * @ORM\Column(name="mtet4", type="integer")
+	 * @ORM\Column(name="mtet4", type="text", nullable=true)
 	 */
 	private $mtet4;
 	
