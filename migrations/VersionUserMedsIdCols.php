@@ -16,11 +16,11 @@ final class VersionUserMedsIdCols extends AbstractMigration
 
     public function up(Schema $schema): void
     {
-        $this->addSql('ALTER TABLE user ADD mteId1 INT NOT NULL, ADD mteId2 INT NOT NULL, ADD mteId3 INT NOT NULL, ADD mteId4 INT NOT NULL');
+        $this->addSql('ALTER TABLE user ADD mtet1 VARCHAR(36) DEFAULT NULL, ADD mtet2 VARCHAR(36) DEFAULT NULL, ADD mtet3 VARCHAR(36) DEFAULT NULL, ADD mtet4 VARCHAR(36) DEFAULT NULL');
     }
 
     public function down(Schema $schema): void
     {
-        $this->addSql('ALTER TABLE user DROP mteId1, DROP mteId2, DROP mteId3, DROP mteId4');
+        $this->addSql('ALTER TABLE user DROP mtet1, DROP mtet2, DROP mtet3, DROP mtet4');
     }
 }

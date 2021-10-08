@@ -219,24 +219,24 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
     private $entries;
 	
 	/**
-	 * @ORM\Column(name="mteId1", type="integer")
+	 * @ORM\Column(name="mtet1", type="integer")
 	 */
-	private $mteId1;
+	private $mtet1;
 	
 	/**
-	 * @ORM\Column(name="mteId2", type="integer")
+	 * @ORM\Column(name="mtet2", type="integer")
 	 */
-	private $mteId2;
+	private $mtet2;
 	
 	/**
-	 * @ORM\Column(name="mteId3", type="integer")
+	 * @ORM\Column(name="mtet3", type="integer")
 	 */
-	private $mteId3;
+	private $mtet3;
 	
 	/**
-	 * @ORM\Column(name="mteId4", type="integer")
+	 * @ORM\Column(name="mtet4", type="integer")
 	 */
-	private $mteId4;
+	private $mtet4;
 	
 	
 	/**
@@ -902,47 +902,47 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
     }
 	
 	
-	public function getMteId1() : int
+	public function getMtet1() : ?string
 	{
-		return $this->mteId1;
+		return $this->mtet1;
 	}
 	
-	public function getMteId2() : int
+	public function getMtet2() : ?string
 	{
-		return $this->mteId2;
+		return $this->mtet2;
 	}
 	
-	public function getMteId3() : int
+	public function getMtet3() : ?string
 	{
-		return $this->mteId3;
+		return $this->mtet3;
 	}
 	
-	public function getMteId4() : int
+	public function getMtet4() : ?string
 	{
-		return $this->mteId4;
+		return $this->mtet4;
 	}
 
-	public function setMteId1(int $val): self
+	public function setMtet1(int $val): self
 	{
-		$this->mteId1 = $val;
+		$this->mtet1 = $val;
 		return $this;
 	}
 	
-	public function setMteId2(int $val): self
+	public function setMtet2(?string $val): self
 	{
-		$this->mteId2 = $val;
+		$this->mtet2 = $val;
 		return $this;
 	}
 	
-	public function setMteId3(int $val): self
+	public function setMtet3(?string $val): self
 	{
-		$this->mteId3 = $val;
+		$this->mtet3 = $val;
 		return $this;
 	}
 	
-	public function setMteId4(int $val): self
+	public function setMtet4(?string $val): self
 	{
-		$this->mteId4 = $val;
+		$this->mtet4 = $val;
 		return $this;
 	}
 }

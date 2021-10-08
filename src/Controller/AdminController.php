@@ -80,18 +80,13 @@ class AdminController extends AbstractController
                 $user->setGolWEX(3);
             }
 
-			$user->setMteId1(0);
-			$user->setMteId2(0);
-			$user->setMteId3(0);
-			$user->setMteId4(0);
-
             $em->persist($user);
             $em->flush();
 	
-			$user->setMteId1($this->addSpecEvent($user, '08:00:00', 'Morning'));
-			$user->setMteId2($this->addSpecEvent($user, '12:00:00', 'Noon'));
-			$user->setMteId3($this->addSpecEvent($user, '17:00:00', 'Evening'));
-			$user->setMteId4($this->addSpecEvent($user, '20:00:00', 'Night'));
+			$user->setMtet1($this->addSpecEvent($user, '08:00:00', 'Morning'));
+			$user->setMtet2($this->addSpecEvent($user, '12:00:00', 'Noon'));
+			$user->setMtet3($this->addSpecEvent($user, '17:00:00', 'Evening'));
+			$user->setMtet4($this->addSpecEvent($user, '20:00:00', 'Night'));
 	
 			$em->persist($user);
 			$em->flush();
@@ -107,6 +102,8 @@ class AdminController extends AbstractController
     
     public function addSpecEvent($user, $startTime, $title)
 	{
+		$token =  self::guidv4();
+		
 		$doctrine = $this->getDoctrine();
 		
 		$em = $doctrine->getManager();
@@ -128,13 +125,14 @@ class AdminController extends AbstractController
 		$event->setReminderAtEvent(0);
 		$event->setRecurring(0);
 		$event->setRecurringFrequency('');
+		$event->setRecurringStartDate(new DateTime());
 		
-		$event->setEventToken(self::guidv4());
+		$event->setEventToken($token);
 		
 		$em->persist($event);
 		$em->flush();
 		
-		return $event->getId();
+		return $token;
 	}
 	
 	public static function guidv4($data = null)
