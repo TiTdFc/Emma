@@ -922,7 +922,7 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
 		return $this->mtet4;
 	}
 
-	public function setMtet1(int $val): self
+	public function setMtet1(?string $val): self
 	{
 		$this->mtet1 = $val;
 		return $this;
