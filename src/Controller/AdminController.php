@@ -102,11 +102,14 @@ class AdminController extends AbstractController
     
     public function addSpecEvent($user, $startTime, $title)
 	{
-		$token =  self::guidv4();
-		
 		$doctrine = $this->getDoctrine();
 		
 		$em = $doctrine->getManager();
+		
+		$token =  self::guidv4();
+		
+		// set the special events to start at the beginning of time:
+		$timeSpecDate = new TimeSpec('2001-01-01 00:00:00');
 		
 		$startTimeSpec = new TimeSpec($startTime, TimeSpec::timeFormat);
 		
@@ -125,7 +128,11 @@ class AdminController extends AbstractController
 		$event->setReminderAtEvent(0);
 		$event->setRecurring(0);
 		$event->setRecurringFrequency('');
-		$event->setRecurringStartDate(new DateTime());
+		$event->setRecurringStartDate($timeSpecDate->dateTime);
+		$event->setEventDate($timeSpecDate->dateTime);
+		$event->settimestampLocal($timeSpecDate->dateTime);
+		$event->setEventType('scheduled');
+		$event->set_timestamp_utcoffset('-0700');
 		
 		$event->setEventToken($token);
 		
