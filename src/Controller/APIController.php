@@ -64,12 +64,12 @@ class APIController extends AbstractController
 			$response->verified = '1';
 			$response->error = '';
 			
-			$eventId = '';
-			if (TrEx::getVal($params, 'eventId', $eventId))
+			$eventToken = '';
+			if (TrEx::getVal($params, 'eventToken', $eventToken))
 			{
 				$eventsRepo = $doctrine->getRepository(Event::class);
 				
-				$event = $eventsRepo->findOneBy(array('eventId' => (int)$eventId));
+				$event = $eventsRepo->findOneBy(array('eventToken' => $eventToken));
 				
 				if ($event)
 				{
@@ -135,18 +135,20 @@ class APIController extends AbstractController
 					
 					$em->persist($event);
 					$em->flush();
+					
+					// TODO: parrot the id sent by the app (make app send it):
 					$response->eventId = (string)$event->getId();
 					
 					$response->success = '1';
 				}
 				else
 				{
-					$response->error = "Event with eventId of $eventId not found";
+					$response->error = "Event with eventToken of $eventToken not found";
 				}
 			}
 			else
 			{
-				$response->error = 'eventId parameter not present';
+				$response->error = 'eventToken parameter not present';
 			}
 		}
 		
