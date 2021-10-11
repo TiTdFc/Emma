@@ -8,7 +8,6 @@
    <link rel="stylesheet" type="text/css" href="//fonts.googleapis.com/css?family=Open+Sans" />
    <link rel="stylesheet" href="{{ asset('css/vanilla-calendar.css') }}">
    <link rel="stylesheet" href="{{ asset('css/layout.css') }}">
-{#   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@4.6.0/dist/css/bootstrap.min.css" integrity="sha384-B0vP5xmATw1+K9KRQjQERJvTumQW0nPEzvF6L/Z6nronJ3oUOFUFpCjEUQouq2+l" crossorigin="anonymous">#}
 
    <style>
       .reboot {
@@ -40,26 +39,6 @@
          appearance: none;
          border-radius: .25rem;
          transition: border-color .15s ease-in-out,box-shadow .15s ease-in-out;
-      }
-
-      .yes-no-controller {
-         border-radius: 6px;
-         border: solid black 3px;
-         background-color: white;
-         font: normal 27px Arial, Helvetica, sans-serif;
-         color: black;
-         font-weight: bold;
-         display: inline-flex;
-      }
-
-      .yes-no-controller .option {
-         padding: 4px 12px;
-         text-align: center;
-      }
-
-      .yes-no-controller .active {
-         color: white;
-         background-color: black;
       }
 
       .button-list {
@@ -129,12 +108,24 @@
       }
 
       @media (max-width: 576px) {
+         .hide-mobile {
+            display: none !important;
+         }
+
          h1.adjust-mobile {
             font-size: 24px;
          }
 
-         h4.adjust-mobile {
+         h2.adjust-mobile {
+            font-size: 22px;
+         }
+
+         h3.adjust-mobile {
             font-size: 20px;
+         }
+
+         h4.adjust-mobile {
+            font-size: 18px;
          }
 
          .button-list-item {
@@ -145,15 +136,40 @@
          .segmented-list-item {
             font: bold 22px Arial, Helvetica, sans-serif;
          }
-
-         .yes-no-controller .option {
-            font: bold 22px Arial, Helvetica, sans-serif;
-         }
       }
 
       .js-timeable.disabled {
          background-color: lightgray;
          opacity: 0.6;
+      }
+
+      .repeat-edit-form-mobile {
+         background-color: white;
+         border-radius: 12px;
+         border: solid black 3px;
+         width: unset;
+      }
+
+      .time-edit-popup {
+         background-color: white;
+         border-radius: 12px;
+         border: solid black 3px;
+         width: unset;
+      }
+
+      .time-button {
+         width: 50px;
+         height: 50px;
+         border-radius: 0;
+         border: solid black 3px;
+         margin: 4px;
+         background-color: white;
+         font-size: 18px;
+      }
+
+      .time-button.active {
+         background-color: blue;
+         color: white;
       }
 
    </style>
@@ -221,9 +237,9 @@
             <div class="form-label">
                <label for="inputZip" class="form-label">Is this event high priority</label>
             </div>
-            <div class="yes-no-controller">
-               <div class="option active" data-value="no">NO</div>
-               <div class="option" data-value="yes">YES</div>
+            <div class="segmented-list" data-name="event-high-priority">
+               <div class="segmented-list-item active" data-uid="no" data-value="no">NO</div>
+               <div class="segmented-list-item" data-uid="yes" data-value="yes">YES</div>
             </div>
          </div>
          <div class="mt-2">
@@ -246,10 +262,11 @@
             <div class="form-label">
                <label for="inputZip" class="form-label">Repeat</label>
             </div>
-            <div class="segmented-list">
+            <div class="segmented-list" data-name="repeat">
                {% for i in rptg.options %}
                   <div
                        id="{{ i.uid }}-mobile"
+                       data-uid="{{ i.uid }}"
                        data-value="{{ i.value }}"
                        data-name="{{ rptg.uname }}"
                        class="segmented-list-item {{ i.uid}} {% if i.default == true %}active{% endif %}">
@@ -262,9 +279,9 @@
             <div class="form-label">
                <label for="inputZip" class="form-label">Is this event for health tracking?</label>
             </div>
-            <div class="yes-no-controller">
-               <div class="option active" data-value="no">NO</div>
-               <div class="option" data-value="yes">YES</div>
+            <div class="segmented-list" data-name="event-for-health-tracking">
+               <div class="segmented-list-item active" data-uid="no" data-value="no">NO</div>
+               <div class="segmented-list-item" data-uid="yes" data-value="yes">YES</div>
             </div>
          </div>
 
@@ -302,7 +319,7 @@
       </table>
 
       {#titled-rows-five#}
-      <table class="titled-rows-five"  cellpadding="0" cellspacing="0">
+      <table class="titled-rows-five" cellpadding="0" cellspacing="0">
          <tbody>
          <tr>
             <td>
@@ -338,7 +355,7 @@
          </tbody>
       </table>
    
-      <table class="titled-rows"  cellpadding="0" cellspacing="0">
+      <table class="titled-rows" cellpadding="0" cellspacing="0">
          <tbody>
          <tr>
             <td>
@@ -521,8 +538,78 @@
 
    {# time edit popup form #}
    <form class="popup" id="timeEditPopup">
-      <div class="popup-container">
-         <h1 id="timeFormTitle"></h1>
+      <div class="p-3 m-3 border-box time-edit-popup">
+         <h1 id="timeFormTitle" class="adjust-mobile"></h1>
+         <h4 class="adjust-mobile mt-2">Selected Time:</h4>
+
+         <h4 class="adjust-mobile mt-2">Hour</h4>
+         <div class="mt-2 d-flex flex-wrap flex-column">
+            {% for row in sthg.rows %}
+               <div class="d-flex flex-grow-1">
+                  {% for col in row.cols %}
+                     <div class="d-flex flex-grow-1 justify-center">
+                        <button
+                                id="{{ col.uid }}-mobile"
+                                class="time-button"
+                                type="button"
+                                data-name="{{ sthg.uname }}"
+                                data-value="{{ col.value }}"
+                                onclick="selectedHour({{ col.value }})"
+                        >
+                           {{ col.content }}
+                        </button>
+                     </div>
+                  {% endfor %}
+               </div>
+            {% endfor %}
+         </div>
+
+         <h4 class="adjust-mobile mt-3">Minute</h4>
+         <div class="mt-2 d-flex flex-wrap flex-column">
+            {% for row in stmg.rows %}
+               <div class="d-flex flex-grow-1">
+                  {% for col in row.cols %}
+                     <div class="d-flex flex-grow-1 justify-center">
+                        <button
+                                id="{{ col.uid }}-mobile"
+                                class="time-button"
+                                type="button"
+                                data-name="{{ stmg.uname }}"
+                                data-value="{{ col.value }}"
+                                onclick="selectedMinute({{ col.value }})"
+                        >
+                           {{ col.content }}
+                        </button>
+                     </div>
+                  {% endfor %}
+               </div>
+            {% endfor %}
+         </div>
+
+         <div class="d-flex w-100 justify-center">
+            <div class="segmented-list mt-3">
+               {% for i in apg.options %}
+                  <div
+                       class="segmented-list-item"
+                       data-name="{{ apg.uname }}"
+                       id="{{ i.uid }}"
+                       data-value="{{ i.value }}"
+                       onclick="selectedMeridian('{{ i.value }}')"
+                  >
+                     {{ i.content }}
+                  </div>
+               {% endfor %}
+            </div>
+         </div>
+
+         <div class="d-flex p-1 mt-3">
+            <button class="app-btn color-cyan flex-grow-1 w-100" type="button">Cancel</button>
+            <button class="app-btn color-cyan flex-grow-1 w-100 ml-2" type="button">Save</button>
+         </div>
+      </div>
+
+      <div class="popup-container hide-mobile">
+         <h1 id="timeFormTitle" class="adjust-mobile"></h1>
          <p class="chunky">Selected Time:</p>
          <table class="temporal-triplet">
             <tr>
@@ -593,58 +680,65 @@
    {# repeat edit popup form #}
 
    <div class="popup" id="repeat-edit-popup">
-      <form>
-         <h1>Repeat Event Options</h1>
-         <div>
-            <div class="form-label">
-               <label>Repeat</label>
-            </div>
-            <div class="segmented-list">
-               {% for i in rptgPop.options %}
-                  <div
-                       id="{{ i.uid }}-mobile"
-                       data-value="{{ i.value }}"
-                       data-name="{{ rptgPop.uname }}"
-                       class="segmented-list-item {{ i.uid}} {% if i.default == true %}active{% endif %}">
-                     {{ i.content }}
-                  </div>
-               {% endfor %}
-            </div>
+      <form class="m-3 p-3 repeat-edit-form-mobile">
+         <h1 class="adjust-mobile">Repeat Event Options</h1>
+         <div class="form-label">
+            <label>Repeat</label>
          </div>
-         <div>
-            <div class="form-label">
-               <label>Weekdays</label>
-            </div>
-               <div class="button-list">
-                  {% for i in rpdg.options %}
-                     <div class="button-list-item"
-                          id="{{ i.uid }}-mobile"
-                          data-name="{{ i.uid }}"
-                          data-value="{{ i.value }}"
-                          class="button-list-item {% if i.default == true %}active{% endif %}">
-                        {{ i.content }}
-                     </div>
-                  {% endfor %}
+         <div class="segmented-list" data-name="popup-repeat-event-options">
+            {% for i in rptgPop.options %}
+               <div
+                    id="{{ i.uid }}-mobile"
+                    data-uid="{{ i.uid }}"
+                    data-value="{{ i.value }}"
+                    data-name="{{ rptgPop.uname }}"
+                    class="segmented-list-item {{ i.uid}} {% if i.default == true %}active{% endif %}">
+                  {{ i.content }}
                </div>
+            {% endfor %}
+         </div>
+         <div class="form-label mt-2">
+            <label>Weekdays</label>
+         </div>
+         <div class="button-list">
+            {% for i in rpdg.options %}
+               <div class="button-list-item"
+                    id="{{ i.uid }}-mobile"
+                    data-name="{{ i.uid }}"
+                    data-value="{{ i.value }}"
+                    class="button-list-item {% if i.default == true %}active{% endif %}">
+                  {{ i.content }}
+               </div>
+            {% endfor %}
+         </div>
+         <div class="form-label mt-2">
+            <label>Stop Repeat</label>
          </div>
          <div>
-            <div class="form-label">
-               <label>Hide Repeated Event from Calendar?</label>
-            </div>
-            <div class="segmented-list">
-               {% for i in repCalHidePop.options %}
-                  <div class="segmented-list-item {% if i.default == true %}active{% endif %}"
-                       id="{{ i.uid }}"
-                       data-name="{{ repCalHidePop.uname }}"
-                       data-value="{{ i.value }}">
-                        {{ i.content }}
-                  </div>
-               {% endfor %}
-            </div>
+            <button id="repeat-end-date" class="app-btn w-100 bg-white" type="button">{% if endDate is defined %}{% if endDate is null %}Repeat Forever (tap to change){% else %}{{ endDate.getLongDateString() }}{% endif %}{% else %}Repeat Forever (tap to change){% endif %}</button>
+         </div>
+         <div class="form-label mt-2">
+            <label>Hide Repeated Event from Calendar?</label>
+         </div>
+         <div class="segmented-list" data-name="hide-repeated-events-from-calendar">
+            {% for i in repCalHidePop.options %}
+               <div class="segmented-list-item {% if i.default == true %}active{% endif %}"
+                    id="{{ i.uid }}"
+                    data-uid="{{ i.uid }}"
+                    data-name="{{ repCalHidePop.uname }}"
+                    data-value="{{ i.value }}">
+                     {{ i.content }}
+               </div>
+            {% endfor %}
+         </div>
+
+         <div class="d-flex p-1 mt-3">
+            <button class="app-btn color-cyan flex-grow-1 w-100" type="button" onclick="closeRepeatForm(false)">Cancel</button>
+            <button class="app-btn color-cyan flex-grow-1 w-100 ml-2" type="button" onclick="closeRepeatForm(true)">Save</button>
          </div>
       </form>
 
-      <form>
+      <form class="hide-mobile">
          <div class="popup-container">
 
             <h1>Repeat Event Options</h1>
@@ -786,17 +880,80 @@
 {% endblock %}
 
 {% block javascripts %}
+   {{ parent() }}
+
    <script src="/js/jquery-2.1.1.js"></script>
    <script src="/js/vanilla-calendar.js"></script>
 
    <script>
-      $(document).ready(() => {
-         $('.yes-no-controller .option').on('click', (event) => {
-            const $currentTarget = $(event.currentTarget);
-            $currentTarget.parent().find('.option').removeClass('active');
-            $currentTarget.addClass('active');
-         })
+      const segmentedLists = {};
 
+      class SegmentedListControl {
+         constructor(element) {
+            this.$element = $(element);
+
+            this.$element.find('.segmented-list-item').on('click', (event) => {
+               const uid = event.currentTarget.dataset.uid;
+               this.setValue(uid);
+            })
+         }
+
+         setValue(uid) {
+            this.$element.find('.segmented-list-item').removeClass('active');
+            const $setElement = this.$element.find(`[data-uid=${uid}]`);
+            $setElement.addClass('active');
+
+            if (this.callback) {
+               this.callback({
+                  method: 'setValue',
+                  uid: uid,
+                  value: $setElement.data('value'),
+                  source: this,
+               });
+            }
+         }
+
+         getValue() {
+            const $active = this.$element.find('.active');
+            if ($active.length !== 0) {
+               return $active.data('uid');
+            }
+
+            return null;
+         }
+
+         getName() {
+            return this.$element.data('name');
+         }
+      }
+
+      function onRepeatElementSelected(event) {
+         const segmentedControl = segmentedLists['popup-repeat-event-options'];
+         if (!segmentedControl) {
+            return;
+         }
+
+         let targetUid = '';
+         switch(event.uid) {
+            case 'repeatTypeDay':
+              targetUid = 'repeatTypePopupDay';
+              break;
+           case 'repeatTypeWeek':
+              targetUid = 'repeatTypePopupWeek';
+              break;
+           case 'repeatTypeMonth':
+              targetUid = 'repeatTypePopupMonth';
+              break;
+           case 'repeatTypeYear':
+              targetUid = 'repeatTypePopupYear';
+              break;
+         }
+
+         segmentedControl.setValue(targetUid);
+         $(`#${event.uid}`).trigger('click');
+      }
+
+      $(document).ready(() => {
          $('.button-list .button-list-item').on('click', (event) => {
             const $currentTarget = $(event.currentTarget);
             const $parent = $currentTarget.parent();
@@ -814,11 +971,15 @@
             $currentTarget.toggleClass('active');
          })
 
-         $('.segmented-list .segmented-list-item').on('click', (event) => {
-            const currentTarget = $(event.currentTarget);
-            currentTarget.parent().find('.segmented-list-item').removeClass('active');
-            currentTarget.addClass('active');
-         })
+         $('.segmented-list').each( (index, element) => {
+            const name = element.dataset.name;
+            const newControl = new SegmentedListControl(element);
+            segmentedLists[name] = newControl;
+
+            if (name === 'repeat') {
+               newControl.callback = onRepeatElementSelected;
+            }
+         });
       });
    </script>
 
@@ -1063,23 +1224,40 @@
       function hourSelectinator(value)
       {
          // clear all possibly cached selections:
-         {% for row in sthg.rows %}{% for col in row.cols %}deselect("#{{ col.uid }}");
+         {% for row in sthg.rows %}{% for col in row.cols %}
+            deselect("#{{ col.uid }}");
+            $("#{{ col.uid }}-mobile").removeClass('active');
          {% endfor %}{% endfor %}
 
          // Selects the button corresponding to the value:
-         {% for row in sthg.rows %}{% for col in row.cols %}selectIf(value, {{ col.value }}, "#{{ col.uid }}");
-         {% endfor %}{% endfor %}
+         {% for row in sthg.rows %}
+            {% for col in row.cols %}
+               selectIf(value, {{ col.value }}, "#{{ col.uid }}");
+               if (value === {{ col.value }}) {
+                  $("#{{ col.uid }}-mobile").addClass('active');
+               }
+            {% endfor %}
+         {% endfor %}
       }
 
       function minuteSelectinator(value)
       {
          // clear all possibly cached selections:
-         {% for row in stmg.rows %}{% for col in row.cols %}deselect("#{{ col.uid }}");
+         {% for row in stmg.rows %}{% for col in row.cols %}
+            deselect("#{{ col.uid }}");
+            $("#{{ col.uid }}-mobile").removeClass('active');
          {% endfor %}{% endfor %}
 
          // Selects the button corresponding to the value:
-         {% for row in stmg.rows %}{% for col in row.cols %}selectIf(value, {{ col.value }}, "#{{ col.uid }}");
-         {% endfor %}{% endfor %}
+         {% for row in stmg.rows %}
+            {% for col in row.cols %}
+               selectIf(value, {{ col.value }}, "#{{ col.uid }}");
+
+               if (value === {{ col.value }}) {
+                  $("#{{ col.uid }}-mobile").addClass('active');
+               }
+            {% endfor %}
+         {% endfor %}
       }
 
       function meridianSelectinator(value)
@@ -1499,18 +1677,16 @@
             }
          });
 
-         jQuery('.repeatTypeDay').click(function ()
+         jQuery('#repeatTypeDay').click(function ()
          {
             select('#repeatTypePopupDay');
-            select('.repeatTypeDay');
 
             openRepeatForm();
          });
 
-         jQuery('.repeatTypeWeek').click(function ()
+         jQuery('#repeatTypeWeek').click(function ()
          {
             select('#repeatTypePopupWeek');
-            select('.repeatTypeWeek');
 
             enable('#weekdaysPopupGroup');
 
@@ -1520,7 +1696,7 @@
 
          jQuery('#repeatTypePopupDay').click(function ()
          {
-            select('.repeatTypeDay');
+            select('#repeatTypeDay');
 
             if (selected('#repeatTypePopupWeek'))
             {
@@ -1534,7 +1710,7 @@
 
          jQuery('#repeatTypePopupWeek').click(function ()
          {
-            select('.repeatTypeWeek');
+            select('#repeatTypeWeek');
 
             if (selected('#repeatTypePopupWeek'))
             {
@@ -1548,7 +1724,7 @@
 
          jQuery('#repeatTypePopupMonth').click(function ()
          {
-            select('.repeatTypeMonth');
+            select('#repeatTypeMonth');
 
             if (selected('#repeatTypePopupWeek'))
             {
@@ -1562,7 +1738,7 @@
 
          jQuery('#repeatTypePopupYear').click(function ()
          {
-            select('.repeatTypeYear');
+            select('#repeatTypeYear');
 
             if (selected('#repeatTypePopupWeek'))
             {
@@ -1574,18 +1750,16 @@
             }
          });
 
-         jQuery('.repeatTypeMonth').click(function ()
+         jQuery('#repeatTypeMonth').click(function ()
          {
             select('#repeatTypePopupMonth');
-            select('.repeatTypeMonth');
 
             openRepeatForm();
          });
 
-         jQuery('.repeatTypeYear').click(function ()
+         jQuery('#repeatTypeYear').click(function ()
          {
             select('#repeatTypePopupYear');
-            select('.repeatTypeYear');
 
             openRepeatForm();
          });

@@ -92,6 +92,10 @@
     display: inline-flex !important;
 }
 
+.flex-wrap {
+    flex-wrap: wrap !important;
+}
+
 .flex-column {
     flex-direction: column !important;
 }
@@ -156,6 +160,10 @@
 
 .pt-3 {
     padding-top: 1rem !important;
+}
+
+.m-3 {
+    margin: 1rem !important;
 }
 
 .mr-1 {
@@ -294,4 +302,8 @@
     {
         height: 100% !important;
     }
+}
+
+.bg-white {
+    background-color: white;
 }
