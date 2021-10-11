@@ -133,12 +133,16 @@ class APIController extends AbstractController
 						$event->setRecurringFrequency($frequency);
 					}
 					
+					$eventId = '';
+					if (TrEx::getVal($params, 'eventId', $eventId))
+					{
+						// TODO: parrot the id sent by the app (make app send it):
+						$response->eventId = $eventId;
+					}
+					
 					$em->persist($event);
 					$em->flush();
-					
-					// TODO: parrot the id sent by the app (make app send it):
-					$response->eventId = (string)$event->getId();
-					
+
 					$response->success = '1';
 				}
 				else
