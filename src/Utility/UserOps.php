@@ -36,7 +36,7 @@ class UserOps
 		
 		$usersRepo = $doctrine->getRepository(User::class);
 		
-		$u = $usersRepo->findOneBy(array('userName' => $username));
+		$u = $usersRepo->findOneBy(array('username' => $username));
 		
 		if ($u)
 		{
