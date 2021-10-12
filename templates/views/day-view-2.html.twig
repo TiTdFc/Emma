@@ -14,6 +14,12 @@
             left: 0;
             right: 0;
         }
+
+        @media (max-width: 576px) {
+            .margin-bottom-mobile-buttons {
+                margin-bottom: 58px;
+            }
+        }
     </style>
 {% endblock %}
 
@@ -43,18 +49,18 @@
         </div>
     </div>
 
-    <div class="d-flex flex-grow-1 pt-2" style="margin-bottom: 58px;">
+    <div class="d-flex flex-grow-1 pt-2 margin-bottom-mobile-buttons">
         <div class="time-frame-with-nav js-content-time w-100 flex-grow-1 d-no-phone">
             <div id="time-frame-spinner" class="w-100 h-100 d-flex align-center justify-center">
                 <div class="spinner"></div>
             </div>
-            <iframe id="time-frame" class="d-none" src=""></iframe>
+            <iframe id="time-frame" class="w-100 h-100 d-none" src=""></iframe>
         </div>
-        <div class="todo-frame-with-nav js-content-todo w-100 flex-grow-1">
+        <div class="todo-frame-with-nav js-content-todo w-100 flex-grow-1 ml-2">
             <div id="todo-frame-spinner" class="w-100 h-100 d-flex align-center justify-center">
                 <div class="spinner"></div>
             </div>
-            <iframe id="todo-frame" src="" class="d-none"></iframe>
+            <iframe id="todo-frame" src="" class="w-100 h-100 d-none"></iframe>
         </div>
     </div>
 

@@ -344,10 +344,18 @@
     .mobile-block {
         display: block;
     }
+
+    .flex-column-mobile {
+        flex-direction: column;
+    }
 }
 
 .bg-white {
     background-color: white;
+}
+
+body.app-modal-open {
+    overflow: hidden;
 }
 
 .app-modal {

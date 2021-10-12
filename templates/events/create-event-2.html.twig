@@ -41,6 +41,10 @@
          transition: border-color .15s ease-in-out,box-shadow .15s ease-in-out;
       }
 
+      .form-button {
+         height: 40px;
+      }
+
       .button-list {
          padding: 4px;
          display: inline-flex;
@@ -138,8 +142,12 @@
             font: bold 22px Arial, Helvetica, sans-serif;
          }
 
+         .segmented-list .segmented-list-item {
+            border-left: 0;
+         }
+
          .segmented-list-item {
-            font: bold 22px Arial, Helvetica, sans-serif;
+            font: bold 20px Arial, Helvetica, sans-serif;
          }
       }
 
@@ -198,25 +206,22 @@
                <div class="form-label">
                   <label for="start-time-mobile">Start time</label>
                </div>
-               <input
+               <button
                        id="start-time-mobile"
-                       type="text"
-                       class="form-control js-timeable"
-                       autocomplete="off"
-                       value="{% if action == 'edit' %}{% if startTime is not null %}{{ startTime.getSimpleTimeString() }}{% endif %}{% else %}Tap Here{% endif %}"
-               >
+                       type="button"
+                       class="form-control form-button js-timeable text-left">
+                  {% if action == 'edit' %}{% if startTime is not null %}{{ startTime.getSimpleTimeString() }}{% endif %}{% else %}Tap Here{% endif %}
+               </button>
             </div>
             <div class="mt-2">
                <div class="form-label">
                   <label for="end-time-mobile" class="form-label">End time</label>
                </div>
-               <input
+               <button
                        id="end-time-mobile"
-                       type="text"
-                       class="form-control js-timeable"
-                       autocomplete="off"
-                       value="{% if action == 'edit' %}{% if endTime is not null %}{{ endTime.getSimpleTimeString() }}{% endif %}{% else %}Tap Here{% endif %}"
-               >
+                       class="form-control form-button js-timeable text-left">
+                  {% if action == 'edit' %}{% if endTime is not null %}{{ endTime.getSimpleTimeString() }}{% endif %}{% else %}Tap Here{% endif %}
+               </button>
             </div>
             <div class="mt-2 d-flex align-center">
                <div class="horizontal-line flex-grow-1"></div>
@@ -286,7 +291,7 @@
             <div class="form-label">
                <label class="form-label">Repeat</label>
             </div>
-            <div class="segmented-list" data-name="repeat">
+            <div class="segmented-list flex-column-mobile" data-name="repeat">
                {% for i in rptg.options %}
                   <div
                        id="{{ i.uid }}-mobile"
@@ -310,7 +315,7 @@
          </div>
 
          <div class="d-flex p-1 mt-3">
-            <button class="btn btn-large font-bold color-cyan flex-grow-1 w-100" type="button" onclick="window.location.href='/';">Cancel</button>
+            <button class="btn btn-large font-bold color-cyan flex-grow-1 w-100" type="button" onclick="window.location.href='/home2';">Cancel</button>
             <button
                     class="btn btn-large btn-loading font-bold color-cyan flex-grow-1 w-100 ml-2"
                     type="submit">
@@ -567,7 +572,7 @@
 
    {# time edit popup form #}
    <form class="popup" id="timeEditPopup">
-      <div class="p-3 m-3 border-box time-edit-popup">
+      <div class="p-3 m-3 border-box time-edit-popup d-block-only-phone">
          <h1 class="adjust-mobile timeFormTitle"></h1>
          <h4 class="adjust-mobile mt-2">Selected Time:</h4>
 
@@ -725,7 +730,7 @@
    {# repeat edit popup form #}
 
    <div class="popup" id="repeat-edit-popup">
-      <form class="m-3 p-3 repeat-edit-form-mobile">
+      <form class="m-3 p-3 repeat-edit-form-mobile d-block-only-phone">
          <h1 class="adjust-mobile">Repeat Event Options</h1>
          <div class="form-label">
             <label>Repeat</label>
@@ -1337,6 +1342,8 @@
          meridianSelectinator(meridianSelected);
 
          show(timeEditPopup);
+
+         $('body').addClass('app-modal-open');
       }
 
       function selectIf(value, match, item)
@@ -1453,10 +1460,8 @@
             $(timeFieldTarget).val(entireString);
 
             if (timeFieldTarget === '#start-time-field') {
-               $('#start-time-mobile').val(entireString);
                $('#start-time-mobile').text(entireString);
             } else {
-               $('#end-time-mobile').val(entireString);
                $('#end-time-mobile').text(entireString);
             }
 
@@ -1500,6 +1505,8 @@
          TapHereStart();
 
          TapHereEnd();
+
+         $('body').removeClass('app-modal-open');
       }
 
       function openRepeatForm()
@@ -1597,7 +1604,7 @@
             }
          });
 
-         jQuery('#start-time-mobile').click(function() {
+         jQuery('#start-time-mobile').click(function(event) {
             if (!selected("#nos-time"))
             {
                timeDisplayTarget =  startTimeButton;
@@ -1793,14 +1800,14 @@
          jQuery('#nos-time-mobile').on('change', () =>
          {
             const checked = $('#nos-time-mobile').prop('checked');
-            const $inputValues = $('input.js-timeable');
+            const $inputValues = $('button.js-timeable');
             if (checked) {
                $('.js-timeable').addClass('disabled');
                $('.js-timeable').prop('disabled', true);
                $inputValues.each( (index, inputValue) => {
                   const $inputValue = $(inputValue);
-                  const val = $inputValue.val();
-                  $inputValue.val(null);
+                  const val = $inputValue.text();
+                  $inputValue.text(null);
                   if (val) {
                      $inputValue.data('saved-value', val);
                   }
@@ -1810,7 +1817,7 @@
                $('.js-timeable').prop('disabled', false);
                $inputValues.each( (index, inputValue) => {
                   const $inputValue = $(inputValue);
-                  $inputValue.val($inputValue.data('saved-value'));
+                  $inputValue.text($inputValue.data('saved-value'));
                });
             }
          });
