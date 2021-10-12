@@ -261,6 +261,16 @@
     color: white;
 }
 
+.btn-loading {
+    align-items: baseline;
+    display: flex;
+    justify-content: center;
+}
+
+.btn-loading[disabled] {
+    opacity: 0.6;
+}
+
 .app-btn-list .btn {
     margin-left: 2px;
     background-color: cyan;
@@ -407,4 +417,26 @@ form.app-modal h1 {
 
 .font-bold {
     font-weight: bold;
+}
+
+.spinner {
+    display: inline-block;
+    width: 2rem;
+    height: 2rem;
+    vertical-align: -.125em;
+    border: .25em solid currentColor;
+    border-right-color: transparent;
+    border-radius: 50%;
+    -webkit-animation: .75s linear infinite spinner-border;
+    animation: .75s linear infinite spinner-border;
+}
+
+.spinner-small {
+    height: 1rem;
+    width: 1rem;
+    border-width: 0.12em;
+}
+
+@keyframes spinner-border {
+    to { transform: rotate(360deg) }
 }
