@@ -185,7 +185,7 @@
       <h1 class="adjust-mobile">{% if action == 'create' %}Add Entry/Event for {{ nowDate }}{% else %}Edit Event{% endif %}</h1>
       <h4 class="adjust-mobile">Tap inside any of the boxes to make changes</h4>
 
-      <div class="mt-2 p-1">
+      <div class="mt-2 p-1 mobile-block">
          <div>
             <div class="form-label">
                <label>Date</label>
@@ -202,6 +202,7 @@
                        id="start-time-mobile"
                        type="text"
                        class="form-control js-timeable"
+                       autocomplete="off"
                        value="{% if action == 'edit' %}{% if startTime is not null %}{{ startTime.getSimpleTimeString() }}{% endif %}{% else %}Tap Here{% endif %}"
                >
             </div>
@@ -213,6 +214,7 @@
                        id="end-time-mobile"
                        type="text"
                        class="form-control js-timeable"
+                       autocomplete="off"
                        value="{% if action == 'edit' %}{% if endTime is not null %}{{ endTime.getSimpleTimeString() }}{% endif %}{% else %}Tap Here{% endif %}"
                >
             </div>
@@ -223,7 +225,8 @@
             </div>
             <div class="mt-2">
                <div class="form-label">
-                  <input type="checkbox" id="nos-time-mobile"><label for="nos-time-mobile" class="form-label">No Specific Time</label>
+                  <input type="checkbox" id="nos-time-mobile">
+                  <label for="nos-time-mobile" class="form-label" style="color: unset; background: unset;">No Specific Time</label>
                </div>
             </div>
          </fieldset>
