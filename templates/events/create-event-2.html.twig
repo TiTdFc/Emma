@@ -122,19 +122,19 @@
          }
 
          h1.adjust-mobile {
-            font-size: 24px;
-         }
-
-         h2.adjust-mobile {
             font-size: 22px;
          }
 
-         h3.adjust-mobile {
+         h2.adjust-mobile {
             font-size: 20px;
          }
 
-         h4.adjust-mobile {
+         h3.adjust-mobile {
             font-size: 18px;
+         }
+
+         h4.adjust-mobile {
+            font-size: 16px;
          }
 
          .button-list-item {
@@ -571,8 +571,8 @@
    </form>
 
    {# time edit popup form #}
-   <form class="popup" id="timeEditPopup">
-      <div class="p-3 m-3 border-box time-edit-popup d-block-only-phone">
+   <form class="popup vh-100 overflow-scroll" id="timeEditPopup">
+      <div class="p-2 m-1 border-box time-edit-popup d-block-only-phone">
          <h1 class="adjust-mobile timeFormTitle"></h1>
          <h4 class="adjust-mobile mt-2">Selected Time:</h4>
 
@@ -730,7 +730,7 @@
    {# repeat edit popup form #}
 
    <div class="popup" id="repeat-edit-popup">
-      <form class="m-3 p-3 repeat-edit-form-mobile d-block-only-phone">
+      <form class="m-1 p-2 repeat-edit-form-mobile d-block-only-phone">
          <h1 class="adjust-mobile">Repeat Event Options</h1>
          <div class="form-label">
             <label>Repeat</label>

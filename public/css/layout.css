@@ -168,6 +168,14 @@
     padding-top: 1rem !important;
 }
 
+.m-1 {
+    margin: 0.25rem !important;
+}
+
+.m-2 {
+    margin: 0.5rem; !important;
+}
+
 .m-3 {
     margin: 1rem !important;
 }
@@ -374,11 +382,11 @@ body.app-modal-open {
 }
 
 .app-modal .modal-content {
-    margin: 1rem;
+    margin: 0.25rem;
     border: solid 4px black;
     border-radius: 0.5rem;
     background-color: white;
-    padding: 1rem;
+    padding: 0.5rem;
 }
 
 .app-modal.modal-center.open {
@@ -447,4 +455,8 @@ form.app-modal h1 {
 
 @keyframes spinner-border {
     to { transform: rotate(360deg) }
+}
+
+.overflow-scroll {
+    overflow: scroll;
 }
