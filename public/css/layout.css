@@ -10,11 +10,11 @@
     margin-left: unset;
 }
 
-.solid-border {
+.border-solid {
     border: solid 2px black;
 }
 
-.solid-rounded {
+.border-rounded {
     border-radius: 0.25rem;
 }
 
@@ -55,12 +55,6 @@
     color: black;
     font-weight: bold;
     padding-left: 2px;
-}
-
-.big-text {
-    font: normal 27px Arial, Helvetica, sans-serif;
-    color: black;
-    font-weight: bold;
 }
 
 .underline-on-hover {
@@ -112,8 +106,20 @@
     flex-grow: 1 !important;
 }
 
+.flex-grow-2 {
+    flex-grow: 2 !important;
+}
+
+.flex-grow-3 {
+    flex-grow: 3 !important;
+}
+
 .align-center {
     align-items: center !important;
+}
+
+.align-baseline {
+    align-items: baseline !important;
 }
 
 .justify-center {
@@ -222,6 +228,10 @@
     width: 100% !important;
 }
 
+.w-20 {
+    width: 20% !important;
+}
+
 .h-100 {
     height: 100% !important;
 }
@@ -230,31 +240,37 @@
     height: 100vh !important;
 }
 
-.font-bold {
-    font-weight: bold;
-}
-
 .d-none {
     display: none !important;
 }
 
-.app-btn {
-    height: 50px;
-    font: normal 27px Arial, Helvetica, sans-serif;
-    color: black;
-    font-weight: bold;
+.btn {
+    font-weight: 600;
+    border: solid 4px black;
+    border-radius: 9px;
 }
 
-.app-btn-list .app-btn {
+.btn-large {
+    height: 50px;
+    font: normal 27px Arial, Helvetica, sans-serif;
+    padding: 4px 8px;
+}
+
+.btn-danger {
+    background-color: red;
+    color: white;
+}
+
+.app-btn-list .btn {
     margin-left: 2px;
     background-color: cyan;
 }
 
-.app-btn-list .app-btn.active {
+.app-btn-list .btn.active {
     background-color: lightgray;
 }
 
-.app-btn-list .app-btn:first-child {
+.app-btn-list .btn:first-child {
     margin-left: unset;
 }
 
@@ -302,8 +318,85 @@
     {
         height: 100% !important;
     }
+
+    .mobile-only-border-box {
+        box-sizing: border-box;
+    }
+
+    .mobile-only-border-box * {
+        box-sizing: border-box;
+    }
 }
 
 .bg-white {
     background-color: white;
+}
+
+.app-modal {
+    display: none;
+    position: fixed;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    background-color: #0000007F;
+    z-index: 9;
+}
+
+.app-modal.open {
+    display: block;
+}
+
+.app-modal .modal-content {
+    margin: 1rem;
+    border: solid 4px black;
+    border-radius: 0.5rem;
+    background-color: white;
+    padding: 1rem;
+}
+
+.app-modal.modal-center.open {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+.app-modal.modal-center .modal-content {
+    width: 100%;
+    align-items: center;
+}
+
+form.app-modal h1 {
+    font-size: 2em;
+    margin: unset;
+    padding: unset;
+    font-weight: unset;
+}
+
+.full-buttons {
+    display: flex;
+    justify-content: space-between;
+    width: 100%;
+}
+
+.full-buttons button {
+    text-align: center;
+}
+
+.big-text {
+    font: normal 27px Arial, Helvetica, sans-serif;
+    color: black;
+    font-weight: bold;
+}
+
+.font-large {
+    font: normal 27px Arial, Helvetica, sans-serif;
+}
+
+.font-medium {
+    font: normal 24px Arial, Helvetica, sans-serif;
+}
+
+.font-bold {
+    font-weight: bold;
 }

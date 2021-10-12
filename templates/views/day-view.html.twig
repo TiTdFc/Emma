@@ -144,31 +144,35 @@
          <button class="pop-pos-southeast six-red" type="submit" id="eventDeleteExecute">Delete</button>
       </div>
    </form>
-   
+{% endblock %}
+
+{% block javascripts %}
+   {{ parent() }}
+
    <script type="text/javascript">
-   
+
       let months =
-            [  "January",
-               "February",
-               "March",
-               "April",
-               "May",
-               "June",
-               "July",
-               "August",
-               "September",
-               "October",
-               "November",
-               "December"];
+              [  "January",
+                 "February",
+                 "March",
+                 "April",
+                 "May",
+                 "June",
+                 "July",
+                 "August",
+                 "September",
+                 "October",
+                 "November",
+                 "December"];
 
       let days =
-            [  "Sunday",
-               "Monday",
-               "Tuesday",
-               "Wednesday",
-               "Thursday",
-               "Friday",
-               "Saturday"];
+              [  "Sunday",
+                 "Monday",
+                 "Tuesday",
+                 "Wednesday",
+                 "Thursday",
+                 "Friday",
+                 "Saturday"];
 
       // true if the date was specified:
       let clientDateSet = {% if clientDate.set %}true{% else %}false{% endif %};
@@ -184,13 +188,13 @@
       {
          initFrames(new Date());
       }
-   
+
       // time markers, for normalizing hours and determining AM or PM
       let timeMarkerMidnight  = 0;
       let timeMarkerMorning   = 1;
       let timeMarkerNoon      = 2;
       let timeMarkerAfternoon = 3;
-   
+
       // general use constants:
       let pseudoClassChecked = ":checked";
       let attributeChecked = "checked";
@@ -198,7 +202,7 @@
       let styleDisplayNone = "none";
       let styleDisplayBlock = "block";
       let inputRadio = " input[type=radio]";
-   
+
       // event-view form constants:
       let eventViewPopup = "#event-view-popup";
       let eventViewDeleteConfirmPopup = "#event-view-delete-confirm-popup";
@@ -207,51 +211,51 @@
       {
          let fullYear = x.getFullYear();
          let yearString = fullYear.toString();
-   
+
          let month = x.getMonth() + 1;
          let monthString = ((month < 10) ? "0" : "") + month.toString();
-   
+
          let date = x.getDate();
          let dateString = ((date < 10) ? "0" : "") + date.toString();
-   
+
          let y = new Date();
-         
+
          let hour = y.getHours();
          let hourString = ((hour < 10) ? "0" : "") + hour.toString();
-   
+
          let minute = y.getMinutes();
          let minuteString = ((minute < 10) ? "0" : "") + minute.toString();
-   
+
          document.getElementById('ct').innerHTML =
-               days[x.getDay()] + ", " +
-               months[x.getMonth()] + " " +
-               x.getDate();
+                 days[x.getDay()] + ", " +
+                 months[x.getMonth()] + " " +
+                 x.getDate();
 
          var timeParameters =
-               "/" + yearString +
-               "/" + monthString +
-               "/" + dateString;
-   
+                 "/" + yearString +
+                 "/" + monthString +
+                 "/" + dateString;
+
          let timeFrameLink = "/timeline" + timeParameters;
-   
+
          $("#time-frame").prop("src", timeFrameLink);
-   
+
          let todoFrameLink = "/todos" + timeParameters;
-   
+
          $("#todo-frame").prop("src", todoFrameLink);
-   
+
          var theseParameters =
-               "?y=" + yearString +
-               "&m=" + monthString +
-               "&d=" + dateString +
-               "&h=" + hourString +
-               "&i=" + minuteString;
-   
+                 "?y=" + yearString +
+                 "&m=" + monthString +
+                 "&d=" + dateString +
+                 "&h=" + hourString +
+                 "&i=" + minuteString;
+
          let newEventLink = "/events/create" + theseParameters;
-   
+
          $("#new-event-link").prop("href", newEventLink);
       }
-      
+
       function hide(item)
       {
          setDisplay(item, styleDisplayNone);
@@ -299,9 +303,9 @@
          document.getElementById("eventTitle").innerHTML = title;
          document.getElementById("eventDesc").innerHTML = description;
          document.getElementById("eventDate").innerHTML = date;
-   
+
          $("#eventId").val(eventId);
-         
+
          document.getElementById("eventViewEdit").onclick = function()
          {
             window.location.href ="/events/edit/" + eventId;
@@ -316,19 +320,19 @@
          {
             save = false;
          }
-   
+
          if (save)
          {
             //let entireString = (hourSelected + ":" + minuteString + " " + meridianSelected + "M");
-      
+
             // save the selected values:
             //$(meridianTarget).val(meridianSelected);
             //$(timeDisplayTarget).text(entireString);
          }
-   
+
          hide(eventViewPopup);
       }
-      
+
       function showEventDeleteForm(deleteEventId)
       {
          $("#deleteEventId").val(deleteEventId);
@@ -342,16 +346,16 @@
          {
             closeEventViewPopup(false);
          });
-   
+
          jQuery("#eventViewDelete").click(function()
          {
             showEventDeleteForm($("#eventId").val());
          });
-   
+
          $('#idCALENDAR').attr('href', function(i, str)
          {
             var td = new Date();
-            
+
             if (clientDateSet)
             {
                td = new Date(clientYear, clientMonth, clientDay);
@@ -362,5 +366,4 @@
       });
 
    </script>
-
 {% endblock %}

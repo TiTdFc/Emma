@@ -49,57 +49,49 @@
     </div>
 
     <div class="d-flex-only-phone w-100 app-btn-list bottom-sticky pl-1 pr-1 pb-1">
-        <button class="app-btn flex-grow-1 w-100 js-show-time">Schedule</button>
-        <button class="app-btn flex-grow-1 w-100 js-show-todo active">Todo</button>
+        <button class="btn btn-large font-bold flex-grow-1 w-100 js-show-time">Schedule</button>
+        <button class="btn btn-large font-bold flex-grow-1 w-100 js-show-todo active">Todo</button>
     </div>
 
     {# event view popup form #}
-    <form class="popup" id="event-view-popup">
+    <div class="app-modal" id="event-view-popup">
         <input type="hidden" id="eventId">
-        <div class="popup-container">
-            <p class="chunky self-centered">Entry/Event Details</p>
-            <table>
-                <tr>
-                    <td>
-                        <p class="chunky">Date:</p>
-                    </td>
-                    <td class="bisect">
-                        <p  class="chunky" id="eventDate"></p>
-                    </td>
-                </tr>
-                <tr>
-                    <td>
-                        <p class="chunky">Title:</p>
-                    </td>
-                    <td class="bisect">
-                        <p  class="chunky" id="eventTitle"></p>
-                    </td>
-                </tr>
-                <tr>
-                    <td>
-                        <p class="chunky">Description:</p>
-                    </td>
-                </tr>
-                <tr>
-                    <td colspan="2" class="bisect">
-                        <p class="chunky" id="eventDesc"></p>
-                    </td>
-                </tr>
-            </table>
-            <button class="pos-southwest six-cyan" type="button" id="eventViewCancel">Cancel</button>
-            <button class="pos-south six-red" type="button" id="eventViewDelete">Delete</button>
-            <button class="pos-southeast six-cyan" type="button" id="eventViewEdit">Edit</button>
+        <div class="modal-content">
+            <h1 class="text-center">Entry/Event Details</h1>
+            <div class="d-flex align-baseline">
+                <div class="font-large font-bold w-20">Date:</div>
+                <div id="eventDate" class="font-medium"></div>
+            </div>
+
+            <div class="d-flex align-baseline mt-2">
+                <div class="font-large font-bold w-20">Title:</div>
+                <div id="eventTitle" class="font-medium"></div>
+            </div>
+
+            <div class="font-large font-bold mt-2">Description:</div>
+            <div id="eventDesc" class="font-medium ml-1"></div>
+
+            <div class="full-buttons mt-3">
+                <button class="btn btn-large font-bold color-cyan flex-grow-2" type="button" id="eventViewCancel">Cancel</button>
+                <div class="flex-grow-1"></div>
+                <button class="btn btn-large font-bold btn-danger flex-grow-2" type="button" id="eventViewDelete">Delete</button>
+                <div class="flex-grow-1"></div>
+                <button class="btn btn-large font-bold color-cyan flex-grow-2" type="button" id="eventViewEdit">Edit</button>
+            </div>
         </div>
-    </form>
+    </div>
 
     {# event-view-delete-confirm-popup form #}
-    <form class="popup" id="event-view-delete-confirm-popup" method="post" action="/events/delete">
-        <input type="hidden" name="deleteEventId" id="deleteEventId">
-        <div class="popup-over-popup-container">
-            <p class="chunky self-centered">Event Delete</p>
-            <p class="chunky self-centered">Are you sure?</p>
-            <button class="pop-pos-southwest six-cyan" type="button" id="eventDeleteCancel">Cancel</button>
-            <button class="pop-pos-southeast six-red" type="submit" id="eventDeleteExecute">Delete</button>
+    <form class="app-modal modal-center" id="event-view-delete-confirm-popup" method="post" action="/events/delete">
+        <div class="modal-content">
+            <input type="hidden" name="deleteEventId" id="deleteEventId">
+            <h1 class="text-center">Event Delete</h1>
+            <h1 class="text-center mt-3">Are you sure?</h1>
+            <div class="full-buttons mt-3">
+                <button class="btn btn-large font-bold color-cyan flex-grow-2" type="button" id="eventDeleteCancel">Cancel</button>
+                <div class="flex-grow-1"></div>
+                <button class="btn btn-large font-bold btn-danger flex-grow-2" type="submit" id="eventDeleteExecute">Delete</button>
+            </div>
         </div>
     </form>
 </div>
@@ -126,6 +118,10 @@
             $('.js-show-time').removeClass('active');
 
             window.scrollTo(0,document.body.scrollHeight);
+        });
+
+        $('#eventDeleteCancel').on('click', () => {
+            $('#event-view-delete-confirm-popup').removeClass('open');
         });
     });
 
@@ -230,7 +226,7 @@
             "&h=" + hourString +
             "&i=" + minuteString;
 
-        let newEventLink = "/events/create" + theseParameters;
+        let newEventLink = "/events/create2" + theseParameters;
 
         $("#new-event-link").prop("href", newEventLink);
     }
@@ -287,7 +283,7 @@
 
         document.getElementById("eventViewEdit").onclick = function()
         {
-            window.location.href ="/events/edit/" + eventId;
+            window.location.href ="/events/edit2/" + eventId;
         };
 
         show(eventViewPopup);
@@ -316,7 +312,7 @@
     {
         $("#deleteEventId").val(deleteEventId);
 
-        show(eventViewDeleteConfirmPopup);
+        $(eventViewDeleteConfirmPopup).addClass('open');
     }
 
     jQuery(document).ready(function ()
