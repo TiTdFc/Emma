@@ -26,6 +26,8 @@
 {% endblock %}
 
 {% block javascripts %}
+    {{ parent() }}
+
 <script type="application/javascript">
     let VanillaCalendar = (function () {
         function VanillaCalendar(options) {
