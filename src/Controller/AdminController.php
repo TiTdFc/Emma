@@ -121,7 +121,7 @@ class AdminController extends AbstractController
 		
 		$event->setEndTime($endTimeSpec->dateTime);
 		
-		$event->setTaskTitle($title . " Medications");
+		$event->setTaskTitle($title);
 		
 		$event->setTaskDescription('');
 		
