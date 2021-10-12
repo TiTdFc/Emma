@@ -133,6 +133,8 @@ class AdminController extends AbstractController
 		$event->settimestampLocal($timeSpecDate->dateTime);
 		$event->setEventType('scheduled');
 		$event->set_timestamp_utcoffset('-0700');
+		$event->setHealthTrackType('meds');
+		$event->setIsHealthTrack(true);
 		
 		$event->setEventToken($token);
 		
