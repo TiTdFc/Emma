@@ -25,36 +25,42 @@
                     <td><b>Token</b></td>
                     <td><b>Type</b></td>
                 </tr>
+                {% set lastInteractionId = 0 %}
                 {% for interaction in interactions %}
-                    {% if loop.index % 2 == 1 %}
-                        <tr class="lightblue-bg">
-                    {% else %}
-                        <tr>
-                    {% endif %}
-                        <td class="padding-top-5">{{ interaction.getInteractionId() }}</td>
-                        <td class="">{{ interaction.getTimestampLocal() | date("m/d/Y g:ia") }}</td>
-                        <td class="">
-                            {% if interaction.getElement() %}
-                                {{ interaction.element.elementId }}
-                            {% endif %}
-                        </td>
-                        <td class="">
-                            {% if interaction.getElement() %}
-                                {{ interaction.element.allContext }}
-                            {% endif %}
-                        </td>
-                        <td class="">{{ interaction.getInteraction() }}</td>
-                        <td class="">{{ interaction.getToken() }}</td>
-                        <td class="">
-                            {% if interaction.staticEntryByToken(doctrine) %}
-                                {{ interaction.staticEntryByToken(doctrine).title }}
-                            {% endif %}
+                    {% if lastInteractionId == 237 and interaction.elementId == 237 %}
 
-                            {% if interaction.getToken() and not interaction.staticEntryByToken(doctrine) %}
-                                User Created Folder
-                            {% endif %}
-                        </td>
-                    </tr>
+                    {% else%}
+                        {% if loop.index % 2 == 1 %}
+                            <tr class="lightblue-bg">
+                        {% else %}
+                            <tr>
+                        {% endif %}
+                            <td class="padding-top-5">{{ interaction.getInteractionId() }}</td>
+                            <td class="">{{ interaction.getTimestampLocal() | date("m/d/Y g:ia") }}</td>
+                            <td class="">
+                                {% if interaction.getElement() %}
+                                    {{ interaction.element.elementId }}
+                                {% endif %}
+                            </td>
+                            <td class="">
+                                {% if interaction.getElement() %}
+                                    {{ interaction.element.allContext }}
+                                {% endif %}
+                            </td>
+                            <td class="">{{ interaction.getInteraction() }}</td>
+                            <td class="">{{ interaction.getToken() }}</td>
+                            <td class="">
+                                {% if interaction.staticEntryByToken(doctrine) %}
+                                    {{ interaction.staticEntryByToken(doctrine).title }}
+                                {% endif %}
+
+                                {% if interaction.getToken() and not interaction.staticEntryByToken(doctrine) %}
+                                    User Created Folder
+                                {% endif %}
+                            </td>
+                        </tr>
+                    {% endif %}
+                    {% set lastInteractionId = interaction.elementId %}
                 {% else %}
                     <tr><td colspan="5">No Results Currently Found</td></tr>
                 {% endfor %}
