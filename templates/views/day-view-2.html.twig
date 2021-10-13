@@ -59,17 +59,17 @@
     </div>
 
     <div class="d-flex flex-grow-1 pt-2 margin-bottom-mobile-buttons">
-        <div class="time-frame-with-nav js-content-time w-100 flex-grow-1 d-no-phone">
+        <div class="time-frame-with-nav w-100 flex-grow-1 js-content-time d-no-phone">
             <div id="time-frame-spinner" class="w-100 h-100 d-flex align-center justify-center">
                 <div class="spinner"></div>
             </div>
-            <iframe id="time-frame" class="w-100 h-100 d-none" src=""></iframe>
+            <iframe id="time-frame" class="w-100 h-100" src=""></iframe>
         </div>
         <div class="todo-frame-with-nav js-content-todo w-100 flex-grow-1 ml-2">
             <div id="todo-frame-spinner" class="w-100 h-100 d-flex align-center justify-center">
                 <div class="spinner"></div>
             </div>
-            <iframe id="todo-frame" src="" class="w-100 h-100 d-none"></iframe>
+            <iframe id="todo-frame" src="" class="w-100 h-100"></iframe>
         </div>
     </div>
 
@@ -139,6 +139,11 @@
             $('.js-show-todo').removeClass('active');
             $('.js-show-time').addClass('active');
 
+            // the timeFrame window has a special exported function, redrawCanvas that we can use
+            // to immediately redraw it.
+            const timeFrame = document.getElementById("time-frame");
+            timeFrame.contentWindow.redrawCanvas();
+
             window.scrollTo(0, 0);
         });
 
@@ -155,19 +160,14 @@
             $('#event-view-delete-confirm-popup').removeClass('open');
         });
 
-
         $('#time-frame').on('load', () => {
             $('#time-frame-spinner').addClass('d-none');
             $('#time-frame').removeClass('d-none');
-
-            console.log('time-frame loaded')
         })
 
         $('#todo-frame').on('load', () => {
             $('#todo-frame-spinner').addClass('d-none');
             $('#todo-frame').removeClass('d-none');
-
-            console.log('todo-frame loaded')
         })
 
         $('.btn-loading').on('click', (event) => {

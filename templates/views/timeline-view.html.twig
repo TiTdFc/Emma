@@ -12,6 +12,7 @@
 
 {% block javascripts %}
     {{ parent() }}
+
     <script type="text/javascript">
         var mytime = 0;
 
@@ -260,7 +261,10 @@
 
                 {% endfor %}
             });
-
         });
+
+        // This is set on the window so that, when this is rendered in an iFrame, this method can be called
+        // to instantly redraw the canvas.
+        window.redrawCanvas = display_ct;
     </script>
 {% endblock %}
