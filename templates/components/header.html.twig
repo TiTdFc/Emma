@@ -1,7 +1,7 @@
 <div class="header-nav">
     <a
         id="idHOME"
-        href="{{ path('home2') }}"
+        href="{{ path('home') }}"
         class="img-btn nav-link full-width {% if active == 'home' %}active{% endif %}"
     >
         <img src="{{ asset('img/home.png') }}" alt="house"/>
@@ -10,9 +10,9 @@
     <a
         id="idCALENDAR"
         {% if not calendar is defined %}
-        href="{{ path('calendar2') }}"
+        href="{{ path('calendar') }}"
         {% else %}
-        href="{{ path('calendar2', { y: calendar.y, m: calendar.m, d: calendar.d }) }}"
+        href="{{ path('calendar', { y: calendar.y, m: calendar.m, d: calendar.d }) }}"
         {% endif %}
         class="img-btn nav-link full-width {% if active == 'calendar' %}active{% endif %}"
     >
@@ -21,7 +21,7 @@
     </a>
     <a
         id="idHEALTH"
-        href="{{ path('health2') }}"
+        href="{{ path('health') }}"
         class="img-btn nav-link full-width {% if active == 'health' %}active{% endif %}"
     >
         <img src="{{ asset('img/heart-icon.png') }}" alt="heart"/>
@@ -29,7 +29,7 @@
     </a>
     <a
         id="idNOTES"
-        href="{{ path('notes2') }}"
+        href="{{ path('notes') }}"
         class="img-btn nav-link full-width {% if active == 'notes' %}active{% endif %}"
     >
         <img src="{{ asset('img/note.png') }}" alt="note"/>

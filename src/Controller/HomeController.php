@@ -34,8 +34,7 @@ class HomeController extends BaseController
 	 */
 	public function home(
         Request $request,
-        FormFactoryInterface $formFactory,
-        ButtonService $buttonService): Response
+        FormFactoryInterface $formFactory): Response
 	{
         if ($this->isGranted('ROLE_ADMIN')) {
             return $this->redirectToRoute("admin_home");
@@ -56,126 +55,21 @@ class HomeController extends BaseController
             throw new BadRequestException('Bad data', 400);
         }
 
-		return $this->render(
-			'views/day-view.html.twig',
-			array(
-				'clientDate' => $clientDate,
-				'navs' => $buttonService->createNavigationButtons(ButtonService::BUTTON_HOME),
-				'others' => [$buttonService->createHelpButton()],
-				'items' => []
-            )
-        );
-	}
-
-    /**
-     * @Route("/home2", name="home2")
-     */
-    public function home2(
-        Request $request,
-        FormFactoryInterface $formFactory): Response
-    {
-        if ($this->isGranted('ROLE_ADMIN')) {
-            return $this->redirectToRoute("admin_home");
-        }
-
-        $clientDate = new EventDate();
-        $form = $formFactory->createNamed(
-            '',
-            DateInputFormType::class,
-            $clientDate, [
-                'method' => 'GET',
-                'csrf_protection' => false,
-            ]
-        );
-
-        $form->handleRequest($request);
-        if ($form->isSubmitted() && !$form->isValid()) {
-            throw new BadRequestException('Bad data', 400);
-        }
-
         return $this->render(
-            'views/day-view-2.html.twig',
+            'views/day-view.html.twig',
             array(
                 'clientDate' => $clientDate,
             )
         );
-    }
+	}
 
 	/**
 	 * @Route("/calendar", name="calendar")
 	 */
 	public function calendar(
         Request $request,
-        FormFactoryInterface $formFactory,
-        ButtonService $buttonService): Response
+        FormFactoryInterface $formFactory): Response
 	{
-        $clientDate = new EventDate();
-        $form = $formFactory->createNamed(
-            '',
-            DateInputFormType::class,
-            $clientDate, [
-                'method' => 'GET',
-                'csrf_protection' => false,
-            ]
-        );
-
-        $form->handleRequest($request);
-        if ($form->isSubmitted() && !$form->isValid()) {
-            throw new BadRequestException('Bad data', 400);
-        }
-
-		// navigation buttons:
-        $navigationButtons = $buttonService->createNavigationButtons(ButtonService::BUTTON_CALENDAR);
-        if ($clientDate->allDateFieldsSet()) {
-            $calendarButton = $buttonService->findButtonByName(ButtonService::BUTTON_CALENDAR, $navigationButtons);
-            if (null === $calendarButton) {
-                throw new BadRequestException('Unable to generate buttons', 500);
-            }
-
-            // Add the y/m/d query parameter to the route. This was done earlier, so keeping it the same.
-            $calendarButton->address = $this->generateUrl('calendar', [
-                'y' => $clientDate->y,
-                'm' => $clientDate->m,
-                'd' => $clientDate->d
-            ]);
-        }
-		
-		// other buttons: - comment left from previous code.
-		/*
-		array_push($buttons->others, new ButtonItem(
-			'profile',
-			''));
-		*/
-
-        $user = $this->getUser();
-        $eventDates = array();
-        foreach ($user->getEvents() as $event)
-        {
-            $eventDate = EventDate::fromDateTime($event->getEventDate());
-            array_push($eventDates, $eventDate);
-        }
-
-		return $this->render(
-			'views/calendar-view.html.twig',
-			array(
-				'isDateSpecified' => $clientDate->allDateFieldsSet(),
-				'specifiedDate' => $clientDate,
-				'eventDates' => $eventDates,
-				'navs' => $navigationButtons,
-				'others' => [$buttonService->createHelpButton()],
-				'items' => []
-            )
-        );
-	}
-
-    /**
-     * @Route("/calendar2", name="calendar2")
-     */
-    public function calendar2(
-        Request $request,
-        FormFactoryInterface $formFactory,
-        ButtonService $buttonService): Response
-    {
         $clientDate = new EventDate();
         $form = $formFactory->createNamed(
             '',
@@ -200,14 +94,14 @@ class HomeController extends BaseController
         }
 
         return $this->render(
-            'views/calendar-view-2.html.twig',
+            'views/calendar-view.html.twig',
             array(
                 'isDateSpecified' => $clientDate->allDateFieldsSet(),
                 'specifiedDate' => $clientDate,
                 'eventDates' => $eventDates,
             )
         );
-    }
+	}
 
 	/**
 	 * @Route("/health", name="health")
@@ -216,32 +110,8 @@ class HomeController extends BaseController
 	 */
 	public function health(ButtonService $buttonService)
 	{
-		// other buttons: comment left from earlier code
-		/*
-		array_push($buttons->others, new ButtonItem(
-			'profile',
-			''));
-		*/
-		
-		return $this->render(
-			'views/health-view.html.twig',
-			array(
-				'navs' => $buttonService->createNavigationButtons(ButtonService::BUTTON_HEALTH),
-				'others' => [$buttonService->createHelpButton()],
-				'items' => []
-            )
-        );
+        return $this->render('views/health-view.html.twig');
 	}
-
-    /**
-     * @Route("/health2", name="health2")
-     *
-     * @return Response
-     */
-    public function health2()
-    {
-        return $this->render('views/health-view-2.html.twig');
-    }
 	
 	/**
 	 * @Route("/notes", name="notes")
@@ -250,34 +120,8 @@ class HomeController extends BaseController
 	 */
 	public function notes(ButtonService $buttonService)
 	{
-		// other buttons: comment left from earlier code
-		/*
-		array_push($buttons->others, new ButtonItem(
-			'profile',
-			''));
-		*/
-		
-		return $this->render(
-			'views/notes-view.html.twig',
-			array(
-				'navs' => $buttonService->createNavigationButtons(ButtonService::BUTTON_NOTES),
-				'others' => [$buttonService->createHelpButton()],
-				'items' => []
-            )
-        );
+        return $this->render('views/notes-view.html.twig');
 	}
-
-    /**
-     * @Route("/notes2", name="notes2")
-     *
-     * @return Response
-     */
-    public function notes2()
-    {
-        return $this->render(
-            'views/notes-view-2.html.twig'
-        );
-    }
 	
 	/**
 	 * @Route("/notes/list", name="notes_list")

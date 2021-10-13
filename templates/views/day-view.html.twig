@@ -2,154 +2,180 @@
 
 {% block title %}Home{% endblock %}
 
+{% block stylesheets %}
+   {{ parent() }}
+
+   <link rel="stylesheet" href="{{ absolute_url(asset('css/layout.css')) }}">
+
+   <style>
+      .bottom-sticky {
+         position: fixed;
+         bottom: 0;
+         left: 0;
+         right: 0;
+      }
+
+      .more-information {
+         font-size: 12px;
+      }
+
+      @media (max-width: 576px) {
+         .margin-bottom-mobile-buttons {
+            margin-bottom: 58px;
+         }
+
+         .more-information {
+            font-size: 18px;
+            text-align: center;
+         }
+      }
+   </style>
+{% endblock %}
+
 {% block body %}
-	
-<table class="horizontal-stack">
-   <tr>
-      <td class="auto-layout" style="width: 100%;">
-         <table class="horizontal-stack">
-            <tr>
-               
-               {% for b in navs %}
-                  
-                  <td class="stack-item">
-                     <div class="button-shell {% if b.enabled %}color-cyan{% else %}color-gray{% endif %}">
-                        <a id="id{{ b.name }}" class="link-button" href="{{ b.address }}">
-                           <table class="button-comps">
-                              <tr>
-                                 <td class="button-image-cell">
-                                    <img class="icon" src="/img/{{ b.image }}.png"/>
-                                 </td>
-                                 <td class="button-text-cell">
-                                    <p>{{ b.name }}</p>
-                                 </td>
-                              </tr>
-                           </table>
-                        </a>
-                     </div>
-                  </td>
-               
-               {% endfor %}
-            
-            </tr>
-         </table>
-      </td>
-      <td class="auto-layout">
-         <table class="horizontal-stack">
-            <tr>
-               
-               {% for b in others %}
-                  
-                  <td class="stack-item no-text">
-                     <div class="button-shell color-cyan">
-                        <a class="link-button" href="{{ b.address }}">
-                           <table class="button-comps">
-                              <tr>
-                                 <td class="button-image-cell">
-                                    <img class="icon" src="/img/{{ b.image }}.png"/>
-                                 </td>
-                              </tr>
-                           </table>
-                        </a>
-                     </div>
-                  </td>
-               
-               {% endfor %}
-            
-            </tr>
-         </table>
-      </td>
-   </tr>
-</table>
-<table class="full-out">
-   <tr>
-      <td class="stack-item">
-         <div class="button-shell color-orange">
-            <a class="link-button" id="new-event-link" href="">
-               <table class="button-comps">
-                  <tr>
-                     <td class="button-image-cell">
-                        <img class="icon" src="/img/circle-plus.png"/>
-                     </td>
-                     <td class="button-text-cell">
-                        <p>Add Entry/Event</p>
-                     </td>
-                  </tr>
-               </table>
+   <div class="p-1 d-flex flex-column border-box vh-100">
+      {{ include('components/header.html.twig', {active: 'home'}) }}
+
+      <div class="pt-2 d-flex align-center">
+         <div class="flex-grow-1 w-100 js-content-time d-no-phone">
+            <a
+                    id="new-event-link"
+                    href="#"
+                    class="img-btn color-orange big-text underline-on-hover flex-grow-1 w-100">
+               <img width="50" height="50" src="{{ asset('img/circle-plus.png') }}"/>
+               <span class="flex-grow-1 text-left">
+                    Add Entry/Event
+                </span>
             </a>
          </div>
-      </td>
-      <td>
-         <span id='ct' ></span>
-         <br/>
-         <span><div class="nt">Tap the View button for any item in the</div> <div class="bt">To Do List</div> <div class="nt">for more information</div></span>
-      </td>
-   </tr>
-   <tr>
-      <td>
-         <iframe id="time-frame" src=""></iframe>
-      </td>
-      <td>
-         <iframe id="todo-frame" src=""></iframe>
-      </td>
-   </tr>
-</table>
-   
-   {# event view popup form #}
-   <form class="popup" id="event-view-popup">
-     <input type="hidden" id="eventId">
-     <div class="popup-container">
-      <p class="chunky self-centered">Entry/Event Details</p>
-      <table>
-         <tr>
-            <td>
-               <p class="chunky">Date:</p>
-            </td>
-            <td class="bisect">
-               <p  class="chunky" id="eventDate"></p>
-            </td>
-         </tr>
-         <tr>
-            <td>
-               <p class="chunky">Title:</p>
-            </td>
-            <td class="bisect">
-               <p  class="chunky" id="eventTitle"></p>
-            </td>
-         </tr>
-         <tr>
-            <td>
-               <p class="chunky">Description:</p>
-            </td>
-         </tr>
-         <tr>
-            <td colspan="2" class="bisect">
-               <p  class="chunky" id="eventDesc"></p>
-            </td>
-         </tr>
-      </table>
-      <button class="pos-southwest six-cyan" type="button" id="eventViewCancel">Cancel</button>
-      <button class="pos-south six-red" type="button" id="eventViewDelete">Delete</button>
-      <button class="pos-southeast six-cyan" type="button" id="eventViewEdit">Edit</button>
-   </div>
-   </form>
-   
-   {# event-view-delete-confirm-popup form #}
-   <form class="popup" id="event-view-delete-confirm-popup" method="post" action="/events/delete">
-      <input type="hidden" name="deleteEventId" id="deleteEventId">
-      <div class="popup-over-popup-container">
-         <p class="chunky self-centered">Event Delete</p>
-         <p class="chunky self-centered">Are you sure?</p>
-         <button class="pop-pos-southwest six-cyan" type="button" id="eventDeleteCancel">Cancel</button>
-         <button class="pop-pos-southeast six-red" type="submit" id="eventDeleteExecute">Delete</button>
+         <div class="d-flex-inline flex-grow-1 w-100 flex-column align-center js-content-todo">
+            <div id="ct"></div>
+            <div class="more-information">
+               <span>Tap the View button for any item in the</span>
+               <span class="font-bold">To Do List</span>
+               <span>for more information</span>
+            </div>
+         </div>
       </div>
-   </form>
+
+      <div class="d-flex flex-grow-1 pt-2 margin-bottom-mobile-buttons">
+         <div class="time-frame-with-nav w-100 flex-grow-1 js-content-time d-no-phone">
+            <div id="time-frame-spinner" class="w-100 h-100 d-flex align-center justify-center">
+               <div class="spinner"></div>
+            </div>
+            <iframe id="time-frame" class="w-100 h-100" src=""></iframe>
+         </div>
+         <div class="todo-frame-with-nav js-content-todo w-100 flex-grow-1 ml-2">
+            <div id="todo-frame-spinner" class="w-100 h-100 d-flex align-center justify-center">
+               <div class="spinner"></div>
+            </div>
+            <iframe id="todo-frame" src="" class="w-100 h-100"></iframe>
+         </div>
+      </div>
+
+      <div class="d-flex-only-phone w-100 app-btn-list bottom-sticky pl-1 pr-1 pb-1">
+         <button class="btn btn-large font-bold flex-grow-1 w-100 js-show-time">Schedule</button>
+         <button class="btn btn-large font-bold flex-grow-1 w-100 js-show-todo active">Todo</button>
+      </div>
+
+      {# event view popup form #}
+      <div class="app-modal" id="event-view-popup">
+         <input type="hidden" id="eventId">
+         <div class="modal-content">
+            <h1 class="text-center">Entry/Event Details</h1>
+            <div class="d-flex align-baseline">
+               <div class="font-large font-bold w-20">Date:</div>
+               <div id="eventDate" class="font-medium"></div>
+            </div>
+
+            <div class="d-flex align-baseline mt-2">
+               <div class="font-large font-bold w-20">Title:</div>
+               <div id="eventTitle" class="font-medium"></div>
+            </div>
+
+            <div class="font-large font-bold mt-2">Description:</div>
+            <div id="eventDesc" class="font-medium ml-1"></div>
+
+            <div class="full-buttons mt-3">
+               <button class="btn btn-large font-bold color-cyan flex-grow-2" type="button" id="eventViewCancel">Cancel</button>
+               <div class="flex-grow-1"></div>
+               <button class="btn btn-large font-bold btn-danger flex-grow-2" type="button" id="eventViewDelete">Delete</button>
+               <div class="flex-grow-1"></div>
+               <button
+                       class="btn btn-large btn-loading font-bold color-cyan flex-grow-2"
+                       type="button"
+                       id="eventViewEdit">
+                  <span class="spinner spinner-small d-none mr-2"></span>
+                  Edit
+               </button>
+            </div>
+         </div>
+      </div>
+
+      {# event-view-delete-confirm-popup form #}
+      <form class="app-modal modal-center" id="event-view-delete-confirm-popup" method="post" action="/events/delete">
+         <div class="modal-content">
+            <input type="hidden" name="deleteEventId" id="deleteEventId">
+            <h1 class="text-center">Event Delete</h1>
+            <h1 class="text-center mt-3">Are you sure?</h1>
+            <div class="full-buttons mt-3">
+               <button class="btn btn-large font-bold color-cyan flex-grow-2" type="button" id="eventDeleteCancel">Cancel</button>
+               <div class="flex-grow-1"></div>
+               <button class="btn btn-large font-bold btn-danger flex-grow-2" type="submit" id="eventDeleteExecute">Delete</button>
+            </div>
+         </div>
+      </form>
+   </div>
 {% endblock %}
 
 {% block javascripts %}
    {{ parent() }}
 
    <script type="text/javascript">
+      $(document).ready( () => {
+         $('.js-show-time').on('click', () => {
+            $('.js-content-time').removeClass('d-no-phone');
+            $('.js-content-todo').addClass('d-no-phone');
+            $('.js-show-todo').removeClass('active');
+            $('.js-show-time').addClass('active');
+
+            // the timeFrame window has a special exported function, redrawCanvas that we can use
+            // to immediately redraw it.
+            const timeFrame = document.getElementById("time-frame");
+            timeFrame.contentWindow.redrawCanvas();
+
+            window.scrollTo(0, 0);
+         });
+
+         $('.js-show-todo').on('click', () => {
+            $('.js-content-time').addClass('d-no-phone');
+            $('.js-content-todo').removeClass('d-no-phone');
+            $('.js-show-todo').addClass('active');
+            $('.js-show-time').removeClass('active');
+
+            window.scrollTo(0, 0);
+         });
+
+         $('#eventDeleteCancel').on('click', () => {
+            $('#event-view-delete-confirm-popup').removeClass('open');
+         });
+
+         $('#time-frame').on('load', () => {
+            $('#time-frame-spinner').addClass('d-none');
+            $('#time-frame').removeClass('d-none');
+         })
+
+         $('#todo-frame').on('load', () => {
+            $('#todo-frame-spinner').addClass('d-none');
+            $('#todo-frame').removeClass('d-none');
+         })
+
+         $('.btn-loading').on('click', (event) => {
+            const $button = $(event.currentTarget);
+            $button.prop('disabled', true);
+            $button.find('.spinner').removeClass('d-none');
+         });
+      });
 
       let months =
               [  "January",
@@ -337,7 +363,7 @@
       {
          $("#deleteEventId").val(deleteEventId);
 
-         show(eventViewDeleteConfirmPopup);
+         $(eventViewDeleteConfirmPopup).addClass('open');
       }
 
       jQuery(document).ready(function ()
