@@ -363,7 +363,7 @@
                <button id="start-time" class="time-box {% if action == 'create' %}tap-here{% endif %}" type="button">{% if action == 'edit' %}{% if startTime is not null %}{{ startTime.getSimpleTimeString() }}{% endif %}{% else %}Tap Here{% endif %}</button>
                <input type="hidden" id="start-hour"      value="{% if startTime is not null %}{{ startTime.getHour12() }}{% endif %}">
                <input type="hidden" id="start-minute"    value="{% if startTime is not null %}{{ startTime.getMinuteString() }}{% endif %}">
-               <input type="hidden" id="start-meridian"  value="{% if startTime is not null %}{% if startTime.getIsPm() %}P{% else %}A{% endif %}{% endif %}">
+               <input type="hidden" id="start-meridian"  value="{% if startTime is not null %}{% if startTime.getIsPm() %}P{% else %}A{% endif %}{% else %}A{% endif %}">
                <input type="hidden" id="start-time-field" name="start-time" value="">
             </td>
             <td>
