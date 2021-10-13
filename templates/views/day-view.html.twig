@@ -37,7 +37,7 @@
       {{ include('components/header.html.twig', {active: 'home'}) }}
 
       <div class="pt-2 d-flex align-center">
-         <div class="flex-grow-1 w-100 js-content-time d-no-phone">
+         <div class="flex-grow-1 w-100 js-content-time">
             <a
                     id="new-event-link"
                     href="#"
@@ -48,7 +48,7 @@
                 </span>
             </a>
          </div>
-         <div class="d-flex-inline flex-grow-1 w-100 flex-column align-center js-content-todo">
+         <div class="d-flex-inline flex-grow-1 w-100 flex-column align-center js-content-todo d-no-phone">
             <div id="ct"></div>
             <div class="more-information">
                <span>Tap the View button for any item in the</span>
@@ -59,13 +59,13 @@
       </div>
 
       <div class="d-flex flex-grow-1 pt-2 margin-bottom-mobile-buttons">
-         <div class="time-frame-with-nav w-100 flex-grow-1 js-content-time d-no-phone">
+         <div class="time-frame-with-nav w-100 flex-grow-1 js-content-time">
             <div id="time-frame-spinner" class="w-100 h-100 d-flex align-center justify-center">
                <div class="spinner"></div>
             </div>
             <iframe id="time-frame" class="w-100 h-100" src=""></iframe>
          </div>
-         <div class="todo-frame-with-nav js-content-todo w-100 flex-grow-1 ml-2">
+         <div class="todo-frame-with-nav js-content-todo w-100 flex-grow-1 ml-2 d-no-phone">
             <div id="todo-frame-spinner" class="w-100 h-100 d-flex align-center justify-center">
                <div class="spinner"></div>
             </div>
@@ -74,8 +74,8 @@
       </div>
 
       <div class="d-flex-only-phone w-100 app-btn-list bottom-sticky pl-1 pr-1 pb-1">
-         <button class="btn btn-large font-bold flex-grow-1 w-100 js-show-time">Schedule</button>
-         <button class="btn btn-large font-bold flex-grow-1 w-100 js-show-todo active">Todo</button>
+         <button class="btn btn-large font-bold flex-grow-1 w-100 js-show-time active">Schedule</button>
+         <button class="btn btn-large font-bold flex-grow-1 w-100 js-show-todo">Todo</button>
       </div>
 
       {# event view popup form #}
