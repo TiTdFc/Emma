@@ -1,0 +1,28 @@
+{% extends 'portal_base.html.twig' %}
+
+{% block title %}Summary Report By User{% endblock %}
+
+{% block body %}
+
+    <div class="">
+        <h1 class="text-center">Summary Report {{ user.userIdentifier }}</h1>
+
+        <a href="/admin/reports" class="btn btn-success pull-right">Reports</a>
+        <a href="/logout" class="btn btn-info pull-left">Logout</a><br/><br/>
+
+        <hr />
+        <div>
+            <h2 class="text-center">Summary Report:</h2>
+
+        </div>
+
+        <br />
+        <br />
+        <br />
+        <br />
+    </div>
+{% endblock %}
+
+
+
+
