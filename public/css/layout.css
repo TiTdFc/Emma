@@ -364,6 +364,8 @@
 
 body.app-modal-open {
     overflow: hidden;
+    position: fixed;
+    height: 100vh;
 }
 
 .app-modal {
@@ -459,4 +461,12 @@ form.app-modal h1 {
 
 .overflow-scroll {
     overflow: scroll;
+}
+
+.overflow-scroll-y {
+    overflow-y: scroll;
+}
+
+.overflow-x-hide {
+    overflow-x: hidden;
 }

@@ -315,7 +315,7 @@
          </div>
 
          <div class="d-flex p-1 mt-3">
-            <button class="btn btn-large font-bold color-cyan flex-grow-1 w-100" type="button" onclick="window.location.href='/home2';">Cancel</button>
+            <button class="btn btn-large font-bold color-cyan flex-grow-1 w-100" type="button" onclick="window.location.href='/home';">Cancel</button>
             <button
                     class="btn btn-large btn-loading font-bold color-cyan flex-grow-1 w-100 ml-2"
                     type="submit">
@@ -571,7 +571,7 @@
    </form>
 
    {# time edit popup form #}
-   <form class="popup vh-100 overflow-scroll" id="timeEditPopup">
+   <form class="popup h-100 overflow-scroll-y overflow-x-hide" id="timeEditPopup">
       <div class="p-2 m-1 border-box time-edit-popup d-block-only-phone">
          <h1 class="adjust-mobile timeFormTitle"></h1>
          <h4 class="adjust-mobile mt-2">Selected Time:</h4>
@@ -729,7 +729,7 @@
 
    {# repeat edit popup form #}
 
-   <div class="popup" id="repeat-edit-popup">
+   <div class="popup h-100 overflow-scroll-y overflow-x-hide" id="repeat-edit-popup">
       <form class="m-1 p-2 repeat-edit-form-mobile d-block-only-phone">
          <h1 class="adjust-mobile">Repeat Event Options</h1>
          <div class="form-label">
@@ -1512,6 +1512,7 @@
       function openRepeatForm()
       {
          document.getElementById("repeat-edit-popup").style.display = "block";
+         $('body').addClass('app-modal-open');
       }
 
       function closeRepeatForm(save)
@@ -1558,6 +1559,7 @@
          }
 
          document.getElementById("repeat-edit-popup").style.display = "none";
+         $('body').removeClass('app-modal-open');
       }
 
       function selectedHour(hour)
