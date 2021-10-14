@@ -2,6 +2,7 @@
 
 namespace App\Controller;
 
+use App\Entity\Event;
 use App\Entity\Interaction;
 use App\Entity\User;
 use App\Repository\EventRepository;
@@ -93,6 +94,7 @@ class ReportsController extends AbstractController
         $user = $userRepository->findOrException($userId);
         $events = $eventRepository->findBy(array('participantId' => $userId));
         $interactions = $interactionRepository->findBy(array('participantId' => $userId));
+        $today = new \DateTime('now');
 
         // from interaction table
         $distinctUses = 0;
@@ -101,13 +103,11 @@ class ReportsController extends AbstractController
         // from events table
         $scheduledEvents = 0;
         $nonScheduledEvents = 0;
-        $sumNumEvents = 0;
         $highPriorityEvents = 0;
         $repeatedEvents = 0;
         $phyExEvents = 0;
         $mentExEvents = 0;
         $wbExEvents = 0;
-        $sumHealthTrackEvents = 0;
         $completedScheduledEvents = 0;
         $completedNonScheduledEvents = 0;
         $sumCompletedEvents = 0;
@@ -147,10 +147,49 @@ class ReportsController extends AbstractController
         }
 
         foreach ($events as $event) {
+            // only dealing with events on today's date
+            if ($event->getEventDate() == $today->format('Y-m-d')) {
 
+                // scheduled events
+                if ($event->getEventType() == 'scheduled') {
+                    $scheduledEvents++;
+                }
 
+                // non-scheduled events
+                if ($event->getEventType() == 'todo') {
+                    $nonScheduledEvents++;
+                }
+
+                // high priority
+                if ($event->getPriority() == 1) {
+                    $highPriorityEvents++;
+                }
+
+                // repeated events
+                if ($event->isRecurring()) {
+                    $repeatedEvents++;
+                }
+
+                // physical exercise events
+                if ($event->getHealthTrackType() == Event::TRACK_TYPE_PHYSICAL) {
+                    $phyExEvents++;
+                }
+
+                // mental exercise events
+                if ($event->getHealthTrackType() == Event::TRACK_TYPE_MENTAL) {
+                    $mentExEvents++;
+                }
+
+                // well-being exercise events
+                if ($event->getHealthTrackType() == Event::TRACK_TYPE_WELLBEING) {
+                    $wbExEvents++;
+                }
+            }
         }
 
+        // sums tracked here
+        $sumNumEvents = $scheduledEvents + $nonScheduledEvents;
+        $sumHealthTrackEvents = $phyExEvents + $mentExEvents + $wbExEvents;
 
 
 
