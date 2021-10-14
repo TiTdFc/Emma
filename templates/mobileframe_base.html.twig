@@ -19,6 +19,21 @@
 
 	 {% block javascripts %}
 		 <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.3.1/jquery.min.js"></script>
+		 <script>
+			 $('.js-btn-loading').on('click', (event) => {
+				 const $button = $(event.currentTarget);
+
+				 $button.prop('disabled', true);
+
+				 const $spinner = $button.find('.spinner');
+				 if ($spinner.length !== 0) {
+					 $spinner.removeClass('d-none');
+				 } else if ( $(document).width()  < 576 ) {
+					 $button.addClass('center-child');
+					 $button.html('<div class="spinner"></div>');
+				 }
+			 });
+		 </script>
 	 {% endblock %}
 	 </body>
 </html>

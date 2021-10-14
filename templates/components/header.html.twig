@@ -2,7 +2,7 @@
     <a
         id="idHOME"
         href="{{ path('home') }}"
-        class="img-btn nav-link full-width {% if active == 'home' %}active{% endif %}"
+        class="img-btn nav-link full-width js-btn-loading {% if active == 'home' %}active{% endif %}"
     >
         <img src="{{ asset('img/home.png') }}" alt="house"/>
         <span class="label flex-grow-1 d-no-phone">Today</span>
@@ -14,7 +14,7 @@
         {% else %}
         href="{{ path('calendar', { y: calendar.y, m: calendar.m, d: calendar.d }) }}"
         {% endif %}
-        class="img-btn nav-link full-width {% if active == 'calendar' %}active{% endif %}"
+        class="img-btn nav-link full-width js-btn-loading {% if active == 'calendar' %}active{% endif %}"
     >
         <img src="{{ asset('img/calendar.png') }}" alt="calendar"/>
         <span class="label flex-grow-1 d-no-phone">Calendar</span>
@@ -22,7 +22,7 @@
     <a
         id="idHEALTH"
         href="{{ path('health') }}"
-        class="img-btn nav-link full-width {% if active == 'health' %}active{% endif %}"
+        class="img-btn nav-link full-width js-btn-loading {% if active == 'health' %}active{% endif %}"
     >
         <img src="{{ asset('img/heart-icon.png') }}" alt="heart"/>
         <span class="label flex-grow-1 d-no-phone">Health</span>
@@ -30,7 +30,7 @@
     <a
         id="idNOTES"
         href="{{ path('notes') }}"
-        class="img-btn nav-link full-width {% if active == 'notes' %}active{% endif %}"
+        class="img-btn nav-link full-width js-btn-loading {% if active == 'notes' %}active{% endif %}"
     >
         <img src="{{ asset('img/note.png') }}" alt="note"/>
         <span class="label flex-grow-1 d-no-phone">Notes</span>
@@ -38,7 +38,7 @@
     <a
         id="idQUESTION"
         href="{{ path('help-view') }}"
-        class="img-btn nav-link {% if active == 'question' %}active{% endif %}"
+        class="img-btn nav-link js-btn-loading {% if active == 'question' %}active{% endif %}"
     >
         <img src="{{ asset('img/circle-question.png') }}" alt="question"/>
     </a>

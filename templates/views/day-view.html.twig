@@ -102,7 +102,7 @@
                <button class="btn btn-large font-bold btn-danger flex-grow-2" type="button" id="eventViewDelete">Delete</button>
                <div class="flex-grow-1"></div>
                <button
-                       class="btn btn-large btn-loading font-bold color-cyan flex-grow-2"
+                       class="btn btn-large btn-loading js-btn-loading font-bold color-cyan flex-grow-2"
                        type="button"
                        id="eventViewEdit">
                   <span class="spinner spinner-small d-none mr-2"></span>
@@ -169,12 +169,6 @@
             $('#todo-frame-spinner').addClass('d-none');
             $('#todo-frame').removeClass('d-none');
          })
-
-         $('.btn-loading').on('click', (event) => {
-            const $button = $(event.currentTarget);
-            $button.prop('disabled', true);
-            $button.find('.spinner').removeClass('d-none');
-         });
       });
 
       let months =
