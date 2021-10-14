@@ -4,80 +4,30 @@
 
 {% block stylesheets %}
    {{ parent() }}
-   
+
    <link rel="stylesheet" type="text/css" href="//fonts.googleapis.com/css?family=Open+Sans" />
    <link rel="stylesheet" href="/css/vanilla-calendar.css">
+
+   <link rel="stylesheet" href="{{ absolute_url(asset('css/layout.css')) }}">
 {% endblock %}
 
 {% block body %}
-	
-	{#  TODO: {% for button in buttons %} {% endfor %}  #}
+   <div class="p-1">
+      {{ include('components/header.html.twig', {active: 'calendar', calendar: specifiedDate}) }}
 
-<table class="horizontal-stack">
-   <tr>
-      <td class="auto-layout" style="width: 100%;">
-         <table class="horizontal-stack">
-            <tr>
-               
-               {% for b in navs %}
-                  
-                  <td class="stack-item">
-                     <div class="button-shell {% if b.enabled %}color-cyan{% else %}color-gray{% endif %}">
-                        <a class="link-button" href="{{ b.address }}">
-                           <table class="button-comps">
-                              <tr>
-                                 <td class="button-image-cell">
-                                    <img class="icon" src="/img/{{ b.image }}.png"/>
-                                 </td>
-                                 <td class="button-text-cell">
-                                    <p>{{ b.name }}</p>
-                                 </td>
-                              </tr>
-                           </table>
-                        </a>
-                     </div>
-                  </td>
-               
-               {% endfor %}
-            
-            </tr>
-         </table>
-      </td>
-      <td class="auto-layout">
-         <table class="horizontal-stack">
-            <tr>
-               
-               {% for b in others %}
-                  
-                  <td class="stack-item no-text">
-                     <div class="button-shell color-cyan">
-                        <a class="link-button" href="{{ b.address }}">
-                           <table class="button-comps">
-                              <tr>
-                                 <td class="button-image-cell">
-                                    <img class="icon" src="/img/{{ b.image }}.png"/>
-                                 </td>
-                              </tr>
-                           </table>
-                        </a>
-                     </div>
-                  </td>
-               
-               {% endfor %}
-            
-            </tr>
-         </table>
-      </td>
-   </tr>
-</table>
-<table class="full-out">
-   <tr>
-      <td>
-         <div id="myCalendar" class="vanilla-calendar"></div>
-      </td>
-   </tr>
-</table>
-   
+      <table class="full-out pt-2">
+         <tr>
+            <td>
+               <div id="myCalendar" class="vanilla-calendar"></div>
+            </td>
+         </tr>
+      </table>
+   </div>
+{% endblock %}
+
+{% block javascripts %}
+   {{ parent() }}
+
    <script type="application/javascript">
       let VanillaCalendar = (function () {
          function VanillaCalendar(options) {
@@ -108,15 +58,15 @@
                shortWeekday: ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'],
             }
             for (let k in options) if (opts.hasOwnProperty(k)) opts[k] = options[k]
-         
+
             let element = document.querySelector(opts.selector)
             if (!element)
                return
-         
+
             const getWeekDay = function (day) {
                return ['sunday', 'monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday'][day]
             }
-         
+
             const createDay = function (date)
             {
                let newDayElem = document.createElement('div');
@@ -125,10 +75,10 @@
                dateLink.innerHTML = date.getDate();
                newDayElem.className = 'vanilla-calendar-date';
                newDayElem.setAttribute('data-calendar-date', date);
-            
+
                let available_week_day = opts.availableWeekDays.filter(f => f.day === date.getDay() || f.day === getWeekDay(date.getDay()));
                let available_date = opts.availableDates.filter(f => f.date === (date.getFullYear() + '-' + String(date.getMonth() + 1).padStart('2', 0) + '-' + String(date.getDate()).padStart('2', 0)));
-            
+
                if (date.getDate() === 1)
                {
                   newDayElem.style.marginLeft = ((date.getDay()) * 14.28) + '%'
@@ -165,15 +115,15 @@
                      dateLink.setAttribute('href', '/?y=' + date.getFullYear() + '&m=' + date.getMonth() + '&d=' + date.getDate())
                   }
                }
-               
+
                if (date.toString() === opts.todaysDate.toString()) {
                   newDayElem.classList.add('vanilla-calendar-date--today');
                   // just link to Today view:
                   dateLink.setAttribute('href', '/')
                }
-   
+
                dateElem.appendChild(dateLink);
-               
+
                // "___ on calendar" vars, month (moc) is 1 through 12:
                let yoc = date.getFullYear();
                let moc = date.getMonth() + 1;
@@ -183,16 +133,16 @@
                {% for dt in eventDates %}
                mark = (mark || (({{ dt.y }} == yoc) && ({{ dt.m }} == moc) && ({{ dt.d }} == doc)));
                {% endfor %}
-            
+
                if (mark)
                {
                   newDayElem.classList.add('vanilla-calendar-date--events');
                }
-   
+
                newDayElem.appendChild(dateElem);
                opts.month.appendChild(newDayElem)
             };
-         
+
             const removeActiveClass = function () {
                document.querySelectorAll('.vanilla-calendar-date--selected').forEach(s => {
                   s.classList.remove('vanilla-calendar-date--selected')
@@ -223,76 +173,76 @@
                   createDay(opts.date)
                   opts.date.setDate(opts.date.getDate() + 1)
                }
-            
+
                opts.date.setDate(1)
                opts.date.setMonth(opts.date.getMonth() -1)
                opts.month_label.innerHTML = opts.months[opts.date.getMonth()] + ' ' + opts.date.getFullYear()
                //selectDate()
             }
-         
+
             const monthPrev = function () {
                opts.date.setMonth(opts.date.getMonth() - 1)
                createMonth()
             }
-         
+
             const monthNext = function () {
                opts.date.setMonth(opts.date.getMonth() + 1)
                createMonth()
             }
-         
+
             const clearCalendar = function () {
                opts.month.innerHTML = ''
             }
-         
+
             const createCalendar = function () {
                document.querySelector(opts.selector).innerHTML = `
-            <div class="vanilla-calendar-header">
-                <button type="button" class="vanilla-calendar-btn" data-calendar-toggle="previous"><svg height="24" version="1.1" viewbox="0 0 24 24" width="24" xmlns="http://www.w3.org/2000/svg"><path d="M20,11V13H8L13.5,18.5L12.08,19.92L4.16,12L12.08,4.08L13.5,5.5L8,11H20Z"></path></svg></button>
-                <div class="vanilla-calendar-header__label" data-calendar-label="month"></div>
-                <button type="button" class="vanilla-calendar-btn" data-calendar-toggle="next"><svg height="24" version="1.1" viewbox="0 0 24 24" width="24" xmlns="http://www.w3.org/2000/svg"><path d="M4,11V13H16L10.5,18.5L11.92,19.92L19.84,12L11.92,4.08L10.5,5.5L16,11H4Z"></path></svg></button>
-            </div>
-            <div class="vanilla-calendar-week"></div>
-            <div class="vanilla-calendar-body" data-calendar-area="month"></div>
-            `
+        <div class="vanilla-calendar-header">
+            <button type="button" class="vanilla-calendar-btn" data-calendar-toggle="previous"><svg height="24" version="1.1" viewbox="0 0 24 24" width="24" xmlns="http://www.w3.org/2000/svg"><path d="M20,11V13H8L13.5,18.5L12.08,19.92L4.16,12L12.08,4.08L13.5,5.5L8,11H20Z"></path></svg></button>
+            <div class="vanilla-calendar-header__label" data-calendar-label="month"></div>
+            <button type="button" class="vanilla-calendar-btn" data-calendar-toggle="next"><svg height="24" version="1.1" viewbox="0 0 24 24" width="24" xmlns="http://www.w3.org/2000/svg"><path d="M4,11V13H16L10.5,18.5L11.92,19.92L19.84,12L11.92,4.08L10.5,5.5L16,11H4Z"></path></svg></button>
+        </div>
+        <div class="vanilla-calendar-week"></div>
+        <div class="vanilla-calendar-body" data-calendar-area="month"></div>
+        `
             }
             const setWeekDayHeader = function () {
                document.querySelector(`${opts.selector} .vanilla-calendar-week`).innerHTML = `
-                <span>${opts.shortWeekday[0]}</span>
-                <span>${opts.shortWeekday[1]}</span>
-                <span>${opts.shortWeekday[2]}</span>
-                <span>${opts.shortWeekday[3]}</span>
-                <span>${opts.shortWeekday[4]}</span>
-                <span>${opts.shortWeekday[5]}</span>
-                <span>${opts.shortWeekday[6]}</span>
-            `
+            <span>${opts.shortWeekday[0]}</span>
+            <span>${opts.shortWeekday[1]}</span>
+            <span>${opts.shortWeekday[2]}</span>
+            <span>${opts.shortWeekday[3]}</span>
+            <span>${opts.shortWeekday[4]}</span>
+            <span>${opts.shortWeekday[5]}</span>
+            <span>${opts.shortWeekday[6]}</span>
+        `
             }
-         
+
             this.init = function () {
                createCalendar()
                opts.button_prev = document.querySelector(opts.selector + ' [data-calendar-toggle=previous]')
                opts.button_next = document.querySelector(opts.selector + ' [data-calendar-toggle=next]')
                opts.month = document.querySelector(opts.selector + ' [data-calendar-area=month]')
                opts.month_label = document.querySelector(opts.selector + ' [data-calendar-label=month]')
-            
+
                opts.date.setDate(1)
                createMonth()
                setWeekDayHeader()
                addEvent(opts.button_prev, 'click', monthPrev)
                addEvent(opts.button_next, 'click', monthNext)
             }
-         
+
             this.destroy = function () {
                removeEvent(opts.button_prev, 'click', monthPrev)
                removeEvent(opts.button_next, 'click', monthNext)
                clearCalendar()
                document.querySelector(opts.selector).innerHTML = ''
             }
-         
+
             this.reset = function () {
                this.destroy()
                this.init()
             }
-         
+
             this.set = function (options) {
                for (let k in options)
                   if (opts.hasOwnProperty(k))
@@ -300,23 +250,22 @@
                createMonth()
 //             this.reset()
             }
-         
+
             this.init()
          }
          return VanillaCalendar
       })()
-   
+
       window.VanillaCalendar = VanillaCalendar;
-      
+
       $(document).ready(function()
       {
          let myCalendar =
-               new VanillaCalendar(
-               {
-                  selector: "#myCalendar",
-                  pastDates: true
-               });
+                 new VanillaCalendar(
+                         {
+                            selector: "#myCalendar",
+                            pastDates: true
+                         });
       });
    </script>
-   
 {% endblock %}

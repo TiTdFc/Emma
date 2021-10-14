@@ -148,6 +148,54 @@ class GraphController extends AbstractController
     }
 
     /**
+     * @Route("/api/graph/physical", name="app_api_graph_physical", methods={"GET", "POST"})
+     */
+    public function apiPhysicalReport(
+        Request $request,
+        ReportService $reportService,
+        UserRepository $userRepository,
+        FormFactoryInterface $formFactory,
+        UserPasswordEncoderInterface $userPasswordEncoder): Response
+    {
+        $form = $this->createUserDateRangeForm(
+            $formFactory,
+            $request->getMethod(),
+            $this->generateUrl('app_api_graph_physical', [], UrlGeneratorInterface::ABSOLUTE_URL)
+        );
+
+        if ($request->getContentType() === 'json') {
+            $this->submitJsonForm($request, $form);
+        } else {
+            $form->handleRequest($request);
+            if (!$form->isSubmitted() || !$form->isValid()) {
+                throw new BadRequestHttpException('Form is not submitted or valid');
+            }
+        }
+
+        /** @var UserDateRangeModel $data */
+        $data = $form->getData();
+        $user = $this->getUserFromCredentials($userRepository, $userPasswordEncoder, $data->getUsername(), $data->getPassword());
+
+        $start = $data->getStart();
+        $end = $data->getEnd();
+
+        if (!$data->hasStart() || !$data->hasEnd()) {
+            $range = DateRange::weekFromDateTime(new DateTime());
+            $start = $range->getStart();
+            $end = $range->getEnd();
+        }
+
+        $report = $reportService->physicalExerciseReport($user, $start, $end);
+
+        return $this->renderForm('graph/physical-raw.html.twig', [
+            'report' => $report,
+            'form' => $form,
+            'start' => $start,
+            'end' => $end
+        ]);
+    }
+
+    /**
      * @Route("/downloads/graph/{userId}/mental", name="app_graph_mental")
      */
     public function mentalReport(
@@ -167,6 +215,54 @@ class GraphController extends AbstractController
         $report = $reportService->mentalExerciseReport($user, $start, $end);
 
         return $this->renderForm('graph/mental.html.twig', [
+            'report' => $report,
+            'form' => $form,
+            'start' => $start,
+            'end' => $end
+        ]);
+    }
+
+    /**
+     * @Route("/api/graph/mental", name="app_api_graph_mental", methods={"GET", "POST"})
+     */
+    public function apiMentalReport(
+        Request $request,
+        ReportService $reportService,
+        UserRepository $userRepository,
+        FormFactoryInterface $formFactory,
+        UserPasswordEncoderInterface $userPasswordEncoder): Response
+    {
+        $form = $this->createUserDateRangeForm(
+            $formFactory,
+            $request->getMethod(),
+            $this->generateUrl('app_api_graph_mental', [], UrlGeneratorInterface::ABSOLUTE_URL)
+        );
+
+        if ($request->getContentType() === 'json') {
+            $this->submitJsonForm($request, $form);
+        } else {
+            $form->handleRequest($request);
+            if (!$form->isSubmitted() || !$form->isValid()) {
+                throw new BadRequestHttpException('Form is not submitted or valid');
+            }
+        }
+
+        /** @var UserDateRangeModel $data */
+        $data = $form->getData();
+        $user = $this->getUserFromCredentials($userRepository, $userPasswordEncoder, $data->getUsername(), $data->getPassword());
+
+        $start = $data->getStart();
+        $end = $data->getEnd();
+
+        if (!$data->hasStart() || !$data->hasEnd()) {
+            $range = DateRange::weekFromDateTime(new DateTime());
+            $start = $range->getStart();
+            $end = $range->getEnd();
+        }
+
+        $report = $reportService->mentalExerciseReport($user, $start, $end);
+
+        return $this->renderForm('graph/mental-raw.html.twig', [
             'report' => $report,
             'form' => $form,
             'start' => $start,
@@ -195,6 +291,54 @@ class GraphController extends AbstractController
         $report = $reportService->wellbeingExerciseReport($user, $start, $end);
 
         return $this->renderForm('graph/wellbeing.html.twig', [
+            'report' => $report,
+            'form' => $form,
+            'start' => $start,
+            'end' => $end
+        ]);
+    }
+
+    /**
+     * @Route("/api/graph/wellbeing", name="app_api_graph_wellbeing", methods={"GET", "POST"})
+     */
+    public function apiWellbeingReport(
+        Request $request,
+        ReportService $reportService,
+        UserRepository $userRepository,
+        FormFactoryInterface $formFactory,
+        UserPasswordEncoderInterface $userPasswordEncoder): Response
+    {
+        $form = $this->createUserDateRangeForm(
+            $formFactory,
+            $request->getMethod(),
+            $this->generateUrl('app_api_graph_wellbeing', [], UrlGeneratorInterface::ABSOLUTE_URL)
+        );
+
+        if ($request->getContentType() === 'json') {
+            $this->submitJsonForm($request, $form);
+        } else {
+            $form->handleRequest($request);
+            if (!$form->isSubmitted() || !$form->isValid()) {
+                throw new BadRequestHttpException('Form is not submitted or valid');
+            }
+        }
+
+        /** @var UserDateRangeModel $data */
+        $data = $form->getData();
+        $user = $this->getUserFromCredentials($userRepository, $userPasswordEncoder, $data->getUsername(), $data->getPassword());
+
+        $start = $data->getStart();
+        $end = $data->getEnd();
+
+        if (!$data->hasStart() || !$data->hasEnd()) {
+            $range = DateRange::weekFromDateTime(new DateTime());
+            $start = $range->getStart();
+            $end = $range->getEnd();
+        }
+
+        $report = $reportService->wellbeingExerciseReport($user, $start, $end);
+
+        return $this->renderForm('graph/wellbeing-raw.html.twig', [
             'report' => $report,
             'form' => $form,
             'start' => $start,

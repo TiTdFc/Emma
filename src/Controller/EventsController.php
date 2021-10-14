@@ -467,7 +467,7 @@ class EventsController extends BaseController
 				'action' => 'create'
 			));
 	}
-	
+
 	/**
 	 * @Route("/edit/{eventId}", name="edit_event")
 	 * @return Response

@@ -34,8 +34,7 @@ class HomeController extends BaseController
 	 */
 	public function home(
         Request $request,
-        FormFactoryInterface $formFactory,
-        ButtonService $buttonService): Response
+        FormFactoryInterface $formFactory): Response
 	{
         if ($this->isGranted('ROLE_ADMIN')) {
             return $this->redirectToRoute("admin_home");
@@ -56,13 +55,10 @@ class HomeController extends BaseController
             throw new BadRequestException('Bad data', 400);
         }
 
-		return $this->render(
-			'views/day-view.html.twig',
-			array(
-				'clientDate' => $clientDate,
-				'navs' => $buttonService->createNavigationButtons(ButtonService::BUTTON_HOME),
-				'others' => [$buttonService->createHelpButton()],
-				'items' => []
+        return $this->render(
+            'views/day-view.html.twig',
+            array(
+                'clientDate' => $clientDate,
             )
         );
 	}
@@ -72,8 +68,7 @@ class HomeController extends BaseController
 	 */
 	public function calendar(
         Request $request,
-        FormFactoryInterface $formFactory,
-        ButtonService $buttonService): Response
+        FormFactoryInterface $formFactory): Response
 	{
         $clientDate = new EventDate();
         $form = $formFactory->createNamed(
@@ -90,29 +85,6 @@ class HomeController extends BaseController
             throw new BadRequestException('Bad data', 400);
         }
 
-		// navigation buttons:
-        $navigationButtons = $buttonService->createNavigationButtons(ButtonService::BUTTON_CALENDAR);
-        if ($clientDate->allDateFieldsSet()) {
-            $calendarButton = $buttonService->findButtonByName(ButtonService::BUTTON_CALENDAR, $navigationButtons);
-            if (null === $calendarButton) {
-                throw new BadRequestException('Unable to generate buttons', 500);
-            }
-
-            // Add the y/m/d query parameter to the route. This was done earlier, so keeping it the same.
-            $calendarButton->address = $this->generateUrl('calendar', [
-                'y' => $clientDate->y,
-                'm' => $clientDate->m,
-                'd' => $clientDate->d
-            ]);
-        }
-		
-		// other buttons: - comment left from previous code.
-		/*
-		array_push($buttons->others, new ButtonItem(
-			'profile',
-			''));
-		*/
-
         $user = $this->getUser();
         $eventDates = array();
         foreach ($user->getEvents() as $event)
@@ -121,19 +93,16 @@ class HomeController extends BaseController
             array_push($eventDates, $eventDate);
         }
 
-		return $this->render(
-			'views/calendar-view.html.twig',
-			array(
-				'isDateSpecified' => $clientDate->allDateFieldsSet(),
-				'specifiedDate' => $clientDate,
-				'eventDates' => $eventDates,
-				'navs' => $navigationButtons,
-				'others' => [$buttonService->createHelpButton()],
-				'items' => []
+        return $this->render(
+            'views/calendar-view.html.twig',
+            array(
+                'isDateSpecified' => $clientDate->allDateFieldsSet(),
+                'specifiedDate' => $clientDate,
+                'eventDates' => $eventDates,
             )
         );
 	}
-	
+
 	/**
 	 * @Route("/health", name="health")
 	 *
@@ -141,21 +110,7 @@ class HomeController extends BaseController
 	 */
 	public function health(ButtonService $buttonService)
 	{
-		// other buttons: comment left from earlier code
-		/*
-		array_push($buttons->others, new ButtonItem(
-			'profile',
-			''));
-		*/
-		
-		return $this->render(
-			'views/health-view.html.twig',
-			array(
-				'navs' => $buttonService->createNavigationButtons(ButtonService::BUTTON_HEALTH),
-				'others' => [$buttonService->createHelpButton()],
-				'items' => []
-            )
-        );
+        return $this->render('views/health-view.html.twig');
 	}
 	
 	/**
@@ -165,21 +120,7 @@ class HomeController extends BaseController
 	 */
 	public function notes(ButtonService $buttonService)
 	{
-		// other buttons: comment left from earlier code
-		/*
-		array_push($buttons->others, new ButtonItem(
-			'profile',
-			''));
-		*/
-		
-		return $this->render(
-			'views/notes-view.html.twig',
-			array(
-				'navs' => $buttonService->createNavigationButtons(ButtonService::BUTTON_NOTES),
-				'others' => [$buttonService->createHelpButton()],
-				'items' => []
-            )
-        );
+        return $this->render('views/notes-view.html.twig');
 	}
 	
 	/**

@@ -2,13 +2,35 @@
 
 {% block title %}Log in to EMMA!{% endblock %}
 
+{% block metas %}
+    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+{% endblock %}
+
 {% block stylesheets %}
     <link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/4.4.1/css/bootstrap.min.css" integrity="sha384-Vkoo8x4CGsO3+Hhxv8T/Q5PaXtkKtu6ug5TOeNV6gBiFeWPGFN9MuhOf23Q9Ifjh" crossorigin="anonymous">
     <link rel="stylesheet" href="/css/authentication.css">
+
+    <style>
+        .base {
+            width: 100vw;
+            height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background-color: rgb(245, 245, 245);
+        }
+
+        form {
+            background-color: white;
+            border: 1px solid lightgray;
+            padding: 10px;
+            border-radius: 6px;
+        }
+    </style>
 {% endblock %}
 
 {% block body %}
-<div class="container margin-top-60">
+<div class="base">
     <form method="post">
         {% if error %}
             <div class="alert alert-danger">{{ error.messageKey|trans(error.messageData, 'security') }}</div>
@@ -20,9 +42,9 @@
             </div>
         {% endif %}
 
-        <h1 class="h3 mb-3 font-weight-normal">Please sign in to EMMA</h1>
+        <h1 class="h3 mb-3 text-center font-weight-normal">Please sign in to EMMA</h1>
         <label for="inputUsername">Username</label>
-        <input type="text" value="{{ last_username }}" name="username" id="inputUsername" class="form-control" required autofocus>
+        <input type="text" autocapitalize="none" value="{{ last_username }}" name="username" id="inputUsername" class="form-control" required autofocus>
         <label for="inputPassword">Password</label>
         <input type="password" name="password" id="inputPassword" class="form-control" required>
 
@@ -41,7 +63,7 @@
             </div>
         #}
         <br />
-        <button class="btn btn-lg btn-primary" type="submit">
+        <button class="btn btn-lg btn-primary w-100" type="submit">
             Sign in
         </button>
     </form>
