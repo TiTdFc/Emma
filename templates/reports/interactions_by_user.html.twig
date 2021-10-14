@@ -50,12 +50,16 @@
                             <td class="">{{ interaction.getInteraction() }}</td>
                             <td class="">{{ interaction.getToken() }}</td>
                             <td class="">
-                                {% if interaction.staticEntryByToken(doctrine) %}
-                                    {{ interaction.staticEntryByToken(doctrine).title }}
-                                {% endif %}
+                                {% if interaction.type == 'folder' %}
+                                    {% if interaction.staticEntryByToken(doctrine) %}
+                                        {{ interaction.staticEntryByToken(doctrine).title }}
+                                    {% endif %}
 
-                                {% if interaction.getToken() and not interaction.staticEntryByToken(doctrine) %}
-                                    User Created Folder
+                                    {% if interaction.getToken() and not interaction.staticEntryByToken(doctrine) %}
+                                        User Created Folder
+                                    {% endif %}
+                                {% else %}
+                                    {{ interaction.type }}
                                 {% endif %}
                             </td>
                         </tr>
