@@ -3,11 +3,22 @@
 {% block title %}Wellbeing Exercise{% endblock %}
 
 {% block body %}
-    <div class="p-3">
+    <div class="p-3 js-report"
+         data-report-start="{{ start|date('Y-m-d') }}"
+         data-report-name="wellbeing"
+         data-goal-met="{{ report.goalMet }}">
         <div class="goal-title goal-box text-center mt-4">Weekly Well-being Exercise Goal: {{ report.goal }} sessions</div>
         <div class="graph-wrapper mt-3">
             {{ include('graph/_progress-bar.html.twig', {amount: report.total, goal: report.goal}) }}
         </div>
+
+        {% if report.goalMet %}
+            <div id="goal-met" class="goal-met-backdrop js-goal-met d-none">
+                <div class="goal-met">Congratulations! You've met your goal!</div>
+            </div>
+            <canvas id="canvas" class="fireworks-container js-goal-met d-none" width="0" height="0"></canvas>
+        {% endif %}
+
         <div class="border border-dark mt-3">
             <div
                     class="js-day-breakdown-graph"

@@ -71,6 +71,11 @@ class DayReport {
         return $this->total;
     }
 
+    public function goalMet(): bool
+    {
+        return $this->total >= $this->goal;
+    }
+
     /**
      * Fills in the array so that we have consecutive days
      * e.g. if we have [8/20/2021, 8/23/2021]
