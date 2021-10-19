@@ -22,6 +22,7 @@ class Event
     const ACTION_CREATE = 'create';
     const ACTION_EDIT = 'edit';
     const ACTION_DELETE = 'delete';
+    const ACTION_COMPLETE = 'complete';
 
     const TYPE_SCHEDULED = 'scheduled';
     const TYPE_TODO = 'todo';
