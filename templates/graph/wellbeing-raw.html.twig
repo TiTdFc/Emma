@@ -5,15 +5,8 @@
 {% block body %}
     <div class="p-3">
         <div class="goal-title goal-box text-center mt-4">Weekly Well-being Exercise Goal: {{ report.goal }} sessions</div>
-        <div>
-            <div
-                    class="border border-dark mt-3 js-goal-graph"
-                    data-activity="Physical Exercise"
-                    data-amount="{{ report.total }}"
-                    data-goal="{{ report.goal }}">
-            </div>
-            <div style="background: transparent; border: 1px solid black; position: absolute; height: 30px; left: 28px; top: 37px; width: calc(100% - 50px)">
-            </div>
+        <div class="graph-wrapper mt-3">
+            {{ include('graph/_progress-bar.html.twig', {amount: report.total, goal: report.goal}) }}
         </div>
         <div class="border border-dark mt-3">
             <div

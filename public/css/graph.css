@@ -41,3 +41,39 @@
 .over-goal {
    fill: #E1C000ff;
 }
+
+.graph-progress-bar {
+    width: 100%;
+    border: 1px solid black;
+    height: 30px;
+    display: flex;
+}
+
+.graph-progress-bar .bar-item {
+    display: inline-block;
+    height: 100%;
+}
+
+.graph-progress-bar .amount {
+    background-color: #2d7af6FF;
+}
+
+.graph-progress-bar .over-goal {
+    background-color: #E1C000;
+}
+
+.graph-progress .scale {
+    display: flex;
+    font-size: 18px;
+    margin-top: 5px;
+}
+
+.graph-progress .scale .scale-item {
+    text-align: right;
+    position: absolute;
+}
+
+.graph-wrapper {
+    padding: 20px;
+    border: 1px solid #dee2e6;
+}
