@@ -6,43 +6,354 @@
    {{ parent() }}
 
    <link rel="stylesheet" type="text/css" href="//fonts.googleapis.com/css?family=Open+Sans" />
-   <link rel="stylesheet" href="/css/vanilla-calendar.css">
+   <link rel="stylesheet" href="{{ asset('css/vanilla-calendar.css') }}">
+   <link rel="stylesheet" href="{{ asset('css/layout.css') }}">
+
+   <style>
+      .reboot {
+         margin: 0;
+         font-family: inherit;
+         font-size: inherit;
+         line-height: inherit;
+      }
+
+      .form-label {
+         margin-bottom: 8px;
+         font-weight: 500;
+         font-size: 18px;
+      }
+
+      .form-control {
+         display: block;
+         width: 100%;
+         padding: .375rem .75rem;
+         font-size: 1rem;
+         font-weight: 400;
+         line-height: 1.5;
+         color: #212529;
+         background-color: #fff;
+         background-clip: padding-box;
+         border: 1px solid #ced4da;
+         -webkit-appearance: none;
+         -moz-appearance: none;
+         appearance: none;
+         border-radius: .25rem;
+         transition: border-color .15s ease-in-out,box-shadow .15s ease-in-out;
+      }
+
+      .form-button {
+         height: 40px;
+      }
+
+      .button-list {
+         padding: 4px;
+         display: inline-flex;
+         flex-wrap: wrap;
+         border-radius: 12px;
+         border: solid black 3px;
+      }
+
+      .button-list-item {
+         border-radius: 14px;
+         border: solid black 3px;
+         background-color: white;
+         font: normal 27px Arial, Helvetica, sans-serif;
+         color: black;
+         font-weight: bold;
+         padding: 4px 12px;
+         text-align: center;
+      }
+
+      .button-list.disabled .button-list-item {
+         background-color: gray;
+         color: black;
+      }
+
+      .button-list-item.active {
+         background-color: black;
+         color: white;
+      }
+
+      .button-list .button-list-item {
+         margin-left: 4px;
+      }
+
+      .button-list-item :first-child {
+         margin-left: unset;
+      }
+
+      .segmented-list {
+         border-radius: 12px;
+         border: solid black 3px;
+         display: inline-flex;
+         overflow: hidden;
+      }
+
+      .segmented-list-item {
+         background-color: white;
+         font: normal 27px Arial, Helvetica, sans-serif;
+         color: black;
+         font-weight: bold;
+         padding: 4px 12px;
+         text-align: center;
+      }
+
+      .segmented-list .segmented-list-item {
+         border-left: 2px solid black;
+      }
+
+      .segmented-list :first-child {
+         border-left: unset;
+      }
+
+      .segmented-list-item.active {
+         background-color: black;
+         color: white;
+      }
+
+      .horizontal-line {
+         height: 2px;
+         background-color: black;
+      }
+
+      @media (max-width: 576px) {
+         .hide-mobile {
+            display: none !important;
+         }
+
+         h1.adjust-mobile {
+            font-size: 22px;
+         }
+
+         h2.adjust-mobile {
+            font-size: 20px;
+         }
+
+         h3.adjust-mobile {
+            font-size: 18px;
+         }
+
+         h4.adjust-mobile {
+            font-size: 16px;
+         }
+
+         .button-list-item {
+            margin-bottom: 5px;
+            font: bold 22px Arial, Helvetica, sans-serif;
+         }
+
+         .segmented-list .segmented-list-item {
+            border-left: 0;
+         }
+
+         .segmented-list-item {
+            font: bold 20px Arial, Helvetica, sans-serif;
+         }
+      }
+
+      .js-timeable.disabled {
+         background-color: lightgray;
+         opacity: 0.6;
+      }
+
+      .repeat-edit-form-mobile {
+         background-color: white;
+         border-radius: 12px;
+         border: solid black 3px;
+         width: unset;
+      }
+
+      .time-edit-popup {
+         background-color: white;
+         border-radius: 12px;
+         border: solid black 3px;
+         width: unset;
+      }
+
+      .time-button {
+         width: 50px;
+         height: 50px;
+         border-radius: 0;
+         border: solid black 3px;
+         margin: 4px;
+         background-color: white;
+         font-size: 18px;
+      }
+
+      .time-button.active {
+         background-color: blue;
+         color: white;
+      }
+
+   </style>
 {% endblock %}
 
 {% block body %}
-   <form name="form" method="post" {# action="" #}>
-      <h1>{% if action == 'create' %}Add Entry/Event for {{ nowDate }}{% else %}Edit Event{% endif %}</h1>
-      <h4>Tap inside any of the boxes to make changes</h4>
+   <form name="form" method="post" class="p-1 mobile-only-border-box" {# action="" #}>
+      <h1 class="adjust-mobile">{% if action == 'create' %}Add Entry/Event for {{ nowDate }}{% else %}Edit Event{% endif %}</h1>
+      <h4 class="adjust-mobile">Tap inside any of the boxes to make changes</h4>
 
-      <table class="titled-rows"  cellpadding="0" cellspacing="0">
+      <div class="mt-2 p-1 mobile-block">
+         <div>
+            <div class="form-label">
+               <label>Date</label>
+            </div>
+            <input id="event-date" class="form-control event-date" type="text" value="{{ nowDate }}">
+         </div>
+         <fieldset class="mt-3">
+            <legend>Times</legend>
+            <div class="mt-2">
+               <div class="form-label">
+                  <label for="start-time-mobile">Start time</label>
+               </div>
+               <button
+                       id="start-time-mobile"
+                       type="button"
+                       class="form-control form-button js-timeable text-left">
+                  {% if action == 'edit' %}{% if startTime is not null %}{{ startTime.getSimpleTimeString() }}{% endif %}{% else %}Tap Here{% endif %}
+               </button>
+            </div>
+            <div class="mt-2">
+               <div class="form-label">
+                  <label for="end-time-mobile" class="form-label">End time</label>
+               </div>
+               <button
+                       id="end-time-mobile"
+                       class="form-control form-button js-timeable text-left">
+                  {% if action == 'edit' %}{% if endTime is not null %}{{ endTime.getSimpleTimeString() }}{% endif %}{% else %}Tap Here{% endif %}
+               </button>
+            </div>
+            <div class="mt-2 d-flex align-center">
+               <div class="horizontal-line flex-grow-1"></div>
+               <div class="ml-2 mr-2">OR</div>
+               <div class="horizontal-line flex-grow-1"></div>
+            </div>
+            <div class="mt-2">
+               <div class="form-label">
+                  <input type="checkbox" id="nos-time-mobile">
+                  <label for="nos-time-mobile" class="form-label" style="color: unset; background: unset;">No Specific Time</label>
+               </div>
+            </div>
+         </fieldset>
+         <div class="mt-3">
+            <div class="form-label">
+               <label for="event-title-mobile" class="form-label">Title</label>
+            </div>
+            <input
+                    type="text"
+                    id="event-title-mobile"
+                    name="event-title-mobile"
+                    class="form-control"
+                    placeholder="Tap Here" {% if title is defined %}value="{{ title }}"{% endif %}>
+         </div>
+         <div class="mt-2">
+            <div class="form-label">
+               <label for="inputState" class="form-label">Description</label>
+            </div>
+            <textarea
+                    id="event-description-mobile"
+                    name="event-description-mobile"
+                    placeholder="Be sure to write a detailed description of the event (consider WHO, WHAT, WHERE, WHY, and HOW)."
+                    class="form-control">{% if description is defined %}{{ description }}{% endif %}</textarea>
+         </div>
+         <div class="mt-2">
+            <div class="form-label">
+               <label class="form-label">Is this event high priority</label>
+            </div>
+            <div class="segmented-list" data-name="event-high-priority">
+               {% for i in hpg.options %}
+                  <div
+                          class="segmented-list-item {% if i.default %}active{% endif %}"
+                          data-name="{{ hpg.uname }}"
+                          data-uid="{{ i.uid }}"
+                          data-value="{{ i.value }}">{{ i.content }}
+                  </div>
+               {% endfor %}
+            </div>
+         </div>
+         <div class="mt-2">
+            <div class="form-label">
+               <label class="form-label">Reminder(s)</label>
+            </div>
+            <div class="button-list js-timeable">
+               {% for i in rmsg.options %}
+                  <div
+                          id="{{ i.uid }}-mobile"
+                          data-name="{{ i.uid }}"
+                          data-value="{{ i.value }}"
+                          class="button-list-item {% if i.default == true %}active{% endif %}">
+                     {{ i.content }}
+                  </div>
+               {% endfor %}
+            </div>
+         </div>
+         <div class="mt-2">
+            <div class="form-label">
+               <label class="form-label">Repeat</label>
+            </div>
+            <div class="segmented-list flex-column-mobile" data-name="repeat">
+               {% for i in rptg.options %}
+                  <div
+                          id="{{ i.uid }}-mobile"
+                          data-uid="{{ i.uid }}"
+                          data-value="{{ i.value }}"
+                          data-name="{{ rptg.uname }}"
+                          class="segmented-list-item {{ i.uid}} {% if i.default == true %}active{% endif %}">
+                     {{ i.content }}
+                  </div>
+               {% endfor %}
+            </div>
+         </div>
+         <div class="mt-2">
+            <div class="form-label">
+               <label class="form-label">Is this event for health tracking?</label>
+            </div>
+            <div class="segmented-list" data-name="event-for-health-tracking">
+               <div class="segmented-list-item active" data-uid="no" data-value="no">NO</div>
+               <div class="segmented-list-item" data-uid="yes" data-value="yes">YES</div>
+            </div>
+         </div>
+
+         <div class="d-flex p-1 mt-3">
+            <button class="btn btn-large font-bold color-cyan flex-grow-1 w-100 js-btn-loading" type="button" onclick="window.location.href='{{ path('home') }}';">Cancel</button>
+            <button
+                    class="btn btn-large btn-loading font-bold color-cyan flex-grow-1 w-100 ml-2"
+                    type="submit">
+               <span class="spinner spinner-small d-none mr-2"></span>
+               Save
+            </button>
+         </div>
+      </div>
+
+      <table class="titled-rows hide-mobile"  cellpadding="0" cellspacing="0">
          <tbody>
-            <tr>
-               <td>
-                  <label for="event-date" class="fielder">Date</label>
-               </td>
-               <td>
-                  <button id="event-date" class="time-box" type="button">{{ nowDate }}</button>
-                  <input type="hidden" id="event-date-field" name="event-date" value="{{ initDate }}">
-                  <input type="hidden" id="end-repeat-date-field" name="end-repeat-date" value="">
-                  <input type="hidden" id="repeat-frequency-field" name="repeat-frequency" value="">
-                  <input type="hidden" id="repeat-hide-field" name="repeat-hide" value="">
-                  <input type="hidden" id="day-sun-field" name="day-sun" value="">
-                  <input type="hidden" id="day-mon-field" name="day-mon" value="">
-                  <input type="hidden" id="day-tue-field" name="day-tue" value="">
-                  <input type="hidden" id="day-wed-field" name="day-wed" value="">
-                  <input type="hidden" id="day-thu-field" name="day-thu" value="">
-                  <input type="hidden" id="day-fri-field" name="day-fri" value="">
-                  <input type="hidden" id="day-sat-field" name="day-sat" value="">
-               </td>
-               <td>
-                  <div id="green-check-date" class="green-check"></div>
-               </td>
-            </tr>
+         <tr>
+            <td>
+               <label for="event-date" class="fielder">Date</label>
+            </td>
+            <td>
+               <button id="event-date" class="time-box" type="button">{{ nowDate }}</button>
+               <input type="hidden" id="event-date-field" name="event-date" value="{{ initDate }}">
+               <input type="hidden" id="end-repeat-date-field" name="end-repeat-date" value="">
+               <input type="hidden" id="repeat-frequency-field" name="repeat-frequency" value="">
+               <input type="hidden" id="repeat-hide-field" name="repeat-hide" value="">
+               <input type="hidden" id="day-sun-field" name="day-sun" value="">
+               <input type="hidden" id="day-mon-field" name="day-mon" value="">
+               <input type="hidden" id="day-tue-field" name="day-tue" value="">
+               <input type="hidden" id="day-wed-field" name="day-wed" value="">
+               <input type="hidden" id="day-thu-field" name="day-thu" value="">
+               <input type="hidden" id="day-fri-field" name="day-fri" value="">
+               <input type="hidden" id="day-sat-field" name="day-sat" value="">
+            </td>
+            <td>
+               <div id="green-check-date" class="green-check"></div>
+            </td>
+         </tr>
          </tbody>
       </table>
-      
+
       {#titled-rows-five#}
-      <table class="titled-rows-five"  cellpadding="0" cellspacing="0">
+      <table class="titled-rows-five hide-mobile" cellpadding="0" cellspacing="0">
          <tbody>
          <tr>
             <td>
@@ -52,7 +363,7 @@
                <button id="start-time" class="time-box {% if action == 'create' %}tap-here{% endif %}" type="button">{% if action == 'edit' %}{% if startTime is not null %}{{ startTime.getSimpleTimeString() }}{% endif %}{% else %}Tap Here{% endif %}</button>
                <input type="hidden" id="start-hour"      value="{% if startTime is not null %}{{ startTime.getHour12() }}{% endif %}">
                <input type="hidden" id="start-minute"    value="{% if startTime is not null %}{{ startTime.getMinuteString() }}{% endif %}">
-               <input type="hidden" id="start-meridian"  value="{% if startTime is not null %}{% if startTime.getIsPm() %}P{% else %}A{% endif %}{% endif %}">
+               <input type="hidden" id="start-meridian"  value="{% if startTime is not null %}{% if startTime.getIsPm() %}P{% else %}A{% endif %}{% else %}A{% endif %}">
                <input type="hidden" id="start-time-field" name="start-time" value="">
             </td>
             <td>
@@ -77,8 +388,8 @@
          </tr>
          </tbody>
       </table>
-   
-      <table class="titled-rows"  cellpadding="0" cellspacing="0">
+
+      <table class="titled-rows hide-mobile" cellpadding="0" cellspacing="0">
          <tbody>
          <tr>
             <td>
@@ -93,8 +404,8 @@
          </tr>
          </tbody>
       </table>
-   
-      <table class="titled-rows"  cellpadding="0" cellspacing="0">
+
+      <table class="titled-rows hide-mobile"  cellpadding="0" cellspacing="0">
          <tbody>
          <tr>
             <td>
@@ -102,10 +413,10 @@
             </td>
             <td>
                <textarea
-                     placeholder="Be sure to write a detailed description of the event (consider WHO, WHAT, WHERE, WHY, and HOW)."
-                     id="event-description"
-                     name="event-description"
-                     class="blockhead" rows="" cols="">{% if description is defined %}{{ description }}{% endif %}</textarea>
+                       placeholder="Be sure to write a detailed description of the event (consider WHO, WHAT, WHERE, WHY, and HOW)."
+                       id="event-description"
+                       name="event-description"
+                       class="blockhead" rows="" cols="">{% if description is defined %}{{ description }}{% endif %}</textarea>
             <td>
                <div id="green-check-descr" class="green-check hidden"></div>
             </td>
@@ -113,8 +424,8 @@
          </tr>
          </tbody>
       </table>
-   
-      <table class="long-winded-rows"  cellpadding="0" cellspacing="0">
+
+      <table class="long-winded-rows hide-mobile"  cellpadding="0" cellspacing="0">
          <tbody>
          <tr>
             <td>
@@ -126,14 +437,14 @@
                      {% for i in hpg.options %}
                         <td class="stripped">
                            <input
-                                 {% if i.default == true %}
-                                    checked="true"
-                                 {% endif %}
-                                 type="radio"
-                                 {# radio items group-named: #}
-                                 name="{{ hpg.uname }}"
-                                 id="{{ i.uid }}"
-                                 value="{{ i.value }}">
+                                   {% if i.default == true %}
+                                      checked="true"
+                                   {% endif %}
+                                   type="radio"
+                                   {# radio items group-named: #}
+                                   name="{{ hpg.uname }}"
+                                   id="{{ i.uid }}"
+                                   value="{{ i.value }}">
                            <label for="{{ i.uid }}">
                               <p>{{ i.content }}</p>
                            </label>
@@ -145,8 +456,8 @@
          </tr>
          </tbody>
       </table>
-   
-      <table class="titled-rows"  cellpadding="0" cellspacing="0">
+
+      <table class="titled-rows hide-mobile"  cellpadding="0" cellspacing="0">
          <tbody>
          <tr>
             <td>
@@ -158,15 +469,15 @@
                      {% for i in rmsg.options %}
                         <td class="stripped">
                            <input
-                                 {% if i.default == true %}
-                                    checked="true"
-                                 {% endif %}
-                                 type="checkbox"
-                                 onclick="parent.childAction()"
-                                 {# checkbox items individually named: #}
-                                 name="{{ i.uid }}"
-                                 id="{{ i.uid }}"
-                                 value="{{ i.value }}">
+                                   {% if i.default == true %}
+                                      checked="true"
+                                   {% endif %}
+                                   type="checkbox"
+                                   onclick="parent.childAction()"
+                                   {# checkbox items individually named: #}
+                                   name="{{ i.uid }}"
+                                   id="{{ i.uid }}"
+                                   value="{{ i.value }}">
                            <label for="{{ i.uid }}">
                               <p>{{ i.content }}</p>
                            </label>
@@ -178,8 +489,8 @@
          </tr>
          </tbody>
       </table>
-   
-      <table class="titled-rows"  cellpadding="0" cellspacing="0">
+
+      <table class="titled-rows hide-mobile"  cellpadding="0" cellspacing="0">
          <tbody>
          <tr>
             <td>
@@ -191,14 +502,15 @@
                      {% for i in rptg.options %}
                         <td class="stripped">
                            <input
-                                 {% if i.default == true %}
-                                    checked="true"
-                                 {% endif %}
-                                 type="radio"
-                                 {# radio items group-named: #}
-                                 name="{{ rptg.uname }}"
-                                 id="{{ i.uid }}"
-                                 value="{{ i.value }}">
+                                   {% if i.default == true %}
+                                      checked="true"
+                                   {% endif %}
+                                   type="radio"
+                                   class="{{ i.uid }}"
+                                   {# radio items group-named: #}
+                                   name="{{ rptg.uname }}"
+                                   id="{{ i.uid }}"
+                                   value="{{ i.value }}">
                            <label for="{{ i.uid }}">
                               <p>{{ i.content }}</p>
                            </label>
@@ -210,8 +522,8 @@
          </tr>
          </tbody>
       </table>
-   
-      <table class="long-winded-rows"  cellpadding="0" cellspacing="0">
+
+      <table class="long-winded-rows hide-mobile"  cellpadding="0" cellspacing="0">
          <tbody>
          <tr>
             <td>
@@ -223,14 +535,14 @@
                      {% for i in htg.options %}
                         <td class="stripped">
                            <input
-                                 {% if i.default == true %}
-                                    checked="true"
-                                 {% endif %}
-                                 type="radio"
-                                 {# radio items group-named: #}
-                                 name="{{ htg.uname }}"
-                                 id="{{ i.uid }}"
-                                 value="{{ i.value }}">
+                                   {% if i.default == true %}
+                                      checked="true"
+                                   {% endif %}
+                                   type="radio"
+                                   {# radio items group-named: #}
+                                   name="{{ htg.uname }}"
+                                   id="{{ i.uid }}"
+                                   value="{{ i.value }}">
                            <label for="{{ i.uid }}">
                               <p>{{ i.content }}</p>
                            </label>
@@ -242,26 +554,99 @@
          </tr>
          </tbody>
       </table>
-   
-      <table class="horizontal-stack full-out">
+
+      <table class="horizontal-stack full-out hide-mobile">
          <tbody>
-            <tr>
-               <td class="stack-item">
-                  <button class="six-cyan float-left fifteen" type="button" onclick="window.location.href='/';">Cancel</button>
-               </td>
-               <td class="stack-item">
-                  <button class="six-cyan float-right fifteen" type="submit">Save</button>
-               </td>
-            </tr>
+         <tr>
+            <td class="stack-item">
+               <button class="six-cyan float-left fifteen" type="button" onclick="window.location.href='/';">Cancel</button>
+            </td>
+            <td class="stack-item">
+               <button class="six-cyan float-right fifteen" type="submit">Save</button>
+            </td>
+         </tr>
          </tbody>
       </table>
-      
+
    </form>
 
    {# time edit popup form #}
-   <form class="popup" id="timeEditPopup">
-      <div class="popup-container">
-         <h1 id="timeFormTitle"></h1>
+   <form class="popup h-100 overflow-scroll-y overflow-x-hide" id="timeEditPopup">
+      <div class="p-2 m-1 border-box time-edit-popup d-block-only-phone">
+         <h1 class="adjust-mobile timeFormTitle"></h1>
+         <h4 class="adjust-mobile mt-2">Selected Time:</h4>
+
+         <h4 class="adjust-mobile mt-2">Hour</h4>
+         <div class="mt-2 d-flex flex-wrap flex-column js-radio-list" data-name="popup-hour-mobile">
+            {% for row in sthg.rows %}
+               <div class="d-flex flex-grow-1">
+                  {% for col in row.cols %}
+                     <div class="d-flex flex-grow-1 justify-center">
+                        <button
+                                id="{{ col.uid }}-mobile"
+                                data-uid="{{ col.uid }}"
+                                class="time-button js-popup-hour-mobile radio-item"
+                                type="button"
+                                data-name="{{ sthg.uname }}"
+                                data-value="{{ col.value }}"
+                                onclick="selectedHour({{ col.value }})"
+                        >
+                           {{ col.content }}
+                        </button>
+                     </div>
+                  {% endfor %}
+               </div>
+            {% endfor %}
+         </div>
+
+         <h4 class="adjust-mobile mt-3">Minute</h4>
+         <div class="mt-2 d-flex flex-wrap flex-column js-radio-list" data-name="popup-minute-mobile">
+            {% for row in stmg.rows %}
+               <div class="d-flex flex-grow-1">
+                  {% for col in row.cols %}
+                     <div class="d-flex flex-grow-1 justify-center">
+                        <button
+                                id="{{ col.uid }}-mobile"
+                                data-uid="{{ col.uid }}"
+                                class="time-button js-popup-minute-mobile radio-item"
+                                type="button"
+                                data-name="{{ stmg.uname }}"
+                                data-value="{{ col.value }}"
+                                onclick="selectedMinute({{ col.value }})"
+                        >
+                           {{ col.content }}
+                        </button>
+                     </div>
+                  {% endfor %}
+               </div>
+            {% endfor %}
+         </div>
+
+         <div class="d-flex w-100 justify-center">
+            <div class="segmented-list mt-3" data-name="popup-meridian">
+               {% for i in apg.options %}
+                  <div
+                          id="{{ i.uid }}-mobile"
+                          data-uid="{{ i.uid }}"
+                          class="segmented-list-item js-popup-meridian-mobile"
+                          data-name="{{ apg.uname }}"
+                          data-value="{{ i.value }}"
+                          onclick="selectedMeridian('{{ i.value }}')"
+                  >
+                     {{ i.content }}
+                  </div>
+               {% endfor %}
+            </div>
+         </div>
+
+         <div class="d-flex p-1 mt-3">
+            <button id="timeEditCancelMobile" class="btn btn-large font-bold color-cyan flex-grow-1 w-100" type="button">Cancel</button>
+            <button id="timeEditSaveMobile" class="btn btn-large font-bold color-cyan flex-grow-1 w-100 ml-2" type="button">Save</button>
+         </div>
+      </div>
+
+      <div class="popup-container hide-mobile">
+         <h1 class="adjust-mobile timeFormTitle"></h1>
          <p class="chunky">Selected Time:</p>
          <table class="temporal-triplet">
             <tr>
@@ -278,7 +663,13 @@
                         <tr>
                            {% for col in row.cols %}
                               <td>
-                                 <input type="radio" name="{{ sthg.uname }}" id="{{ col.uid }}" value="{{ col.value }}" onclick="selectedHour({{ col.value }})">
+                                 <input
+                                         id="{{ col.uid }}"
+                                         type="radio"
+                                         class="js-popup-hour"
+                                         name="{{ sthg.uname }}"
+                                         value="{{ col.value }}"
+                                         onclick="selectedHour({{ col.value }})">
                                  <label for="{{ col.uid }}"><p>{{ col.content }}</p></label>
                               </td>
                            {% endfor %}
@@ -293,7 +684,13 @@
                         <tr>
                            {% for col in row.cols %}
                               <td>
-                                 <input type="radio" name="{{ stmg.uname }}" id="{{ col.uid }}" value="{{ col.value }}" onclick="selectedMinute({{ col.value }})">
+                                 <input
+                                         id="{{ col.uid }}"
+                                         type="radio"
+                                         class="js-popup-minute"
+                                         name="{{ stmg.uname }}"
+                                         value="{{ col.value }}"
+                                         onclick="selectedMinute({{ col.value }})">
                                  <label for="{{ col.uid }}"><p>{{ col.content }}</p></label>
                               </td>
                            {% endfor %}
@@ -308,12 +705,13 @@
                         {% for i in apg.options %}
                            <td>
                               <input
-                                 type="radio"
-                                 {# radio items group-named: #}
-                                 name="{{ apg.uname }}"
-                                 id="{{ i.uid }}"
-                                 value="{{ i.value }}"
-                                 onclick="selectedMeridian('{{ i.value }}')">
+                                      type="radio"
+                                      {# radio items group-named: #}
+                                      class="js-popup-meridian"
+                                      name="{{ apg.uname }}"
+                                      id="{{ i.uid }}"
+                                      value="{{ i.value }}"
+                                      onclick="selectedMeridian('{{ i.value }}')">
                               <label for="{{ i.uid }}">
                                  <p>{{ i.content }}</p>
                               </label>
@@ -328,129 +726,189 @@
          <button class="pos-southeast six-cyan" type="button" id="timeEditSave">Save</button>
       </div>
    </form>
-   
+
    {# repeat edit popup form #}
-   <form class="popup" id="repeat-edit-popup">
-      <div class="popup-container">
-   
-         <h1>Repeat Event Options</h1>
-   
-         <table class="titled-rows"  cellpadding="0" cellspacing="0">
-            <tbody>
-            <tr>
-               <td>
-                  <label class="fielder">Repeat</label>
-               </td>
-               <td>
-                  <table class="segmented pup-four" cellpadding="0" cellspacing="0">
-                     <tr>
-                        {% for i in rptgPop.options %}
-                           <td class="stripped">
-                              <input
-                                    {% if i.default == true %}
-                                       checked="true"
-                                    {% endif %}
-                                    type="radio"
-                                    {# radio items group-named: #}
-                                    name="{{ rptgPop.uname }}"
-                                    id="{{ i.uid }}"
-                                    value="{{ i.value }}">
-                              <label for="{{ i.uid }}">
-                                 <p>{{ i.content }}</p>
-                              </label>
-                           </td>
-                        {% endfor %}
-                     </tr>
-                  </table>
-               </td>
-            </tr>
-            </tbody>
-         </table>
 
-         <table class="titled-rows"  cellpadding="0" cellspacing="0">
-            <tbody>
-            <tr>
-               <td>
-                  <label class="fielder">Weekdays</label>
-               </td>
-               <td>
-                  <table id="weekdaysPopupGroup" class="isolated pup-seven disabled" cellpadding="0" cellspacing="0">
-                     <tr>
-                        {% for i in rpdg.options %}
-                           <td class="stripped">
-                              <input
-                                    {% if i.default == true %}
-                                       checked="true"
-                                    {% endif %}
-                                    type="checkbox"
-                                    onclick="parent.childAction()"
-                                    {# checkbox items individually named: #}
-                                    name="{{ i.uid }}"
-                                    id="{{ i.uid }}"
-                                    value="{{ i.value }}">
-                              <label for="{{ i.uid }}">
-                                 <p>{{ i.content }}</p>
-                              </label>
-                           </td>
-                        {% endfor %}
-                     </tr>
-                  </table>
-               </td>
-            </tr>
-            </tbody>
-         </table>
-   
-         <table class="titled-rows"  cellpadding="0" cellspacing="0">
-            <tbody>
-            <tr>
-               <td>
-                  <label for="repeat-end-date" class="fielder">Stop Repeat</label>
-               </td>
-               <td>
-                  <button id="repeat-end-date" class="time-box" type="button">{% if endDate is defined %}{% if endDate is null %}Repeat Forever (tap to change){% else %}{{ endDate.getLongDateString() }}{% endif %}{% else %}Repeat Forever (tap to change){% endif %}</button>
-                  <input type="hidden" id="repeat-end-date-field" name="repeat-end-date" value="{% if endDate is defined %}{% if endDate is not null %}{{ endDate.getDateString() }}{% endif %}{% endif %}">
-               </td>
-            </tr>
-            </tbody>
-         </table>
+   <div class="popup h-100 overflow-scroll-y overflow-x-hide" id="repeat-edit-popup">
+      <form class="m-1 p-2 repeat-edit-form-mobile d-block-only-phone">
+         <h1 class="adjust-mobile">Repeat Event Options</h1>
+         <div class="form-label">
+            <label>Repeat</label>
+         </div>
+         <div class="segmented-list" data-name="popup-repeat-event-options">
+            {% for i in rptgPop.options %}
+               <div
+                       id="{{ i.uid }}-mobile"
+                       data-uid="{{ i.uid }}"
+                       data-value="{{ i.value }}"
+                       data-name="{{ rptgPop.uname }}"
+                       class="segmented-list-item {{ i.uid}} {% if i.default == true %}active{% endif %}">
+                  {{ i.content }}
+               </div>
+            {% endfor %}
+         </div>
+         <div class="form-label mt-2">
+            <label>Weekdays</label>
+         </div>
+         <div class="button-list disabled" data-name="repeat-edit-popup-weekdays">
+            {% for i in rpdg.options %}
+               <div id="{{ i.uid }}-mobile"
+                    data-name="{{ i.uid }}"
+                    data-value="{{ i.value }}"
+                    class="button-list-item {% if i.default == true %}active{% endif %}">
+                  {{ i.content }}
+               </div>
+            {% endfor %}
+         </div>
+         <div class="form-label mt-2">
+            <label>Stop Repeat</label>
+         </div>
+         <div>
+            <button id="repeat-end-date" class="btn btn-large font-bold w-100 bg-white" type="button">{% if endDate is defined %}{% if endDate is null %}Repeat Forever (tap to change){% else %}{{ endDate.getLongDateString() }}{% endif %}{% else %}Repeat Forever (tap to change){% endif %}</button>
+         </div>
+         <div class="form-label mt-2">
+            <label>Hide Repeated Event from Calendar?</label>
+         </div>
+         <div class="segmented-list" data-name="hide-repeated-events-from-calendar">
+            {% for i in repCalHidePop.options %}
+               <div class="segmented-list-item {% if i.default == true %}active{% endif %}"
+                    id="{{ i.uid }}"
+                    data-uid="{{ i.uid }}"
+                    data-name="{{ repCalHidePop.uname }}"
+                    data-value="{{ i.value }}">
+                  {{ i.content }}
+               </div>
+            {% endfor %}
+         </div>
 
-         <table class="long-winded-rows"  cellpadding="0" cellspacing="0">
-            <tbody>
-            <tr>
-               <td>
-                  <label class="fielder">Hide Repeated Event from Calendar?</label>
-               </td>
-               <td>
-                  <table class="segmented pair" cellpadding="0" cellspacing="0">
-                     <tr>
-                        {% for i in repCalHidePop.options %}
-                           <td class="stripped">
-                              <input
-                                    {% if i.default == true %}
-                                       checked="true"
-                                    {% endif %}
-                                    type="radio"
-                                    {# radio items group-named: #}
-                                    name="{{ repCalHidePop.uname }}"
-                                    id="{{ i.uid }}"
-                                    value="{{ i.value }}">
-                              <label for="{{ i.uid }}">
-                                 <p>{{ i.content }}</p>
-                              </label>
-                           </td>
-                        {% endfor %}
-                     </tr>
-                  </table>
-               </td>
-            </tr>
-            </tbody>
-         </table>
-   
-         <button class="pos-southwest six-cyan" type="button" onclick="closeRepeatForm(false)">Cancel</button>
-         <button class="pos-southeast six-cyan" type="button" onclick="closeRepeatForm(true)">Save</button>
-      </div>
-   </form>
-   
+         <div class="d-flex p-1 mt-3">
+            <button class="btn btn-large font-bold color-cyan flex-grow-1 w-100" type="button" onclick="closeRepeatForm(false)">Cancel</button>
+            <button class="btn btn-large font-bold color-cyan flex-grow-1 w-100 ml-2" type="button" onclick="closeRepeatForm(true)">Save</button>
+         </div>
+      </form>
+
+      <form class="hide-mobile">
+         <div class="popup-container">
+
+            <h1>Repeat Event Options</h1>
+
+            <table class="titled-rows"  cellpadding="0" cellspacing="0">
+               <tbody>
+               <tr>
+                  <td>
+                     <label class="fielder">Repeat</label>
+                  </td>
+                  <td>
+                     <table class="segmented pup-four" cellpadding="0" cellspacing="0">
+                        <tr>
+                           {% for i in rptgPop.options %}
+                              <td class="stripped">
+                                 <input
+                                         {% if i.default == true %}
+                                            checked="true"
+                                         {% endif %}
+                                         type="radio"
+                                         {# radio items group-named: #}
+                                         name="{{ rptgPop.uname }}"
+                                         id="{{ i.uid }}"
+                                         value="{{ i.value }}">
+                                 <label for="{{ i.uid }}">
+                                    <p>{{ i.content }}</p>
+                                 </label>
+                              </td>
+                           {% endfor %}
+                        </tr>
+                     </table>
+                  </td>
+               </tr>
+               </tbody>
+            </table>
+
+            <table class="titled-rows"  cellpadding="0" cellspacing="0">
+               <tbody>
+               <tr>
+                  <td>
+                     <label class="fielder">Weekdays</label>
+                  </td>
+                  <td>
+                     <table id="weekdaysPopupGroup" class="isolated pup-seven disabled" cellpadding="0" cellspacing="0">
+                        <tr>
+                           {% for i in rpdg.options %}
+                              <td class="stripped">
+                                 <input
+                                         {% if i.default == true %}
+                                            checked="true"
+                                         {% endif %}
+                                         type="checkbox"
+                                         onclick="parent.childAction()"
+                                         {# checkbox items individually named: #}
+                                         name="{{ i.uid }}"
+                                         id="{{ i.uid }}"
+                                         value="{{ i.value }}">
+                                 <label for="{{ i.uid }}">
+                                    <p>{{ i.content }}</p>
+                                 </label>
+                              </td>
+                           {% endfor %}
+                        </tr>
+                     </table>
+                  </td>
+               </tr>
+               </tbody>
+            </table>
+
+            <table class="titled-rows"  cellpadding="0" cellspacing="0">
+               <tbody>
+               <tr>
+                  <td>
+                     <label for="repeat-end-date" class="fielder">Stop Repeat</label>
+                  </td>
+                  <td>
+                     <button id="repeat-end-date" class="time-box" type="button">{% if endDate is defined %}{% if endDate is null %}Repeat Forever (tap to change){% else %}{{ endDate.getLongDateString() }}{% endif %}{% else %}Repeat Forever (tap to change){% endif %}</button>
+                     <input type="hidden" id="repeat-end-date-field" name="repeat-end-date" value="{% if endDate is defined %}{% if endDate is not null %}{{ endDate.getDateString() }}{% endif %}{% endif %}">
+                  </td>
+               </tr>
+               </tbody>
+            </table>
+
+            <table class="long-winded-rows"  cellpadding="0" cellspacing="0">
+               <tbody>
+               <tr>
+                  <td>
+                     <label class="fielder">Hide Repeated Event from Calendar?</label>
+                  </td>
+                  <td>
+                     <table class="segmented pair" cellpadding="0" cellspacing="0">
+                        <tr>
+                           {% for i in repCalHidePop.options %}
+                              <td class="stripped">
+                                 <input
+                                         {% if i.default == true %}
+                                            checked="true"
+                                         {% endif %}
+                                         type="radio"
+                                         {# radio items group-named: #}
+                                         name="{{ repCalHidePop.uname }}"
+                                         id="{{ i.uid }}"
+                                         value="{{ i.value }}">
+                                 <label for="{{ i.uid }}">
+                                    <p>{{ i.content }}</p>
+                                 </label>
+                              </td>
+                           {% endfor %}
+                        </tr>
+                     </table>
+                  </td>
+               </tr>
+               </tbody>
+            </table>
+
+            <button class="pos-southwest six-cyan" type="button" onclick="closeRepeatForm(false)">Cancel</button>
+            <button class="pos-southeast six-cyan" type="button" onclick="closeRepeatForm(true)">Save</button>
+         </div>
+      </form>
+   </div>
+
    <div class="popup" id="calendar-container">
       <div class="content modal">
          Please choose a Date for the Task
@@ -468,25 +926,209 @@
          <a href="#" id="end-calendar-ok" class="btn float-right">OK</a>
       </div>
    </div>
-   
-   
-   <script src="/js/jquery-2.1.1.js"></script>
+{% endblock %}
+
+{% block javascripts %}
+   {{ parent() }}
+
    <script src="/js/vanilla-calendar.js"></script>
+
+   <script>
+      const radioLists = {};
+      const segmentedLists = {};
+
+      class RadioListControl {
+         constructor(element) {
+            this.$element = $(element);
+
+            this.$element.find('.radio-item').on('click', (event) => {
+               const uid = event.currentTarget.dataset.uid;
+               this.setValue(uid);
+            })
+         }
+
+         setValue(uid) {
+            this.$element.find('.radio-item').removeClass('active');
+            const $setElement = this.$element.find(`[data-uid=${uid}]`);
+            $setElement.addClass('active');
+
+            if (this.callback) {
+               this.callback({
+                  method: 'setValue',
+                  uid: uid,
+                  element: $setElement,
+                  source: this,
+               });
+            }
+         }
+      }
+
+      class SegmentedListControl {
+         constructor(element) {
+            this.$element = $(element);
+
+            this.$element.find('.segmented-list-item').on('click', (event) => {
+               const uid = event.currentTarget.dataset.uid;
+               this.setValue(uid);
+            })
+         }
+
+         setValue(uid) {
+            this.$element.find('.segmented-list-item').removeClass('active');
+            const $setElement = this.$element.find(`[data-uid=${uid}]`);
+            $setElement.addClass('active');
+
+            if (this.callback) {
+               this.callback({
+                  method: 'setValue',
+                  uid: uid,
+                  value: $setElement.data('value'),
+                  source: this,
+               });
+            }
+         }
+
+         getValue() {
+            const $active = this.$element.find('.active');
+            if ($active.length !== 0) {
+               return $active.data('uid');
+            }
+
+            return null;
+         }
+
+         getName() {
+            return this.$element.data('name');
+         }
+      }
+
+      function onRepeatElementSelected(event) {
+         const segmentedControl = segmentedLists['popup-repeat-event-options'];
+         if (!segmentedControl) {
+            return;
+         }
+
+         let targetUid = '';
+         switch(event.uid) {
+            case 'repeatTypeDay':
+               targetUid = 'repeatTypePopupDay';
+               break;
+            case 'repeatTypeWeek':
+               targetUid = 'repeatTypePopupWeek';
+               break;
+            case 'repeatTypeMonth':
+               targetUid = 'repeatTypePopupMonth';
+               break;
+            case 'repeatTypeYear':
+               targetUid = 'repeatTypePopupYear';
+               break;
+         }
+
+         segmentedControl.setValue(targetUid);
+         $(`#${event.uid}`).trigger('click');
+      }
+
+      function onHealthTrackSelected(event) {
+         if (event.value === 'yes') {
+            $('#healthTrackYes').prop('checked', true);
+         } else if (event.value === 'no') {
+            $('#healthTrackNo').prop('checked', true);
+         }
+      }
+
+      function onEventPrioritySelected(event) {
+         if (event.value === 'YES') {
+            $('#hiPriYes').prop('checked', true);
+         } else if (event.value === 'NO') {
+            $('#hiPriNo').prop('checked', true);
+         }
+      }
+
+      function onPopupRepeatSelected(event) {
+         const list = $('.button-list[data-name=repeat-edit-popup-weekdays]');
+
+         if (event.value === 'week') {
+            list.removeClass('disabled');
+         } else {
+            list.addClass('disabled');
+         }
+      }
+
+      $(document).ready(() => {
+         $('.button-list .button-list-item').on('click', (event) => {
+            const $currentTarget = $(event.currentTarget);
+            const $parent = $currentTarget.parent();
+
+            if ($parent.hasClass('disabled')) {
+               return;
+            }
+
+            const name = $currentTarget.data('name');
+            if (name === 'reminderSpanNone') {
+               $parent.find('.button-list-item').removeClass('active');
+            } else {
+               $('.button-list .button-list-item[data-name=reminderSpanNone]').removeClass('active');
+            }
+
+            $currentTarget.toggleClass('active');
+
+            $('#' + name).trigger('click');
+         })
+
+         $('.segmented-list').each( (index, element) => {
+            const name = element.dataset.name;
+            const newControl = new SegmentedListControl(element);
+            segmentedLists[name] = newControl;
+
+            if (name === 'repeat') {
+               newControl.callback = onRepeatElementSelected;
+            } else if (name === 'event-for-health-tracking') {
+               newControl.callback = onHealthTrackSelected;
+            } else if (name === 'event-high-priority') {
+               newControl.callback = onEventPrioritySelected;
+            } else if (name === 'popup-repeat-event-options') {
+               newControl.callback = onPopupRepeatSelected;
+            }
+         });
+
+         $('.js-radio-list').each( (index, element) => {
+            const name = element.dataset.name;
+            radioLists[name] = new RadioListControl(element);
+         });
+
+         $('#event-title-mobile').on('change', (event) => {
+            const currentValue = event.currentTarget.value;
+            $('#event-title').val(currentValue);
+         })
+
+         $('#event-description-mobile').on('change', (event) => {
+            const currentValue = event.currentTarget.value;
+            $('#event-description').val(currentValue);
+         })
+
+         $('form').on('submit', (event) => {
+            const $button = $(event.currentTarget).find('.btn-loading');
+            $button.prop('disabled', true);
+            $button.find('.spinner').removeClass('d-none');
+         })
+      });
+   </script>
+
    <script type="application/javascript">
       $(document).ready(function()
       {
          greenCheckTime();
-         
+
          let myCalendar = new VanillaCalendar({
             selector: "#myCalendar",
             pastDates: true
          });
-   
+
          let endCalendar = new VanillaCalendar({
             selector: "#endCalendar",
             pastDates: true
          });
-   
+
       });
    </script>
 
@@ -498,7 +1140,7 @@
       let timeMarkerMorning   = 1;
       let timeMarkerNoon      = 2;
       let timeMarkerAfternoon = 3;
-      
+
       // general use constants:
       let pseudoClassChecked = ":checked";
       let attributeChecked = "checked";
@@ -506,10 +1148,10 @@
       let styleDisplayNone = "none";
       let styleDisplayBlock = "block";
       let inputRadio = " input[type=radio]";
-      
+
       // repeat-edit form constants:
       let repeatEditPopup = "#repeat-edit-popup";
-      
+
       // time-edit form constants:
       let timeEditHourGroup = "#{{ sthg.uname }}";
       let timeEditMinuteGroup = "#{{ stmg.uname }}";
@@ -519,7 +1161,7 @@
       let timeEditCancel = "#timeEditCancel";
       let aM = "A";
       let pM = "P";
-      
+
       // time-edit-launcher constants:
       let startTimeButton =    "#start-time";
       let endTimeButton =      "#end-time";
@@ -531,7 +1173,7 @@
       let endHourField =       "#end-hour";
       let endMinuteField =     "#end-minute";
       let endMeridianField =   "#end-meridian";
-      
+
       // time-edit-relational variables:
       var timeDisplayTarget = "";
       var timeFieldTarget = "";
@@ -650,9 +1292,9 @@
       {
          const th = "tap-here";
          const tf = document.querySelector("#start-time");
-   
+
          let hasValue = $('#start-time-field').val() != '';
-   
+
          if (hasValue)
          {
             tf.classList.remove([th]);
@@ -667,9 +1309,9 @@
       {
          const th = "tap-here";
          const tf = document.querySelector("#end-time");
-   
+
          let hasValue = $('#end-time-field').val() != '';
-   
+
          if (hasValue)
          {
             tf.classList.remove([th]);
@@ -686,20 +1328,22 @@
          let hour = parseInt($(hourTarget).val());
          let minute = parseInt($(minuteTarget).val());
          let meridian = $(meridianTarget).val();
-   
+
          hourSelected = hour;
-         
+
          hourSelectinator(hourSelected);
-         
+
          minuteSelected = minute;
-         
+
          minuteSelectinator(minuteSelected);
-   
+
          meridianSelected = meridian;
-         
+
          meridianSelectinator(meridianSelected);
 
          show(timeEditPopup);
+
+         $('body').addClass('app-modal-open');
       }
 
       function selectIf(value, match, item)
@@ -713,44 +1357,43 @@
       function hourSelectinator(value)
       {
          // clear all possibly cached selections:
-         {% for row in sthg.rows %}{% for col in row.cols %}deselect("#{{ col.uid }}");
-         {% endfor %}{% endfor %}
+         $('.js-popup-hour').prop(attributeChecked, false);
+         $('.js-popup-hour-mobile').removeClass('active');
 
-         // Selects the button corresponding to the value:
-         {% for row in sthg.rows %}{% for col in row.cols %}selectIf(value, {{ col.value }}, "#{{ col.uid }}");
-         {% endfor %}{% endfor %}
+         $(`.js-popup-hour[value=${value}]`).prop(attributeChecked, true);
+         $(`.js-popup-hour-mobile[data-value=${value}]`).addClass('active');
       }
 
       function minuteSelectinator(value)
       {
          // clear all possibly cached selections:
-         {% for row in stmg.rows %}{% for col in row.cols %}deselect("#{{ col.uid }}");
-         {% endfor %}{% endfor %}
-   
-         // Selects the button corresponding to the value:
-         {% for row in stmg.rows %}{% for col in row.cols %}selectIf(value, {{ col.value }}, "#{{ col.uid }}");
-         {% endfor %}{% endfor %}
+         $('.js-popup-minute').prop(attributeChecked, false);
+         $('.js-popup-minute-mobile').removeClass('active');
+
+         $(`.js-popup-minute[value=${value}]`).prop(attributeChecked, true);
+         $(`.js-popup-minute-mobile[data-value=${value}]`).addClass('active');
       }
 
       function meridianSelectinator(value)
       {
          // clear all possibly cached selections:
-         {% for i in apg.options %}deselect("#{{ i.uid }}");
-         {% endfor %}
-   
-         // Selects the button corresponding to the state:
-         {% for i in apg.options %}selectIf(value, "{{ i.value }}", "#{{ i.uid }}");
-         {% endfor %}
+         $('.js-popup-meridian').prop(attributeChecked, false);
+         $('.js-popup-meridian-mobile').removeClass('active');
+
+         if (value) {
+            $(`.js-popup-meridian[value=${value}]`).prop(attributeChecked, true);
+            $(`.js-popup-meridian-mobile[data-value=${value}]`).addClass('active');
+         }
       }
 
       function greenCheckTime()
       {
          const hd = "hidden";
          const gt = document.querySelector("#green-check-time");
-   
+
          let hasStart = $(startTimeField).val() != '';
          let hasEnd = $(endTimeField).val() != '';
-   
+
          if (hasStart && hasEnd)
          {
             gt.classList.remove([hd]);
@@ -765,9 +1408,9 @@
       {
          const hd = "hidden";
          const gt = document.querySelector("#green-check-title");
-   
+
          let hasStart = $('#event-title').val() != '';
-   
+
          if (hasStart)
          {
             gt.classList.remove([hd]);
@@ -782,9 +1425,9 @@
       {
          const hd = "hidden";
          const gt = document.querySelector("#green-check-descr");
-   
+
          let hasStart = $('#event-description').val() != '';
-   
+
          if (hasStart)
          {
             gt.classList.remove([hd]);
@@ -801,11 +1444,11 @@
          {
             save = false;
          }
-         
+
          if (save)
          {
             let isStart = (hourTarget == startHourField);
-   
+
             let minuteString = ((minuteSelected < 10) ? "0" : "") + minuteSelected.toString();
             let entireString = (hourSelected + ":" + minuteString + " " + meridianSelected + "M");
 
@@ -815,50 +1458,61 @@
             $(meridianTarget).val(meridianSelected);
             $(timeDisplayTarget).text(entireString);
             $(timeFieldTarget).val(entireString);
-   
+
+            if (timeFieldTarget === '#start-time-field') {
+               $('#start-time-mobile').text(entireString);
+            } else {
+               $('#end-time-mobile').text(entireString);
+            }
+
             // if the start time was edited, set the end time to 1 hour later:
             if (isStart)
             {
                let isAM = (meridianSelected == "A");
                let is11 = (hourSelected == 11);
                let is12 = (hourSelected == 12);
-      
+
                var nextHour = hourSelected + 1;
                var nextMeridian = meridianSelected;
-      
+
                if (is11 && isAM)
                {
                   nextMeridian = "P";
                }
-      
+
                if (is12 && (!isAM))
                {
                   nextHour = 1;
                }
-      
+
                let endTimeString = (nextHour + ":" + minuteString + " " + nextMeridian + "M");
-      
+
                $(endHourField).val(nextHour);
                $(endMeridianField).val(nextMeridian);
                $(endTimeButton).text(endTimeString);
                $(endTimeField).val(endTimeString);
+               $('#end-time-mobile').text(endTimeString);
+               $('#end-time-mobile').val(endTimeString);
             }
-   
+
             greenCheckTime();
          }
-   
+
          // greenCheckTime();
-         
+
          hide(timeEditPopup);
-   
+
          TapHereStart();
-         
+
          TapHereEnd();
+
+         $('body').removeClass('app-modal-open');
       }
 
       function openRepeatForm()
       {
          document.getElementById("repeat-edit-popup").style.display = "block";
+         $('body').addClass('app-modal-open');
       }
 
       function closeRepeatForm(save)
@@ -872,7 +1526,7 @@
             $('#day-thu-field').val(selected('#repeatDaysTh'));
             $('#day-fri-field').val(selected('#repeatDaysFr'));
             $('#day-sat-field').val(selected('#repeatDaysSa'));
-   
+
             if (selected('#repeatTypePopupDay'))
             {
                $('#repeat-frequency-field').val('day');
@@ -903,8 +1557,9 @@
                $('#repeat-hide-field').val('');
             }
          }
-         
+
          document.getElementById("repeat-edit-popup").style.display = "none";
+         $('body').removeClass('app-modal-open');
       }
 
       function selectedHour(hour)
@@ -928,12 +1583,12 @@
          {
             greenCheckTitle();
          });
-   
+
          jQuery('#event-description').keyup(function ()
          {
             greenCheckDescr();
          });
-   
+
          // respond to click on start-time-edit button:
          jQuery(startTimeButton).click(function ()
          {
@@ -944,79 +1599,119 @@
                minuteTarget =       startMinuteField;
                meridianTarget =     startMeridianField;
                timeFieldTarget =     startTimeField;
-   
-               document.getElementById('timeFormTitle').innerHTML =
-                  'Please Choose a Start Time';
+
+               $('.timeFormTitle').html('Please Choose a Start Time');
 
                openTimeForm();
             }
          });
-   
+
+         jQuery('#start-time-mobile').click(function(event) {
+            if (!selected("#nos-time"))
+            {
+               timeDisplayTarget =  startTimeButton;
+               hourTarget =         startHourField;
+               minuteTarget =       startMinuteField;
+               meridianTarget =     startMeridianField;
+               timeFieldTarget =     startTimeField;
+
+               $('.timeFormTitle').html('Please Choose a Start Time');
+
+               openTimeForm();
+            }
+         });
+
          // respond to click on end-time-edit button:
          jQuery(endTimeButton).click(function ()
          {
             if (!selected("#nos-time"))
             {
-      
+
                timeDisplayTarget =  endTimeButton;
                hourTarget =         endHourField;
                minuteTarget =       endMinuteField;
                meridianTarget =     endMeridianField;
                timeFieldTarget =    endTimeField;
-   
-               document.getElementById('timeFormTitle').innerHTML =
-                     'Please Choose an End Time';
-   
+
+               $('.timeFormTitle').html('Please Choose an End Time');
+
                openTimeForm();
             }
          });
-   
+
+         jQuery('#end-time-mobile').click(function ()
+         {
+            if (!selected("#nos-time"))
+            {
+
+               timeDisplayTarget =  endTimeButton;
+               hourTarget =         endHourField;
+               minuteTarget =       endMinuteField;
+               meridianTarget =     endMeridianField;
+               timeFieldTarget =    endTimeField;
+
+               $('.timeFormTitle').html('Please Choose an End Time');
+
+               openTimeForm();
+            }
+         });
+
          // respond to click on time-edit save button:
          jQuery(timeEditSave).click(function ()
          {
             closeTimeForm(true);
          });
-   
+
+         jQuery('#timeEditSaveMobile').click(function ()
+         {
+            closeTimeForm(true);
+         });
+
          // respond to click on time-edit cancel button:
          jQuery(timeEditCancel).click(function ()
          {
             closeTimeForm(false);
          });
 
+         jQuery('#timeEditCancelMobile').click(function ()
+         {
+            closeTimeForm(false);
+         });
 
-          jQuery('#event-date').click(function ()
-          {
-              document.getElementById("calendar-container").style.display = "block";
-          });
+         jQuery('#event-date').click(function ()
+         {
+            document.getElementById("calendar-container").style.display = "block";
+         });
 
-          jQuery('#calendar-cancel').click(function ()
-          {
-              document.getElementById("calendar-container").style.display = "none";
-          });
+         jQuery('#calendar-cancel').click(function ()
+         {
+            document.getElementById("calendar-container").style.display = "none";
+         });
 
-          jQuery('#calendar-ok').click(function ()
-          {
-             // copy the selected date from calendar to the event date field
-             let input = document.getElementsByClassName("vanilla-calendar-date--selected");
-             let dateText = input[0].getAttribute("data-calendar-date");
-             let dateValue = input[0].getAttribute("data-calendar-date-field");
-              document.getElementById("event-date").innerHTML = dateText;
-             $('#event-date-field').val(dateValue);
+         jQuery('#calendar-ok').click(function ()
+         {
+            // copy the selected date from calendar to the event date field
+            let input = document.getElementsByClassName("vanilla-calendar-date--selected");
+            let dateText = input[0].getAttribute("data-calendar-date");
+            let dateValue = input[0].getAttribute("data-calendar-date-field");
+            document.getElementById("event-date").innerHTML = dateText;
+            $('#event-date-field').val(dateValue);
+            $('.event-date').val(dateText);
 
-              document.getElementById("calendar-container").style.display = "none";
-          });
-          
-          // repeat-end-container
+            document.getElementById("calendar-container").style.display = "none";
+         });
+
+         // repeat-end-container
          jQuery('#repeat-end-date').click(function ()
          {
             document.getElementById("repeat-end-container").style.display = "block";
          });
-   
+
          jQuery('#calendar-cancel').click(function ()
          {
             document.getElementById("repeat-end-container").style.display = "none";
          });
-   
+
          jQuery('#end-calendar-ok').click(function ()
          {
             // copy the selected date from calendar to the event date field
@@ -1025,7 +1720,7 @@
             let dateValue = input[0].getAttribute("data-calendar-date-field");
             document.getElementById("repeat-end-date").innerHTML = dateText;
             $('#end-repeat-date-field').val(dateValue);
-      
+
             document.getElementById("repeat-end-container").style.display = "none";
          });
 
@@ -1040,7 +1735,7 @@
                deselect("#reminderSpanSixty");
             }
          });
-   
+
          jQuery('#reminderSpanStart').click(function ()
          {
             if (selected("#reminderSpanStart"))
@@ -1048,7 +1743,7 @@
                deselect("#reminderSpanNone");
             }
          });
-   
+
          jQuery('#reminderSpanTen').click(function ()
          {
             if (selected("#reminderSpanTen"))
@@ -1056,7 +1751,7 @@
                deselect("#reminderSpanNone");
             }
          });
-   
+
          jQuery('#reminderSpanFifteen').click(function ()
          {
             if (selected("#reminderSpanFifteen"))
@@ -1064,7 +1759,7 @@
                deselect("#reminderSpanNone");
             }
          });
-   
+
          jQuery('#reminderSpanThirty').click(function ()
          {
             if (selected("#reminderSpanThirty"))
@@ -1072,7 +1767,7 @@
                deselect("#reminderSpanNone");
             }
          });
-   
+
          jQuery('#reminderSpanSixty').click(function ()
          {
             if (selected("#reminderSpanSixty"))
@@ -1080,14 +1775,14 @@
                deselect("#reminderSpanNone");
             }
          });
-   
+
          jQuery('#nos-time').click(function ()
          {
             const sd = "disabled";
             const st = document.querySelector("#start-time");
             const et = document.querySelector("#end-time");
             const ro = document.querySelector("#reminder-options");
-   
+
             if (selected("#nos-time"))
             {
                st.classList.add(sd);
@@ -1101,28 +1796,53 @@
                ro.classList.remove([sd]);
             }
          });
-   
+
+         jQuery('#nos-time-mobile').on('change', () =>
+         {
+            const checked = $('#nos-time-mobile').prop('checked');
+            const $inputValues = $('button.js-timeable');
+            if (checked) {
+               $('.js-timeable').addClass('disabled');
+               $('.js-timeable').prop('disabled', true);
+               $inputValues.each( (index, inputValue) => {
+                  const $inputValue = $(inputValue);
+                  const val = $inputValue.text();
+                  $inputValue.text(null);
+                  if (val) {
+                     $inputValue.data('saved-value', val);
+                  }
+               });
+            } else {
+               $('.js-timeable').removeClass('disabled');
+               $('.js-timeable').prop('disabled', false);
+               $inputValues.each( (index, inputValue) => {
+                  const $inputValue = $(inputValue);
+                  $inputValue.text($inputValue.data('saved-value'));
+               });
+            }
+         });
+
          jQuery('#repeatTypeDay').click(function ()
          {
             select('#repeatTypePopupDay');
-            
+
             openRepeatForm();
          });
-   
+
          jQuery('#repeatTypeWeek').click(function ()
          {
             select('#repeatTypePopupWeek');
-   
+
             enable('#weekdaysPopupGroup');
-   
+
             openRepeatForm();
          });
-   
-   
+
+
          jQuery('#repeatTypePopupDay').click(function ()
          {
             select('#repeatTypeDay');
-   
+
             if (selected('#repeatTypePopupWeek'))
             {
                enable('#weekdaysPopupGroup');
@@ -1132,11 +1852,11 @@
                disable('#weekdaysPopupGroup');
             }
          });
-   
+
          jQuery('#repeatTypePopupWeek').click(function ()
          {
             select('#repeatTypeWeek');
-   
+
             if (selected('#repeatTypePopupWeek'))
             {
                enable('#weekdaysPopupGroup');
@@ -1146,11 +1866,11 @@
                disable('#weekdaysPopupGroup');
             }
          });
-   
+
          jQuery('#repeatTypePopupMonth').click(function ()
          {
             select('#repeatTypeMonth');
-   
+
             if (selected('#repeatTypePopupWeek'))
             {
                enable('#weekdaysPopupGroup');
@@ -1160,11 +1880,11 @@
                disable('#weekdaysPopupGroup');
             }
          });
-   
+
          jQuery('#repeatTypePopupYear').click(function ()
          {
             select('#repeatTypeYear');
-   
+
             if (selected('#repeatTypePopupWeek'))
             {
                enable('#weekdaysPopupGroup');
@@ -1174,24 +1894,21 @@
                disable('#weekdaysPopupGroup');
             }
          });
-   
+
          jQuery('#repeatTypeMonth').click(function ()
          {
             select('#repeatTypePopupMonth');
-   
+
             openRepeatForm();
          });
-   
+
          jQuery('#repeatTypeYear').click(function ()
          {
             select('#repeatTypePopupYear');
-   
+
             openRepeatForm();
          });
       });
 
    </script>
-   
 {% endblock %}
-
-

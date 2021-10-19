@@ -3,7 +3,10 @@
 {% block title %}Mental Exercise{% endblock %}
 
 {% block body %}
-    <div class="p-3">
+    <div class="p-3 js-report"
+         data-report-start="{{ start|date('Y-m-d') }}"
+         data-report-name="mental"
+         data-goal-met="{{ report.goalMet }}">
         <nav aria-label="breadcrumb">
             <ol class="breadcrumb">
                 <li class="breadcrumb-item"><a href="{{ path('app_graph_index') }}">Graphs</a></li>
@@ -33,23 +36,21 @@
         <button type="submit" class="btn btn-primary">Submit</button>
         {{ form_end(form) }}
 
-        <div class="goal-title goal-box text-center mt-4">Weekly Mental Exercise Goal: {{ report.goal }} Activities</div>
-        <div>
-            <div
-                    class="border border-dark mt-3 js-goal-graph"
-                    data-activity="Physical Exercise"
-                    data-title="This Week's Total Mental Exercise"
-                    data-xaxis-title="Activities (#)"
-                    data-amount="{{ report.total }}"
-                    data-goal="{{ report.goal }}">
+        {% if report.goalMet %}
+            <div id="goal-met" class="goal-met-backdrop js-goal-met d-none">
+                <div class="goal-met">Congratulations! You've met your goal!</div>
             </div>
-            <div style="background: transparent; border: 1px solid black; position: absolute; height: 27px; left: 28px; top: 61px; width: calc(100% - 55px)">
-            </div>
+            <canvas id="canvas" class="fireworks-container js-goal-met d-none" width="0" height="0"></canvas>
+        {% endif %}
+
+        <div class="goal-title goal-box text-center mt-4">Weekly Cognitive Exercise Goal: {{ report.goal }} sessions</div>
+        <div class="graph-wrapper mt-3">
+            {{ include('graph/_progress-bar.html.twig', {amount: report.total, goal: report.goal}) }}
         </div>
         <div class="border border-dark mt-3">
             <div
                     class="js-day-breakdown-graph"
-                    data-title="Mental Exercise By Day"
+                    data-title="This Week’s Cognitive Exercise (sessions)"
                     data-categories="{{ report.apexCategories|json_encode|e('html_attr') }}"
                     data-series="{{ report.apexSeries|json_encode|e('html_attr') }}"
                     data-y-min="0">

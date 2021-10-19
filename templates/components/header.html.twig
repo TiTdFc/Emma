@@ -1,0 +1,45 @@
+<div class="header-nav">
+    <a
+        id="idHOME"
+        href="{{ path('home') }}"
+        class="img-btn nav-link full-width js-btn-loading {% if active == 'home' %}active{% endif %}"
+    >
+        <img src="{{ asset('img/home.png') }}" alt="house"/>
+        <span class="label flex-grow-1 d-no-phone">Today</span>
+    </a>
+    <a
+        id="idCALENDAR"
+        {% if not calendar is defined %}
+        href="{{ path('calendar') }}"
+        {% else %}
+        href="{{ path('calendar', { y: calendar.y, m: calendar.m, d: calendar.d }) }}"
+        {% endif %}
+        class="img-btn nav-link full-width js-btn-loading {% if active == 'calendar' %}active{% endif %}"
+    >
+        <img src="{{ asset('img/calendar.png') }}" alt="calendar"/>
+        <span class="label flex-grow-1 d-no-phone">Calendar</span>
+    </a>
+    <a
+        id="idHEALTH"
+        href="{{ path('health') }}"
+        class="img-btn nav-link full-width js-btn-loading {% if active == 'health' %}active{% endif %}"
+    >
+        <img src="{{ asset('img/heart-icon.png') }}" alt="heart"/>
+        <span class="label flex-grow-1 d-no-phone">Health</span>
+    </a>
+    <a
+        id="idNOTES"
+        href="{{ path('notes') }}"
+        class="img-btn nav-link full-width js-btn-loading {% if active == 'notes' %}active{% endif %}"
+    >
+        <img src="{{ asset('img/note.png') }}" alt="note"/>
+        <span class="label flex-grow-1 d-no-phone">Notes</span>
+    </a>
+    <a
+        id="idQUESTION"
+        href="{{ path('help-view') }}"
+        class="img-btn nav-link js-btn-loading {% if active == 'question' %}active{% endif %}"
+    >
+        <img src="{{ asset('img/circle-question.png') }}" alt="question"/>
+    </a>
+</div>
