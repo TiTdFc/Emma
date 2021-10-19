@@ -1,10 +1,18 @@
 {% extends 'graph/graph_base.html.twig' %}
 
+
+{% block stylesheets %}
+    {{ parent() }}
+
+    <link rel="stylesheet" href="{{ absolute_url(asset('css/graph.css')) }}">
+{% endblock %}
+
 {% block javascripts %}
     {{ parent() }}
 
     <script src="{{ asset('js/graph/goal-graph.js') }}"></script>
     <script src="{{ asset('js/graph/day-graph.js') }}"></script>
+    <script src="{{ asset('js/fireworks.js') }}"></script>
 
     <script>
         $(document).ready( () => {
@@ -19,12 +27,8 @@
                 const dayGraph = DayGraphFromElementAndDataset(dayBreakdownElement);
                 dayGraph.render();
             }
+
+            showFireworksForReport();
         });
     </script>
-{% endblock %}
-
-{% block stylesheets %}
-    {{ parent() }}
-
-    <link rel="stylesheet" href="{{ asset('css/graph.css') }}">
 {% endblock %}

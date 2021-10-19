@@ -77,3 +77,38 @@
     padding: 20px;
     border: 1px solid #dee2e6;
 }
+
+.fireworks-container {
+    position: fixed;
+    top: 0;
+    left: 0;
+    z-index: 8001;
+}
+
+.goal-met-backdrop {
+    position: fixed;
+    height: 100vh;
+    width: 100vw;
+    background-color: rgba(0,0,0, 0.5);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    transition: opacity 0.5s;
+    z-index: 8000;
+    top: 0;
+    left: 0;
+}
+
+.goal-met {
+    background-color: #0a0a0a;
+    border: 4px solid orange;
+    border-radius: 8px;
+    font-size: 48px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    color: white;
+    height: 200px;
+    padding: 10px;
+    text-align: center;
+}
