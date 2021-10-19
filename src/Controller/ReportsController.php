@@ -5,6 +5,7 @@ namespace App\Controller;
 use App\Entity\Event;
 use App\Entity\Interaction;
 use App\Entity\User;
+use App\Repository\EntryRepository;
 use App\Repository\EventRepository;
 use App\Repository\InteractionRepository;
 use App\Repository\StaticEntryRepository;
@@ -89,11 +90,13 @@ class ReportsController extends AbstractController
         UserRepository $userRepository,
         InteractionRepository $interactionRepository,
         EventRepository $eventRepository,
+        EntryRepository $entryRepository,
         int $userId)
     {
         $user = $userRepository->findOrException($userId);
         $events = $eventRepository->findBy(array('participantId' => $userId));
         $interactions = $interactionRepository->findBy(array('participantId' => $userId));
+        $entries = $entryRepository->findBy(array('participantId' => $userId));
         $today = new \DateTime('now');
 
         // from interaction table
@@ -110,13 +113,11 @@ class ReportsController extends AbstractController
         $wbExEvents = 0;
         $completedScheduledEvents = 0;
         $completedNonScheduledEvents = 0;
-        $sumCompletedEvents = 0;
         $completedHighPriorityEvents = 0;
         $completedRepeatEvents = 0;
         $completedPhyExEvents = 0;
         $completedMentExEvents = 0;
         $completedWbExEvents = 0;
-        $sumCompletedHealthTrackEvents = 0;
         $numTotalFolders = 0;
         $numTotalNotes = 0;
         $numItemsInCalendar = 0;
@@ -184,14 +185,54 @@ class ReportsController extends AbstractController
                 if ($event->getHealthTrackType() == Event::TRACK_TYPE_WELLBEING) {
                     $wbExEvents++;
                 }
+
+                // completed scheduled events
+                if (($event->isCompleted()) && ($event->getEventType() == Event::TYPE_SCHEDULED)) {
+                    $completedScheduledEvents++;
+                }
+
+                // completed non-scheduled events
+                if (($event->isCompleted()) && ($event->getEventType() == Event::TYPE_TODO)) {
+                    $completedNonScheduledEvents++;
+                }
+
+                // completed high priority events
+                if (($event->isCompleted()) && ($event->getPriority() == 1)) {
+                    $completedHighPriorityEvents++;
+                }
+
+                // completed repeated events
+                if (($event->isCompleted()) && ($event->isRecurring())) {
+                    $completedRepeatEvents++;
+                }
+
+                // completed physical exercise events
+                if (($event->isCompleted()) && ($event->getHealthTrackType() == Event::TRACK_TYPE_PHYSICAL)) {
+                    $completedPhyExEvents++;
+                }
+
+                // completed mental exercise events
+                if (($event->isCompleted()) && ($event->getHealthTrackType() == Event::TRACK_TYPE_MENTAL)) {
+                    $completedMentExEvents++;
+                }
+
+                // completed well-being exercise events
+                if (($event->isCompleted()) && ($event->getHealthTrackType() == Event::TRACK_TYPE_WELLBEING)) {
+                    $completedWbExEvents++;
+                }
             }
+        }
+
+        foreach ($entries as $entry) {
+            // pull folder / notes info here
+
         }
 
         // sums tracked here
         $sumNumEvents = $scheduledEvents + $nonScheduledEvents;
         $sumHealthTrackEvents = $phyExEvents + $mentExEvents + $wbExEvents;
-
-
+        $sumCompletedEvents = $completedScheduledEvents + $completedNonScheduledEvents;
+        $sumCompletedHealthTrackEvents = $completedPhyExEvents + $completedMentExEvents + $completedWbExEvents;
 
 
         return $this->render('reports/summary_report_by_user.html.twig',
