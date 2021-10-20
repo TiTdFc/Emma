@@ -2,6 +2,7 @@
 
 namespace App\Controller;
 
+use App\Entity\Entry;
 use App\Entity\Event;
 use App\Entity\Interaction;
 use App\Entity\User;
@@ -127,7 +128,6 @@ class ReportsController extends AbstractController
         $amountWbEx = 0;
         $scheduledEventsWordCount = 0;
         $nonScheduledEventsWordCount = 0;
-        $sumWordCount = 0;
         $scheduledEventsCharacterCount = 0;
         $nonScheduledEventsCharacterCount = 0;
         $sumEventsCharacterCount = 0;
@@ -151,14 +151,24 @@ class ReportsController extends AbstractController
             // only dealing with events on today's date
             if ($event->getEventDate() == $today->format('Y-m-d')) {
 
-                // scheduled events
-                if ($event->getEventType() == 'scheduled') {
+                // scheduled events & word/character count
+                if ($event->getNoSpecifiedTime() == 0) {
                     $scheduledEvents++;
+                    $scheduledEventsWordCount = $scheduledEventsWordCount + str_word_count($event->getTaskTitle())
+                        + str_word_count($event->getTaskDescription());
+
+                    $scheduledEventsCharacterCount = $scheduledEventsCharacterCount + strlen($event->getTaskTitle())
+                        + strlen($event->getTaskDescription());
                 }
 
-                // non-scheduled events
-                if ($event->getEventType() == 'todo') {
+                // non-scheduled events and word/character count
+                if ($event->getNoSpecifiedTime() == 1) {
                     $nonScheduledEvents++;
+                    $nonScheduledEventsWordCount = $nonScheduledEventsWordCount + str_word_count($event->getTaskTitle())
+                        + str_word_count($event->getTaskDescription());
+
+                    $nonScheduledEventsCharacterCount = $nonScheduledEventsCharacterCount + strlen($event->getTaskTitle())
+                        + strlen($event->getTaskDescription());
                 }
 
                 // high priority
@@ -187,12 +197,12 @@ class ReportsController extends AbstractController
                 }
 
                 // completed scheduled events
-                if (($event->isCompleted()) && ($event->getEventType() == Event::TYPE_SCHEDULED)) {
+                if (($event->isCompleted()) && ($event->getNoSpecifiedTime() == 0)) {
                     $completedScheduledEvents++;
                 }
 
                 // completed non-scheduled events
-                if (($event->isCompleted()) && ($event->getEventType() == Event::TYPE_TODO)) {
+                if (($event->isCompleted()) && ($event->getNoSpecifiedTime() == 1)) {
                     $completedNonScheduledEvents++;
                 }
 
@@ -220,12 +230,50 @@ class ReportsController extends AbstractController
                 if (($event->isCompleted()) && ($event->getHealthTrackType() == Event::TRACK_TYPE_WELLBEING)) {
                     $completedWbExEvents++;
                 }
+
+                // number of items in calendar
+                if (($event->getEventType() == Event::TYPE_SCHEDULED) && ($event->getRecurringHide() == 0)) {
+                    $numItemsInCalendar++;
+                }
+
+                // hidden events count
+                if (($event->getEventType() == Event::TYPE_SCHEDULED) && ($event->getRecurringHide() == 1)) {
+                    $hiddenEventsCount++;
+                }
+
+                // physical exercise minutes
+                if ($event->getHealthTrackType() == Event::TRACK_TYPE_PHYSICAL) {
+                    $amountPhyEx = $amountPhyEx + $event->getHealthTrackDataInt();
+                }
+
+                // mental exercise instances
+                if ($event->getHealthTrackType() == Event::TRACK_TYPE_MENTAL) {
+                    $amountMentEx = $amountMentEx + $event->getHealthTrackDataInt();
+                }
+
+                // well-being exercise instances
+                if ($event->getHealthTrackType() == Event::TRACK_TYPE_WELLBEING) {
+                    $amountWbEx = $amountWbEx + $event->getHealthTrackDataInt();
+                }
+
+
             }
         }
 
         foreach ($entries as $entry) {
-            // pull folder / notes info here
+            if ($entry->getTimestampLocal()->format('Y-m-d') == $today->format('Y-m-d')) {
 
+                // total folders
+                if ($entry->getEntryType() == Entry::TYPE_FOLDER) {
+                    $numTotalFolders++;
+                }
+
+                // total notes
+                if ($entry->getEntryType() == Entry::TYPE_NOTE) {
+                    $numTotalNotes++;
+                }
+
+            }
         }
 
         // sums tracked here
@@ -233,6 +281,8 @@ class ReportsController extends AbstractController
         $sumHealthTrackEvents = $phyExEvents + $mentExEvents + $wbExEvents;
         $sumCompletedEvents = $completedScheduledEvents + $completedNonScheduledEvents;
         $sumCompletedHealthTrackEvents = $completedPhyExEvents + $completedMentExEvents + $completedWbExEvents;
+        $sumWordCount = $scheduledEventsWordCount + $nonScheduledEventsWordCount;
+        $sumEventsCharacterCount = $scheduledEventsCharacterCount + $nonScheduledEventsCharacterCount;
 
 
         return $this->render('reports/summary_report_by_user.html.twig',
