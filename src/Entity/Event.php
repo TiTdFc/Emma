@@ -95,6 +95,11 @@ class Event
     {
         return floatval($this->healthTrackData);
     }
+
+    public function getHealthTrackDataInt(): int
+    {
+        return $this->healthTrackData;
+    }
         
     /**
      * @var User
