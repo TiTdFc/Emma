@@ -287,7 +287,41 @@ class ReportsController extends AbstractController
 
         return $this->render('reports/summary_report_by_user.html.twig',
             array(
-                'user'  => $user,
+                'user'                              => $user,
+                'sumNumEvents'                      => $sumNumEvents,
+                'sumHealthTrackEvents'              => $sumHealthTrackEvents,
+                'sumCompletedEvents'                => $sumCompletedEvents,
+                'sumCompletedHealthTrackEvents'     => $sumCompletedHealthTrackEvents,
+                'sumWordCount'                      => $sumWordCount,
+                'sumEventsCharacterCount'           => $sumEventsCharacterCount,
+                'scheduledEvents'                   => $scheduledEvents,
+                'nonScheduledEvents'                => $nonScheduledEvents,
+                'highPriorityEvents'                => $highPriorityEvents,
+                'repeatedEvents'                    => $repeatedEvents,
+                'phyExEvents'                       => $phyExEvents,
+                'mentExEvents'                      => $mentExEvents,
+                'wbExEvents'                        => $wbExEvents,
+                'completedScheduledEvents'          => $completedScheduledEvents,
+                'completedNonScheduledEvents'       => $completedNonScheduledEvents,
+                'completedHighPriorityEvents'       => $completedHighPriorityEvents,
+                'completedRepeatEvents'             => $completedRepeatEvents,
+                'completedPhyExEvents'              => $completedPhyExEvents,
+                'completedMentExEvents'             => $completedMentExEvents,
+                'completedWbExEvents'               => $completedWbExEvents,
+                'numTotalFolders'                   => $numTotalFolders,
+                'numTotalNotes'                     => $numTotalNotes,
+                'numItemsInCalendar'                => $numItemsInCalendar,
+                'hiddenEventsCount'                 => $hiddenEventsCount,
+                'amountPhyEx'                       => $amountPhyEx,
+                'amountMentEx'                      => $amountMentEx,
+                'amountWbEx'                        => $amountWbEx,
+                'scheduledEventsWordCount'          => $scheduledEventsWordCount,
+                'nonScheduledEventsWordCount'       => $nonScheduledEventsWordCount,
+                'scheduledEventsCharacterCount'     => $scheduledEventsCharacterCount,
+                'nonScheduledEventsCharacterCount'  => $nonScheduledEventsCharacterCount,
+
+
+
             ));
     }
 
