@@ -1,6 +1,6 @@
 {% extends 'graph/graph_weekly.html.twig' %}
 
-{% block title %}Mental Exercise{% endblock %}
+{% block title %}Cognitive Exercise{% endblock %}
 
 {% block body %}
     <div class="p-3">
@@ -25,9 +25,9 @@
         </div>
         <button type="submit" class="btn btn-primary">Submit</button>
         {{ form_end(form) }}
-        <div class="goal-title goal-box text-center mt-4">Weekly Mental Exercise Goal: {{ report.goal }} activities</div>
+        <div class="goal-title goal-box text-center mt-4">Weekly Cognitive Exercise Goal: {{ report.goal }} activities</div>
         <div class="graph-header mt-3">
-            <div class="graph-title">Total Weekly Mental Exercise</div>
+            <div class="graph-title">Total Weekly Cognitive Exercise</div>
             <div class="graph-subtitle">{{ start|date('M j, Y') }} - {{ end|date('M j, Y') }}</div>
         </div>
         <div
