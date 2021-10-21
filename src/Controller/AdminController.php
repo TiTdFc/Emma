@@ -179,9 +179,11 @@ class AdminController extends AbstractController
         if ($form->isSubmitted() && $form->isValid()) {
             $em = $this->getDoctrine()->getManager();
 
-            $plainPassword = $request->request->get('user')['password'];
-            $encoded = $encoder->encodePassword($user, $plainPassword);
-            $user->setPassword($encoded);
+            if ($request->request->get('user')['password']) {
+                $plainPassword = $request->request->get('user')['password'];
+                $encoded = $encoder->encodePassword($user, $plainPassword);
+                $user->setPassword($encoded);
+            }
 
             $em->persist($user);
             $em->flush();
@@ -189,7 +191,7 @@ class AdminController extends AbstractController
             return $this->redirectToRoute('admin_home');
         }
 
-        return $this->render('user/new.html.twig', [
+        return $this->render('user/edit.html.twig', [
             'user' => $user,
             'form' => $form->createView(),
         ]);
