@@ -179,11 +179,11 @@ class AdminController extends AbstractController
         if ($form->isSubmitted() && $form->isValid()) {
             $em = $this->getDoctrine()->getManager();
 
-            if ($request->request->get('user')['password']) {
+//            if ($request->request->get('user')['password']) {
                 $plainPassword = $request->request->get('user')['password'];
                 $encoded = $encoder->encodePassword($user, $plainPassword);
                 $user->setPassword($encoded);
-            }
+//            }
 
             $em->persist($user);
             $em->flush();
