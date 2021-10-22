@@ -29,7 +29,8 @@
                         <td class="padding-top-5">{{ user.getId }}</a></td>
                         <td class="">{{ user.getUsername }}</a></td>
                         <td>
-                            <a href="/reports/interactions/{{ user.getId() }}">View Report</a>
+                            <a href="/reports/interactions/{{ user.getId() }}">Interactions Report</a> |
+                            <a href="/reports/summary-report-by-user/{{ user.getId() }}">Summary Report</a>
                         </td>
                     </tr>
                 {% else %}
