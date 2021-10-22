@@ -19,6 +19,7 @@ class Entry
 
     const TYPE_NOTE = 'note';
     const TYPE_JOURNAL = 'journal';
+    const TYPE_FOLDER = 'folder';
 
 	/**
 	* @var int

@@ -15,6 +15,18 @@ use Doctrine\ORM\Mapping as ORM;
  */
 class StaticEntries
 {
+    const ENTRY_TYPE_DOCTORS_INFO = 1;
+    const ENTRY_TYPE_MEDICAL_HISTORY = 2;
+    const ENTRY_TYPE_MEDICAL_CONDITIONS = 3;
+    const ENTRY_TYPE_MEDICATION_LIST = 4;
+    const ENTRY_TYPE_APPOINTMENT_DETAILS = 5;
+    const ENTRY_TYPE_GRATITUDE = 6;
+    const ENTRY_TYPE_ACTS_OF_KINDNESS = 7;
+    const ENTRY_TYPE_POSITIVE_DAILY_EVENTS = 8;
+    const ENTRY_TYPE_MINDFULNESS = 9;
+    const ENTRY_TYPE_FUNCTIONAL_ZONES = 10;
+    const ENTRY_TYPE_LONG_TERM_GOALS = 11;
+
     /**
      * @ORM\Column(name="entryId", type="integer", nullable=false)
      * @ORM\Id
