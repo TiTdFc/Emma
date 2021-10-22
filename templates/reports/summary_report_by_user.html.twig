@@ -1,0 +1,61 @@
+{% extends 'portal_base.html.twig' %}
+
+{% block title %}Summary Report By User{% endblock %}
+
+{% block body %}
+
+    <div class="">
+        <h1 class="text-center">Summary Report {{ user.userIdentifier }}</h1>
+
+        <a href="/admin/reports" class="btn btn-success pull-right">Reports</a>
+        <a href="/logout" class="btn btn-info pull-left">Logout</a><br/><br/>
+
+        <hr />
+        <div>
+            <h2 class="text-center">Summary Report:</h2>
+
+            <table class="center width-40">
+                <tr class="lightblue-bg"><td>Scheduled Events:</td><td>{{ scheduledEvents }}</td></tr>
+                <tr><td>Non-Scheduled Events:</td><td>{{ nonScheduledEvents }}</td></tr>
+                <tr class="lightblue-bg"><td>Sum Num Events:</td><td>{{ sumNumEvents }}</td></tr>
+                <tr><td>High Priority Events:</td><td>{{ highPriorityEvents }}</td></tr>
+                <tr class="lightblue-bg"><td>Repeated Events:</td><td>{{ repeatedEvents }}</td></tr>
+                <tr><td>Physical Exercise Events:</td><td>{{ phyExEvents }}</td></tr>
+                <tr class="lightblue-bg"><td>Mental Exercise Events:</td><td>{{ mentExEvents }}</td></tr>
+                <tr><td>Well-Being Exercise Events:</td><td>{{ wbExEvents }}</td></tr>
+                <tr class="lightblue-bg"><td>Sum Num Health Track Events:</td><td>{{ sumHealthTrackEvents }}</td></tr>
+                <tr><td>Completed Scheduled Events:</td><td>{{ completedScheduledEvents }}</td></tr>
+                <tr class="lightblue-bg"><td>Completed Non-Scheduled Events:</td><td>{{ completedNonScheduledEvents }}</td></tr>
+                <tr><td>Sum Completed Events:</td><td>{{ sumCompletedEvents }}</td></tr>
+                <tr class="lightblue-bg"><td>Completed High Priority Events:</td><td>{{ completedHighPriorityEvents }}</td></tr>
+                <tr><td>Completed Repeat Events:</td><td>{{ completedRepeatEvents }}</td></tr>
+                <tr class="lightblue-bg"><td>Completed Physical Exercise Events:</td><td>{{ completedPhyExEvents }}</td></tr>
+                <tr><td>Completed Mental Exercise Events:</td><td>{{ completedMentExEvents }}</td></tr>
+                <tr class="lightblue-bg"><td>Completed Well-Being Exercise Events:</td><td>{{ completedWbExEvents }}</td></tr>
+                <tr><td>Sum Completed Health Track Events:</td><td>{{ sumCompletedHealthTrackEvents }}</td></tr>
+                <tr class="lightblue-bg"><td>Total Number of Folders:</td><td>{{ numTotalFolders }}</td></tr>
+                <tr><td>Total Number of Notes:</td><td>{{ numTotalNotes }}</td></tr>
+                <tr class="lightblue-bg"><td>Number of Items in Calendar:</td><td>{{ numItemsInCalendar }}</td></tr>
+                <tr><td>Hidden Events Count:</td><td>{{ hiddenEventsCount }}</td></tr>
+                <tr class="lightblue-bg"><td>Amount Daily Physical Exercise:</td><td>{{ amountPhyEx }}</td></tr>
+                <tr><td>Amount Daily Mental Exercise:</td><td>{{ amountMentEx }}</td></tr>
+                <tr class="lightblue-bg"><td>Amount Daily Well-Being Exercise:</td><td>{{ amountWbEx }}</td></tr>
+                <tr><td>Scheduled Events Word Count:</td><td>{{ scheduledEventsWordCount }}</td></tr>
+                <tr class="lightblue-bg"><td>Non-Scheduled Events Word Count:</td><td>{{ nonScheduledEventsWordCount }}</td></tr>
+                <tr><td>Sum Events Word Count:</td><td>{{ sumWordCount }}</td></tr>
+                <tr class="lightblue-bg"><td>Scheduled Events Character Count:</td><td>{{ scheduledEventsCharacterCount }}</td></tr>
+                <tr><td>Non-Scheduled Events Character Count:</td><td>{{ nonScheduledEventsCharacterCount }}</td></tr>
+                <tr class="lightblue-bg"><td>Sum Events Character Count:</td><td>{{ sumEventsCharacterCount }}</td></tr>
+            </table>
+        </div>
+
+        <br />
+        <br />
+        <br />
+        <br />
+    </div>
+{% endblock %}
+
+
+
+

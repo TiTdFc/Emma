@@ -22,6 +22,7 @@ class Event
     const ACTION_CREATE = 'create';
     const ACTION_EDIT = 'edit';
     const ACTION_DELETE = 'delete';
+    const ACTION_COMPLETE = 'complete';
 
     const TYPE_SCHEDULED = 'scheduled';
     const TYPE_TODO = 'todo';
@@ -93,6 +94,11 @@ class Event
     public function getHealthTrackDataFloat(): float
     {
         return floatval($this->healthTrackData);
+    }
+
+    public function getHealthTrackDataInt(): int
+    {
+        return (int)$this->healthTrackData;
     }
         
     /**
