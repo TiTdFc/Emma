@@ -130,7 +130,6 @@ class ReportsController extends AbstractController
         $nonScheduledEventsWordCount = 0;
         $scheduledEventsCharacterCount = 0;
         $nonScheduledEventsCharacterCount = 0;
-        $sumEventsCharacterCount = 0;
         $functZonesWordCount = 0;
         $ltGoalsWordCount = 0;
         $userNotesWordCount = 0;
