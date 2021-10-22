@@ -149,7 +149,7 @@ class ReportsController extends AbstractController
 
         foreach ($events as $event) {
             // only dealing with events on today's date
-            if ($event->getEventDate() == $today->format('Y-m-d')) {
+            if ($event->getEventDate()->format('Y-m-d') == $today->format('Y-m-d')) {
 
                 // scheduled events & word/character count
                 if ($event->getNoSpecifiedTime() == 0) {

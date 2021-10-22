@@ -98,7 +98,7 @@ class Event
 
     public function getHealthTrackDataInt(): int
     {
-        return $this->healthTrackData;
+        return (int)$this->healthTrackData;
     }
         
     /**
