@@ -310,10 +310,10 @@ class ReportsController extends AbstractController
                                 + strlen($entry->getContent());
                         }
                         // Well-Being Journal Word Count
-                        if ($entry->getFolderEntryId() != StaticEntries::ENTRY_TYPE_GRATITUDE &&
-                                $entry->getFolderEntryId() != StaticEntries::ENTRY_TYPE_ACTS_OF_KINDNESS &&
-                                $entry->getFolderEntryId() != StaticEntries::ENTRY_TYPE_POSITIVE_DAILY_EVENTS &&
-                                $entry->getFolderEntryId() != StaticEntries::ENTRY_TYPE_MINDFULNESS) {
+                        if ($entry->getFolderEntryId() == StaticEntries::ENTRY_TYPE_GRATITUDE ||
+                                $entry->getFolderEntryId() == StaticEntries::ENTRY_TYPE_ACTS_OF_KINDNESS ||
+                                $entry->getFolderEntryId() == StaticEntries::ENTRY_TYPE_POSITIVE_DAILY_EVENTS ||
+                                $entry->getFolderEntryId() == StaticEntries::ENTRY_TYPE_MINDFULNESS) {
                             $wbJournalWordCount = $wbJournalWordCount + str_word_count($entry->getTitle())
                                 + str_word_count($entry->getContent());
 
