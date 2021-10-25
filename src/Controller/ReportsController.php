@@ -101,11 +101,7 @@ class ReportsController extends AbstractController
         $entries = $entryRepository->findBy(array('participantId' => $userId));
         $today = new \DateTime('now');
 
-        // from interaction table
-        $distinctUses = 0;
-        $totalTaps = 0;
-
-        // from events table
+        // from events/entries tables
         $scheduledEvents = 0;
         $nonScheduledEvents = 0;
         $highPriorityEvents = 0;
@@ -131,7 +127,6 @@ class ReportsController extends AbstractController
         $nonScheduledEventsWordCount = 0;
         $scheduledEventsCharacterCount = 0;
         $nonScheduledEventsCharacterCount = 0;
-
         $functZonesWordCount = 0;
         $ltGoalsWordCount = 0;
         $userNotesWordCount = 0;
@@ -140,10 +135,6 @@ class ReportsController extends AbstractController
         $userNotesCharacterCount = 0;
         $wbJournalWordCount = 0;
         $wbJournalCharacterCount = 0;
-
-        foreach ($interactions as $interaction) {
-           // pull taps info here
-        }
 
         foreach ($events as $event) {
             // only dealing with events on today's date
