@@ -97,7 +97,6 @@ class ReportsController extends AbstractController
     {
         $user = $userRepository->findOrException($userId);
         $events = $eventRepository->findBy(array('participantId' => $userId));
-        $interactions = $interactionRepository->findBy(array('participantId' => $userId));
         $entries = $entryRepository->findBy(array('participantId' => $userId));
         $today = new \DateTime('now');
 
