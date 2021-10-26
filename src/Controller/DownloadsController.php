@@ -245,7 +245,7 @@ class DownloadsController extends AbstractController
 
         foreach($interactions as $interaction){
             $interactionType = $interaction->getInteraction();
-            $id = $interaction->getElementId();
+            $id = $interaction->getElement()->getElementId();
 
             if($interactionType === Interaction::INTERACTION_PRESENT){
                 if($id == 4){

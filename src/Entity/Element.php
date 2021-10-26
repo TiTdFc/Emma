@@ -68,10 +68,7 @@ class Element
 		return $this->elementId;
 	}
 
-	/**
-	 * @param mixed $elementId
-	 */
-	public function setElementId( $elementId ) {
+	public function setElementId(int $elementId ) {
 		$this->elementId = $elementId;
 	}
 

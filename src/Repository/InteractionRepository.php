@@ -96,7 +96,7 @@ class InteractionRepository extends ServiceEntityRepository
                              ->andWhere('interaction.timestampLocal >= :start')
                              ->andWhere('interaction.timestampLocal <= :end')
                              ->andWhere('element.context1 = :context')
-                             ->groupBy('interaction.elementId')
+                             ->groupBy('element.elementId')
                              ->setParameters([
                                  'user' => $participant,
                                  'start' => $start,
