@@ -28,6 +28,9 @@
 				 const $spinner = $button.find('.spinner');
 				 if ($spinner.length !== 0) {
 					 $spinner.removeClass('d-none');
+					 $button.addClass('d-flex');
+					 $button.addClass('align-center');
+					 $button.addClass('justify-center');
 				 } else if ( $(document).width()  < 576 ) {
 					 $button.addClass('center-child');
 					 $button.html('<div class="spinner"></div>');

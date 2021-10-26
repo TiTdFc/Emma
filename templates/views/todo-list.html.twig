@@ -2,10 +2,42 @@
 
 {% block title %}Folders{% endblock %}
 
+{% block stylesheets %}
+   {{ parent() }}
+
+   <style>
+      .checkbox-checked {
+         background-color: black;
+         font-weight: bold;
+         font-size: 27px;
+         color: white;
+         margin-top: -3px;
+         position: absolute;
+         top: 0;
+         left: 0;
+         height: 30px;
+         width: 30px;
+      }
+
+      .checkbox-checked .checkbox-checked-check {
+         padding: 3px;
+      }
+
+      .todo-item.completed {
+         background-color: #888888;
+      }
+
+      .todo-item.completed .static-fat-box {
+         background-color: #888888 !important;
+      }
+
+   </style>
+{% endblock %}
+
 {% block body %}
    <table class="vert-answers concise">
       {% for e in events %}
-         <tr class="todo-vert todo-item"
+         <tr class="todo-vert todo-item {% if e.completed %}completed{% endif %}"
              data-id="{{ e.id }}"
              data-title="{{ e.taskTitle }}"
              data-description="{{ e.taskDescription }}"
@@ -25,13 +57,33 @@
                            </td>
                         </tr>
                      </table>
-                     <input type="checkbox" name="event-{{ e.id }}-check" id="event-{{ e.id }}-check" class="js-todo-checkbox">
-                     <span class="static-fat-check"></span>
+                     {% if e.completed %}
+                        <span class="checkbox-checked">
+                           <span class="checkbox-checked-check">✓</span>
+                        </span>
+                     {% else %}
+                        <input
+                             id="event-{{ e.id }}-check"
+                             type="checkbox"
+                             name="event-{{ e.id }}-check"
+                             class="js-todo-checkbox">
+                        <span class="static-fat-check"></span>
+                     {% endif %}
                   </label>
                {% else %}
                   <label for="event-{{ e.id }}-check" class="static-fat-box">{{ e.taskTitle }}
-                     <input type="checkbox" name="event-{{ e.id }}-check" id="event-{{ e.id }}-check" class="js-todo-checkbox">
-                     <span class="static-fat-check"></span>
+                     {% if e.completed %}
+                        <span class="checkbox-checked">
+                           <span class="checkbox-checked-check">✓</span>
+                        </span>
+                     {% else %}
+                        <input
+                                id="event-{{ e.id }}-check"
+                                type="checkbox"
+                                name="event-{{ e.id }}-check"
+                                class="js-todo-checkbox">
+                        <span class="static-fat-check"></span>
+                     {% endif %}
                   </label>
                {% endif %}
             </td>
@@ -113,17 +165,40 @@
       jQuery(document).ready(function ()
       {
          {% for e in events %}
-         jQuery("#event-{{ e.id }}-view").click(function()
-         {
-            parent.openEventViewPopup("{{ e.taskTitle }}", "{{ e.taskDescription }}", {{ e.id }}, "{{ e.eventDate|date('F j, Y') }}");
-         });
+         jQuery("#event-{{ e.id }}-view").click(function(event) {
+               {% set graphLink = '#' %}
+               {% if e.healthTrackType == 'phex' %}
+                  {% set graphLink = path('app_api_graph_physical') %}
+               {% elseif e.healthTrackType == 'meex' %}
+                  {% set graphLink = path('app_api_graph_mental') %}
+               {% elseif e.healthTrackType == 'wellx' %}
+                  {% set graphLink = path('app_api_graph_wellbeing') %}
+               {% endif %}
 
-         {% endfor %}
+               const extra = {
+                  healthTrackType: "{{ e.healthTrackType  }}",
+                  healthTrackTypeDisplay: "{{ e.healthTrackTypeDisplay }}",
+                  graphLink: "{{ graphLink }}",
+               };
 
-         {% for e in events %}
-         jQuery("#event-{{ e.id }}-check").click(function()
+               parent.openEventViewPopup("{{ e.taskTitle }}", "{{ e.taskDescription }}", {{ e.id }}, "{{ e.eventDate|date('F j, Y') }}", extra);
+            }
+         );
+
+         jQuery("#event-{{ e.id }}-check").click( (event) =>
          {
-            select("#event-{{ e.id }}-check");
+            const checked = $(event.currentTarget).prop('checked');
+
+            if (checked && parent.completeEvent) {
+               parent.completeEvent({
+                  id: "{{ e.id }}",
+                  taskTitle: "{{ e.taskTitle }}",
+                  healthTrackType: "{{ e.healthTrackType  }}",
+                  healthTrackTypeDisplay: "{{ e.healthTrackTypeDisplay }}",
+                  graphLink: "{{ graphLink }}",
+                  source: event.currentTarget,
+               });
+            }
          });
 
          {% endfor %}

@@ -19,7 +19,59 @@
          font-size: 12px;
       }
 
+      #healthTrackingComplete .app-modal-footer {
+         display: flex;
+      }
+
+      #healthTrackingComplete .app-modal-footer button {
+         margin-left: 0.5rem;
+      }
+
+      #healthTrackingComplete .app-modal-footer button:first-child {
+         margin-left: 0;
+      }
+
+      .js-health-tracking .js-track-type-container {
+         margin-left: 1rem;
+         margin-right: 0.5rem;
+      }
+
+      .health-tracking-input-container {
+         width: 50%;
+      }
+
+      .number-pad {
+         display: flex;
+         flex-direction: column;
+         width: 50%;
+      }
+
+      .number-pad .number-pad-row {
+         display: flex;
+      }
+
+      .number-pad .number-pad-row .number-pad-item {
+         flex-grow: 1;
+         width: 100%;
+         font-size: 30px;
+         border: 4px solid black;
+         border-radius: 4px;
+         padding: 4px;
+         font-weight: bold;
+         text-align: center;
+         min-height: 60px;
+         line-height: 60px;
+      }
+
       @media (max-width: 576px) {
+         .number-pad {
+            width: 80%;
+         }
+
+         .health-tracking-input-container {
+            width: 80%;
+         }
+
          .margin-bottom-mobile-buttons {
             margin-bottom: 58px;
          }
@@ -27,6 +79,40 @@
          .more-information {
             font-size: 18px;
             text-align: center;
+         }
+
+         #healthTrackingComplete .app-modal-footer {
+            flex-direction: column-reverse;
+         }
+
+         #healthTrackingComplete .app-modal-footer button {
+            margin-left: 0;
+            margin-top: 0.5rem;
+         }
+
+         #healthTrackingComplete .app-modal-footer button:last-child {
+            margin-top: 0;
+         }
+
+         .js-health-tracking {
+            flex-direction: column;
+         }
+
+         .js-health-tracking .js-label {
+            width: 100%;
+            text-align: center;
+         }
+
+         .js-health-tracking .js-track-type-container {
+            width: 100%;
+            margin-left: 0;
+            margin-right: 0;
+            margin-top: 0.5rem;
+         }
+
+         .js-health-tracking .js-health-track-graph-link {
+            width: 100%;
+            margin-top: 0.5rem;
          }
       }
    </style>
@@ -59,14 +145,14 @@
       </div>
 
       <div class="d-flex flex-grow-1 pt-2 margin-bottom-mobile-buttons">
-         <div class="time-frame-with-nav w-100 flex-grow-1 js-content-time">
-            <div id="time-frame-spinner" class="w-100 h-100 d-flex align-center justify-center">
+         <div id="time-frame-container" class="time-frame-with-nav w-100 flex-grow-1 js-content-time">
+            <div id="time-frame-spinner" class="w-100 h-100 d-flex align-center justify-center js-loading-indicator">
                <div class="spinner"></div>
             </div>
             <iframe id="time-frame" class="w-100 h-100" src=""></iframe>
          </div>
-         <div class="todo-frame-with-nav js-content-todo w-100 flex-grow-1 ml-2 d-no-phone">
-            <div id="todo-frame-spinner" class="w-100 h-100 d-flex align-center justify-center">
+         <div id="todo-frame-container" class="todo-frame-with-nav js-content-todo w-100 flex-grow-1 ml-2 d-no-phone">
+            <div id="todo-frame-spinner" class="w-100 h-100 d-flex align-center justify-center js-loading-indicator">
                <div class="spinner"></div>
             </div>
             <iframe id="todo-frame" src="" class="w-100 h-100"></iframe>
@@ -96,6 +182,13 @@
             <div class="font-large font-bold mt-2">Description:</div>
             <div id="eventDesc" class="font-medium ml-1"></div>
 
+            <div class="js-health-tracking align-baseline mt-3 d-flex d-none">
+               <div class="font-large font-bold js-label">Tracking:</div>
+               <div class="font-bold big-text bg-dark-gray text-white text-center center-child p-2 flex-grow-2 js-track-type-container">
+                  <span class="js-health-track-type"></span>
+               </div>
+               <button class="btn btn-large font-bold color-cyan flex-grow-1 js-health-track-graph-link">View Graph</button>
+            </div>
             <div class="full-buttons mt-3">
                <button class="btn btn-large font-bold color-cyan flex-grow-2" type="button" id="eventViewCancel">Cancel</button>
                <div class="flex-grow-1"></div>
@@ -125,13 +218,328 @@
             </div>
          </div>
       </form>
+
+      <div id="healthTrackingComplete" class="app-modal justify-center overflow-scroll-y overflow-x-hide border-box">
+         <div class="modal-content h-100 d-flex flex-column">
+            <div class="app-modal-header text-center">
+               Health Tracking:
+               <span class="js-health-tracking-exercise-type"></span>
+            </div>
+            <div class="app-modal-body flex-grow-1 d-flex h-100 mt-2">
+               <div class="h-100 w-100 center-child flex-column">
+                  <div class="app-modal-header-2 font-bold text-center js-health-tracking-exercise-type-message"></div>
+                  <div class="js-input-container border-solid bg-white text-center font-medium mt-2 w-50 center-child" style="height: 44px;">
+                     <div class="js-input"></div>
+                  </div>
+                  <input type="hidden" name="health-tracking-type">
+                  <input type="hidden" name="health-tracking-value">
+               </div>
+            </div>
+            <div class="app-modal-footer">
+               <button
+                       type="button"
+                       data-modal-close="true"
+                       data-value="cancel"
+                       class="btn app-btn btn-large font-bold color-cyan flex-grow-1 w-100">Cancel
+               </button>
+               <button
+                       type="button"
+                       class="btn app-btn btn-large font-bold color-cyan flex-grow-1 w-100 js-save-view-graph js-btn-loading"
+                       disabled>
+                  <span class="spinner spinner-small d-none mr-2"></span>
+                  Save and View Graph
+               </button>
+               <button
+                       type="button"
+                       class="btn app-btn btn-large font-bold color-cyan flex-grow-1 w-100 js-save js-btn-loading"
+                       disabled>
+                  <span class="spinner spinner-small d-none mr-2"></span>
+                  Save
+               </button>
+            </div>
+         </div>
+      </div>
+
+      <div id="healthTrackingCompleteValue" class="app-modal justify-center overflow-scroll-y overflow-x-hide border-box">
+         <div class="modal-content h-100 d-flex flex-column">
+            <div class="app-modal-body flex-grow-1 d-flex flex-column h-100 mt-2 align-center justify-center">
+               <div class="app-modal-header text-center">
+                  Enter value for
+                  <span class="js-health-tracking-exercise-type"></span>
+                  Minutes
+               </div>
+               <div class="health-tracking-input-container border-solid bg-white text-center font-medium mt-2 center-child" style="height: 44px;">
+                  <div class="js-health-tracking-value-input"></div>
+               </div>
+               <div class="number-pad js-number-pad mt-2">
+                  <div class="number-pad-row">
+                     <div class="number-pad-item color-cyan" data-value="1">1</div>
+                     <div class="number-pad-item color-cyan ml-2 mr-2" data-value="2">2</div>
+                     <div class="number-pad-item color-cyan" data-value="3">3</div>
+                  </div>
+                  <div class="number-pad-row mt-2">
+                     <div class="number-pad-item color-cyan" data-value="4">4</div>
+                     <div class="number-pad-item color-cyan ml-2 mr-2" data-value="5">5</div>
+                     <div class="number-pad-item color-cyan" data-value="6">6</div>
+                  </div>
+                  <div class="number-pad-row mt-2">
+                     <div class="number-pad-item color-cyan" data-value="7">7</div>
+                     <div class="number-pad-item color-cyan ml-2 mr-2" data-value="8">8</div>
+                     <div class="number-pad-item color-cyan" data-value="9">9</div>
+                  </div>
+                  <div class="number-pad-row mt-2">
+                     <div class="number-pad-item color-orange text-black center-child" data-value="clear">
+                        <img alt="clear" src="{{ asset('img/cancel.png') }}">
+                     </div>
+                     <div class="number-pad-item color-cyan ml-2 mr-2" data-value="0">0</div>
+                     <div class="number-pad-item color-orange text-black center-child" data-value="backspace">
+                        <img alt="backspace" src="{{ asset('img/backspace.png') }}">
+                     </div>
+                  </div>
+               </div>
+            </div>
+            <div class="app-modal-footer d-flex">
+               <button
+                       type="button"
+                       data-modal-close="true"
+                       data-value="cancel"
+                       class="btn app-btn btn-large font-bold color-cyan flex-grow-1 w-100">Cancel
+               </button>
+               <button
+                       type="button"
+                       data-modal-close="true"
+                       data-value="save"
+                       class="btn app-btn btn-large font-bold color-cyan flex-grow-1 w-100 ml-2 js-save"
+                       disabled>Save
+               </button>
+            </div>
+         </div>
+      </div>
    </div>
 {% endblock %}
 
 {% block javascripts %}
    {{ parent() }}
 
+   <script src="{{ asset('js/common.js') }}"></script>
    <script type="text/javascript">
+      class FrameWrapper {
+         constructor(element) {
+            this.element = element;
+            this.frame = element.querySelector('iframe');
+            this.loadingIndicator = element.querySelector('.js-loading-indicator');
+
+            this.frame.addEventListener('load',  () => {
+               this.loadingIndicator.classList.add('d-none');
+               this.frame.classList.remove('d-none');
+            });
+         }
+
+         reload() {
+            this.loadingIndicator.classList.remove('d-none');
+            this.frame.classList.add('d-none');
+
+            this.frame.contentWindow.location.reload(true);
+         }
+      }
+
+      const todoFrame = new FrameWrapper(document.getElementById('todo-frame-container'));
+      const timeFrame = new FrameWrapper(document.getElementById('time-frame-container'));
+
+      class HealthTrackingInputModal {
+         constructor(element, data) {
+            this.element = element;
+            this.$element = $(element);
+            this.modal = new Modal(element);
+            this.valueAsString = '';
+            this.$saveButton = this.$element.find('.js-save');
+            this.$input = $('.js-health-tracking-value-input');
+
+            this.$element.find('.number-pad-item[data-value]').on('click', (event) => {
+               const value = event.currentTarget.dataset.value;
+
+               if (value === 'clear') {
+                  this.valueAsString = '';
+               } else if (value === 'backspace') {
+                  this.valueAsString = this.valueAsString.substr(0, this.valueAsString.length - 1);
+               } else {
+                  this.valueAsString += value;
+               }
+
+               this.setSaveEnabled(this.valueAsString !== '');
+
+               this.setInput(this.valueAsString);
+
+            });
+         }
+
+         setInput(value) {
+            this.$input.html(this.valueAsString);
+         }
+
+         clearInput() {
+            this.setInput('');
+         }
+
+         setSaveEnabled(enabled) {
+            if (enabled) {
+               this.$saveButton.removeAttr('disabled');
+            } else {
+               this.$saveButton.attr('disabled', true);
+            }
+         }
+
+         open(data) {
+            this.data = data;
+
+            let initialValue = '';
+            if (data.value) {
+               initialValue = data.value;
+            }
+
+            this.setInput(data.value);
+
+            $(this.element).find('.js-health-tracking-exercise-type').html(data.healthTrackTypeDisplay);
+            this.modal.closeCallback = (event) => {
+               if (event === 'cancel') {
+                  this.valueAsString = initialValue;
+               }
+
+               if (this.closeCallback) {
+                  this.closeCallback(event, this.valueAsString);
+               }
+            };
+
+            this.modal.open();
+         }
+      }
+
+      class HealthTrackingModal {
+         constructor(element) {
+            this.element = element;
+            this.sourceCheckbox = null;
+            this.healthTrackType = null;
+            this.data = null;
+            this.modal = new Modal(element);
+            this.healthTrackingInputModal = new HealthTrackingInputModal(document.getElementById('healthTrackingCompleteValue'));
+
+            this.modal.closeCallback = (event) => {
+               if (event === 'cancel') {
+                  if (this.sourceCheckbox) {
+                     $(this.sourceCheckbox).prop('checked', false);
+                  }
+
+                  this.setValue('');
+               }
+            }
+
+            this.$healthTrackingComplete = $(element);
+            this.$healthTrackingComplete.find('.js-save').on('click', (event) => {
+               this.save();
+            })
+
+            this.$healthTrackingComplete.find('.js-save-view-graph').on('click', (event) => {
+               this.saveAndViewGraph();
+            })
+
+            this.$healthTrackingComplete.find('.js-input-container').on('click', (event) => {
+               this.onInputSelected(event);
+            });
+         }
+
+         save() {
+            const eventId = this.$healthTrackingComplete.data('eventId');
+            const healthTrackData = this.$healthTrackingComplete.find('input[name=health-tracking-value]').val();
+
+            $.post(`/events/json/${eventId}/complete`, {
+               healthTrackData
+            }, (data, status) => {
+               this.modal.close();
+               todoFrame.reload();
+            }, 'json');
+         }
+
+         saveAndViewGraph() {
+            const eventId = this.$healthTrackingComplete.data('eventId');
+            const healthTrackData = this.$healthTrackingComplete.find('input[name=health-tracking-value]').val();
+
+            const graphUrl = this.data.graphLink;
+
+            $.post(`/events/json/${eventId}/complete`, {
+               healthTrackData
+            }, (data, status) => {
+               window.location.href = graphUrl;
+            }, 'json');
+         }
+
+         onInputSelected(event) {
+            this.healthTrackingInputModal.closeCallback = (event, value) => {
+               if (value) {
+                  this.setValue(value);
+               }
+            };
+
+            this.healthTrackingInputModal.open({
+               value: this.getValue(),
+               healthTrackTypeDisplay: this.data.healthTrackTypeDisplay
+            });
+         }
+
+         setSaveEnabled(enabled) {
+            const $healthTrackingComplete = $(this.element);
+
+            if (enabled) {
+               $healthTrackingComplete.find('.js-save-view-graph').removeAttr('disabled');
+               $healthTrackingComplete.find('.js-save').removeAttr('disabled');
+            } else {
+               $healthTrackingComplete.find('.js-save-view-graph').attr('disabled', true);
+               $healthTrackingComplete.find('.js-save').attr('disabled', true);
+            }
+         }
+
+         setValue(value) {
+            const $element = $(this.element);
+            $element.find('.js-input').text(value);
+            $element.find('input[name=health-tracking-value]').val(value);
+
+            this.setSaveEnabled(value != '');
+         }
+
+         getValue() {
+            const $element = $(this.element);
+            return $element.find('input[name=health-tracking-value]').val();
+         }
+
+         open(data) {
+            this.data = data;
+            this.sourceCheckbox = data.source;
+            this.element.dataset.eventId = data.id;
+
+            const $element = $(this.element);
+            $element.find('.js-health-tracking-exercise-type').text(data.healthTrackTypeDisplay);
+
+            const $exerciseTypeMessage = $element.find('.js-health-tracking-exercise-type-message');
+
+            switch(data.healthTrackType) {
+               case 'phex':
+                  $exerciseTypeMessage.text('Enter Physical Exercise Minutes');
+                  break;
+               case 'wellx':
+                  $exerciseTypeMessage.text('Enter Number of Well-being Exercises');
+                  break;
+               case 'meex':
+                  $exerciseTypeMessage.text('Enter Number of Cognitive Exercises');
+                  break;
+            }
+
+
+            $element.find('[health-tracking-type]').val(data.healthTrackType);
+
+            this.modal.open();
+         }
+      }
+
+      let healthTrackingCompleteModal = null;
       $(document).ready( () => {
          $('.js-show-time').on('click', () => {
             $('.js-content-time').removeClass('d-no-phone');
@@ -160,15 +568,7 @@
             $('#event-view-delete-confirm-popup').removeClass('open');
          });
 
-         $('#time-frame').on('load', () => {
-            $('#time-frame-spinner').addClass('d-none');
-            $('#time-frame').removeClass('d-none');
-         })
-
-         $('#todo-frame').on('load', () => {
-            $('#todo-frame-spinner').addClass('d-none');
-            $('#todo-frame').removeClass('d-none');
-         })
+         healthTrackingCompleteModal = new HealthTrackingModal(document.getElementById('healthTrackingComplete'));
       });
 
       let months =
@@ -317,8 +717,22 @@
          }
       }
 
-      function openEventViewPopup(title, description, eventId, date)
+      function openEventViewPopup(title, description, eventId, date, extra)
       {
+         const eventViewPopup = document.getElementById("event-view-popup");
+         if (extra.healthTrackType !== 'none') {
+            eventViewPopup.querySelector('.js-health-tracking').classList.remove('d-none');
+            eventViewPopup.querySelector('.js-health-track-graph-link').onclick = function() {
+               window.location.href = extra.graphLink;
+            };
+
+            const textElement = eventViewPopup.querySelector('.js-health-track-type');
+            textElement.textContent = extra.healthTrackTypeDisplay;
+
+         } else {
+            eventViewPopup.querySelector('.js-health-tracking').classList.add('d-none');
+         }
+
          // apparently, jquery does not work for this kind of action:
          document.getElementById("eventTitle").innerHTML = title;
          document.getElementById("eventDesc").innerHTML = description;
@@ -330,6 +744,7 @@
          {
             window.location.href ="/events/edit/" + eventId;
          };
+
 
          show(eventViewPopup);
       }
@@ -384,6 +799,10 @@
             return str + '?y=' + td.getFullYear() + '&m=' + td.getMonth() + '&d=' + td.getDate();
          });
       });
+
+      function completeEvent(data) {
+         healthTrackingCompleteModal.open(data);
+      }
 
    </script>
 {% endblock %}

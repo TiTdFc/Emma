@@ -167,19 +167,22 @@ class GraphController extends AbstractController
             $this->submitJsonForm($request, $form);
         } else {
             $form->handleRequest($request);
-            if (!$form->isSubmitted() || !$form->isValid()) {
-                throw new BadRequestHttpException('Form is not submitted or valid');
-            }
         }
 
-        /** @var UserDateRangeModel $data */
-        $data = $form->getData();
-        $user = $this->getUserFromCredentials($userRepository, $userPasswordEncoder, $data->getUsername(), $data->getPassword());
+        $start = null;
+        $end = null;
 
-        $start = $data->getStart();
-        $end = $data->getEnd();
+        if ($form->isSubmitted() && $form->isValid()) {
+            /** @var UserDateRangeModel $data */
+            $data = $form->getData();
+            $user = $this->getUserFromCredentials($userRepository, $userPasswordEncoder, $data->getUsername(), $data->getPassword());
+            $start = $data->getStart();
+            $end = $data->getEnd();
+        } else {
+            $user = $this->getUser();
+        }
 
-        if (!$data->hasStart() || !$data->hasEnd()) {
+        if (null === $start || null === $end) {
             $range = DateRange::weekFromDateTime(new DateTime());
             $start = $range->getStart();
             $end = $range->getEnd();
@@ -242,19 +245,22 @@ class GraphController extends AbstractController
             $this->submitJsonForm($request, $form);
         } else {
             $form->handleRequest($request);
-            if (!$form->isSubmitted() || !$form->isValid()) {
-                throw new BadRequestHttpException('Form is not submitted or valid');
-            }
         }
 
-        /** @var UserDateRangeModel $data */
-        $data = $form->getData();
-        $user = $this->getUserFromCredentials($userRepository, $userPasswordEncoder, $data->getUsername(), $data->getPassword());
+        $start = null;
+        $end = null;
 
-        $start = $data->getStart();
-        $end = $data->getEnd();
+        if ($form->isSubmitted() && $form->isValid()) {
+            /** @var UserDateRangeModel $data */
+            $data = $form->getData();
+            $user = $this->getUserFromCredentials($userRepository, $userPasswordEncoder, $data->getUsername(), $data->getPassword());
+            $start = $data->getStart();
+            $end = $data->getEnd();
+        } else {
+            $user = $this->getUser();
+        }
 
-        if (!$data->hasStart() || !$data->hasEnd()) {
+        if (null === $start || null === $end) {
             $range = DateRange::weekFromDateTime(new DateTime());
             $start = $range->getStart();
             $end = $range->getEnd();
@@ -318,19 +324,22 @@ class GraphController extends AbstractController
             $this->submitJsonForm($request, $form);
         } else {
             $form->handleRequest($request);
-            if (!$form->isSubmitted() || !$form->isValid()) {
-                throw new BadRequestHttpException('Form is not submitted or valid');
-            }
         }
 
-        /** @var UserDateRangeModel $data */
-        $data = $form->getData();
-        $user = $this->getUserFromCredentials($userRepository, $userPasswordEncoder, $data->getUsername(), $data->getPassword());
+        $start = null;
+        $end = null;
 
-        $start = $data->getStart();
-        $end = $data->getEnd();
+        if ($form->isSubmitted() && $form->isValid()) {
+            /** @var UserDateRangeModel $data */
+            $data = $form->getData();
+            $user = $this->getUserFromCredentials($userRepository, $userPasswordEncoder, $data->getUsername(), $data->getPassword());
+            $start = $data->getStart();
+            $end = $data->getEnd();
+        } else {
+            $user = $this->getUser();
+        }
 
-        if (!$data->hasStart() || !$data->hasEnd()) {
+        if (null === $start || null === $end) {
             $range = DateRange::weekFromDateTime(new DateTime());
             $start = $range->getStart();
             $end = $range->getEnd();
