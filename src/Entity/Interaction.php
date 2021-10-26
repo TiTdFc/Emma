@@ -30,11 +30,6 @@ class Interaction
     private $participantId;
 
     /**
-     * @ORM\Column(name="elementId", type="integer", nullable=false)
-     */
-    private $elementId;
-
-    /**
      * @ORM\Column(name="timestamp_local", type="datetime", nullable=false)
      */
     private $timestampLocal;
@@ -101,19 +96,6 @@ class Interaction
     public function setParticipantId($participantId): void
     {
         $this->participantId = $participantId;
-    }
-
-    public function getElementId(): int
-    {
-        return $this->elementId;
-    }
-
-    /**
-     * @param mixed $elementId
-     */
-    public function setElementId($elementId): void
-    {
-        $this->elementId = $elementId;
     }
 
     public function getTimestampLocal(): DateTime
