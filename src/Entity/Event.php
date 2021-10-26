@@ -27,6 +27,16 @@ class Event
     const TYPE_SCHEDULED = 'scheduled';
     const TYPE_TODO = 'todo';
 
+    public static function isValidTrackType(string $trackType): bool
+    {
+        return in_array($trackType, [
+            self::TRACK_TYPE_PHYSICAL,
+            self::TRACK_TYPE_MENTAL,
+            self::TRACK_TYPE_WELLBEING
+          ]
+        );
+    }
+
 	/**
 	* @var int
 	*

@@ -11,6 +11,7 @@ use App\Form\UserDateRangeFormType;
 use App\Report\ReportService;
 use App\Repository\EventRepository;
 use App\Repository\UserRepository;
+use App\Tracking\InteractionTracker;
 use App\Util\DateRange;
 use DateInterval;
 use DateTime;
@@ -27,6 +28,16 @@ use Symfony\Component\Security\Core\Encoder\UserPasswordEncoderInterface;
 
 class GraphController extends AbstractController
 {
+    /**
+     * @var InteractionTracker
+     */
+    private $interactionTracker;
+
+    public function __construct(InteractionTracker $interactionTracker)
+    {
+        $this->interactionTracker = $interactionTracker;
+    }
+
     private function createDateRangeForm(FormFactoryInterface $formFactory, string $method = 'GET'): FormInterface {
         return $formFactory->createNamed(
             '',
@@ -367,6 +378,8 @@ class GraphController extends AbstractController
         $report->setRoundTo(40);
         $report->setYAxisIncrement(40);
 
+        $this->interactionTracker->trackGraphVisit($user, Event::TRACK_TYPE_PHYSICAL);
+
         return $this->renderForm('graph/physical-weekly.html.twig', [
             'report' => $report,
             'form' => $form,
@@ -423,6 +436,8 @@ class GraphController extends AbstractController
         $report->setRoundTo(40);
         $report->setYAxisIncrement(40);
 
+        $this->interactionTracker->trackGraphVisit($user, Event::TRACK_TYPE_PHYSICAL);
+
         return $this->renderForm('graph/physical-weekly-raw.html.twig', [
             'form' => $form,
             'report' => $report,
@@ -451,6 +466,8 @@ class GraphController extends AbstractController
         $report = $reportService->mentalExerciseWeeklyReport($user, $start, $end);
         $report->setRoundTo(8);
         $report->setYAxisIncrement(8);
+
+        $this->interactionTracker->trackGraphVisit($user, Event::TRACK_TYPE_MENTAL);
 
         return $this->renderForm('graph/mental-weekly.html.twig', [
             'report' => $report,
@@ -508,6 +525,8 @@ class GraphController extends AbstractController
         $report->setRoundTo(8);
         $report->setYAxisIncrement(8);
 
+        $this->interactionTracker->trackGraphVisit($user, Event::TRACK_TYPE_MENTAL);
+
         return $this->renderForm('graph/mental-weekly-raw.html.twig', [
             'report' => $report,
             'form' => $form,
@@ -537,6 +556,8 @@ class GraphController extends AbstractController
         $report = $reportService->wellbeingExerciseWeeklyReport($user, $start, $end);
         $report->setRoundTo(4);
         $report->setYAxisIncrement(4);
+
+        $this->interactionTracker->trackGraphVisit($user, Event::TRACK_TYPE_WELLBEING);
 
         return $this->renderForm('graph/wellbeing-weekly.html.twig', [
             'report' => $report,
@@ -593,6 +614,8 @@ class GraphController extends AbstractController
         $report = $reportService->wellbeingExerciseWeeklyReport($user, $start, $end);
         $report->setRoundTo(4);
         $report->setYAxisIncrement(4);
+
+        $this->interactionTracker->trackGraphVisit($user, Event::TRACK_TYPE_WELLBEING);
 
         return $this->renderForm('graph/wellbeing-weekly-raw.html.twig', [
             'report' => $report,
