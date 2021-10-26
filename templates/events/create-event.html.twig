@@ -185,6 +185,16 @@
          color: white;
       }
 
+      .big-orange-button {
+         display: flex;
+         justify-content: center;
+         align-items: center;
+         color: white;
+         font-size: 24px;
+         border: 4px solid black;
+         border-radius: 6px;
+         background-color: rgb(255, 165, 0);
+      }
    </style>
 {% endblock %}
 
@@ -344,6 +354,7 @@
                <input type="hidden" id="day-thu-field" name="day-thu" value="">
                <input type="hidden" id="day-fri-field" name="day-fri" value="">
                <input type="hidden" id="day-sat-field" name="day-sat" value="">
+               <input type="hidden" id="healthTrackType" name="healthTrackType" value="none">
             </td>
             <td>
                <div id="green-check-date" class="green-check"></div>
@@ -562,7 +573,10 @@
                <button class="six-cyan float-left fifteen" type="button" onclick="window.location.href='/';">Cancel</button>
             </td>
             <td class="stack-item">
-               <button class="six-cyan float-right fifteen" type="submit">Save</button>
+               <button class="six-cyan float-right fifteen btn-loading" type="submit">
+                  <span class="spinner spinner-small d-none mr-2"></span>
+                  Save
+               </button>
             </td>
          </tr>
          </tbody>
@@ -926,14 +940,69 @@
          <a href="#" id="end-calendar-ok" class="btn float-right">OK</a>
       </div>
    </div>
+
+   <div id="trackHealthActivity" class="app-modal justify-center overflow-scroll-y overflow-x-hide border-box">
+      <div class="modal-content h-100 d-flex flex-column">
+         <div class="app-modal-header text-center">Tracked Health Activities</div>
+         <div class="mt-2 app-modal-header-2">To track a health activity, select an orange button.</div>
+         <div class="app-modal-body flex-grow-1 d-flex h-100 mt-2">
+            <button
+                    type="button"
+                    data-modal-close="true"
+                    data-value="physical"
+                    class="big-orange-button flex-grow-1 w-100 h-100">Physical Exercise
+            </button>
+            <button
+                    type="button"
+                    data-modal-close="true"
+                    data-value="cognitive"
+                    class="big-orange-button flex-grow-1 w-100 h-100 ml-2">Cognitive Exercise
+            </button>
+            <button type="button"
+                    data-modal-close="true"
+                    data-value="wellbeing"
+                    class="big-orange-button flex-grow-1 w-100 h-100 ml-2">Well-being Exercise
+            </button>
+         </div>
+         <div class="app-modal-footer">
+            <button
+                    type="button"
+                    data-modal-close="true"
+                    data-value="cancel"
+                    class="btn btn-large font-bold color-cyan">Cancel
+            </button>
+         </div>
+      </div>
+   </div>
 {% endblock %}
 
 {% block javascripts %}
    {{ parent() }}
 
-   <script src="/js/vanilla-calendar.js"></script>
+   <script src="{{ asset('js/vanilla-calendar.js') }}"></script>
+   <script src="{{ asset('js/common.js') }}"></script>
 
    <script>
+      const trackHealthActivityModal = new Modal(document.getElementById('trackHealthActivity'));
+      trackHealthActivityModal.closeCallback = (value) => {
+         const $healthTrackType = $('#healthTrackType');
+
+         switch (value) {
+            case 'physical':
+               $healthTrackType.val('phex');
+               break;
+            case 'cognitive':
+               $healthTrackType.val('meex');
+               break;
+            case 'wellbeing':
+               $healthTrackType.val('wellx');
+               break;
+            case 'cancel':
+               $('#healthTrackNo').prop('checked', true);
+               break;
+         }
+      }
+
       const radioLists = {};
       const segmentedLists = {};
 
@@ -1031,6 +1100,7 @@
       function onHealthTrackSelected(event) {
          if (event.value === 'yes') {
             $('#healthTrackYes').prop('checked', true);
+            trackHealthActivityModal.open();
          } else if (event.value === 'no') {
             $('#healthTrackNo').prop('checked', true);
          }
@@ -1111,6 +1181,14 @@
             $button.prop('disabled', true);
             $button.find('.spinner').removeClass('d-none');
          })
+
+         $('#healthTrackYes').on('change', (event) => {
+            trackHealthActivityModal.open();
+         });
+
+         $('#healthTrackNo').on('change', () => {
+            $('#healthTrackType').val('none');
+         });
       });
    </script>
 
@@ -1131,8 +1209,6 @@
 
       });
    </script>
-
-
 
    <script>
       // time markers, for normalizing hours and determining AM or PM

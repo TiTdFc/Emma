@@ -11,6 +11,7 @@ use App\Utility\RadioGrid;
 use App\Utility\RadioGroup;
 use App\Utility\TimeSpec;
 use Doctrine\ORM\EntityManagerInterface;
+use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Annotation\Route;
@@ -431,6 +432,9 @@ class EventsController extends BaseController
 							
 							break;
 						}
+                    case 'healthTrackType':
+                        $event->setHealthTrackType($val);
+                        break;
 				}
 			}
 			
@@ -913,4 +917,27 @@ class EventsController extends BaseController
 		
 		return $this->redirectToRoute('home');
 	}
+
+    /**
+     * @Route("/json/{eventId}/complete", name="json_complete_event", methods={"POST"})
+     */
+    public function jsonComplete(
+        Request $request,
+        int $eventId,
+        EntityManagerInterface $entityManager,
+        EventRepository $eventRepository): Response
+    {
+        $event = $eventRepository->findOneByOrException(['eventId' => $eventId]);
+        if ($event->isCompleted()) {
+            return new JsonResponse(null, 400);
+        }
+
+        $healthTrackData = $request->request->get('healthTrackData');
+
+        $event->complete(floatval($healthTrackData));
+
+        $entityManager->flush();
+
+        return new JsonResponse();
+    }
 }

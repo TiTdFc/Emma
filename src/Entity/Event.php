@@ -94,6 +94,25 @@ class Event
         return $this->healthTrackType;
     }
 
+    /**
+     * Returns a display-friendly version of the health track type.
+     *
+     * @return string|null
+     */
+    public function getHealthTrackTypeDisplay(): ?string
+    {
+        switch($this->healthTrackType) {
+            case 'wellx':
+                return 'Well-being Exercise';
+            case 'meex':
+                return 'Cognitive Exercise';
+            case 'phex':
+                return 'Physical Exercise';
+        }
+
+        return null;
+    }
+
     public function setHealthTrackType(string $healthTrackType): self
     {
         $this->healthTrackType = $healthTrackType;
@@ -510,6 +529,15 @@ class Event
 		$this->completed = $val;
 		return $this;
 	}
+
+    public function complete(float $healthTrackData): self
+    {
+        $this->completed = true;
+        $this->action = self::ACTION_COMPLETE;
+        $this->healthTrackData = "$healthTrackData";
+
+        return $this;
+    }
 	
 	/**
 	 * @var bool
