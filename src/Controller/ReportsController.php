@@ -7,11 +7,14 @@ use App\Entity\Event;
 use App\Entity\Interaction;
 use App\Entity\StaticEntries;
 use App\Entity\User;
+use App\Report\ReportService;
 use App\Repository\EntryRepository;
 use App\Repository\EventRepository;
 use App\Repository\InteractionRepository;
 use App\Repository\StaticEntryRepository;
 use App\Repository\UserRepository;
+use App\Util\DateRange;
+use DateTime;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
@@ -93,12 +96,26 @@ class ReportsController extends AbstractController
         InteractionRepository $interactionRepository,
         EventRepository $eventRepository,
         EntryRepository $entryRepository,
+        ReportService $reportService,
         int $userId)
     {
         $user = $userRepository->findOrException($userId);
         $events = $eventRepository->findBy(array('participantId' => $userId));
         $entries = $entryRepository->findBy(array('participantId' => $userId));
         $today = new \DateTime('now');
+
+        //totals from the weekly graphs
+        $range = DateRange::weekFromDateTime(new DateTime());
+        $start = $range->getStart();
+        $end = $range->getEnd();
+
+        $phyReport = $reportService->physicalExerciseReport($user, $start, $end);
+        $mentReport = $reportService->mentalExerciseReport($user, $start, $end);
+        $wbReport = $reportService->wellbeingExerciseReport($user, $start, $end);
+
+        $physicalTotal = $phyReport->getTotal();
+        $mentalTotal = $mentReport->getTotal();
+        $wellbeingTotal = $wbReport->getTotal();
 
         // from events/entries tables
         $scheduledEvents = 0;
@@ -369,6 +386,9 @@ class ReportsController extends AbstractController
                 'sumCharacterCountNotes'            => $sumCharacterCountNotes,
                 'wbJournalWordCount'                => $wbJournalWordCount,
                 'wbJournalCharacterCount'           => $wbJournalCharacterCount,
+                'physicalTotal'                     => $physicalTotal,
+                'mentalTotal'                       => $mentalTotal,
+                'wellbeingTotal'                    => $wellbeingTotal,
             ));
     }
 
