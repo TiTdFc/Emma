@@ -93,7 +93,6 @@ class ReportsController extends AbstractController
      */
     public function summaryReport(
         UserRepository $userRepository,
-        InteractionRepository $interactionRepository,
         EventRepository $eventRepository,
         EntryRepository $entryRepository,
         ReportService $reportService,
