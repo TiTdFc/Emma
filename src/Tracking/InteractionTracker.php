@@ -39,7 +39,7 @@ class InteractionTracker
 
         if (null === $when) {
             $when = new DateTime();
-            $when->setTimezone(new DateTimeZone('UTC'));
+            $when->setTimezone(new DateTimeZone('America/Los_Angeles'));
         }
 
         $element = $this->elementRepository->find(248);
@@ -48,7 +48,7 @@ class InteractionTracker
         $interaction->setUser($user);
         $interaction->setElement($element);
         $interaction->setTimestampLocal($when);
-        $interaction->setTimestampUtcoffset('00000');
+        $interaction->setTimestampUtcoffset('-0700');
         $interaction->setInteraction(Interaction::INTERACTION_TAP);
         $interaction->setToken($graphType);
         $interaction->setType('track');
