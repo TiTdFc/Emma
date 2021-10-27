@@ -27,6 +27,16 @@ class Event
     const TYPE_SCHEDULED = 'scheduled';
     const TYPE_TODO = 'todo';
 
+    public static function isValidTrackType(string $trackType): bool
+    {
+        return in_array($trackType, [
+            self::TRACK_TYPE_PHYSICAL,
+            self::TRACK_TYPE_MENTAL,
+            self::TRACK_TYPE_WELLBEING
+          ]
+        );
+    }
+
 	/**
 	* @var int
 	*
@@ -82,6 +92,25 @@ class Event
     public function getHealthTrackType(): ?string
     {
         return $this->healthTrackType;
+    }
+
+    /**
+     * Returns a display-friendly version of the health track type.
+     *
+     * @return string|null
+     */
+    public function getHealthTrackTypeDisplay(): ?string
+    {
+        switch($this->healthTrackType) {
+            case 'wellx':
+                return 'Well-being Exercise';
+            case 'meex':
+                return 'Cognitive Exercise';
+            case 'phex':
+                return 'Physical Exercise';
+        }
+
+        return null;
     }
 
     public function setHealthTrackType(string $healthTrackType): self
@@ -500,6 +529,15 @@ class Event
 		$this->completed = $val;
 		return $this;
 	}
+
+    public function complete(float $healthTrackData): self
+    {
+        $this->completed = true;
+        $this->action = self::ACTION_COMPLETE;
+        $this->healthTrackData = "$healthTrackData";
+
+        return $this;
+    }
 	
 	/**
 	 * @var bool

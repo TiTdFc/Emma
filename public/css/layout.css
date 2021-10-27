@@ -236,6 +236,10 @@
     width: 100% !important;
 }
 
+.w-50 {
+    width: 50% !important;
+}
+
 .w-20 {
     width: 20% !important;
 }
@@ -279,6 +283,15 @@
     opacity: 0.6;
 }
 
+.btn-loading[disabled] {
+    opacity: 0.6;
+}
+
+.app-btn[disabled] {
+    background-color: #555555;
+    color: white;
+}
+
 .app-btn-list .btn {
     margin-left: 2px;
     background-color: cyan;
@@ -295,6 +308,10 @@
 .strong-border {
     border-radius: 6px;
     border: solid black 3px;
+}
+
+.d-block {
+    display: block !important;
 }
 
 .d-flex-only-phone {
@@ -377,6 +394,7 @@ body.app-modal-open {
     left: 0;
     background-color: #0000007F;
     z-index: 9;
+    padding: 0.25rem;
 }
 
 .app-modal.open {
@@ -384,11 +402,19 @@ body.app-modal-open {
 }
 
 .app-modal .modal-content {
-    margin: 0.25rem;
     border: solid 4px black;
     border-radius: 0.5rem;
     background-color: white;
     padding: 0.5rem;
+}
+
+.app-modal .app-modal-header {
+    font-size: 24px;
+    font-weight: bold;
+}
+
+.app-modal .app-modal-header-2 {
+    font-size: 20px;
 }
 
 .app-modal.modal-center.open {
@@ -469,4 +495,20 @@ form.app-modal h1 {
 
 .overflow-x-hide {
     overflow-x: hidden;
+}
+
+.bg-gray {
+    background-color: gray;
+}
+
+.bg-dark-gray {
+    background-color: #555555;
+}
+
+.text-white {
+    color: white;
+}
+
+.text-black {
+    color: black;
 }

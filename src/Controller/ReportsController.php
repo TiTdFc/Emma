@@ -5,12 +5,16 @@ namespace App\Controller;
 use App\Entity\Entry;
 use App\Entity\Event;
 use App\Entity\Interaction;
+use App\Entity\StaticEntries;
 use App\Entity\User;
+use App\Report\ReportService;
 use App\Repository\EntryRepository;
 use App\Repository\EventRepository;
 use App\Repository\InteractionRepository;
 use App\Repository\StaticEntryRepository;
 use App\Repository\UserRepository;
+use App\Util\DateRange;
+use DateTime;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
@@ -89,22 +93,30 @@ class ReportsController extends AbstractController
      */
     public function summaryReport(
         UserRepository $userRepository,
-        InteractionRepository $interactionRepository,
         EventRepository $eventRepository,
         EntryRepository $entryRepository,
+        ReportService $reportService,
         int $userId)
     {
         $user = $userRepository->findOrException($userId);
         $events = $eventRepository->findBy(array('participantId' => $userId));
-        $interactions = $interactionRepository->findBy(array('participantId' => $userId));
         $entries = $entryRepository->findBy(array('participantId' => $userId));
         $today = new \DateTime('now');
 
-        // from interaction table
-        $distinctUses = 0;
-        $totalTaps = 0;
+        //totals from the weekly graphs
+        $range = DateRange::weekFromDateTime(new DateTime());
+        $start = $range->getStart();
+        $end = $range->getEnd();
 
-        // from events table
+        $phyReport = $reportService->physicalExerciseReport($user, $start, $end);
+        $mentReport = $reportService->mentalExerciseReport($user, $start, $end);
+        $wbReport = $reportService->wellbeingExerciseReport($user, $start, $end);
+
+        $physicalTotal = $phyReport->getTotal();
+        $mentalTotal = $mentReport->getTotal();
+        $wellbeingTotal = $wbReport->getTotal();
+
+        // from events/entries tables
         $scheduledEvents = 0;
         $nonScheduledEvents = 0;
         $highPriorityEvents = 0;
@@ -133,18 +145,11 @@ class ReportsController extends AbstractController
         $functZonesWordCount = 0;
         $ltGoalsWordCount = 0;
         $userNotesWordCount = 0;
-        $sumWordCountNotes = 0;
         $functZonesCharacterCount = 0;
         $ltGoalsCharacterCount = 0;
         $userNotesCharacterCount = 0;
-        $sumCharacterCountNotes = 0;
         $wbJournalWordCount = 0;
         $wbJournalCharacterCount = 0;
-
-        foreach ($interactions as $interaction) {
-           // pull taps info here
-
-        }
 
         foreach ($events as $event) {
             // only dealing with events on today's date
@@ -153,21 +158,27 @@ class ReportsController extends AbstractController
                 // scheduled events & word/character count
                 if ($event->getNoSpecifiedTime() == 0) {
                     $scheduledEvents++;
-                    $scheduledEventsWordCount = $scheduledEventsWordCount + str_word_count($event->getTaskTitle())
-                        + str_word_count($event->getTaskDescription());
 
-                    $scheduledEventsCharacterCount = $scheduledEventsCharacterCount + strlen($event->getTaskTitle())
-                        + strlen($event->getTaskDescription());
+                    if ($event->getAction() != Event::ACTION_DELETE) {
+                        $scheduledEventsWordCount = $scheduledEventsWordCount + str_word_count($event->getTaskTitle())
+                            + str_word_count($event->getTaskDescription());
+
+                        $scheduledEventsCharacterCount = $scheduledEventsCharacterCount + strlen($event->getTaskTitle())
+                            + strlen($event->getTaskDescription());
+                    }
                 }
 
                 // non-scheduled events and word/character count
                 if ($event->getNoSpecifiedTime() == 1) {
                     $nonScheduledEvents++;
-                    $nonScheduledEventsWordCount = $nonScheduledEventsWordCount + str_word_count($event->getTaskTitle())
-                        + str_word_count($event->getTaskDescription());
 
-                    $nonScheduledEventsCharacterCount = $nonScheduledEventsCharacterCount + strlen($event->getTaskTitle())
-                        + strlen($event->getTaskDescription());
+                    if ($event->getAction() != Event::ACTION_DELETE) {
+                        $nonScheduledEventsWordCount = $nonScheduledEventsWordCount + str_word_count($event->getTaskTitle())
+                            + str_word_count($event->getTaskDescription());
+
+                        $nonScheduledEventsCharacterCount = $nonScheduledEventsCharacterCount + strlen($event->getTaskTitle())
+                            + strlen($event->getTaskDescription());
+                    }
                 }
 
                 // high priority
@@ -242,20 +253,24 @@ class ReportsController extends AbstractController
 
                 // physical exercise minutes
                 if ($event->getHealthTrackType() == Event::TRACK_TYPE_PHYSICAL) {
-                    $amountPhyEx = $amountPhyEx + $event->getHealthTrackDataInt();
+                    if ($event->getAction() != Event::ACTION_DELETE) {
+                        $amountPhyEx = $amountPhyEx + $event->getHealthTrackDataInt();
+                    }
                 }
 
                 // mental exercise instances
                 if ($event->getHealthTrackType() == Event::TRACK_TYPE_MENTAL) {
-                    $amountMentEx = $amountMentEx + $event->getHealthTrackDataInt();
+                    if ($event->getAction() != Event::ACTION_DELETE) {
+                        $amountMentEx = $amountMentEx + $event->getHealthTrackDataInt();
+                    }
                 }
 
                 // well-being exercise instances
                 if ($event->getHealthTrackType() == Event::TRACK_TYPE_WELLBEING) {
-                    $amountWbEx = $amountWbEx + $event->getHealthTrackDataInt();
+                    if ($event->getAction() != Event::ACTION_DELETE) {
+                        $amountWbEx = $amountWbEx + $event->getHealthTrackDataInt();
+                    }
                 }
-
-
             }
         }
 
@@ -270,8 +285,49 @@ class ReportsController extends AbstractController
                 // total notes
                 if ($entry->getEntryType() == Entry::TYPE_NOTE) {
                     $numTotalNotes++;
-                }
 
+                    // deleted events don't count for word and character counts
+                    if ($entry->getAction() != Entry::ACTION_DELETE) {
+                        // functional zones word/character count
+                        if ($entry->getFolderEntryId() == StaticEntries::ENTRY_TYPE_FUNCTIONAL_ZONES) {
+                            $functZonesWordCount = $functZonesWordCount + str_word_count($entry->getTitle())
+                                + str_word_count($entry->getContent());
+
+                            $functZonesCharacterCount = $functZonesCharacterCount + strlen($entry->getTitle())
+                                + strlen($entry->getContent());
+                        }
+                        // long term goals word/character count
+                        elseif ($entry->getFolderEntryId() == StaticEntries::ENTRY_TYPE_LONG_TERM_GOALS) {
+                            $ltGoalsWordCount = $ltGoalsWordCount + str_word_count($entry->getTitle())
+                                + str_word_count($entry->getContent());
+
+                            $ltGoalsCharacterCount = $ltGoalsCharacterCount + strlen($entry->getTitle())
+                                + strlen($entry->getContent());
+                        }
+                        // exclude entry types for Gratitude, Acts Of Kindness, Positive Daily Events and Mindfulness
+                        elseif ($entry->getFolderEntryId() != StaticEntries::ENTRY_TYPE_GRATITUDE &&
+                                $entry->getFolderEntryId() != StaticEntries::ENTRY_TYPE_ACTS_OF_KINDNESS &&
+                                $entry->getFolderEntryId() != StaticEntries::ENTRY_TYPE_POSITIVE_DAILY_EVENTS &&
+                                $entry->getFolderEntryId() != StaticEntries::ENTRY_TYPE_MINDFULNESS) {
+                            $userNotesWordCount = $userNotesWordCount + str_word_count($entry->getTitle())
+                                + str_word_count($entry->getContent());
+
+                            $userNotesCharacterCount = $userNotesCharacterCount + strlen($entry->getTitle())
+                                + strlen($entry->getContent());
+                        }
+                        // Well-Being Journal Word Count
+                        if ($entry->getFolderEntryId() == StaticEntries::ENTRY_TYPE_GRATITUDE ||
+                                $entry->getFolderEntryId() == StaticEntries::ENTRY_TYPE_ACTS_OF_KINDNESS ||
+                                $entry->getFolderEntryId() == StaticEntries::ENTRY_TYPE_POSITIVE_DAILY_EVENTS ||
+                                $entry->getFolderEntryId() == StaticEntries::ENTRY_TYPE_MINDFULNESS) {
+                            $wbJournalWordCount = $wbJournalWordCount + str_word_count($entry->getTitle())
+                                + str_word_count($entry->getContent());
+
+                            $wbJournalCharacterCount = $wbJournalCharacterCount + strlen($entry->getTitle())
+                                + strlen($entry->getContent());
+                        }
+                    }
+                }
             }
         }
 
@@ -282,7 +338,8 @@ class ReportsController extends AbstractController
         $sumCompletedHealthTrackEvents = $completedPhyExEvents + $completedMentExEvents + $completedWbExEvents;
         $sumWordCount = $scheduledEventsWordCount + $nonScheduledEventsWordCount;
         $sumEventsCharacterCount = $scheduledEventsCharacterCount + $nonScheduledEventsCharacterCount;
-
+        $sumWordCountNotes = $functZonesWordCount + $ltGoalsWordCount + $userNotesWordCount;
+        $sumCharacterCountNotes = $functZonesCharacterCount + $ltGoalsCharacterCount + $userNotesCharacterCount;
 
         return $this->render('reports/summary_report_by_user.html.twig',
             array(
@@ -318,9 +375,19 @@ class ReportsController extends AbstractController
                 'nonScheduledEventsWordCount'       => $nonScheduledEventsWordCount,
                 'scheduledEventsCharacterCount'     => $scheduledEventsCharacterCount,
                 'nonScheduledEventsCharacterCount'  => $nonScheduledEventsCharacterCount,
-
-
-
+                'functZonesWordCount'               => $functZonesWordCount,
+                'ltGoalsWordCount'                  => $ltGoalsWordCount,
+                'userNotesWordCount'                => $userNotesWordCount,
+                'sumWordCountNotes'                 => $sumWordCountNotes,
+                'functZonesCharacterCount'          => $functZonesCharacterCount,
+                'ltGoalsCharacterCount'             => $ltGoalsCharacterCount,
+                'userNotesCharacterCount'           => $userNotesCharacterCount,
+                'sumCharacterCountNotes'            => $sumCharacterCountNotes,
+                'wbJournalWordCount'                => $wbJournalWordCount,
+                'wbJournalCharacterCount'           => $wbJournalCharacterCount,
+                'physicalTotal'                     => $physicalTotal,
+                'mentalTotal'                       => $mentalTotal,
+                'wellbeingTotal'                    => $wellbeingTotal,
             ));
     }
 

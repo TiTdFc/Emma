@@ -30,11 +30,6 @@ class Interaction
     private $participantId;
 
     /**
-     * @ORM\Column(name="elementId", type="integer", nullable=false)
-     */
-    private $elementId;
-
-    /**
      * @ORM\Column(name="timestamp_local", type="datetime", nullable=false)
      */
     private $timestampLocal;
@@ -103,19 +98,6 @@ class Interaction
         $this->participantId = $participantId;
     }
 
-    public function getElementId(): int
-    {
-        return $this->elementId;
-    }
-
-    /**
-     * @param mixed $elementId
-     */
-    public function setElementId($elementId): void
-    {
-        $this->elementId = $elementId;
-    }
-
     public function getTimestampLocal(): DateTime
     {
         return $this->timestampLocal;
@@ -137,10 +119,7 @@ class Interaction
         return $this->timestampUtcoffset;
     }
 
-    /**
-     * @param mixed $timestampUtcoffset
-     */
-    public function setTimestampUtcoffset($timestampUtcoffset): void
+    public function setTimestampUtcoffset(string $timestampUtcoffset): void
     {
         $this->timestampUtcoffset = $timestampUtcoffset;
     }
@@ -163,12 +142,15 @@ class Interaction
         return $this->user;
     }
 
-    /**
-     * @return Element|null
-     */
     public function getElement(): ?Element
     {
         return $this->element;
+    }
+
+    public function setElement(Element $element): self
+    {
+        $this->element = $element;
+        return $this;
     }
 
     /**
@@ -211,5 +193,11 @@ class Interaction
     {
         $staticEntriesRepo = $doctrine->getRepository(StaticEntries::class);
         return $staticEntriesRepo->findOneBy(array('entryToken' => $this->token));
+    }
+
+    public function setUser(User $user): self
+    {
+        $this->user = $user;
+        return $this;
     }
 }
