@@ -27,7 +27,7 @@
                 </tr>
                 {% set lastInteractionId = 0 %}
                 {% for interaction in interactions %}
-                    {% if lastInteractionId == 237 and interaction.elementId == 237 %}
+                    {% if lastInteractionId == 237 and interaction.element.elementId == 237 %}
 
                     {% else%}
                         {% if loop.index % 2 == 1 %}
@@ -64,7 +64,7 @@
                             </td>
                         </tr>
                     {% endif %}
-                    {% set lastInteractionId = interaction.elementId %}
+                    {% set lastInteractionId = interaction.element.elementId %}
                 {% else %}
                     <tr><td colspan="5">No Results Currently Found</td></tr>
                 {% endfor %}
