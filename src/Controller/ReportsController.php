@@ -6,6 +6,7 @@ use App\Entity\Entry;
 use App\Entity\Event;
 use App\Entity\Interaction;
 use App\Entity\StaticEntries;
+use App\Entity\SummaryReport;
 use App\Entity\User;
 use App\Report\ReportService;
 use App\Repository\EntryRepository;
@@ -116,40 +117,7 @@ class ReportsController extends AbstractController
         $mentalTotal = $mentReport->getTotal();
         $wellbeingTotal = $wbReport->getTotal();
 
-        // from events/entries tables
-        $scheduledEvents = 0;
-        $nonScheduledEvents = 0;
-        $highPriorityEvents = 0;
-        $repeatedEvents = 0;
-        $phyExEvents = 0;
-        $mentExEvents = 0;
-        $wbExEvents = 0;
-        $completedScheduledEvents = 0;
-        $completedNonScheduledEvents = 0;
-        $completedHighPriorityEvents = 0;
-        $completedRepeatEvents = 0;
-        $completedPhyExEvents = 0;
-        $completedMentExEvents = 0;
-        $completedWbExEvents = 0;
-        $numTotalFolders = 0;
-        $numTotalNotes = 0;
-        $numItemsInCalendar = 0;
-        $hiddenEventsCount = 0;
-        $amountPhyEx = 0;
-        $amountMentEx = 0;
-        $amountWbEx = 0;
-        $scheduledEventsWordCount = 0;
-        $nonScheduledEventsWordCount = 0;
-        $scheduledEventsCharacterCount = 0;
-        $nonScheduledEventsCharacterCount = 0;
-        $functZonesWordCount = 0;
-        $ltGoalsWordCount = 0;
-        $userNotesWordCount = 0;
-        $functZonesCharacterCount = 0;
-        $ltGoalsCharacterCount = 0;
-        $userNotesCharacterCount = 0;
-        $wbJournalWordCount = 0;
-        $wbJournalCharacterCount = 0;
+        $summaryReport = new SummaryReport();
 
         foreach ($events as $event) {
             // only dealing with events on today's date
@@ -157,118 +125,126 @@ class ReportsController extends AbstractController
 
                 // scheduled events & word/character count
                 if ($event->getNoSpecifiedTime() == 0) {
-                    $scheduledEvents++;
+                    $summaryReport->setScheduledEvents($summaryReport->getScheduledEvents() + 1);
 
                     if ($event->getAction() != Event::ACTION_DELETE) {
-                        $scheduledEventsWordCount = $scheduledEventsWordCount + str_word_count($event->getTaskTitle())
-                            + str_word_count($event->getTaskDescription());
+                        $summaryReport->setScheduledEventsWordCount(
+                            $summaryReport->getScheduledEventsWordCount() +
+                            str_word_count($event->getTaskTitle()) +
+                            str_word_count($event->getTaskDescription()));
 
-                        $scheduledEventsCharacterCount = $scheduledEventsCharacterCount + strlen($event->getTaskTitle())
-                            + strlen($event->getTaskDescription());
+                        $summaryReport->setScheduledEventsCharacterCount(
+                            $summaryReport->getScheduledEventsCharacterCount() +
+                            strlen($event->getTaskTitle()) +
+                            strlen($event->getTaskDescription()));
                     }
                 }
 
                 // non-scheduled events and word/character count
                 if ($event->getNoSpecifiedTime() == 1) {
-                    $nonScheduledEvents++;
+                    $summaryReport->setNonScheduledEvents($summaryReport->getNonScheduledEvents() + 1);
 
                     if ($event->getAction() != Event::ACTION_DELETE) {
-                        $nonScheduledEventsWordCount = $nonScheduledEventsWordCount + str_word_count($event->getTaskTitle())
-                            + str_word_count($event->getTaskDescription());
+                        $summaryReport->setNonScheduledEventsWordCount(
+                            $summaryReport->getNonScheduledEventsWordCount() +
+                            str_word_count($event->getTaskTitle()) +
+                            str_word_count($event->getTaskDescription()));
 
-                        $nonScheduledEventsCharacterCount = $nonScheduledEventsCharacterCount + strlen($event->getTaskTitle())
-                            + strlen($event->getTaskDescription());
+                        $summaryReport->setNonScheduledEventsCharacterCount(
+                            $summaryReport->getNonScheduledEventsCharacterCount() +
+                            strlen($event->getTaskTitle()) +
+                            strlen($event->getTaskDescription()));
                     }
                 }
 
                 // high priority
                 if ($event->getPriority() == 1) {
-                    $highPriorityEvents++;
+                    $summaryReport->setHighPriorityEvents($summaryReport->getHighPriorityEvents() + 1);
                 }
 
                 // repeated events
                 if ($event->isRecurring()) {
-                    $repeatedEvents++;
+                    $summaryReport->setRepeatedEvents($summaryReport->getRepeatedEvents() + 1);
                 }
 
                 // physical exercise events
                 if ($event->getHealthTrackType() == Event::TRACK_TYPE_PHYSICAL) {
-                    $phyExEvents++;
+                    $summaryReport->setPhyExEvents($summaryReport->getPhyExEvents() + 1);
                 }
 
                 // mental exercise events
                 if ($event->getHealthTrackType() == Event::TRACK_TYPE_MENTAL) {
-                    $mentExEvents++;
+                    $summaryReport->setMentExEvents($summaryReport->getMentExEvents() + 1);
                 }
 
                 // well-being exercise events
                 if ($event->getHealthTrackType() == Event::TRACK_TYPE_WELLBEING) {
-                    $wbExEvents++;
+                    $summaryReport->setWbExEvents($summaryReport->getWbExEvents() + 1);
                 }
 
                 // completed scheduled events
                 if (($event->isCompleted()) && ($event->getNoSpecifiedTime() == 0)) {
-                    $completedScheduledEvents++;
+                    $summaryReport->setCompletedScheduledEvents($summaryReport->getCompletedScheduledEvents() + 1);
                 }
 
                 // completed non-scheduled events
                 if (($event->isCompleted()) && ($event->getNoSpecifiedTime() == 1)) {
-                    $completedNonScheduledEvents++;
+                    $summaryReport->setCompletedNonScheduledEvents($summaryReport->getCompletedNonScheduledEvents() + 1);
                 }
 
                 // completed high priority events
                 if (($event->isCompleted()) && ($event->getPriority() == 1)) {
-                    $completedHighPriorityEvents++;
+                    $summaryReport->setHighPriorityEvents($summaryReport->getHighPriorityEvents() + 1);
                 }
 
                 // completed repeated events
                 if (($event->isCompleted()) && ($event->isRecurring())) {
-                    $completedRepeatEvents++;
+                    $summaryReport->setCompletedRepeatEvents($summaryReport->getCompletedRepeatEvents() + 1);
                 }
 
                 // completed physical exercise events
                 if (($event->isCompleted()) && ($event->getHealthTrackType() == Event::TRACK_TYPE_PHYSICAL)) {
-                    $completedPhyExEvents++;
+                    $summaryReport->setCompletedPhyExEvents($summaryReport->getCompletedPhyExEvents() + 1);
                 }
 
                 // completed mental exercise events
                 if (($event->isCompleted()) && ($event->getHealthTrackType() == Event::TRACK_TYPE_MENTAL)) {
-                    $completedMentExEvents++;
+                    $summaryReport->setCompletedMentExEvents($summaryReport->getCompletedMentExEvents() + 1);
                 }
 
                 // completed well-being exercise events
                 if (($event->isCompleted()) && ($event->getHealthTrackType() == Event::TRACK_TYPE_WELLBEING)) {
-                    $completedWbExEvents++;
+                    $summaryReport->setCompletedWbExEvents($summaryReport->getCompletedWbExEvents() + 1);
                 }
 
                 // number of items in calendar
                 if (($event->getEventType() == Event::TYPE_SCHEDULED) && ($event->getRecurringHide() == 0)) {
-                    $numItemsInCalendar++;
+                    $summaryReport->setNumItemsInCalendar($summaryReport->getNumItemsInCalendar() + 1);
                 }
 
                 // hidden events count
                 if (($event->getEventType() == Event::TYPE_SCHEDULED) && ($event->getRecurringHide() == 1)) {
-                    $hiddenEventsCount++;
+                    $summaryReport->setHiddenEventsCount($summaryReport->getHiddenEventsCount() + 1);
                 }
 
                 // physical exercise minutes
                 if ($event->getHealthTrackType() == Event::TRACK_TYPE_PHYSICAL) {
                     if ($event->getAction() != Event::ACTION_DELETE) {
-                        $amountPhyEx = $amountPhyEx + $event->getHealthTrackDataInt();
+                        $summaryReport->setAmountPhyEx($summaryReport->getAmountPhyEx() + $event->getHealthTrackDataInt());
                     }
                 }
 
                 // mental exercise instances
                 if ($event->getHealthTrackType() == Event::TRACK_TYPE_MENTAL) {
                     if ($event->getAction() != Event::ACTION_DELETE) {
-                        $amountMentEx = $amountMentEx + $event->getHealthTrackDataInt();
+                        $summaryReport->setAmountMentEx($summaryReport->getAmountMentEx() + $event->getHealthTrackDataInt());
                     }
                 }
 
                 // well-being exercise instances
                 if ($event->getHealthTrackType() == Event::TRACK_TYPE_WELLBEING) {
                     if ($event->getAction() != Event::ACTION_DELETE) {
-                        $amountWbEx = $amountWbEx + $event->getHealthTrackDataInt();
+                        $summaryReport->setAmountWbEx($summaryReport->getAmountWbEx() + $event->getHealthTrackDataInt());
                     }
                 }
             }
@@ -279,112 +255,81 @@ class ReportsController extends AbstractController
 
                 // total folders
                 if ($entry->getEntryType() == Entry::TYPE_FOLDER) {
-                    $numTotalFolders++;
+                    $summaryReport->setNumTotalFolders($summaryReport->getNumTotalFolders() + 1);
                 }
 
                 // total notes
                 if ($entry->getEntryType() == Entry::TYPE_NOTE) {
-                    $numTotalNotes++;
+                    $summaryReport->setNumTotalNotes($summaryReport->getNumTotalNotes() + 1);
 
                     // deleted events don't count for word and character counts
                     if ($entry->getAction() != Entry::ACTION_DELETE) {
                         // functional zones word/character count
                         if ($entry->getFolderEntryId() == StaticEntries::ENTRY_TYPE_FUNCTIONAL_ZONES) {
-                            $functZonesWordCount = $functZonesWordCount + str_word_count($entry->getTitle())
-                                + str_word_count($entry->getContent());
+                            $summaryReport->setFunctZonesWordCount(
+                                $summaryReport->getFunctZonesWordCount() +
+                                str_word_count($entry->getTitle()) +
+                                str_word_count($entry->getContent()));
 
-                            $functZonesCharacterCount = $functZonesCharacterCount + strlen($entry->getTitle())
-                                + strlen($entry->getContent());
+                            $summaryReport->setFunctZonesCharacterCount(
+                                $summaryReport->getFunctZonesCharacterCount() +
+                                strlen($entry->getTitle()) +
+                                strlen($entry->getContent()));
+
                         }
                         // long term goals word/character count
                         elseif ($entry->getFolderEntryId() == StaticEntries::ENTRY_TYPE_LONG_TERM_GOALS) {
-                            $ltGoalsWordCount = $ltGoalsWordCount + str_word_count($entry->getTitle())
-                                + str_word_count($entry->getContent());
+                            $summaryReport->setLtGoalsWordCount(
+                                $summaryReport->getLtGoalsWordCount() +
+                                str_word_count($entry->getTitle()) +
+                                str_word_count($entry->getContent()));
 
-                            $ltGoalsCharacterCount = $ltGoalsCharacterCount + strlen($entry->getTitle())
-                                + strlen($entry->getContent());
+                            $summaryReport->setLtGoalsCharacterCount(
+                                $summaryReport->getLtGoalsCharacterCount() +
+                                strlen($entry->getTitle()) +
+                                strlen($entry->getContent()));
                         }
                         // exclude entry types for Gratitude, Acts Of Kindness, Positive Daily Events and Mindfulness
                         elseif ($entry->getFolderEntryId() != StaticEntries::ENTRY_TYPE_GRATITUDE &&
                                 $entry->getFolderEntryId() != StaticEntries::ENTRY_TYPE_ACTS_OF_KINDNESS &&
                                 $entry->getFolderEntryId() != StaticEntries::ENTRY_TYPE_POSITIVE_DAILY_EVENTS &&
                                 $entry->getFolderEntryId() != StaticEntries::ENTRY_TYPE_MINDFULNESS) {
-                            $userNotesWordCount = $userNotesWordCount + str_word_count($entry->getTitle())
-                                + str_word_count($entry->getContent());
 
-                            $userNotesCharacterCount = $userNotesCharacterCount + strlen($entry->getTitle())
-                                + strlen($entry->getContent());
+                            $summaryReport->setUserNotesWordCount(
+                                $summaryReport->getUserNotesWordCount() +
+                                str_word_count($entry->getTitle()) +
+                                str_word_count($entry->getContent()));
+
+                            $summaryReport->setUserNotesCharacterCount(
+                                $summaryReport->getUserNotesCharacterCount() +
+                                strlen($entry->getTitle()) +
+                                strlen($entry->getContent()));
                         }
                         // Well-Being Journal Word Count
                         if ($entry->getFolderEntryId() == StaticEntries::ENTRY_TYPE_GRATITUDE ||
                                 $entry->getFolderEntryId() == StaticEntries::ENTRY_TYPE_ACTS_OF_KINDNESS ||
                                 $entry->getFolderEntryId() == StaticEntries::ENTRY_TYPE_POSITIVE_DAILY_EVENTS ||
                                 $entry->getFolderEntryId() == StaticEntries::ENTRY_TYPE_MINDFULNESS) {
-                            $wbJournalWordCount = $wbJournalWordCount + str_word_count($entry->getTitle())
-                                + str_word_count($entry->getContent());
 
-                            $wbJournalCharacterCount = $wbJournalCharacterCount + strlen($entry->getTitle())
-                                + strlen($entry->getContent());
+                            $summaryReport->setWbJournalWordCount(
+                                $summaryReport->getWbJournalWordCount() +
+                                str_word_count($entry->getTitle()) +
+                                str_word_count($entry->getContent()));
+
+                            $summaryReport->setWbJournalCharacterCount(
+                                $summaryReport->getWbJournalCharacterCount() +
+                                strlen($entry->getTitle()) +
+                                strlen($entry->getContent()));
                         }
                     }
                 }
             }
         }
 
-        // sums tracked here
-        $sumNumEvents = $scheduledEvents + $nonScheduledEvents;
-        $sumHealthTrackEvents = $phyExEvents + $mentExEvents + $wbExEvents;
-        $sumCompletedEvents = $completedScheduledEvents + $completedNonScheduledEvents;
-        $sumCompletedHealthTrackEvents = $completedPhyExEvents + $completedMentExEvents + $completedWbExEvents;
-        $sumWordCount = $scheduledEventsWordCount + $nonScheduledEventsWordCount;
-        $sumEventsCharacterCount = $scheduledEventsCharacterCount + $nonScheduledEventsCharacterCount;
-        $sumWordCountNotes = $functZonesWordCount + $ltGoalsWordCount + $userNotesWordCount;
-        $sumCharacterCountNotes = $functZonesCharacterCount + $ltGoalsCharacterCount + $userNotesCharacterCount;
-
         return $this->render('reports/summary_report_by_user.html.twig',
             array(
                 'user'                              => $user,
-                'sumNumEvents'                      => $sumNumEvents,
-                'sumHealthTrackEvents'              => $sumHealthTrackEvents,
-                'sumCompletedEvents'                => $sumCompletedEvents,
-                'sumCompletedHealthTrackEvents'     => $sumCompletedHealthTrackEvents,
-                'sumWordCount'                      => $sumWordCount,
-                'sumEventsCharacterCount'           => $sumEventsCharacterCount,
-                'scheduledEvents'                   => $scheduledEvents,
-                'nonScheduledEvents'                => $nonScheduledEvents,
-                'highPriorityEvents'                => $highPriorityEvents,
-                'repeatedEvents'                    => $repeatedEvents,
-                'phyExEvents'                       => $phyExEvents,
-                'mentExEvents'                      => $mentExEvents,
-                'wbExEvents'                        => $wbExEvents,
-                'completedScheduledEvents'          => $completedScheduledEvents,
-                'completedNonScheduledEvents'       => $completedNonScheduledEvents,
-                'completedHighPriorityEvents'       => $completedHighPriorityEvents,
-                'completedRepeatEvents'             => $completedRepeatEvents,
-                'completedPhyExEvents'              => $completedPhyExEvents,
-                'completedMentExEvents'             => $completedMentExEvents,
-                'completedWbExEvents'               => $completedWbExEvents,
-                'numTotalFolders'                   => $numTotalFolders,
-                'numTotalNotes'                     => $numTotalNotes,
-                'numItemsInCalendar'                => $numItemsInCalendar,
-                'hiddenEventsCount'                 => $hiddenEventsCount,
-                'amountPhyEx'                       => $amountPhyEx,
-                'amountMentEx'                      => $amountMentEx,
-                'amountWbEx'                        => $amountWbEx,
-                'scheduledEventsWordCount'          => $scheduledEventsWordCount,
-                'nonScheduledEventsWordCount'       => $nonScheduledEventsWordCount,
-                'scheduledEventsCharacterCount'     => $scheduledEventsCharacterCount,
-                'nonScheduledEventsCharacterCount'  => $nonScheduledEventsCharacterCount,
-                'functZonesWordCount'               => $functZonesWordCount,
-                'ltGoalsWordCount'                  => $ltGoalsWordCount,
-                'userNotesWordCount'                => $userNotesWordCount,
-                'sumWordCountNotes'                 => $sumWordCountNotes,
-                'functZonesCharacterCount'          => $functZonesCharacterCount,
-                'ltGoalsCharacterCount'             => $ltGoalsCharacterCount,
-                'userNotesCharacterCount'           => $userNotesCharacterCount,
-                'sumCharacterCountNotes'            => $sumCharacterCountNotes,
-                'wbJournalWordCount'                => $wbJournalWordCount,
-                'wbJournalCharacterCount'           => $wbJournalCharacterCount,
+                'summaryReport'                     => $summaryReport,
                 'physicalTotal'                     => $physicalTotal,
                 'mentalTotal'                       => $mentalTotal,
                 'wellbeingTotal'                    => $wellbeingTotal,
