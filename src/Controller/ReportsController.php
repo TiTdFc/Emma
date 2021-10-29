@@ -605,7 +605,7 @@ class ReportsController extends AbstractController
                     'orientation' => 'Portrait',
                 )
             ),
-            $dateTime . ' - Summary Report.pdf'
+            $user->getUserIdentifier() . " - " . $dateTime . ' - Summary Report.pdf'
         );
 
     }
