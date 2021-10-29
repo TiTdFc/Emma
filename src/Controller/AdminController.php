@@ -108,8 +108,8 @@ class AdminController extends AbstractController
 		
 		$token =  self::guidv4();
 		
-		// set the special events to start at the beginning of time:
-		$timeSpecDate = new TimeSpec('2001-01-01 00:00:00');
+		// set the special events to start at some special early date:
+		$timeSpecDate = new TimeSpec('2019-06-03 00:00:00');
 		
 		$startTimeSpec = new TimeSpec($startTime, TimeSpec::timeFormat);
 		
