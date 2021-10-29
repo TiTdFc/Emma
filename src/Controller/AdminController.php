@@ -125,9 +125,10 @@ class AdminController extends AbstractController
 		
 		$event->setTaskDescription('');
 		
-		$event->setReminderAtEvent(0);
-		$event->setRecurring(0);
-		$event->setRecurringFrequency('');
+		$event->setReminderAtEvent(1);
+		$event->setRecurring(1);
+		$event->setRecurringFrequency('daily');
+		$event->setAction('disable');
 		$event->setRecurringStartDate($timeSpecDate->dateTime);
 		$event->setEventDate($timeSpecDate->dateTime);
 		$event->settimestampLocal($timeSpecDate->dateTime);
