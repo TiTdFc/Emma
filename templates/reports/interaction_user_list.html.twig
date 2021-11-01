@@ -30,7 +30,8 @@
                         <td class="">{{ user.getUsername }}</a></td>
                         <td>
                             <a href="/reports/interactions/{{ user.getId() }}">Interactions Report</a> |
-                            <a href="/reports/summary-report-by-user/{{ user.getId() }}">Summary Report</a>
+                            <a href="/reports/summary-report-by-user/{{ user.getId() }}">Summary Report</a> |
+                            <a href="/reports/pdf-summary-report-by-user/{{ user.getId() }}">Summary PDF</a>
                         </td>
                     </tr>
                 {% else %}

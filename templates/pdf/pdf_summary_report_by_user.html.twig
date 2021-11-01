@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en" class="no-js">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title></title>
+
+    <style>
+        .text-center {
+            text-align: center;
+        }
+
+        .lightblue-bg {
+            background-color: rgba(218,242,250,0.46);
+        }
+
+        .width-40 {
+            width: 40%;
+        }
+
+        .center {
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+    </style>
+
+</head>
+<body>
+    <div style="padding:10px;">
+
+        <div class="">
+            <h1 class="text-center">Summary Report {{ user.userIdentifier }}</h1>
+            <hr />
+            <div>
+                <table class="center width-40">
+                    <tr class="lightblue-bg"><td>Scheduled Events:</td><td>{{ summaryReport.scheduledEvents }}</td></tr>
+                    <tr><td>Non-Scheduled Events:</td><td>{{ summaryReport.nonScheduledEvents }}</td></tr>
+                    <tr class="lightblue-bg"><td>Sum Num Events:</td><td>{{ summaryReport.sumNumEvents }}</td></tr>
+
+                    <tr><td>High Priority Events:</td><td>{{ summaryReport.highPriorityEvents }}</td></tr>
+                    <tr class="lightblue-bg"><td>Repeated Events:</td><td>{{ summaryReport.repeatedEvents }}</td></tr>
+                    <tr><td>Physical Exercise Events:</td><td>{{ summaryReport.phyExEvents }}</td></tr>
+                    <tr class="lightblue-bg"><td>Mental Exercise Events:</td><td>{{ summaryReport.mentExEvents }}</td></tr>
+                    <tr><td>Well-Being Exercise Events:</td><td>{{ summaryReport.wbExEvents }}</td></tr>
+                    <tr class="lightblue-bg"><td>Sum Num Health Track Events:</td><td>{{ summaryReport.sumHealthTrackEvents }}</td></tr>
+
+                    <tr><td>Completed Scheduled Events:</td><td>{{ summaryReport.completedScheduledEvents }}</td></tr>
+                    <tr class="lightblue-bg"><td>Completed Non-Scheduled Events:</td><td>{{ summaryReport.completedNonScheduledEvents }}</td></tr>
+                    <tr><td>Sum Completed Events:</td><td>{{ summaryReport.sumCompletedEvents }}</td></tr>
+
+                    <tr class="lightblue-bg"><td>Completed High Priority Events:</td><td>{{ summaryReport.completedHighPriorityEvents }}</td></tr>
+                    <tr><td>Completed Repeat Events:</td><td>{{ summaryReport.completedRepeatEvents }}</td></tr>
+                    <tr class="lightblue-bg"><td>Completed Physical Exercise Events:</td><td>{{ summaryReport.completedPhyExEvents }}</td></tr>
+                    <tr><td>Completed Mental Exercise Events:</td><td>{{ summaryReport.completedMentExEvents }}</td></tr>
+                    <tr class="lightblue-bg"><td>Completed Well-Being Exercise Events:</td><td>{{ summaryReport.completedWbExEvents }}</td></tr>
+                    <tr><td>Sum Completed Health Track Events:</td><td>{{ summaryReport.sumCompletedHealthTrackEvents }}</td></tr>
+
+                    <tr class="lightblue-bg"><td>Total Number of Folders:</td><td>{{ summaryReport.numTotalFolders }}</td></tr>
+                    <tr><td>Total Number of Notes:</td><td>{{ summaryReport.numTotalNotes }}</td></tr>
+                    <tr class="lightblue-bg"><td>Number of Items in Calendar:</td><td>{{ summaryReport.numItemsInCalendar }}</td></tr>
+                    <tr><td>Hidden Events Count:</td><td>{{ summaryReport.hiddenEventsCount }}</td></tr>
+
+                    <tr class="lightblue-bg"><td>Amount Daily Physical Exercise:</td><td>{{ summaryReport.amountPhyEx }}</td></tr>
+                    <tr><td>Amount Daily Mental Exercise:</td><td>{{ summaryReport.amountMentEx }}</td></tr>
+                    <tr class="lightblue-bg"><td>Amount Daily Well-Being Exercise:</td><td>{{ summaryReport.amountWbEx }}</td></tr>
+
+                    <tr><td>Scheduled Events Word Count:</td><td>{{ summaryReport.scheduledEventsWordCount }}</td></tr>
+                    <tr class="lightblue-bg"><td>Non-Scheduled Events Word Count:</td><td>{{ summaryReport.nonScheduledEventsWordCount }}</td></tr>
+                    <tr><td>Sum Events Word Count:</td><td>{{ summaryReport.sumWordCount }}</td></tr>
+
+                    <tr class="lightblue-bg"><td>Scheduled Events Character Count:</td><td>{{ summaryReport.scheduledEventsCharacterCount }}</td></tr>
+                    <tr><td>Non-Scheduled Events Character Count:</td><td>{{ summaryReport.nonScheduledEventsCharacterCount }}</td></tr>
+                    <tr class="lightblue-bg"><td>Sum Events Character Count:</td><td>{{ summaryReport.sumEventsCharacterCount }}</td></tr>
+
+                    <tr><td>Functional Zones Word Count:</td><td>{{ summaryReport.functZonesWordCount }}</td></tr>
+                    <tr class="lightblue-bg"><td>Long Term Goals Word Count:</td><td>{{ summaryReport.ltGoalsWordCount }}</td></tr>
+                    <tr><td>Users Notes Word Count:</td><td>{{ summaryReport.userNotesWordCount }}</td></tr>
+                    <tr class="lightblue-bg"><td>Sum Word Count Daily Notes:</td><td>{{ summaryReport.sumWordCountNotes }}</td></tr>
+
+                    <tr><td>Functional Zones Character Count:</td><td>{{ summaryReport.functZonesCharacterCount }}</td></tr>
+                    <tr class="lightblue-bg"><td>Long Term Goals Character Count:</td><td>{{ summaryReport.ltGoalsCharacterCount }}</td></tr>
+                    <tr><td>Users Notes Character Count:</td><td>{{ summaryReport.userNotesCharacterCount }}</td></tr>
+                    <tr class="lightblue-bg"><td>Sum Character Count Daily Notes:</td><td>{{ summaryReport.sumCharacterCountNotes }}</td></tr>
+
+                    <tr><td>Well Being Journal Word Count:</td><td>{{ summaryReport.wbJournalWordCount }}</td></tr>
+                    <tr class="lightblue-bg"><td>Well Being Journal Character Count:</td><td>{{ summaryReport.wbJournalCharacterCount }}</td></tr>
+
+                    <tr><td>Weekly Physical Exercise Total:</td><td>{{ physicalTotal }}</td></tr>
+                    <tr class="lightblue-bg"><td>Weekly Mental Exercise Total:</td><td>{{ mentalTotal }}</td></tr>
+                    <tr><td>Weekly Well-Being Exercise Total:</td><td>{{ wellbeingTotal }}</td></tr>
+
+                </table>
+            </div>
+        </div>
+    </div>
+</body>
+</html>
+
+
+
