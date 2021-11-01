@@ -99,22 +99,33 @@ class AdminController extends AbstractController
             'form' => $form->createView(),
         ]);
     }
-    
-    public function addSpecEvent($user, $startTime, $title)
+	
+	public function addSpecEvent($user, $startTime, $title)
+	{
+		$token =  self::guidv4();
+		
+		// add the event:
+		self::addSpecEventGuts($token, $user, $startTime, $title, "create");
+		
+		// delete the event to effectively disable it:
+		self::addSpecEventGuts($token, $user, $startTime, $title, "delete");
+		
+		return $token;
+	}
+	
+	public function addSpecEventGuts($token, $user, $startTime, $title, $action)
 	{
 		$doctrine = $this->getDoctrine();
 		
 		$em = $doctrine->getManager();
-		
-		$token =  self::guidv4();
-		
+
 		// set the special events to start at some special early date:
 		$timeSpecDate = new TimeSpec('2019-06-03 00:00:00');
 		
 		$startTimeSpec = new TimeSpec($startTime, TimeSpec::timeFormat);
 		
 		$event = new Event($user);
-			
+		
 		$event->setStartTime($startTimeSpec->dateTime);
 		
 		$endTimeSpec = $startTimeSpec->getNextHour();
@@ -128,7 +139,7 @@ class AdminController extends AbstractController
 		$event->setReminderAtEvent(1);
 		$event->setRecurring(1);
 		$event->setRecurringFrequency('daily');
-		$event->setAction('disable');
+		$event->setAction($action);
 		$event->setRecurringStartDate($timeSpecDate->dateTime);
 		$event->setEventDate($timeSpecDate->dateTime);
 		$event->settimestampLocal($timeSpecDate->dateTime);
