@@ -201,6 +201,11 @@ class ReportsController extends AbstractController
 
     }
 
+    /**
+     * @param $events
+     * @param SummaryReport $summaryReport
+     * @return SummaryReport
+     */
     private function getEventsData($events, SummaryReport $summaryReport): SummaryReport
     {
         $today = new \DateTime('now');
@@ -332,6 +337,11 @@ class ReportsController extends AbstractController
         return $summaryReport;
     }
 
+    /**
+     * @param $entries
+     * @param SummaryReport $summaryReport
+     * @return SummaryReport
+     */
     private function getEntriesData($entries, SummaryReport $summaryReport): SummaryReport
     {
         $today = new \DateTime('now');
