@@ -103,7 +103,7 @@ class ReportsController extends AbstractController
     {
         $user = $userRepository->findOrException($userId);
         $events = $eventRepository->findBy(array('participantId' => $userId));
-        $entries = $entryRepository->findBy(array('participantId' => $userId));
+        $entries = $entryRepository->findBy(array('participantId' => $userId), array('entryToken' => 'ASC'));
 
         //totals from the weekly graphs
         $range = DateRange::weekFromDateTime(new DateTime());
@@ -119,6 +119,7 @@ class ReportsController extends AbstractController
 
         $summaryReport = $this->getEventsData($events, $summaryReport);
         $summaryReport = $this->getEntriesData($entries, $summaryReport);
+        $summaryReport = $this->getFolderAndNoteCount($entries, $summaryReport);
 
         return $this->render('reports/summary_report_by_user.html.twig',
             array(
@@ -149,7 +150,7 @@ class ReportsController extends AbstractController
     {
         $user = $userRepository->findOrException($userId);
         $events = $eventRepository->findBy(array('participantId' => $userId));
-        $entries = $entryRepository->findBy(array('participantId' => $userId));
+        $entries = $entryRepository->findBy(array('participantId' => $userId), array('entryToken' => 'ASC'));
 
         //totals from the weekly graphs
         $range = DateRange::weekFromDateTime(new DateTime());
@@ -165,6 +166,7 @@ class ReportsController extends AbstractController
 
         $summaryReport = $this->getEventsData($events, $summaryReport);
         $summaryReport = $this->getEntriesData($entries, $summaryReport);
+        $summaryReport = $this->getFolderAndNoteCount($entries, $summaryReport);
 
         $date = new DateTime();
         $dateTime = $date->format('Y-m-d H:i:s');
@@ -344,14 +346,8 @@ class ReportsController extends AbstractController
         foreach ($entries as $entry) {
             if ($entry->getTimestampLocal()->format('Y-m-d') == $today->format('Y-m-d') && $entry->getAction() != Entry::ACTION_DELETE) {
 
-                // total folders
-                if ($entry->getEntryType() == Entry::TYPE_FOLDER) {
-                    $summaryReport->setNumTotalFolders($summaryReport->getNumTotalFolders() + 1);
-                }
-
-                // total notes
+                // note word & character counts
                 if ($entry->getEntryType() == Entry::TYPE_NOTE) {
-                    $summaryReport->setNumTotalNotes($summaryReport->getNumTotalNotes() + 1);
 
                     // functional zones word/character count
                     if ($entry->getFolderEntryId() == StaticEntries::ENTRY_TYPE_FUNCTIONAL_ZONES) {
@@ -418,6 +414,10 @@ class ReportsController extends AbstractController
         return $summaryReport;
     }
 
+    /**
+     * @param $entries
+     * @return int
+     */
     private function getCalendarDotCount($entries): int
     {
         $today = new \DateTime('now');
@@ -434,4 +434,34 @@ class ReportsController extends AbstractController
 
         return $dotCount;
     }
+
+
+    private function getFolderAndNoteCount($entries, SummaryReport $summaryReport): SummaryReport
+    {
+        $today = new \DateTime('now');
+        $lastToken = '';
+
+        foreach ($entries as $entry) {
+            if ($entry->getTimestampLocal()->format('Y-m-d') == $today->format('Y-m-d') && $entry->getAction() != Entry::ACTION_DELETE) {
+
+                if ($lastToken != $entry->getEntryToken()) {
+                    // total folders
+                    if ($entry->getEntryType() == Entry::TYPE_FOLDER) {
+                        $summaryReport->setNumTotalFolders($summaryReport->getNumTotalFolders() + 1);
+                    }
+
+                    // total notes
+                    if ($entry->getEntryType() == Entry::TYPE_NOTE) {
+                        $summaryReport->setNumTotalNotes($summaryReport->getNumTotalNotes() + 1);
+                    }
+                }
+
+                $lastToken = $entry->getEntryToken();
+            }
+        }
+
+
+        return $summaryReport;
+    }
+
 }
