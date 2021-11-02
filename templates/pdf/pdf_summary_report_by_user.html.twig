@@ -14,8 +14,8 @@
             background-color: rgba(218,242,250,0.46);
         }
 
-        .width-40 {
-            width: 40%;
+        .width-80 {
+            width: 80%;
         }
 
         .center {
@@ -33,7 +33,7 @@
             <h1 class="text-center">Summary Report {{ user.userIdentifier }}</h1>
             <hr />
             <div>
-                <table class="center width-40">
+                <table class="center width-80">
                     <tr class="lightblue-bg"><td>Scheduled Events:</td><td>{{ summaryReport.scheduledEvents }}</td></tr>
                     <tr><td>Non-Scheduled Events:</td><td>{{ summaryReport.nonScheduledEvents }}</td></tr>
                     <tr class="lightblue-bg"><td>Sum Num Events:</td><td>{{ summaryReport.sumNumEvents }}</td></tr>
