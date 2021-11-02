@@ -119,17 +119,19 @@ class ReportsController extends AbstractController
         $wellbeingTotal = $wbReport->getTotal();
 
         $summaryReport = new SummaryReport();
+        $dotCount = $this->getCalendarDotCount($entries);
 
         $summaryReport = $this->getEventsData($events, $summaryReport);
         $summaryReport = $this->getEntriesData($entries, $summaryReport);
 
         return $this->render('reports/summary_report_by_user.html.twig',
             array(
-                'user'                              => $user,
-                'summaryReport'                     => $summaryReport,
-                'physicalTotal'                     => $physicalTotal,
-                'mentalTotal'                       => $mentalTotal,
-                'wellbeingTotal'                    => $wellbeingTotal,
+                'user'              => $user,
+                'summaryReport'     => $summaryReport,
+                'physicalTotal'     => $physicalTotal,
+                'mentalTotal'       => $mentalTotal,
+                'wellbeingTotal'    => $wellbeingTotal,
+                'dotCount'          => $dotCount,
             ));
     }
 
@@ -167,6 +169,7 @@ class ReportsController extends AbstractController
         $wellbeingTotal = $wbReport->getTotal();
 
         $summaryReport = new SummaryReport();
+        $dotCount = $this->getCalendarDotCount($entries);
 
         $summaryReport = $this->getEventsData($events, $summaryReport);
         $summaryReport = $this->getEntriesData($entries, $summaryReport);
@@ -180,11 +183,12 @@ class ReportsController extends AbstractController
                 $this->renderView(
                     'pdf/pdf_summary_report_by_user.html.twig',
                     array(
-                        'user'                              => $user,
-                        'summaryReport'                     => $summaryReport,
-                        'physicalTotal'                     => $physicalTotal,
-                        'mentalTotal'                       => $mentalTotal,
-                        'wellbeingTotal'                    => $wellbeingTotal,
+                        'user'              => $user,
+                        'summaryReport'     => $summaryReport,
+                        'physicalTotal'     => $physicalTotal,
+                        'mentalTotal'       => $mentalTotal,
+                        'wellbeingTotal'    => $wellbeingTotal,
+                        'dotCount'          => $dotCount,
                     )
                 ),
                 array(
@@ -421,5 +425,22 @@ class ReportsController extends AbstractController
         }
 
         return $summaryReport;
+    }
+
+    private function getCalendarDotCount($entries)
+    {
+        $today = new \DateTime('now');
+        $dotCount = 0;
+
+        for ($x = 1; $x <= 31; $x++) {
+            foreach($entries as $entry) {
+                if ($entry->getTimestampLocal()->format('m') == $today->format('m') && $entry->getTimestampLocal()->format('d') == $x) {
+                    $dotCount++;
+                    break;
+                }
+            }
+        }
+
+        return $dotCount;
     }
 }
