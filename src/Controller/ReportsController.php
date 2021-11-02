@@ -110,13 +110,9 @@ class ReportsController extends AbstractController
         $start = $range->getStart();
         $end = $range->getEnd();
 
-        $phyReport = $reportService->physicalExerciseReport($user, $start, $end);
-        $mentReport = $reportService->mentalExerciseReport($user, $start, $end);
-        $wbReport = $reportService->wellbeingExerciseReport($user, $start, $end);
-
-        $physicalTotal = $phyReport->getTotal();
-        $mentalTotal = $mentReport->getTotal();
-        $wellbeingTotal = $wbReport->getTotal();
+        $physicalTotal = $reportService->physicalExerciseReport($user, $start, $end)->getTotal();
+        $mentalTotal = $reportService->mentalExerciseReport($user, $start, $end)->getTotal();
+        $wellbeingTotal = $reportService->wellbeingExerciseReport($user, $start, $end)->getTotal();
 
         $summaryReport = new SummaryReport();
         $dotCount = $this->getCalendarDotCount($entries);
@@ -160,20 +156,15 @@ class ReportsController extends AbstractController
         $start = $range->getStart();
         $end = $range->getEnd();
 
-        $phyReport = $reportService->physicalExerciseReport($user, $start, $end);
-        $mentReport = $reportService->mentalExerciseReport($user, $start, $end);
-        $wbReport = $reportService->wellbeingExerciseReport($user, $start, $end);
-
-        $physicalTotal = $phyReport->getTotal();
-        $mentalTotal = $mentReport->getTotal();
-        $wellbeingTotal = $wbReport->getTotal();
+        $physicalTotal = $reportService->physicalExerciseReport($user, $start, $end)->getTotal();
+        $mentalTotal = $reportService->mentalExerciseReport($user, $start, $end)->getTotal();
+        $wellbeingTotal = $reportService->wellbeingExerciseReport($user, $start, $end)->getTotal();
 
         $summaryReport = new SummaryReport();
         $dotCount = $this->getCalendarDotCount($entries);
 
         $summaryReport = $this->getEventsData($events, $summaryReport);
         $summaryReport = $this->getEntriesData($entries, $summaryReport);
-
 
         $date = new DateTime();
         $dateTime = $date->format('Y-m-d H:i:s');
@@ -427,7 +418,7 @@ class ReportsController extends AbstractController
         return $summaryReport;
     }
 
-    private function getCalendarDotCount($entries)
+    private function getCalendarDotCount($entries): int
     {
         $today = new \DateTime('now');
         $dotCount = 0;
