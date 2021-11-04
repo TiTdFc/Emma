@@ -1,0 +1,26 @@
+{% macro goal_progress_bar(progress)%}
+    <div
+            class="graph-progress"
+            data-amount="{{ progress.value }}"
+            data-goal="{{ progress.goal }}"
+            data-target-steps="{{ progress.inputSteps }}"
+            data-steps="{{ progress.steps }}"
+            data-max="{{ progress.max }}">
+        <div class="graph-progress-bar">
+            <div class="bar-item amount" style="width: {{ (progress.amountWidth * 100)|number_format(0) }}%"></div>
+            {% if progress.goalWidth != 0.0 %}
+                <div class="bar-item over-goal" style="width: {{ (progress.goalWidth * 100)|number_format(0) }}%"></div>
+            {% endif %}
+        </div>
+        <div>
+            <div class="scale" style="position: relative;">
+                <div class="">0</div>
+                {% if progress.steps != 0 %}
+                    {% for i in 1 .. progress.steps %}
+                        <div class="scale-item" style="width: {{ i * progress.stepWidth }}%;">{{ (i * progress.max / progress.steps)|number_format(0) }}</div>
+                    {% endfor %}
+                {% endif %}
+            </div>
+        </div>
+    </div>
+{% endmacro %}
