@@ -1,5 +1,7 @@
 {% extends 'graph/graph_day.html.twig' %}
 
+{% from 'graph/_goal_progress-bar.html.twig' import goal_progress_bar  %}
+
 {% block title %}Cognitive Exercise{% endblock %}
 
 {% block body %}
@@ -9,7 +11,7 @@
          data-goal-met="{{ report.goalMet }}">
         <div class="goal-title goal-box text-center mt-4">Weekly Cognitive Exercise Goal: {{ report.goal }} sessions</div>
         <div class="graph-wrapper mt-3">
-            {{ include('graph/_progress-bar.html.twig', {amount: report.total, goal: report.goal}) }}
+            {{ goal_progress_bar(report.progress) }}
         </div>
 
         {% if report.goalMet %}

@@ -6,6 +6,7 @@ namespace App\Report;
 
 use App\Entity\Event;
 use App\Util\TimeUtil;
+use App\Utility\GoalProgressBar;
 use DateInterval;
 use DateTime;
 
@@ -195,5 +196,10 @@ class DayReport {
         ];
 
         return $series;
+    }
+
+    public function getProgress(): GoalProgressBar
+    {
+        return new GoalProgressBar($this->total, $this->goal);
     }
 }
