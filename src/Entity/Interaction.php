@@ -2,6 +2,7 @@
 
 namespace App\Entity;
 
+use App\Repository\StaticEntryRepository;
 use DateTime;
 use Doctrine\ORM\Mapping as ORM;
 
@@ -18,6 +19,8 @@ class Interaction
     const INTERACTION_PRESENT = 'present';
 
     /**
+     * @var int
+     *
      * @ORM\Column(name="interactionId", type="integer", nullable=false)
      * @ORM\Id
      * @ORM\GeneratedValue(strategy="IDENTITY")
@@ -25,35 +28,39 @@ class Interaction
     private $interactionId;
 
     /**
-     * @ORM\Column(name="participantId", type="integer", nullable=false)
-     */
-    private $participantId;
-
-    /**
+     * @var DateTime
+     *
      * @ORM\Column(name="timestamp_local", type="datetime", nullable=false)
      */
     private $timestampLocal;
 
     /**
+     * @var string
+     *
      * @ORM\Column(name="timestamp_utcoffset", type="string", length=5, nullable=false)
      */
-    private $timestampUtcoffset;
+    private $timestampUtcOffset;
 
     /**
+     * @var string
+     *
      * @ORM\Column(name="interaction", type="text", nullable=true)
      */
     private $interaction;
 
     /**
+     * @var string
+     *
      * @ORM\Column(name="token", type="text", nullable=true)
      */
     private $token;
 
     /**
+     * @var string
+     *
      * @ORM\Column(name="type", type="text", nullable=true)
      */
     private $type;
-
 
     /**
      * @var User
@@ -69,33 +76,13 @@ class Interaction
      */
     private $element;
 
+    public function __construct()
+    {
+    }
+
     public function getInteractionId(): int
     {
         return $this->interactionId;
-    }
-
-    /**
-     * @param mixed $interactionId
-     */
-    public function setInteractionId($interactionId): void
-    {
-        $this->interactionId = $interactionId;
-    }
-
-    /**
-     * @return mixed
-     */
-    public function getParticipantId()
-    {
-        return $this->participantId;
-    }
-
-    /**
-     * @param mixed $participantId
-     */
-    public function setParticipantId($participantId): void
-    {
-        $this->participantId = $participantId;
     }
 
     public function getTimestampLocal(): DateTime
@@ -103,25 +90,22 @@ class Interaction
         return $this->timestampLocal;
     }
 
-    /**
-     * @param mixed $timestampLocal
-     */
-    public function setTimestampLocal($timestampLocal): void
+    public function setTimestampLocal(DateTime $timestampLocal): self
     {
         $this->timestampLocal = $timestampLocal;
+        return $this;
     }
 
-    /**
-     * @return mixed
-     */
-    public function getTimestampUtcoffset()
+    public function getTimestampUtcOffset(): string
     {
-        return $this->timestampUtcoffset;
+        return $this->timestampUtcOffset;
     }
 
-    public function setTimestampUtcoffset(string $timestampUtcoffset): void
+    public function setTimestampUtcOffset(string $timestampUtcOffset): self
     {
-        $this->timestampUtcoffset = $timestampUtcoffset;
+        $this->timestampUtcOffset = $timestampUtcOffset;
+
+        return $this;
     }
 
     public function getInteraction(): string
@@ -129,17 +113,22 @@ class Interaction
         return $this->interaction;
     }
 
-    /**
-     * @param mixed $interaction
-     */
-    public function setInteraction($interaction): void
+    public function setInteraction(string $interaction): self
     {
         $this->interaction = $interaction;
+
+        return $this;
     }
 
     public function getUser(): User
     {
         return $this->user;
+    }
+
+    public function setUser(User $user): self
+    {
+        $this->user = $user;
+        return $this;
     }
 
     public function getElement(): ?Element
@@ -153,51 +142,33 @@ class Interaction
         return $this;
     }
 
-    /**
-     * @return mixed
-     */
-    public function getToken()
+    public function getToken(): string
     {
         return $this->token;
     }
 
-    /**
-     * @param mixed $token
-     */
-    public function setToken($token): void
+    public function setToken(string $token): self
     {
         $this->token = $token;
+        return $this;
     }
 
-    /**
-     * @return mixed
-     */
-    public function getType()
+    public function getType(): string
     {
         return $this->type;
     }
 
-    /**
-     * @param mixed $type
-     */
-    public function setType($type): void
+    public function setType(string $type): self
     {
         $this->type = $type;
-    }
-
-    /**
-     * @param $doctrine
-     * @return mixed
-     */
-    public function getStaticEntryByToken($doctrine)
-    {
-        $staticEntriesRepo = $doctrine->getRepository(StaticEntries::class);
-        return $staticEntriesRepo->findOneBy(array('entryToken' => $this->token));
-    }
-
-    public function setUser(User $user): self
-    {
-        $this->user = $user;
         return $this;
+    }
+
+    public function getStaticEntryByToken($doctrine): ?StaticEntries
+    {
+        /** @var StaticEntryRepository $staticEntriesRepo */
+        $staticEntriesRepo = $doctrine->getRepository(StaticEntries::class);
+
+        return $staticEntriesRepo->findOneBy(array('entryToken' => $this->token));
     }
 }

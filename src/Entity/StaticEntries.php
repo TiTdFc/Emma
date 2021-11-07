@@ -28,6 +28,8 @@ class StaticEntries
     const ENTRY_TYPE_LONG_TERM_GOALS = 11;
 
     /**
+     * @var int
+     *
      * @ORM\Column(name="entryId", type="integer", nullable=false)
      * @ORM\Id
      * @ORM\GeneratedValue(strategy="IDENTITY")
@@ -35,343 +37,253 @@ class StaticEntries
     private $entryId;
 
     /**
-     * @ORM\Column(name="participantId", type="integer", nullable=false)
-     */
-    private $participantId;
-
-    /**
+     * @var DateTime
+     *
      * @ORM\Column(name="timestamp_local", type="datetime", nullable=false)
      */
     private $timestampLocal;
 
     /**
+     * @var string
+     *
      * @ORM\Column(name="timestamp_utcoffset", type="string", length=5, nullable=false)
      */
-    private $timestampUtcoffset;
+    private $timestampUtcOffset;
 
     /**
+     * @var string
+     *
      * @ORM\Column(name="entryToken", type="string", length=255, nullable=false)
      */
     private $entryToken;
 
     /**
+     * @var string
+     *
      * @ORM\Column(name="entryType", type="text", nullable=false)
      */
     private $entryType;
 
     /**
+     * @var string
+     *
      * @ORM\Column(name="action", type="text", nullable=true)
      */
     private $action;
 
     /**
+     * @var string
+     *
      * @ORM\Column(name="title", type="text", nullable=true)
      */
     private $title;
 
     /**
+     * @var string
+     *
      * @ORM\Column(name="content", type="text", nullable=true)
      */
     private $content;
 
     /**
-     * @ORM\Column(name="imageSaved", type="integer", nullable=false)
+     * @var boolean
+     *
+     * @ORM\Column(name="imageSaved", type="boolean", nullable=false, options={"unsigned"=true})
      */
     private $imageSaved;
 
     /**
-     * @ORM\Column(name="folderEntryId", type="integer", nullable=true)
+     * @var int
+     *
+     * @ORM\Column(name="folderEntryId", type="integer", nullable=true, options={"unsigned"=true})
      */
     private $folderEntryId;
 
     /**
-     * @ORM\Column(name="frequency", type="integer", nullable=true)
+     * @var int|null
+     *
+     * @ORM\Column(name="frequency", type="integer", nullable=true, options={"unsigned"=true})
      */
     private $frequency;
 
     /**
-     * @ORM\Column(name="templateId", type="integer", nullable=true)
+     * @var int|null
+     *
+     * @ORM\Column(name="templateId", type="integer", nullable=true, options={"unsigned"=true})
      */
     private $templateId;
 
     /**
-     * @ORM\Column(name="folderSetId", type="integer", nullable=true)
+     * @var int
+     *
+     * @ORM\Column(name="folderSetId", type="integer", nullable=true, options={"unsigned"=true})
      */
     private $folderSetId;
 
     /**
-     * @ORM\Column(name="isStatic", type="integer", nullable=false)
+     * @var bool
+     *
+     * @ORM\Column(name="isStatic", type="boolean", nullable=false, options={"unsigned"=true})
      */
     private $isStatic;
 
     /**
-     * @return mixed
+     * @var User
+     * @ORM\ManyToOne(targetEntity=User::class, inversedBy="staticEntries")
+     * @ORM\JoinColumn(name="participantId", nullable=false, referencedColumnName="participantId")
      */
-    public function getEntryId()
+    private $user;
+
+    public function __construct()
+    {
+    }
+
+    public function getEntryId(): int
     {
         return $this->entryId;
     }
 
-    /**
-     * @param mixed $entryId
-     */
-    public function setEntryId($entryId): void
-    {
-        $this->entryId = $entryId;
-    }
-
-    /**
-     * @return mixed
-     */
-    public function getParticipantId()
-    {
-        return $this->participantId;
-    }
-
-    /**
-     * @param mixed $participantId
-     */
-    public function setParticipantId($participantId): void
-    {
-        $this->participantId = $participantId;
-    }
-
-    /**
-     * @return mixed
-     */
-    public function getTimestampLocal()
+    public function getTimestampLocal(): DateTime
     {
         return $this->timestampLocal;
     }
 
-    /**
-     * @param mixed $timestampLocal
-     */
-    public function setTimestampLocal($timestampLocal): void
+    public function setTimestampLocal(DateTime $timestampLocal): self
     {
         $this->timestampLocal = $timestampLocal;
+        return $this;
     }
 
-    /**
-     * @return mixed
-     */
-    public function getTimestampUtcoffset()
+    public function getTimestampUtcOffset(): string
     {
-        return $this->timestampUtcoffset;
+        return $this->timestampUtcOffset;
     }
 
-    /**
-     * @param mixed $timestampUtcoffset
-     */
-    public function setTimestampUtcoffset($timestampUtcoffset): void
+    public function setTimestampUtcOffset(string $timestampUtcOffset): self
     {
-        $this->timestampUtcoffset = $timestampUtcoffset;
+        $this->timestampUtcOffset = $timestampUtcOffset;
+        return $this;
     }
 
-    /**
-     * @return mixed
-     */
-    public function getEntryToken()
+    public function getEntryToken(): string
     {
         return $this->entryToken;
     }
 
-    /**
-     * @param mixed $entryToken
-     */
-    public function setEntryToken($entryToken): void
+    public function setEntryToken(string $entryToken): self
     {
         $this->entryToken = $entryToken;
+        return $this;
     }
 
-    /**
-     * @return mixed
-     */
-    public function getEntryType()
+    public function getEntryType(): string
     {
         return $this->entryType;
     }
 
-    /**
-     * @param mixed $entryType
-     */
-    public function setEntryType($entryType): void
+    public function setEntryType(string $entryType): self
     {
         $this->entryType = $entryType;
+        return $this;
     }
 
-    /**
-     * @return mixed
-     */
-    public function getAction()
+    public function getAction(): string
     {
         return $this->action;
     }
 
-    /**
-     * @param mixed $action
-     */
-    public function setAction($action): void
+    public function setAction(string $action): self
     {
         $this->action = $action;
+
+        return $this;
     }
 
-    /**
-     * @return mixed
-     */
-    public function getTitle()
+    public function getTitle(): string
     {
         return $this->title;
     }
 
-    /**
-     * @param mixed $title
-     */
-    public function setTitle($title): void
+    public function setTitle(string $title): self
     {
         $this->title = $title;
+        return $this;
     }
 
-    /**
-     * @return mixed
-     */
-    public function getContent()
+    public function getContent(): string
     {
         return $this->content;
     }
 
-    /**
-     * @param mixed $content
-     */
-    public function setContent($content): void
+    public function setContent(string $content): self
     {
         $this->content = $content;
+        return $this;
     }
 
-    /**
-     * @return mixed
-     */
-    public function getImageSaved()
+    public function getImageSaved(): bool
     {
         return $this->imageSaved;
     }
 
-    /**
-     * @param mixed $imageSaved
-     */
-    public function setImageSaved($imageSaved): void
+    public function setImageSaved(bool $imageSaved): self
     {
         $this->imageSaved = $imageSaved;
+        return $this;
     }
 
-    /**
-     * @return mixed
-     */
-    public function getFolderEntryId()
+    public function getFolderEntryId(): int
     {
         return $this->folderEntryId;
     }
 
-    /**
-     * @param mixed $folderEntryId
-     */
-    public function setFolderEntryId($folderEntryId): void
+    public function setFolderEntryId(int $folderEntryId): self
     {
         $this->folderEntryId = $folderEntryId;
+        return $this;
     }
 
-    /**
-     * @return mixed
-     */
-    public function getFrequency()
+    public function getFrequency(): int
     {
         return $this->frequency;
     }
 
-    /**
-     * @param mixed $frequency
-     */
-    public function setFrequency($frequency): void
+    public function setFrequency(int $frequency): self
     {
         $this->frequency = $frequency;
+        return $this;
     }
 
-    /**
-     * @return mixed
-     */
-    public function getTemplateId()
+    public function getTemplateId(): int
     {
         return $this->templateId;
     }
 
-    /**
-     * @param mixed $templateId
-     */
-    public function setTemplateId($templateId): void
+    public function setTemplateId(int $templateId): self
     {
         $this->templateId = $templateId;
+        return $this;
     }
 
-    /**
-     * @return mixed
-     */
-    public function getFolderSetId()
+    public function getFolderSetId(): int
     {
         return $this->folderSetId;
     }
 
-    /**
-     * @param mixed $folderSetId
-     */
-    public function setFolderSetId($folderSetId): void
+    public function setFolderSetId(int $folderSetId): self
     {
         $this->folderSetId = $folderSetId;
+        return $this;
     }
 
-    /**
-     * @return mixed
-     */
-    public function getIsStatic()
+    public function getIsStatic(): bool
     {
         return $this->isStatic;
     }
 
-    /**
-     * @param mixed $isStatic
-     */
-    public function setIsStatic($isStatic): void
+    public function setIsStatic(bool $isStatic): self
     {
         $this->isStatic = $isStatic;
+        return $this;
     }
-
-//    /**
-//     * @return Collection|Interaction[]
-//     */
-//    public function getInteractions(): Collection
-//    {
-//        return $this->interactions;
-//    }
-//
-//    public function addInteraction(Interaction $interaction): self
-//    {
-//        if (!$this->interactions->contains($interaction)) {
-//            $this->interactions[] = $interaction;
-//            $interaction->setStaticEntry($this);
-//        }
-//
-//        return $this;
-//    }
-//
-//    public function removeInteraction(Interaction $interaction): self
-//    {
-//        if ($this->interactions->removeElement($interaction)) {
-//            // set the owning side to null (unless already changed)
-//            if ($interaction->getStaticEntry() === $this) {
-//                $interaction->setStaticEntry(null);
-//            }
-//        }
-//
-//        return $this;
-//    }
-
 }
