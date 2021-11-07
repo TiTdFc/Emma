@@ -23,6 +23,4 @@ class StaticEntryRepository extends ServiceEntityRepository
     {
         parent::__construct($registry, StaticEntries::class);
     }
-
-
 }
