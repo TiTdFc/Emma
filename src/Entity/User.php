@@ -3,6 +3,8 @@
 namespace App\Entity;
 
 use App\Repository\UserRepository;
+use DateTime;
+use Doctrine\Common\Collections\ArrayCollection;
 use Doctrine\Common\Collections\Collection;
 use Doctrine\ORM\Mapping as ORM;
 use Symfony\Component\Security\Core\User\PasswordAuthenticatedUserInterface;
@@ -37,165 +39,256 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
     private $password;
 
     /**
+     * @var string|null
+     *
      * @ORM\Column(name="token", type="string", length=255, nullable=true)
      */
     private $token;
 
     /**
+     * @var DateTime
+     *
      * @ORM\Column(name="registered_local", type="datetime", nullable=false)
      */
     private $registeredLocal;
 
     /**
+     * @var string
+     *
      * @ORM\Column(name="registered_utcoffset", type="string", length=5, nullable=false)
      */
-    private $registeredUtcoffset;
+    private $registeredUtcOffset;
 
     /**
+     * @var DateTime|null
+     *
      * @ORM\Column(name="lastLogin_local", type="datetime", nullable=true)
      */
     private $lastLoginLocal;
 
     /**
+     * @var string|null
+     *
      * @ORM\Column(name="lastLogin_utcoffset", type="string", length=5, nullable=true)
      */
-    private $lastLoginUtcoffset;
+    private $lastLoginUtcOffset;
 
     /**
+     * @var DateTime
+     *
      * @ORM\Column(name="lastUpdated_local", type="datetime", nullable=false)
      */
     private $lastUpdatedLocal;
 
     /**
+     * @var string
+     *
      * @ORM\Column(name="lastUpdated_utcoffset", type="string", length=5, nullable=false)
      */
-    private $lastUpdatedUtcoffset;
+    private $lastUpdatedUtcOffset;
 
     /**
+     * @var string|null
+     *
      * @ORM\Column(name="name", type="text", nullable=true)
      */
     private $name;
 
     /**
+     * @var int|null
+     *
      * @ORM\Column(name="participantType", type="integer", nullable=true)
      */
     private $participantType;
 
     /**
+     * @var string|null
+     *
      * @ORM\Column(name="email", type="text", nullable=true)
      */
     private $email;
 
     /**
+     * @var DateTime|null
+     *
      * @ORM\Column(name="birthday", type="datetime", nullable=true)
      */
     private $birthday;
 
-    //@todo - if text doesn't work, use string
     /**
+     * @var string|null
+     *
      * @ORM\Column(name="medicalConditions", type="text", nullable=true)
      */
     private $medicalConditions;
 
     /**
+     * @var string|null
+     *
      * @ORM\Column(name="medications", type="text", nullable=true)
      */
     private $medications;
 
     /**
+     * @var string|null
+     *
      * @ORM\Column(name="allergies", type="text", nullable=true)
      */
     private $allergies;
 
     /**
+     * @var string|null
+     *
      * @ORM\Column(name="address", type="text", nullable=true)
      */
     private $address;
 
     /**
+     * @var string|null
+     *
      * @ORM\Column(name="homePhone", type="text", nullable=true)
      */
     private $homePhone;
 
     /**
+     * @var string|null
+     *
      * @ORM\Column(name="cellPhone", type="text", nullable=true)
      */
     private $cellPhone;
 
     /**
+     * @var string|null
+     *
      * @ORM\Column(name="doctorName", type="text", nullable=true)
      */
     private $doctorName;
 
     /**
+     * @var string|null
+     *
      * @ORM\Column(name="doctorPhone", type="text", nullable=true)
      */
     private $doctorPhone;
 
     /**
+     * @var string|null
+     *
      * @ORM\Column(name="alt1Name", type="text", nullable=true)
      */
     private $alt1Name;
 
     /**
+     * @var string|null
+     *
      * @ORM\Column(name="alt1Relation", type="text", nullable=true)
      */
     private $alt1Relation;
 
     /**
+     * @var string|null
+     *
      * @ORM\Column(name="alt1Phone", type="text", nullable=true)
      */
     private $alt1Phone;
 
     /**
+     * @var string|null
+     *
      * @ORM\Column(name="alt1AltPhone", type="text", nullable=true)
      */
     private $alt1AltPhone;
 
     /**
+     * @var string|null
+     *
      * @ORM\Column(name="alt2Name", type="text", nullable=true)
      */
     private $alt2Name;
 
     /**
+     * @var string|null
+     *
      * @ORM\Column(name="alt2Relation", type="text", nullable=true)
      */
     private $alt2Relation;
 
     /**
+     * @var string|null
+     *
      * @ORM\Column(name="alt2Phone", type="text", nullable=true)
      */
     private $alt2Phone;
 
     /**
+     * @var string|null
+     *
      * @ORM\Column(name="alt2AltPhone", type="text", nullable=true)
      */
     private $alt2AltPhone;
 
     /**
+     * @var string|null
+     *
      * @ORM\Column(name="program", type="text", nullable=true)
      */
     private $program;
 
 	/**
+     * @var string|null
+     *
 	 * @ORM\Column(name="golPEX", type="text", nullable=true)
 	 */
     private $golPEX;
 
 	/**
+     * @var string|null
+     *
 	 * @ORM\Column(name="golMEX", type="text", nullable=true)
 	 */
 	private $golMEX;
 
 	/**
+     * @var string|null
+     *
 	 * @ORM\Column(name="golWEX", type="text", nullable=true)
 	 */
 	private $golWEX;
 
     /**
+     * @var int|null
+     *
      * @ORM\Column(name="davisId", type="integer", nullable=true)
      */
     private $davisId;
+
+    /**
+     * @var string|null
+     *
+     * @ORM\Column(name="mtet1", type="string", length="36", nullable=true)
+     */
+    private $mtet1;
+
+    /**
+     * @var string|null
+     *
+     * @ORM\Column(name="mtet2", type="string", length="36", nullable=true)
+     */
+    private $mtet2;
+
+    /**
+     * @var string|null
+     *
+     * @ORM\Column(name="mtet3", type="string", length="36", nullable=true)
+     */
+    private $mtet3;
+
+    /**
+     * @var string|null
+     *
+     * @ORM\Column(name="mtet4", type="string", length="36", nullable=true)
+     */
+    private $mtet4;
 
     /**
      * @var Event[]|Collection
@@ -217,31 +310,30 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
      * @ORM\OneToMany(targetEntity=Entry::class, mappedBy="user")
      */
     private $entries;
-	
-	/**
-	 * @ORM\Column(name="mtet1", type="text", nullable=true)
-	 */
-	private $mtet1;
-	
-	/**
-	 * @ORM\Column(name="mtet2", type="text", nullable=true)
-	 */
-	private $mtet2;
-	
-	/**
-	 * @ORM\Column(name="mtet3", type="text", nullable=true)
-	 */
-	private $mtet3;
-	
-	/**
-	 * @ORM\Column(name="mtet4", type="text", nullable=true)
-	 */
-	private $mtet4;
-	
-	
-	/**
-     * @return int|null
+
+    /**
+     * @var SmarthomeEvent[]|Collection
+     *
+     * @ORM\OneToMany(targetEntity=SmarthomeEvent::class, mappedBy="user")
      */
+    private $smarthomeEvents;
+
+    /**
+     * @var StaticEntries[]|Collection
+     *
+     * @ORM\OneToMany(targetEntity=StaticEntries::class, mappedBy="user")
+     */
+    private $staticEntries;
+
+    public function __construct()
+    {
+        $this->events = new ArrayCollection();
+        $this->interactions = new ArrayCollection();
+        $this->entries = new ArrayCollection();
+        $this->smarthomeEvents = new ArrayCollection();
+        $this->staticEntries = new ArrayCollection();
+    }
+
     public function getId(): ?int
     {
         return $this->id;
@@ -326,494 +418,344 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
         // $this->plainPassword = null;
     }
 
-    /**
-     * @return mixed
-     */
-    public function getToken()
+    public function getToken(): string
     {
         return $this->token;
     }
 
-    /**
-     * @param mixed $token
-     */
-    public function setToken($token): void
+    public function setToken(string $token): self
     {
         $this->token = $token;
+        return $this;
     }
 
-    /**
-     * @return mixed
-     */
-    public function getRegisteredLocal()
+    public function getRegisteredLocal(): DateTime
     {
         return $this->registeredLocal;
     }
 
-    /**
-     * @param mixed $registeredLocal
-     */
-    public function setRegisteredLocal($registeredLocal): void
+    public function setRegisteredLocal(DateTime $registeredLocal): self
     {
         $this->registeredLocal = $registeredLocal;
+        return $this;
     }
 
-    /**
-     * @return mixed
-     */
-    public function getRegisteredUtcoffset()
+    public function getRegisteredUtcOffset(): string
     {
-        return $this->registeredUtcoffset;
+        return $this->registeredUtcOffset;
     }
 
-    /**
-     * @param mixed $registeredUtcoffset
-     */
-    public function setRegisteredUtcoffset($registeredUtcoffset): void
+    public function setRegisteredUtcOffset(string $registeredUtcOffset): self
     {
-        $this->registeredUtcoffset = $registeredUtcoffset;
+        $this->registeredUtcOffset = $registeredUtcOffset;
+        return $this;
     }
 
-    /**
-     * @return mixed
-     */
-    public function getLastLoginLocal()
+    public function getLastLoginLocal(): DateTime
     {
         return $this->lastLoginLocal;
     }
 
-    /**
-     * @param mixed $lastLoginLocal
-     */
-    public function setLastLoginLocal($lastLoginLocal): void
+    public function setLastLoginLocal(DateTime $lastLoginLocal): void
     {
         $this->lastLoginLocal = $lastLoginLocal;
     }
 
-    /**
-     * @return mixed
-     */
-    public function getLastLoginUtcoffset()
+    public function getLastLoginUtcOffset(): string
     {
-        return $this->lastLoginUtcoffset;
+        return $this->lastLoginUtcOffset;
     }
 
-    /**
-     * @param mixed $lastLoginUtcoffset
-     */
-    public function setLastLoginUtcoffset($lastLoginUtcoffset): void
+    public function setLastLoginUtcOffset(string $lastLoginUtcOffset): self
     {
-        $this->lastLoginUtcoffset = $lastLoginUtcoffset;
+        $this->lastLoginUtcOffset = $lastLoginUtcOffset;
+        return $this;
     }
 
-    /**
-     * @return mixed
-     */
-    public function getLastUpdatedLocal()
+    public function getLastUpdatedLocal(): DateTime
     {
         return $this->lastUpdatedLocal;
     }
 
-    /**
-     * @param mixed $lastUpdatedLocal
-     */
-    public function setLastUpdatedLocal($lastUpdatedLocal): void
+    public function setLastUpdatedLocal(DateTime $lastUpdatedLocal): self
     {
         $this->lastUpdatedLocal = $lastUpdatedLocal;
+        return $this;
     }
 
-    /**
-     * @return mixed
-     */
-    public function getLastUpdatedUtcoffset()
+    public function getLastUpdatedUtcOffset(): string
     {
-        return $this->lastUpdatedUtcoffset;
+        return $this->lastUpdatedUtcOffset;
     }
 
-    /**
-     * @param mixed $lastUpdatedUtcoffset
-     */
-    public function setLastUpdatedUtcoffset($lastUpdatedUtcoffset): void
+    public function setLastUpdatedUtcOffset(string $lastUpdatedUtcOffset): self
     {
-        $this->lastUpdatedUtcoffset = $lastUpdatedUtcoffset;
+        $this->lastUpdatedUtcOffset = $lastUpdatedUtcOffset;
+        return $this;
     }
 
-    /**
-     * @return mixed
-     */
-    public function getName()
+    public function getName(): ?string
     {
         return $this->name;
     }
 
-    /**
-     * @param mixed $name
-     */
-    public function setName($name): void
+    public function setName(string $name): self
     {
         $this->name = $name;
+        return $this;
     }
 
-    /**
-     * @return mixed
-     */
-    public function getParticipantType()
+    public function getParticipantType(): ?int
     {
         return $this->participantType;
     }
 
-    /**
-     * @param mixed $participantType
-     */
-    public function setParticipantType($participantType): void
+    public function setParticipantType(int $participantType): self
     {
         $this->participantType = $participantType;
+        return $this;
     }
 
-    /**
-     * @return mixed
-     */
-    public function getEmail()
+    public function getEmail(): ?string
     {
         return $this->email;
     }
 
-    /**
-     * @param mixed $email
-     */
-    public function setEmail($email): void
+    public function setEmail(string $email): self
     {
         $this->email = $email;
+        return $this;
     }
 
-    /**
-     * @return mixed
-     */
-    public function getBirthday()
+    public function getBirthday(): ?DateTime
     {
         return $this->birthday;
     }
 
-    /**
-     * @param mixed $birthday
-     */
-    public function setBirthday($birthday): void
+    public function setBirthday(DateTime $birthday): self
     {
         $this->birthday = $birthday;
+        return $this;
     }
 
-    /**
-     * @return mixed
-     */
-    public function getMedicalConditions()
+    public function getMedicalConditions(): ?string
     {
         return $this->medicalConditions;
     }
 
-    /**
-     * @param mixed $medicalConditions
-     */
-    public function setMedicalConditions($medicalConditions): void
+    public function setMedicalConditions(string $medicalConditions): self
     {
         $this->medicalConditions = $medicalConditions;
+        return $this;
     }
 
-    /**
-     * @return mixed
-     */
-    public function getMedications()
+    public function getMedications(): string
     {
         return $this->medications;
     }
 
-    /**
-     * @param mixed $medications
-     */
-    public function setMedications($medications): void
+    public function setMedications(string $medications): self
     {
         $this->medications = $medications;
+        return $this;
     }
 
-    /**
-     * @return mixed
-     */
-    public function getAllergies()
+    public function getAllergies(): string
     {
         return $this->allergies;
     }
 
-    /**
-     * @param mixed $allergies
-     */
-    public function setAllergies($allergies): void
+    public function setAllergies(string $allergies): self
     {
         $this->allergies = $allergies;
+        return $this;
     }
 
-    /**
-     * @return mixed
-     */
-    public function getAddress()
+    public function getAddress(): string
     {
         return $this->address;
     }
 
-    /**
-     * @param mixed $address
-     */
-    public function setAddress($address): void
+    public function setAddress(string $address): self
     {
         $this->address = $address;
+        return $this;
     }
 
-    /**
-     * @return mixed
-     */
-    public function getHomePhone()
+    public function getHomePhone(): ?string
     {
         return $this->homePhone;
     }
 
-    /**
-     * @param mixed $homePhone
-     */
-    public function setHomePhone($homePhone): void
+    public function setHomePhone(string $homePhone): self
     {
         $this->homePhone = $homePhone;
+        return $this;
     }
 
-    /**
-     * @return mixed
-     */
-    public function getCellPhone()
+    public function getCellPhone(): ?string
     {
         return $this->cellPhone;
     }
 
-    /**
-     * @param mixed $cellPhone
-     */
-    public function setCellPhone($cellPhone): void
+    public function setCellPhone(string $cellPhone): self
     {
         $this->cellPhone = $cellPhone;
+        return $this;
     }
 
-    /**
-     * @return mixed
-     */
-    public function getDoctorName()
+    public function getDoctorName(): ?string
     {
         return $this->doctorName;
     }
 
-    /**
-     * @param mixed $doctorName
-     */
-    public function setDoctorName($doctorName): void
+    public function setDoctorName(string $doctorName): self
     {
         $this->doctorName = $doctorName;
+        return $this;
     }
 
-    /**
-     * @return mixed
-     */
-    public function getDoctorPhone()
+    public function getDoctorPhone(): ?string
     {
         return $this->doctorPhone;
     }
 
-    /**
-     * @param mixed $doctorPhone
-     */
-    public function setDoctorPhone($doctorPhone): void
+    public function setDoctorPhone(string $doctorPhone): self
     {
         $this->doctorPhone = $doctorPhone;
+        return $this;
     }
 
-    /**
-     * @return mixed
-     */
-    public function getAlt1Name()
+    public function getAlt1Name(): ?string
     {
         return $this->alt1Name;
     }
 
-    /**
-     * @param mixed $alt1Name
-     */
-    public function setAlt1Name($alt1Name): void
+    public function setAlt1Name(string $alt1Name): self
     {
         $this->alt1Name = $alt1Name;
+        return $this;
     }
 
-    /**
-     * @return mixed
-     */
-    public function getAlt1Relation()
+    public function getAlt1Relation(): ?string
     {
         return $this->alt1Relation;
     }
 
-    /**
-     * @param mixed $alt1Relation
-     */
-    public function setAlt1Relation($alt1Relation): void
+    public function setAlt1Relation(string $alt1Relation): self
     {
         $this->alt1Relation = $alt1Relation;
+        return $this;
     }
 
-    /**
-     * @return mixed
-     */
-    public function getAlt1Phone()
+    public function getAlt1Phone(): ?string
     {
         return $this->alt1Phone;
     }
 
-    /**
-     * @param mixed $alt1Phone
-     */
-    public function setAlt1Phone($alt1Phone): void
+    public function setAlt1Phone(string $alt1Phone): self
     {
         $this->alt1Phone = $alt1Phone;
+        return $this;
     }
 
-    /**
-     * @return mixed
-     */
-    public function getAlt1AltPhone()
+    public function getAlt1AltPhone(): ?string
     {
         return $this->alt1AltPhone;
     }
 
-    /**
-     * @param mixed $alt1AltPhone
-     */
-    public function setAlt1AltPhone($alt1AltPhone): void
+    public function setAlt1AltPhone(string $alt1AltPhone): self
     {
         $this->alt1AltPhone = $alt1AltPhone;
+        return $this;
     }
 
-    /**
-     * @return mixed
-     */
-    public function getAlt2Name()
+    public function getAlt2Name(): ?string
     {
         return $this->alt2Name;
     }
 
-    /**
-     * @param mixed $alt2Name
-     */
-    public function setAlt2Name($alt2Name): void
+    public function setAlt2Name(string $alt2Name): self
     {
         $this->alt2Name = $alt2Name;
+        return $this;
     }
 
-    /**
-     * @return mixed
-     */
-    public function getAlt2Relation()
+    public function getAlt2Relation(): ?string
     {
         return $this->alt2Relation;
     }
 
-    /**
-     * @param mixed $alt2Relation
-     */
-    public function setAlt2Relation($alt2Relation): void
+    public function setAlt2Relation(string $alt2Relation): self
     {
         $this->alt2Relation = $alt2Relation;
+        return $this;
     }
 
-    /**
-     * @return mixed
-     */
-    public function getAlt2Phone()
+    public function getAlt2Phone(): ?string
     {
         return $this->alt2Phone;
     }
 
-    /**
-     * @param mixed $alt2Phone
-     */
-    public function setAlt2Phone($alt2Phone): void
+    public function setAlt2Phone(string $alt2Phone): self
     {
         $this->alt2Phone = $alt2Phone;
+        return $this;
     }
 
-    /**
-     * @return mixed
-     */
-    public function getAlt2AltPhone()
+    public function getAlt2AltPhone(): ?string
     {
         return $this->alt2AltPhone;
     }
 
-    /**
-     * @param mixed $alt2AltPhone
-     */
-    public function setAlt2AltPhone($alt2AltPhone): void
+    public function setAlt2AltPhone(string $alt2AltPhone): self
     {
         $this->alt2AltPhone = $alt2AltPhone;
+        return $this;
     }
 
-    /**
-     * @return mixed
-     */
-    public function getProgram()
+    public function getProgram(): ?string
     {
         return $this->program;
     }
 
-    /**
-     * @param mixed $program
-     */
-    public function setProgram($program): void
+    public function setProgram(string $program): self
     {
         $this->program = $program;
+        return $this;
     }
 
-	/**
-	 * @return mixed
-	 */
-	public function getGolPEX() {
+	public function getGolPEX(): ?string
+    {
 		return $this->golPEX;
 	}
 
-	/**
-	 * @param mixed $golPEX
-	 */
-	public function setGolPEX( $golPEX ) {
+	public function setGolPEX(string $golPEX): self
+    {
 		$this->golPEX = $golPEX;
+        return $this;
 	}
 
-	/**
-	 * @return mixed
-	 */
-	public function getGolMEX() {
+	public function getGolMEX(): ?string
+    {
 		return $this->golMEX;
 	}
 
-	/**
-	 * @param mixed $golMEX
-	 */
-	public function setGolMEX( $golMEX ) {
+	public function setGolMEX(string $golMEX): self
+    {
 		$this->golMEX = $golMEX;
+        return $this;
 	}
 
-	/**
-	 * @return mixed
-	 */
-	public function getGolWEX() {
+	public function getGolWEX(): ?string
+    {
 		return $this->golWEX;
 	}
 
-	/**
-	 * @param mixed $golWEX
-	 */
-	public function setGolWEX( $golWEX ) {
+	public function setGolWEX(string $golWEX): self
+    {
 		$this->golWEX = $golWEX;
+        return $this;
 	}
 
     public function getPhysicalExerciseGoal(): float
@@ -823,6 +765,12 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
         }
 
         return floatval($this->golPEX);
+    }
+
+    public function getWeightGoal(): float
+    {
+        // TODO
+        return 140.5;
     }
 
     public function setPhysicalExerciseGoal(?float $physicalExerciseGoal): self
@@ -885,39 +833,34 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
         return $this->entries;
     }
 
-    /**
-     * @return mixed
-     */
-    public function getDavisId()
+    public function getDavisId(): ?int
     {
         return $this->davisId;
     }
 
-    /**
-     * @param mixed $davisId
-     */
-    public function setDavisId($davisId): void
+    public function setDavisId(int $davisId): self
     {
         $this->davisId = $davisId;
+        return $this;
     }
 	
 	
-	public function getMtet1() : ?string
+	public function getMtet1(): ?string
 	{
 		return $this->mtet1;
 	}
 	
-	public function getMtet2() : ?string
+	public function getMtet2(): ?string
 	{
 		return $this->mtet2;
 	}
 	
-	public function getMtet3() : ?string
+	public function getMtet3(): ?string
 	{
 		return $this->mtet3;
 	}
 	
-	public function getMtet4() : ?string
+	public function getMtet4(): ?string
 	{
 		return $this->mtet4;
 	}
