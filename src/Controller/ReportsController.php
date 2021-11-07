@@ -4,21 +4,16 @@ namespace App\Controller;
 
 use App\Entity\Entry;
 use App\Entity\Event;
-use App\Entity\Interaction;
 use App\Entity\StaticEntries;
 use App\Entity\SummaryReport;
-use App\Entity\User;
 use App\Report\ReportService;
 use App\Repository\EntryRepository;
 use App\Repository\EventRepository;
 use App\Repository\InteractionRepository;
-use App\Repository\StaticEntryRepository;
 use App\Repository\UserRepository;
-use App\Util\DateRange;
-use ContainerXwRBTHn\getKnpSnappy_PdfService;
+use App\Utility\DateRange;
 use DateTime;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
-use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Annotation\Route;
 use Knp\Bundle\SnappyBundle\Snappy\Response\PdfResponse;
@@ -56,7 +51,7 @@ class ReportsController extends AbstractController
     {
         $user = $userRepository->findOrException($userId);
 
-        $interactions = $interactionRepository->findBy(array('participantId' => $userId));
+        $interactions = $interactionRepository->findBy(array('user' => $userId));
 
         $doctrine = $this->getDoctrine();
 
@@ -78,7 +73,7 @@ class ReportsController extends AbstractController
     public function eventsByUser(UserRepository $userRepository, EventRepository $eventRepository, int $userId): Response
     {
         $user = $userRepository->findOrException($userId);
-        $events = $eventRepository->findBy(array('participantId' => $userId));
+        $events = $eventRepository->findBy(array('user' => $userId));
 
         return $this->render('reports/events_by_user.html.twig',
             array(
@@ -102,8 +97,8 @@ class ReportsController extends AbstractController
         int $userId)
     {
         $user = $userRepository->findOrException($userId);
-        $events = $eventRepository->findBy(array('participantId' => $userId), array('eventToken' => 'ASC'));
-        $entries = $entryRepository->findBy(array('participantId' => $userId), array('entryToken' => 'ASC'));
+        $events = $eventRepository->findBy(array('user' => $userId), array('eventToken' => 'ASC'));
+        $entries = $entryRepository->findBy(array('user' => $userId), array('entryToken' => 'ASC'));
 
         //totals from the weekly graphs
         $range = DateRange::weekFromDateTime(new DateTime());
@@ -148,8 +143,8 @@ class ReportsController extends AbstractController
         int $userId)
     {
         $user = $userRepository->findOrException($userId);
-        $events = $eventRepository->findBy(array('participantId' => $userId), array('eventToken' => 'ASC'));
-        $entries = $entryRepository->findBy(array('participantId' => $userId), array('entryToken' => 'ASC'));
+        $events = $eventRepository->findBy(array('user' => $userId), array('eventToken' => 'ASC'));
+        $entries = $entryRepository->findBy(array('user' => $userId), array('entryToken' => 'ASC'));
 
         //totals from the weekly graphs
         $range = DateRange::weekFromDateTime(new DateTime());
