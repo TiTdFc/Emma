@@ -7,8 +7,8 @@
     <div class="">
         <h1 class="text-center">Interaction / Summary Reports By User</h1>
 
-        <a href="/admin/reports" class="btn btn-success pull-right">Reports</a>
-        <a href="/logout" class="btn btn-info pull-left">Logout</a><br/><br/>
+        <a href="{{ path('admin_reports') }}" class="btn btn-success pull-right">Reports</a>
+        <a href="{{ path('app_logout') }}" class="btn btn-info pull-left">Logout</a><br/><br/>
 
         <hr />
         <div>
@@ -26,12 +26,12 @@
                     {% else %}
                         <tr>
                     {% endif %}
-                        <td class="padding-top-5">{{ user.getId }}</a></td>
+                        <td class="padding-top-5">{{ user.id }}</a></td>
                         <td class="">{{ user.getUsername }}</a></td>
                         <td>
-                            <a href="/reports/interactions/{{ user.getId() }}">Interactions Report</a> |
-                            <a href="/reports/summary-report-by-user/{{ user.getId() }}">Summary Report</a> |
-                            <a href="/reports/pdf-summary-report-by-user/{{ user.getId() }}">Summary PDF</a>
+                            <a href="{{ path('interactions_by_user', {userId: user.id}) }}">Interactions Report</a> |
+                            <a href="{{ path('summary_report_by_user', {userId: user.id}) }}">Summary Report</a> |
+                            <a href="{{ path('pdf_summary_report_by_user', {userId: user.id}) }}">Summary PDF</a>
                         </td>
                     </tr>
                 {% else %}
