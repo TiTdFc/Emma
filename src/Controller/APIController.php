@@ -10,6 +10,7 @@ namespace App\Controller;
 
 use App\Entity\Event;
 use App\Entity\User;
+use App\Repository\UserRepository;
 use App\Utility\TimeSpec;
 use App\Utility\TrEx;
 use App\Utility\UserOps;
@@ -21,6 +22,7 @@ use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Annotation\Route;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
+use Symfony\Component\Security\Core\Encoder\UserPasswordEncoderInterface;
 
 
 /**
@@ -253,7 +255,10 @@ class APIController extends AbstractController
     /**
      * @Route("/get-user", name="api_get_user", methods={"POST"})
      */
-    public function getUser()
+    public function getUserData(
+        Request $request,
+        UserRepository $userRepository,
+        UserPasswordEncoderInterface $userPasswordEncoder)
     {
         try {
             // Get POST data: userName, appToken
@@ -269,18 +274,14 @@ class APIController extends AbstractController
                 throw new Exception("Invalid app token $incomingAppToken <> $appToken", 400);
             }
 
-            $doctrine = $this->getDoctrine();
-            $usersRepo = $doctrine->getRepository(User::class);
-            $user = $usersRepo->findOneBy(array('username' => $userName));
-
-            if ($user) {
-                $verified = password_verify($password, $user->getPassword());
-
-                if (!$verified) {
-                    throw new Exception("Authentication Failed");
-                }
-            } else {
+            $user = $userRepository->findOneBy(array('username' => $userName));
+            if (!$user) {
                 throw new Exception("Invalid User");
+            }
+
+            $verified = $userPasswordEncoder->isPasswordValid($user, $password);
+            if (!$verified) {
+                throw new Exception("Authentication Failed");
             }
 
             // Check if userName already exists
