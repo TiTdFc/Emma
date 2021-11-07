@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Report;
 
 use App\Entity\Event;
-use App\Util\DateUtil;
+use App\Utility\DateUtil;
 use DateInterval;
 use DateTime;
 
