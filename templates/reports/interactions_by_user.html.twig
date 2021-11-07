@@ -7,9 +7,9 @@
     <div class="">
         <h1 class="text-center">Interactions By User</h1>
 
-        <a href="/admin/reports" class="btn btn-success pull-right">Reports</a>
-        <a href="/reports/interactions" class="btn btn-success pull-right margin-right-10">Interaction Reports</a>
-        <a href="/logout" class="btn btn-info pull-left">Logout</a><br/><br/>
+        <a href="{{ path('admin_reports') }}" class="btn btn-success pull-right">Reports</a>
+        <a href="{{ path('interactions_user_list') }}" class="btn btn-success pull-right margin-right-10">Interaction Reports</a>
+        <a href="{{ path('app_logout') }}" class="btn btn-info pull-left">Logout</a><br/><br/>
 
         <hr />
         <div>
@@ -35,27 +35,27 @@
                         {% else %}
                             <tr>
                         {% endif %}
-                            <td class="padding-top-5">{{ interaction.getInteractionId() }}</td>
-                            <td class="">{{ interaction.getTimestampLocal() | date("m/d/Y g:ia") }}</td>
+                            <td class="padding-top-5">{{ interaction.interactionId }}</td>
+                            <td class="">{{ interaction.timestampLocal | date("m/d/Y g:ia") }}</td>
                             <td class="">
-                                {% if interaction.getElement() %}
+                                {% if interaction.element %}
                                     {{ interaction.element.elementId }}
                                 {% endif %}
                             </td>
                             <td class="">
-                                {% if interaction.getElement() %}
+                                {% if interaction.element %}
                                     {{ interaction.element.allContext }}
                                 {% endif %}
                             </td>
-                            <td class="">{{ interaction.getInteraction() }}</td>
-                            <td class="">{{ interaction.getToken() }}</td>
+                            <td class="">{{ interaction.interaction }}</td>
+                            <td class="">{{ interaction.token }}</td>
                             <td class="">
                                 {% if interaction.type == 'folder' %}
                                     {% if interaction.staticEntryByToken(doctrine) %}
                                         {{ interaction.staticEntryByToken(doctrine).title }}
                                     {% endif %}
 
-                                    {% if interaction.getToken() and not interaction.staticEntryByToken(doctrine) %}
+                                    {% if interaction.token and not interaction.staticEntryByToken(doctrine) %}
                                         User Created Folder
                                     {% endif %}
                                 {% else %}
