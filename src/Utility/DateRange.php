@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace App\Util;
+namespace App\Utility;
 
 use DateInterval;
 use DateTime;
@@ -23,8 +23,12 @@ class DateRange
         return new DateRange($start, $end);
     }
 
-    public static function weekFromDateTime(DateTime $dateTime): DateRange
+    public static function weekFromDateTime(DateTime $dateTime = null): DateRange
     {
+        if(null === $dateTime) {
+            $dateTime = new DateTime();
+        }
+
         $start = clone $dateTime;
         $start->setTime(0, 0, 0, 0);
 
