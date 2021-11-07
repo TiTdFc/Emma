@@ -12,7 +12,7 @@ use App\Report\ReportService;
 use App\Repository\EventRepository;
 use App\Repository\UserRepository;
 use App\Tracking\InteractionTracker;
-use App\Util\DateRange;
+use App\Utility\DateRange;
 use DateInterval;
 use DateTime;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;

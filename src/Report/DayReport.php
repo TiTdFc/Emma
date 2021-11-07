@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Report;
 
 use App\Entity\Event;
-use App\Util\TimeUtil;
+use App\Utility\TimeUtil;
 use App\Utility\GoalProgressBar;
 use DateInterval;
 use DateTime;
