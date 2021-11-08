@@ -515,11 +515,11 @@ class Event
 	/**
 	 * @var int
 	 *
-	 * @ORM\Column(name="completed", type="integer", nullable=false)
+	 * @ORM\Column(name="completed", type="boolean", nullable=false)
 	 */
 	private $completed;
 	
-	public function isCompleted(): int
+	public function isCompleted(): bool
 	{
 		return $this->completed;
 	}
