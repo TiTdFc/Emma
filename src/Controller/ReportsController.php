@@ -299,7 +299,7 @@ class ReportsController extends AbstractController
 
                 // completed high priority events
                 if (($event->isCompleted()) && ($event->getPriority() == 1)) {
-                    $summaryReport->setHighPriorityEvents($summaryReport->getHighPriorityEvents() + 1);
+                    $summaryReport->setCompletedHighPriorityEvents($summaryReport->getCompletedHighPriorityEvents() + 1);
                 }
 
                 // completed repeated events
