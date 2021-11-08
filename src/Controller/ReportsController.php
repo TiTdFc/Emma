@@ -247,41 +247,6 @@ class ReportsController extends AbstractController
                         $summaryReport->setWbExEvents($summaryReport->getWbExEvents() + 1);
                     }
 
-                    // completed scheduled events
-                    if (($event->isCompleted()) && ($event->getNoSpecifiedTime() == 0)) {
-                        $summaryReport->setCompletedScheduledEvents($summaryReport->getCompletedScheduledEvents() + 1);
-                    }
-
-                    // completed non-scheduled events
-                    if (($event->isCompleted()) && ($event->getNoSpecifiedTime() == 1)) {
-                        $summaryReport->setCompletedNonScheduledEvents($summaryReport->getCompletedNonScheduledEvents() + 1);
-                    }
-
-                    // completed high priority events
-                    if (($event->isCompleted()) && ($event->getPriority() == 1)) {
-                        $summaryReport->setHighPriorityEvents($summaryReport->getHighPriorityEvents() + 1);
-                    }
-
-                    // completed repeated events
-                    if (($event->isCompleted()) && ($event->isRecurring())) {
-                        $summaryReport->setCompletedRepeatEvents($summaryReport->getCompletedRepeatEvents() + 1);
-                    }
-
-                    // completed physical exercise events
-                    if (($event->isCompleted()) && ($event->getHealthTrackType() == Event::TRACK_TYPE_PHYSICAL)) {
-                        $summaryReport->setCompletedPhyExEvents($summaryReport->getCompletedPhyExEvents() + 1);
-                    }
-
-                    // completed mental exercise events
-                    if (($event->isCompleted()) && ($event->getHealthTrackType() == Event::TRACK_TYPE_MENTAL)) {
-                        $summaryReport->setCompletedMentExEvents($summaryReport->getCompletedMentExEvents() + 1);
-                    }
-
-                    // completed well-being exercise events
-                    if (($event->isCompleted()) && ($event->getHealthTrackType() == Event::TRACK_TYPE_WELLBEING)) {
-                        $summaryReport->setCompletedWbExEvents($summaryReport->getCompletedWbExEvents() + 1);
-                    }
-
                     // number of items in calendar
                     if (($event->getEventType() == Event::TYPE_SCHEDULED) && ($event->getRecurringHide() == 0)) {
                         $summaryReport->setNumItemsInCalendar($summaryReport->getNumItemsInCalendar() + 1);
@@ -292,22 +257,6 @@ class ReportsController extends AbstractController
                         $summaryReport->setHiddenEventsCount($summaryReport->getHiddenEventsCount() + 1);
                     }
 
-                    // physical exercise minutes
-                    if ($event->getHealthTrackType() == Event::TRACK_TYPE_PHYSICAL) {
-                        if ($event->getAction() != Event::ACTION_DELETE) {
-                            $summaryReport->setAmountPhyEx($summaryReport->getAmountPhyEx() + $event->getHealthTrackDataInt());
-                        }
-                    }
-
-                    // mental exercise instances
-                    if ($event->getHealthTrackType() == Event::TRACK_TYPE_MENTAL) {
-                        $summaryReport->setAmountMentEx($summaryReport->getAmountMentEx() + $event->getHealthTrackDataInt());
-                    }
-
-                    // well-being exercise instances
-                    if ($event->getHealthTrackType() == Event::TRACK_TYPE_WELLBEING) {
-                        $summaryReport->setAmountWbEx($summaryReport->getAmountWbEx() + $event->getHealthTrackDataInt());
-                    }
                 }
 
                 // scheduled events & word/character count
@@ -335,6 +284,59 @@ class ReportsController extends AbstractController
                         strlen($event->getTaskTitle()) +
                         strlen($event->getTaskDescription()));
 
+                }
+
+                //completed events need to be outside the token limitation, or it won't get to where the completed events are stored
+                // completed scheduled events
+                if (($event->isCompleted()) && ($event->getNoSpecifiedTime() == 0)) {
+                    $summaryReport->setCompletedScheduledEvents($summaryReport->getCompletedScheduledEvents() + 1);
+                }
+
+                // completed non-scheduled events
+                if (($event->isCompleted()) && ($event->getNoSpecifiedTime() == 1)) {
+                    $summaryReport->setCompletedNonScheduledEvents($summaryReport->getCompletedNonScheduledEvents() + 1);
+                }
+
+                // completed high priority events
+                if (($event->isCompleted()) && ($event->getPriority() == 1)) {
+                    $summaryReport->setHighPriorityEvents($summaryReport->getHighPriorityEvents() + 1);
+                }
+
+                // completed repeated events
+                if (($event->isCompleted()) && ($event->isRecurring())) {
+                    $summaryReport->setCompletedRepeatEvents($summaryReport->getCompletedRepeatEvents() + 1);
+                }
+
+                // completed physical exercise events
+                if (($event->isCompleted()) && ($event->getHealthTrackType() == Event::TRACK_TYPE_PHYSICAL)) {
+                    $summaryReport->setCompletedPhyExEvents($summaryReport->getCompletedPhyExEvents() + 1);
+                }
+
+                // completed mental exercise events
+                if (($event->isCompleted()) && ($event->getHealthTrackType() == Event::TRACK_TYPE_MENTAL)) {
+                    $summaryReport->setCompletedMentExEvents($summaryReport->getCompletedMentExEvents() + 1);
+                }
+
+                // completed well-being exercise events
+                if (($event->isCompleted()) && ($event->getHealthTrackType() == Event::TRACK_TYPE_WELLBEING)) {
+                    $summaryReport->setCompletedWbExEvents($summaryReport->getCompletedWbExEvents() + 1);
+                }
+
+                // physical exercise minutes
+                if ($event->getHealthTrackType() == Event::TRACK_TYPE_PHYSICAL) {
+                    if ($event->getAction() != Event::ACTION_DELETE) {
+                        $summaryReport->setAmountPhyEx($summaryReport->getAmountPhyEx() + $event->getHealthTrackDataInt());
+                    }
+                }
+
+                // mental exercise instances
+                if ($event->getHealthTrackType() == Event::TRACK_TYPE_MENTAL) {
+                    $summaryReport->setAmountMentEx($summaryReport->getAmountMentEx() + $event->getHealthTrackDataInt());
+                }
+
+                // well-being exercise instances
+                if ($event->getHealthTrackType() == Event::TRACK_TYPE_WELLBEING) {
+                    $summaryReport->setAmountWbEx($summaryReport->getAmountWbEx() + $event->getHealthTrackDataInt());
                 }
 
                 $lastToken = $event->getEventToken();
