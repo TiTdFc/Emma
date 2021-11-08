@@ -286,7 +286,8 @@ class ReportsController extends AbstractController
 
                 }
 
-                //completed events need to be outside the token limitation, or it won't get to where the completed events are stored
+                /** completed events need to be outside the token limitation, or it won't get to where the completed
+                    events are stored, the same is true of the exercise counts **/
                 // completed scheduled events
                 if (($event->isCompleted()) && ($event->getNoSpecifiedTime() == 0)) {
                     $summaryReport->setCompletedScheduledEvents($summaryReport->getCompletedScheduledEvents() + 1);
