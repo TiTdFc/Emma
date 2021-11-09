@@ -257,6 +257,20 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
 	private $golWEX;
 
     /**
+     * @var string|null
+     *
+     * @ORM\Column(name="golWeight", type="text", nullable=true)
+     */
+    private $golWeight;
+
+    /**
+     * @var array|null
+     *
+     * @ORM\Column(name="golBloodPressure", type="json", nullable=true)
+     */
+    private $golBloodPressure;
+
+    /**
      * @var int|null
      *
      * @ORM\Column(name="davisId", type="integer", nullable=true)
@@ -768,16 +782,21 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
         return floatval($this->golPEX);
     }
 
-    public function getWeightGoal(): float
+    public function getWeightGoal(): ?float
     {
-        // TODO
-        return 140.5;
+        return $this->golWeight;
     }
 
     public function getBloodPressureGoal(): BloodPressure
     {
-        return new BloodPressure(120, 100);
-        // TODO
+        if (null == $this->golBloodPressure) {
+            return new BloodPressure(0, 0);
+        }
+
+        $systolic = $this->golBloodPressure['s'];
+        $diastolic = $this->golBloodPressure['d'];
+
+        return new BloodPressure($systolic, $diastolic);
     }
 
     public function getBloodPressureSystolicGoal(): float
