@@ -94,6 +94,34 @@ class EventRepository extends ServiceEntityRepository
     }
 
     /**
+     * @param User $user
+     * @param DateTime $start
+     * @param DateTime $end
+     * @return Event[]
+     */
+    public function getWeightExercise(User $user, DateTime $start, DateTime $end): array
+    {
+        return $this->getActivityQueryBuilder($user, $start, $end, Event::TRACK_TYPE_WEIGHT)
+            ->getQuery()
+            ->getResult()
+        ;
+    }
+
+    /**
+     * @param User $user
+     * @param DateTime $start
+     * @param DateTime $end
+     * @return Event[]
+     */
+    public function getBloodPressure(User $user, DateTime $start, DateTime $end): array
+    {
+        return $this->getActivityQueryBuilder($user, $start, $end, Event::TRACK_TYPE_BLOOD_PRESSURE)
+            ->getQuery()
+            ->getResult()
+        ;
+    }
+
+    /**
      * @param int|User $participant either the user id as an integer, or the User entity
      * @return Event[]
      */

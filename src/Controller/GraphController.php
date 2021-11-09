@@ -15,7 +15,6 @@ use App\Tracking\InteractionTracker;
 use App\Utility\DateRange;
 use DateInterval;
 use DateTime;
-use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\Form\FormFactoryInterface;
 use Symfony\Component\Form\FormInterface;
 use Symfony\Component\HttpFoundation\Request;
@@ -26,7 +25,7 @@ use Symfony\Component\Routing\Annotation\Route;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 use Symfony\Component\Security\Core\Encoder\UserPasswordEncoderInterface;
 
-class GraphController extends AbstractController
+class GraphController extends BaseController
 {
     /**
      * @var InteractionTracker
@@ -68,7 +67,7 @@ class GraphController extends AbstractController
         );
     }
 
-    private function getDateRangeFromRequest(Request $request, FormInterface $form, bool $useYear = false): DateRange
+    private function getDateRangeFromRequest(Request $request, FormInterface $form, string $timeRange = 'week'): DateRange
     {
         $form->handleRequest($request);
         if ($form->isSubmitted() && $form->isValid()) {
@@ -77,11 +76,15 @@ class GraphController extends AbstractController
 
             $start = $data->getStart();
             $end = $data->getEnd();
-        } elseif(!$useYear) {
+        } elseif($timeRange === 'week') {
             $range = DateRange::weekFromDateTime(new DateTime());
             $start = $range->getStart();
             $end = $range->getEnd();
-        } else {
+        } elseif($timeRange === 'month') {
+            $range = DateRange::monthFromDateTime(new DateTime());
+            $start = $range->getStart();
+            $end = $range->getEnd();
+        } elseif($timeRange === 'year') {
             $range = DateRange::yearFromDateTime(new DateTime());
             $start = $range->getStart();
             $end = $range->getEnd();
@@ -144,7 +147,7 @@ class GraphController extends AbstractController
         $user = $userRepository->findOrException($userId);
 
         $form = $this->createDateRangeForm($formFactory);
-        $dateRange = $this->getDateRangeFromRequest($request, $form);
+        $dateRange = $this->getDateRangeFromRequest($request, $form, 'week');
         $start = $dateRange->getStart();
         $end = $dateRange->getEnd();
 
@@ -154,7 +157,7 @@ class GraphController extends AbstractController
             'report' => $report,
             'form' => $form,
             'start' => $start,
-            'end' => $end
+            'end' => $end,
         ]);
     }
 
@@ -222,7 +225,7 @@ class GraphController extends AbstractController
         $user = $userRepository->findOrException($userId);
 
         $form = $this->createDateRangeForm($formFactory);
-        $dateRange = $this->getDateRangeFromRequest($request, $form);
+        $dateRange = $this->getDateRangeFromRequest($request, $form, 'week');
         $start = $dateRange->getStart();
         $end = $dateRange->getEnd();
 
@@ -301,7 +304,7 @@ class GraphController extends AbstractController
         $user = $userRepository->findOrException($userId);
 
         $form = $this->createDateRangeForm($formFactory);
-        $dateRange = $this->getDateRangeFromRequest($request, $form);
+        $dateRange = $this->getDateRangeFromRequest($request, $form, 'week');
         $start = $dateRange->getStart();
         $end = $dateRange->getEnd();
 
@@ -379,7 +382,7 @@ class GraphController extends AbstractController
         $user = $userRepository->findOrException($userId);
 
         $form = $this->createDateRangeForm($formFactory);
-        $dateRange = $this->getDateRangeFromRequest($request, $form, true);
+        $dateRange = $this->getDateRangeFromRequest($request, $form, 'year');
         $start = $dateRange->getStart();
         $end = $dateRange->getEnd();
 
@@ -468,7 +471,7 @@ class GraphController extends AbstractController
         $user = $userRepository->findOrException($userId);
 
         $form = $this->createDateRangeForm($formFactory);
-        $dateRange = $this->getDateRangeFromRequest($request, $form, true);
+        $dateRange = $this->getDateRangeFromRequest($request, $form, 'year');
         $start = $dateRange->getStart();
         $end = $dateRange->getEnd();
 
@@ -558,7 +561,7 @@ class GraphController extends AbstractController
         $user = $userRepository->findOrException($userId);
 
         $form = $this->createDateRangeForm($formFactory);
-        $dateRange = $this->getDateRangeFromRequest($request, $form, true);
+        $dateRange = $this->getDateRangeFromRequest($request, $form, 'year');
         $start = $dateRange->getStart();
         $end = $dateRange->getEnd();
 
@@ -627,6 +630,278 @@ class GraphController extends AbstractController
         $this->interactionTracker->trackGraphVisit($user, Event::TRACK_TYPE_WELLBEING);
 
         return $this->renderForm('graph/wellbeing-weekly-raw.html.twig', [
+            'report' => $report,
+            'form' => $form,
+            'start' => $start,
+            'end' => $end
+        ]);
+    }
+
+    /**
+     * @Route("/downloads/graph/{userId}/weight/single_week", name="app_graph_weight_single_week", methods={"GET", "POST"})
+     */
+    public function weightSingleWeekReport(
+        Request $request,
+        ReportService $reportService,
+        UserRepository $userRepository,
+        FormFactoryInterface $formFactory,
+        int $userId): Response
+    {
+        $user = $userRepository->findOrException($userId);
+
+        $form = $this->createDateRangeForm($formFactory);
+        $dateRange = $this->getDateRangeFromRequest($request, $form, 'week');
+        $start = $dateRange->getStart();
+        $end = $dateRange->getEnd();
+
+        $report = $reportService->weightSingleWeekReport($user, $start, $end);
+        $this->interactionTracker->trackGraphVisit($user, Event::TRACK_TYPE_WEIGHT);
+
+        return $this->renderForm('graph/weight-single-week.html.twig', [
+            'report' => $report,
+            'form' => $form,
+            'start' => $start,
+            'end' => $end
+        ]);
+    }
+
+    /**
+     * @Route("/api/graph/weight/single_week", name="app_api_graph_weight_single_week", methods={"GET", "POST"})
+     */
+    public function apiWeightWeeklyReport(
+        Request $request,
+        ReportService $reportService,
+        UserRepository $userRepository,
+        UserPasswordEncoderInterface $userPasswordEncoder,
+        FormFactoryInterface $formFactory): Response
+    {
+        $form = $this->createUserDateRangeForm(
+            $formFactory,
+            $request->getMethod(),
+            $this->generateUrl('app_api_graph_weight_single_week', [], UrlGeneratorInterface::ABSOLUTE_URL)
+        );
+
+        if ($request->getContentType() === 'json') {
+            $this->submitJsonForm($request, $form);
+        } else {
+            $form->handleRequest($request);
+            if (!$form->isSubmitted() || !$form->isValid()) {
+                throw new BadRequestHttpException('Form is not submitted or valid');
+            }
+        }
+
+        /** @var UserDateRangeModel $data */
+        $data = $form->getData();
+        $user = $this->getUserFromCredentials($userRepository, $userPasswordEncoder, $data->getUsername(), $data->getPassword());
+
+        $start = $data->getStart();
+        $end = $data->getEnd();
+
+        if (!$data->hasStart() || !$data->hasEnd()) {
+            $dateRange = DateRange::weekFromDateTime();
+            $start = $dateRange->getStart();
+            $end = $dateRange->getEnd();
+        }
+
+        $report = $reportService->weightSingleWeekReport($user, $start, $end);
+        $this->interactionTracker->trackGraphVisit($user, Event::TRACK_TYPE_WEIGHT);
+
+        return $this->renderForm('graph/weight-single-week-raw.html.twig', [
+            'report' => $report,
+            'form' => $form,
+            'start' => $start,
+            'end' => $end
+        ]);
+    }
+
+    /**
+     * @Route("/downloads/graph/{userId}/weight/weekly", name="app_graph_weight_weekly")
+     * @return Response
+     */
+    public function weeklyWeightReport(
+        Request $request,
+        ReportService $reportService,
+        UserRepository $userRepository,
+        FormFactoryInterface $formFactory,
+        int $userId): Response
+    {
+        $user = $userRepository->findOrException($userId);
+
+        $form = $this->createDateRangeForm($formFactory);
+        $dateRange = $this->getDateRangeFromRequest($request, $form, 'year');
+        $start = $dateRange->getStart();
+        $end = $dateRange->getEnd();
+
+        $report = $reportService->weightWeeklyReport($user, $start, $end);
+
+        $this->interactionTracker->trackGraphVisit($user, Event::TRACK_TYPE_WEIGHT);
+
+        return $this->renderForm('graph/weight-weekly.html.twig', [
+            'report' => $report,
+            'form' => $form,
+            'start' => $start,
+            'end' => $end
+        ]);
+    }
+
+    /**
+     * @Route("/api/graph/weight/weekly", name="app_api_graph_weight_weekly", methods={"POST"})
+     */
+    public function apiWeeklyWeightReport(
+        Request $request,
+        ReportService $reportService,
+        UserRepository $userRepository,
+        UserPasswordEncoderInterface $userPasswordEncoder,
+        EventRepository $eventRepository,
+        FormFactoryInterface $formFactory): Response
+    {
+        $form = $this->createUserDateRangeForm(
+            $formFactory,
+            $request->getMethod(),
+            $this->generateUrl('app_api_graph_weight_weekly', [], UrlGeneratorInterface::ABSOLUTE_URL)
+        );
+
+        if ($request->getContentType() === 'json') {
+            $this->submitJsonForm($request, $form);
+        } else {
+            $form->handleRequest($request);
+            if (!$form->isSubmitted() || !$form->isValid()) {
+                throw new BadRequestHttpException('Form is not submitted or valid');
+            }
+        }
+
+        /** @var UserDateRangeModel $data */
+        $data = $form->getData();
+        $user = $this->getUserFromCredentials($userRepository, $userPasswordEncoder, $data->getUsername(), $data->getPassword());
+
+        $start = $data->getStart();
+        $end = $data->getEnd();
+
+        if (!$data->hasStart() || !$data->hasEnd()) {
+            $newStart = $eventRepository->getFirstActivity($user, Event::TRACK_TYPE_WEIGHT);
+            if (null === $newStart) {
+                $newStart = new DateTime();
+            }
+            $start = $newStart;
+
+            $end = clone $newStart;
+            $end->add(new DateInterval('P18M'));
+        }
+
+        $report = $reportService->weightWeeklyReport($user, $start, $end);
+
+        $this->interactionTracker->trackGraphVisit($user, Event::TRACK_TYPE_WEIGHT);
+
+        return $this->renderForm('graph/weight-weekly-raw.html.twig', [
+            'report' => $report,
+            'form' => $form,
+            'start' => $start,
+            'end' => $end
+        ]);
+    }
+
+    /**
+     * @Route("/downloads/graph/{userId}/blood_pressure/single_week", name="app_graph_blood_pressure_single_week")
+     * @return Response
+     */
+    public function bloodPressureSingleWeekReport(
+        Request $request,
+        ReportService $reportService,
+        UserRepository $userRepository,
+        FormFactoryInterface $formFactory,
+        int $userId): Response
+    {
+        $user = $userRepository->findOrException($userId);
+
+        $form = $this->createDateRangeForm($formFactory);
+        $dateRange = $this->getDateRangeFromRequest($request, $form, 'week');
+        $start = $dateRange->getStart();
+        $end = $dateRange->getEnd();
+
+        $report = $reportService->bloodPressureSingleWeekReport($user, $start, $end);
+
+        $this->interactionTracker->trackGraphVisit($user, Event::TRACK_TYPE_BLOOD_PRESSURE);
+
+        return $this->renderForm('graph/blood-pressure-single-week.html.twig', [
+            'report' => $report,
+            'form' => $form,
+            'start' => $start,
+            'end' => $end
+        ]);
+    }
+
+    /**
+     * @Route("/api/graph/blood_pressure/single_week", name="app_api_graph_blood_pressure_single_week", methods={"GET", "POST"})
+     */
+    public function apiBloodPressureWeeklyReport(
+        Request $request,
+        ReportService $reportService,
+        UserRepository $userRepository,
+        UserPasswordEncoderInterface $userPasswordEncoder,
+        FormFactoryInterface $formFactory): Response
+    {
+        $form = $this->createUserDateRangeForm(
+            $formFactory,
+            $request->getMethod(),
+            $this->generateUrl('app_api_graph_blood_pressure_single_week', [], UrlGeneratorInterface::ABSOLUTE_URL)
+        );
+
+        if ($request->getContentType() === 'json') {
+            $this->submitJsonForm($request, $form);
+        } else {
+            $form->handleRequest($request);
+            if (!$form->isSubmitted() || !$form->isValid()) {
+                throw new BadRequestHttpException('Form is not submitted or valid');
+            }
+        }
+
+        /** @var UserDateRangeModel $data */
+        $data = $form->getData();
+        $user = $this->getUserFromCredentials($userRepository, $userPasswordEncoder, $data->getUsername(), $data->getPassword());
+
+        $start = $data->getStart();
+        $end = $data->getEnd();
+
+        if (!$data->hasStart() || !$data->hasEnd()) {
+            $dateRange = DateRange::weekFromDateTime();
+            $start = $dateRange->getStart();
+            $end = $dateRange->getEnd();
+        }
+
+        $report = $reportService->bloodPressureSingleWeekReport($user, $start, $end);
+        $this->interactionTracker->trackGraphVisit($user, Event::TRACK_TYPE_BLOOD_PRESSURE);
+
+        return $this->renderForm('graph/blood-pressure-single-week.html.twig', [
+            'report' => $report,
+            'form' => $form,
+            'start' => $start,
+            'end' => $end
+        ]);
+    }
+
+    /**
+     * @Route("/downloads/graph/{userId}/blood_pressure/weekly", name="app_graph_blood_pressure_weekly")
+     * @return Response
+     */
+    public function weeklyBloodPressureReport(
+        Request $request,
+        ReportService $reportService,
+        UserRepository $userRepository,
+        FormFactoryInterface $formFactory,
+        int $userId): Response
+    {
+        $user = $userRepository->findOrException($userId);
+
+        $form = $this->createDateRangeForm($formFactory);
+        $dateRange = $this->getDateRangeFromRequest($request, $form, 'month');
+        $start = $dateRange->getStart();
+        $end = $dateRange->getEnd();
+
+        $report = $reportService->bloodPressureWeeklyReport($user, $start, $end);
+
+        $this->interactionTracker->trackGraphVisit($user, Event::TRACK_TYPE_BLOOD_PRESSURE);
+
+        return $this->renderForm('graph/blood-pressure-weekly.html.twig', [
             'report' => $report,
             'form' => $form,
             'start' => $start,
