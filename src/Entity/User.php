@@ -186,13 +186,33 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
 	 * @ORM\Column(name="golMEX", type="text", nullable=true)
 	 */
 	private $golMEX;
-
+	
 	/**
 	 * @ORM\Column(name="golWEX", type="text", nullable=true)
 	 */
 	private $golWEX;
+	
+	/**
+	* @ORM\Column(name="golWEIGHT", type="text", nullable=true)
+	*/
+	private $golWEIGHT;
+	
+	/**
+	* @ORM\Column(name="golBP", type="text", nullable=true)
+	*/
+	private $golBP;
+	
+	/**
+	* @ORM\Column(name="golCOGT", type="text", nullable=true)
+	*/
+	private $golCOGT;
+	
+	/**
+	* @ORM\Column(name="golRATE", type="text", nullable=true)
+	*/
+	private $golRATE;
 
-    /**
+	/**
      * @ORM\Column(name="davisId", type="integer", nullable=true)
      */
     private $davisId;
@@ -787,7 +807,7 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
 	public function setGolPEX( $golPEX ) {
 		$this->golPEX = $golPEX;
 	}
-
+	
 	/**
 	 * @return mixed
 	 */
@@ -815,8 +835,48 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
 	public function setGolWEX( $golWEX ) {
 		$this->golWEX = $golWEX;
 	}
+	
+	public function getGolWEIGHT()
+	{
+		return $this->golWEIGHT;
+	}
 
-    public function getPhysicalExerciseGoal(): float
+	public function setGolWEIGHT( $value )
+	{
+		$this->golWEIGHT = $value;
+	}
+	
+	public function getGolBP()
+	{
+		return $this->golBP;
+	}
+
+	public function setGolBP( $value )
+	{
+		$this->golBP = $value;
+	}
+	
+	public function getGolCOGT()
+	{
+		return $this->golCOGT;
+	}
+
+	public function setGolCOGT( $value )
+	{
+		$this->golCOGT = $value;
+	}
+	
+	public function getGolRATE()
+	{
+		return $this->golRATE;
+	}
+
+	public function setGolRATE( $value )
+	{
+		$this->golRATE = $value;
+	}
+
+	public function getPhysicalExerciseGoal(): float
     {
         if (is_null($this->golPEX)) {
             return 0.0;

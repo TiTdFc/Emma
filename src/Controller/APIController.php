@@ -820,18 +820,23 @@ class APIController extends AbstractController
                 $golPEX = $this->checkForPropertyOnObject ( $inputData, "golPEX" );
                 $golMEX = $this->checkForPropertyOnObject ( $inputData, "golMEX" );
                 $golWEX = $this->checkForPropertyOnObject ( $inputData, "golWEX" );
+	
+				$golWEIGHT = $this->checkForPropertyOnObject ( $inputData, "golWEIGHT" );
+				$golBP = $this->checkForPropertyOnObject ( $inputData, "golBP" );
+				$golCOGT = $this->checkForPropertyOnObject ( $inputData, "golCOGT" );
+				$golRATE = $this->checkForPropertyOnObject ( $inputData, "golRATE" );
 
                 $query = "UPDATE user SET lastUpdated_local = ?, lastUpdated_utcoffset = ?, lastLogin_local = ?, lastLogin_utcoffset = ?,
             name = ?, email = ?, birthday = ?, medicalConditions = ?, medications = ?, allergies = ?,
             address = ?, homePhone = ?, cellPhone = ?, doctorName = ?, doctorPhone = ?,
             alt2Name = ?, alt2Relation = ?, alt2Phone = ?, alt2AltPhone = ?,
-            golPEX = ?, golMEX = ?, golWEX = ?
+            golPEX = ?, golMEX = ?, golWEX = ?, golWEIGHT = ?, golBP = ?, golCOGT = ?, golRATE = ?
             WHERE participantId = ?";
                 $values = [$lastUpdatedLocal, $lastUpdatedUTCOffset, $lastLoginLocal, $lastLoginUTCOffset,
                     $name, $email, $birthday, $medicalConditions, $medications, $allergies,
                     $address, $homePhone, $cellPhone, $doctorName, $doctorPhone,
                     $alt1Name, $alt1Relation, $alt1Phone, $alt1AltPhone,
-                    $golPEX, $golMEX, $golWEX,
+					$golPEX, $golMEX, $golWEX, $golWEIGHT, $golBP, $golCOGT, $golRATE,
                     $participantId];
                 $statement = $dbh->prepare($query);
                 $result = $statement->execute($values);
