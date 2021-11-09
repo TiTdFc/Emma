@@ -22,11 +22,20 @@ class SingleWeekFloatReport extends DateRangeReport
 
     public function addEvent(Event $event)
     {
+        $value = $event->getHealthTrackDataFloat();
+
         $dayOfWeek = $event->getEventDate()->format('w');
 
-        $this->records[$dayOfWeek] = $event->getHealthTrackDataFloat();
+        $this->records[$dayOfWeek] = $value;
+        $this->total += $value;
 
-        $this->total += $event->getHealthTrackDataFloat();
+        if ($this->graphMax < $value) {
+            $this->graphMax = $value;
+        }
+
+        if ($this->graphMin > $value) {
+            $this->graphMin = $value;
+        }
 
         return $this;
     }
