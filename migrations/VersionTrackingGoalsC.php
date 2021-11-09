@@ -21,14 +21,14 @@ final class VersionTrackingGoalsC extends AbstractMigration
     {
         // this up() migration is auto-generated, please modify it to your needs
         $this->addSql(
-        	'ALTER TABLE user                  '.
-			'ADD golPEX TEXT DEFAULT NULL,     '.
-			'ADD golMEX TEXT DEFAULT NULL,     '.
-			'ADD golWEX TEXT DEFAULT NULL,     '.
-			'ADD golWEIGHT TEXT DEFAULT NULL,  '.
-			'ADD golBP TEXT DEFAULT NULL,      '.
-			'ADD golCOGT TEXT DEFAULT NULL,    '.
-			'ADD golRATE TEXT DEFAULT NULL     '
+        	'ALTER TABLE user   		               	'.
+			'ADD golPEX 	LONGTEXT DEFAULT NULL,     	'.
+			'ADD golMEX 	LONGTEXT DEFAULT NULL,     	'.
+			'ADD golWEX		LONGTEXT DEFAULT NULL,     	'.
+			'ADD golWEIGHT 	LONGTEXT DEFAULT NULL,		'.
+			'ADD golBP 		LONGTEXT DEFAULT NULL,      '.
+			'ADD golCOGT 	LONGTEXT DEFAULT NULL,   	'.
+			'ADD golRATE 	LONGTEXT DEFAULT NULL     	'
 		);
     }
 
