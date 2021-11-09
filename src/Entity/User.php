@@ -257,18 +257,6 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
 	private $golWEX;
 	
 	/**
-     * @var string|null
-     *
-	* @ORM\Column(name="golWEIGHT", type="text", nullable=true)
-	*/
-	private $golWeight;
-	
-	/**
-	* @ORM\Column(name="golBP", type="text", nullable=true)
-	*/
-	private $golBP;
-	
-	/**
 	* @ORM\Column(name="golCOGT", type="text", nullable=true)
 	*/
 	private $golCOGT;
@@ -277,6 +265,20 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
 	* @ORM\Column(name="golRATE", type="text", nullable=true)
 	*/
 	private $golRATE;
+
+    /**
+     * @var string|null
+     *
+     * @ORM\Column(name="golWEIGHT", type="text", nullable=true)
+     */
+    private $golWeight;
+
+    /**
+     * @var array|null
+     *
+     * @ORM\Column(name="golBP", type="json", nullable=true)
+     */
+    private $golBloodPressure;
 
     /**
      * @var int|null
@@ -819,15 +821,21 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
         return $this;
     }
 
-    public function getWeightGoal(): float
+    public function getWeightGoal(): ?float
     {
         return $this->golWeight;
     }
 
     public function getBloodPressureGoal(): BloodPressure
     {
-        return new BloodPressure(120, 100);
-        // TODO
+        if (null == $this->golBloodPressure) {
+            return new BloodPressure(0, 0);
+        }
+
+        $systolic = $this->golBloodPressure['s'];
+        $diastolic = $this->golBloodPressure['d'];
+
+        return new BloodPressure($systolic, $diastolic);
     }
 
     public function getBloodPressureSystolicGoal(): float
