@@ -2,13 +2,11 @@
 
 namespace App\Entity;
 
+use App\Utility\BloodPressure;
 use App\Utility\DateUtil;
 use DateTime;
 use Doctrine\ORM\Mapping as ORM;
 use LogicException;
-
-// TODO add data format for blood pressure - {"s": "120", "d": "88"}
-
 
 /**
  * Event
@@ -69,6 +67,10 @@ class Event
 
     /**
      * @var string|null
+     *
+     * Possible values are
+     *  * floating point values, like 23.45
+     *  * JSON objects, like blood pressure: {"s": "120", "d": "88"} (s = systolic, d = diastolic)
      *
      * @ORM\Column(name="healthTrackData", type="string", length=255, nullable=true)
      */
@@ -409,6 +411,8 @@ class Event
                 return 'Physical Exercise';
             case Event::TRACK_TYPE_WEIGHT:
                 return 'Weight';
+            case Event::TRACK_TYPE_BLOOD_PRESSURE:
+                return 'Blood Pressure';
         }
 
         return null;
@@ -428,6 +432,21 @@ class Event
     public function getHealthTrackDataInt(): int
     {
         return (int)$this->healthTrackData;
+    }
+
+    public function getHealthTrackDataBloodPressure(): ?BloodPressure
+    {
+        if (null === $this->healthTrackData) {
+            return null;
+        }
+
+        if ($this->healthTrackType !== self::TRACK_TYPE_BLOOD_PRESSURE) {
+            throw new LogicException("Event is not tracking blood pressure, unable to convert '{$this->healthTrackType}' to blood pressure.");
+        }
+
+        $data = json_decode($this->healthTrackData, true);
+
+        return new BloodPressure($data['s'], $data['d']);
     }
 
     public function getUser(): User

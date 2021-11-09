@@ -3,6 +3,7 @@
 namespace App\Entity;
 
 use App\Repository\UserRepository;
+use App\Utility\BloodPressure;
 use DateTime;
 use Doctrine\Common\Collections\ArrayCollection;
 use Doctrine\Common\Collections\Collection;
@@ -821,6 +822,22 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
     public function getWeightGoal(): float
     {
         return $this->golWeight;
+    }
+
+    public function getBloodPressureGoal(): BloodPressure
+    {
+        return new BloodPressure(120, 100);
+        // TODO
+    }
+
+    public function getBloodPressureSystolicGoal(): float
+    {
+        return $this->getBloodPressureGoal()['systolic'];
+    }
+
+    public function getBloodPressureDiastolicGoal(): float
+    {
+        return $this->getBloodPressureGoal()['diastolic'];
     }
 
     public function setPhysicalExerciseGoal(?float $physicalExerciseGoal): self

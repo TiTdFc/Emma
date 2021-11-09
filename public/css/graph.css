@@ -42,6 +42,14 @@
    fill: #E1C000ff;
 }
 
+.bg-blue {
+    background-color: #2d7af6;
+}
+
+.bg-orange {
+    background-color: #e08247;
+}
+
 .graph-progress-bar {
     width: 100%;
     border: 1px solid black;
@@ -111,4 +119,38 @@
     height: 200px;
     padding: 10px;
     text-align: center;
+}
+
+.graph-box-grid {
+    border-bottom: solid 1px gray;
+    border-left: solid 1px gray;
+}
+
+.graph-box-row {
+    display: flex;
+}
+
+.graph-box-row .graph-box {
+    flex-grow: 1;
+    width: 100%;
+    border-top: 1px solid gray;
+    border-right: 1px solid gray;
+    text-align: center;
+}
+
+.legend-container {
+    min-width: calc(80px + 6%);
+    border-top: 1px solid gray;
+    border-right: 1px solid gray;
+}
+
+.legend-box {
+    width: 10px;
+    height: 10px;
+    margin: 5px;
+}
+
+.small-box {
+    width: 20px;
+    height: 20px;
 }
