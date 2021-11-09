@@ -14,8 +14,8 @@
             background-color: rgba(218,242,250,0.46);
         }
 
-        .width-40 {
-            width: 40%;
+        .width-80 {
+            width: 80%;
         }
 
         .center {
@@ -33,7 +33,7 @@
             <h1 class="text-center">Summary Report {{ user.userIdentifier }}</h1>
             <hr />
             <div>
-                <table class="center width-40">
+                <table class="center width-80">
                     <tr class="lightblue-bg"><td>Scheduled Events:</td><td>{{ summaryReport.scheduledEvents }}</td></tr>
                     <tr><td>Non-Scheduled Events:</td><td>{{ summaryReport.nonScheduledEvents }}</td></tr>
                     <tr class="lightblue-bg"><td>Sum Num Events:</td><td>{{ summaryReport.sumNumEvents }}</td></tr>
@@ -58,7 +58,7 @@
 
                     <tr class="lightblue-bg"><td>Total Number of Folders:</td><td>{{ summaryReport.numTotalFolders }}</td></tr>
                     <tr><td>Total Number of Notes:</td><td>{{ summaryReport.numTotalNotes }}</td></tr>
-                    <tr class="lightblue-bg"><td>Number of Items in Calendar:</td><td>{{ summaryReport.numItemsInCalendar }}</td></tr>
+                    <tr class="lightblue-bg"><td>Number of Items in Calendar:</td><td>{{ dotCount }}</td></tr>
                     <tr><td>Hidden Events Count:</td><td>{{ summaryReport.hiddenEventsCount }}</td></tr>
 
                     <tr class="lightblue-bg"><td>Amount Daily Physical Exercise:</td><td>{{ summaryReport.amountPhyEx }}</td></tr>
