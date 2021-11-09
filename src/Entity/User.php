@@ -782,8 +782,12 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
         return floatval($this->golPEX);
     }
 
-    public function getWeightGoal(): ?float
+    public function getWeightGoal(): float
     {
+        if (null === $this->golWeight) {
+            return 0;
+        }
+
         return $this->golWeight;
     }
 
