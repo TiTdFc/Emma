@@ -831,7 +831,7 @@ class GraphController extends BaseController
     }
 
     /**
-     * @Route("/api/graph/blood_pressure/weekly", name="app_api_graph_blood_pressure_single_week", methods={"GET", "POST"})
+     * @Route("/api/graph/blood_pressure/single_week", name="app_api_graph_blood_pressure_single_week", methods={"GET", "POST"})
      */
     public function apiBloodPressureSingleWeekReport(
         Request $request,
@@ -902,6 +902,62 @@ class GraphController extends BaseController
         $this->interactionTracker->trackGraphVisit($user, Event::TRACK_TYPE_BLOOD_PRESSURE);
 
         return $this->renderForm('graph/blood-pressure-weekly.html.twig', [
+            'report' => $report,
+            'form' => $form,
+            'start' => $start,
+            'end' => $end
+        ]);
+    }
+
+    /**
+     * @Route("/api/graph/blood_pressure/weekly", name="app_api_graph_blood_pressure_weekly", methods={"POST"})
+     */
+    public function apiWeeklyBloodPressureReport(
+        Request $request,
+        ReportService $reportService,
+        UserRepository $userRepository,
+        UserPasswordEncoderInterface $userPasswordEncoder,
+        EventRepository $eventRepository,
+        FormFactoryInterface $formFactory): Response
+    {
+        $form = $this->createUserDateRangeForm(
+            $formFactory,
+            $request->getMethod(),
+            $this->generateUrl('app_api_graph_blood_pressure_weekly', [], UrlGeneratorInterface::ABSOLUTE_URL)
+        );
+
+        if ($request->getContentType() === 'json') {
+            $this->submitJsonForm($request, $form);
+        } else {
+            $form->handleRequest($request);
+            if (!$form->isSubmitted() || !$form->isValid()) {
+                throw new BadRequestHttpException('Form is not submitted or valid');
+            }
+        }
+
+        /** @var UserDateRangeModel $data */
+        $data = $form->getData();
+        $user = $this->getUserFromCredentials($userRepository, $userPasswordEncoder, $data->getUsername(), $data->getPassword());
+
+        $start = $data->getStart();
+        $end = $data->getEnd();
+
+        if (!$data->hasStart() || !$data->hasEnd()) {
+            $newStart = $eventRepository->getFirstActivity($user, Event::TRACK_TYPE_BLOOD_PRESSURE);
+            if (null === $newStart) {
+                $newStart = new DateTime();
+            }
+            $start = $newStart;
+
+            $end = clone $newStart;
+            $end->add(new DateInterval('P1M'));
+        }
+
+        $report = $reportService->bloodPressureWeeklyReport($user, $start, $end);
+
+        $this->interactionTracker->trackGraphVisit($user, Event::TRACK_TYPE_BLOOD_PRESSURE);
+
+        return $this->renderForm('graph/blood-pressure-weekly-raw.html.twig', [
             'report' => $report,
             'form' => $form,
             'start' => $start,
