@@ -827,7 +827,7 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
             return 0;
         }
 
-        return $this->golWeight;
+        return floatval($this->golWeight);
     }
 
     public function getBloodPressureGoal(): BloodPressure

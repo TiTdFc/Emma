@@ -154,3 +154,62 @@
     width: 20px;
     height: 20px;
 }
+
+.flex-full-width {
+    width: 100%;
+    flex-grow: 1;
+}
+
+.border-top {
+    border-top: 1px solid black;
+}
+
+.border-right {
+    border-right: 1px solid black;
+}
+
+.flex-grid-item {
+    width: 100%;
+    flex-grow: 1;
+    border-top: 1px solid black;
+    border-right: 1px solid black;
+}
+
+.medication-single-week-graph {
+    border-left: 1px solid black;
+    border-bottom: 1px solid black;
+}
+
+.medication-single-week-graph .segment-row {
+    display: flex;
+    height: 80px;
+}
+
+.medication-single-week-graph .segment-row .segment-title {
+    width: 150px;
+    height: 100px;
+}
+
+.medication-single-week-graph .segment-row .segment-value {
+    padding: 10px;
+}
+
+.medication-single-week-graph .segment-row .segment-value .segment-mark {
+    width: 100px;
+    height: 100px;
+}
+
+.day-row {
+}
+
+.day-row .day-blank {
+    width: 150px;
+}
+
+.day-row .day-value {
+    width: 100px;
+}
+
+.circle {
+    border-radius: 50%;
+}

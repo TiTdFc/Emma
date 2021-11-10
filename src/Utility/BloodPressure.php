@@ -42,4 +42,9 @@ class BloodPressure
     {
         return max($this->systolic, $this->diastolic);
     }
+
+    public function getMin(): int
+    {
+        return min($this->systolic, $this->diastolic);
+    }
 }

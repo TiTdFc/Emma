@@ -121,6 +121,22 @@ class EventRepository extends ServiceEntityRepository
         ;
     }
 
+    public function getMedicationsQueryBuilder(User $user, DateTime $start, DateTime $end): QueryBuilder
+    {
+        $queryBuilder = $this->createDefaultQueryBuilder()
+            ->andWhere('event.user = :user')
+            ->andWhere('event.healthTrackType = :healthTrackType')
+            ->andWhere('event.eventDate >= :start')
+            ->andWhere('event.eventDate <= :end')
+            ->setParameter('user', $user)
+            ->setParameter('healthTrackType', Event::TRACK_TYPE_MEDICATION)
+            ->setParameter('start', $start)
+            ->setParameter('end', $end)
+        ;
+
+        return $queryBuilder;
+    }
+
     /**
      * @param int|User $participant either the user id as an integer, or the User entity
      * @return Event[]

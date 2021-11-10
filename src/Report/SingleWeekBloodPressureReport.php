@@ -25,7 +25,16 @@ class SingleWeekBloodPressureReport extends DateRangeReport
     {
         $dayOfWeek = $event->getEventDate()->format('w');
 
-        $this->records[$dayOfWeek] = $event->getHealthTrackDataBloodPressure();
+        $value = $event->getHealthTrackDataBloodPressure();
+        $this->records[$dayOfWeek] = $value;
+
+        if ($this->graphMax < $value->getMax()) {
+            $this->graphMax = $value->getMax();
+        }
+
+        if ($this->graphMin > $value->getMin()) {
+            $this->graphMin = $value->getMin();
+        }
 
         return $this;
     }

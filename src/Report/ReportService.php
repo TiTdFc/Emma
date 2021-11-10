@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Report;
 
+use App\Entity\Event;
 use App\Entity\User;
 use App\Repository\EventRepository;
 use App\Utility\BloodPressure;
@@ -110,7 +111,7 @@ class ReportService
         $report->setGraphMin(0);
         $report->setRoundTo(20);
         $report->setYAxisIncrement(20);
-        $report->setGraphMax(max($report->getGraphMax(), $report->getGoal() + 10));
+        $report->setGraphMax(max($report->getGraphMwwax(), $report->getGoal() + 10));
 
         return $report;
     }
@@ -163,6 +164,23 @@ class ReportService
         $report->setRoundTo(20);
         $report->setYAxisIncrement(20);
         $report->setGraphMax(max($report->getGraphMax(), $report->getGoal()->getMax() + 20));
+
+        return $report;
+    }
+
+    public function medicationSingleWeekReport(User $user, DateTime $start, DateTime $end): MedicationsReport {
+        $report = new MedicationsReport($start, $end);
+
+        $events = $this->eventRepository->getMedicationsQueryBuilder($user, $start, $end)
+                        ->andWhere('event.action = :action')
+                        ->setParameter('action', Event::ACTION_TRACKED)
+                        ->getQuery()
+                        ->getResult()
+        ;
+
+        foreach($events as $event) {
+            $report->addEvent($event);
+        }
 
         return $report;
     }

@@ -27,7 +27,16 @@ class DayBloodPressureReport extends DateRangeReport
     {
         $dayFormat = $event->getEventDate()->format(self::DATE_FORMAT);
 
-        $this->records[$dayFormat] = $event->getHealthTrackDataBloodPressure();
+        $value = $event->getHealthTrackDataBloodPressure();
+        $this->records[$dayFormat] = $value;
+
+        if ($this->graphMax < $value->getMax()) {
+            $this->graphMax = $value->getMax();
+        }
+
+        if ($this->graphMin > $value->getMin()) {
+            $this->graphMin = $value->getMin();
+        }
 
         return $this;
     }

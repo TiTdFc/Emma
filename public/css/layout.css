@@ -512,3 +512,23 @@ form.app-modal h1 {
 .text-black {
     color: black;
 }
+
+.circle {
+    border-radius: 50%;
+}
+
+.bg-blue {
+    background-color: #2d7af6;
+}
+
+.bg-orange {
+    background-color: #e08247;
+}
+
+.bg-red {
+    background-color: red;
+}
+
+.bg-green {
+    background-color: #00b507;
+}

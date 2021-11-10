@@ -785,7 +785,7 @@ class GraphController extends BaseController
             $start = $newStart;
 
             $end = clone $newStart;
-            $end->add(new DateInterval('P18M'));
+            $end->add(new DateInterval('P12M'));
         }
 
         $report = $reportService->weightWeeklyReport($user, $start, $end);
@@ -831,9 +831,9 @@ class GraphController extends BaseController
     }
 
     /**
-     * @Route("/api/graph/blood_pressure/single_week", name="app_api_graph_blood_pressure_single_week", methods={"GET", "POST"})
+     * @Route("/api/graph/blood_pressure/week", name="app_api_graph_blood_pressure_single_week", methods={"GET", "POST"})
      */
-    public function apiBloodPressureWeeklyReport(
+    public function apiBloodPressureSingleWeekReport(
         Request $request,
         ReportService $reportService,
         UserRepository $userRepository,
@@ -902,6 +902,85 @@ class GraphController extends BaseController
         $this->interactionTracker->trackGraphVisit($user, Event::TRACK_TYPE_BLOOD_PRESSURE);
 
         return $this->renderForm('graph/blood-pressure-weekly.html.twig', [
+            'report' => $report,
+            'form' => $form,
+            'start' => $start,
+            'end' => $end
+        ]);
+    }
+
+    /**
+     * @Route("/downloads/graph/{userId}/medication/single_week", name="app_graph_medication_single_week")
+     * @return Response
+     */
+    public function medicationSingleWeekReport(
+        Request $request,
+        ReportService $reportService,
+        UserRepository $userRepository,
+        FormFactoryInterface $formFactory,
+        int $userId): Response
+    {
+        $user = $userRepository->findOrException($userId);
+
+        $form = $this->createDateRangeForm($formFactory);
+        $dateRange = $this->getDateRangeFromRequest($request, $form, 'week');
+        $start = $dateRange->getStart();
+        $end = $dateRange->getEnd();
+
+        $report = $reportService->medicationSingleWeekReport($user, $start, $end);
+
+        $this->interactionTracker->trackGraphVisit($user, Event::TRACK_TYPE_MEDICATION);
+
+        return $this->renderForm('graph/medication-single-week.html.twig', [
+            'report' => $report,
+            'form' => $form,
+            'start' => $start,
+            'end' => $end
+        ]);
+    }
+
+    /**
+     * @Route("/api/graph/medication/single_week", name="app_api_graph_medication_single_week", methods={"GET", "POST"})
+     */
+    public function apiMedicationSingleWeekReport(
+        Request $request,
+        ReportService $reportService,
+        UserRepository $userRepository,
+        UserPasswordEncoderInterface $userPasswordEncoder,
+        FormFactoryInterface $formFactory): Response
+    {
+        $form = $this->createUserDateRangeForm(
+            $formFactory,
+            $request->getMethod(),
+            $this->generateUrl('app_api_graph_medication_single_week', [], UrlGeneratorInterface::ABSOLUTE_URL)
+        );
+
+        if ($request->getContentType() === 'json') {
+            $this->submitJsonForm($request, $form);
+        } else {
+            $form->handleRequest($request);
+            if (!$form->isSubmitted() || !$form->isValid()) {
+                throw new BadRequestHttpException('Form is not submitted or valid');
+            }
+        }
+
+        /** @var UserDateRangeModel $data */
+        $data = $form->getData();
+        $user = $this->getUserFromCredentials($userRepository, $userPasswordEncoder, $data->getUsername(), $data->getPassword());
+
+        $start = $data->getStart();
+        $end = $data->getEnd();
+
+        if (!$data->hasStart() || !$data->hasEnd()) {
+            $dateRange = DateRange::weekFromDateTime();
+            $start = $dateRange->getStart();
+            $end = $dateRange->getEnd();
+        }
+
+        $report = $reportService->medicationSingleWeekReport($user, $start, $end);
+        $this->interactionTracker->trackGraphVisit($user, Event::TRACK_TYPE_MEDICATION);
+
+        return $this->renderForm('graph/medication-single-week-raw.html.twig', [
             'report' => $report,
             'form' => $form,
             'start' => $start,
