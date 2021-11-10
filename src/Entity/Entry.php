@@ -22,37 +22,104 @@ class Entry
     const TYPE_FOLDER = 'folder';
 
 	/**
-	* @var int
+	* @var int|null
 	*
 	* @ORM\Column(name="entryId", type="integer", nullable=false)
 	* @ORM\Id
 	* @ORM\GeneratedValue(strategy="IDENTITY")
 	*/
 	private $entryId;
-	
-	public function getEntryId(): int
-	{
-		return $this->entryId;
-	}
-	
-	/**
-	 * @var int
-	 *
-	 * @ORM\Column(name="participantId", type="integer", nullable=false)
-	 */
-	private $participantId;
-	
-	public function getParticipantId(): int
-	{
-		return $this->participantId;
-	}
-	
-	public function setParticipantId(int $val): self
-	{
-		$this->participantId = $val;
-		
-		return $this;
-	}
+
+    /**
+     * @var string
+     *
+     * @ORM\Column(name="entryToken", type="string", length=255, nullable=false)
+     */
+    private $entryToken;
+
+    /**
+     * @var string
+     *
+     * @ORM\Column(name="action", type="text", nullable=true)
+     */
+    private $action;
+
+    /**
+     * @var DateTime
+     *
+     * @ORM\Column(name="timestamp_local", type="datetime", nullable=false)
+     */
+    private $timestampLocal;
+
+    /**
+     * @var string
+     *
+     * @ORM\Column(name="timestamp_utcoffset", type="string", length=5, nullable=false)
+     */
+    private $timestampUtcOffset;
+
+    /**
+     * @var string
+     *
+     * @ORM\Column(name="entryType", type="text", nullable=false)
+     */
+    private $entryType;
+
+    /**
+     * @var string|null
+     *
+     * @ORM\Column(name="title", type="text", nullable=true)
+     */
+    private $title;
+
+    /**
+     * @var string|null
+     *
+     * @ORM\Column(name="content", type="text", nullable=true)
+     */
+    private $content;
+
+    /**
+     * @var bool
+     *
+     * @ORM\Column(name="imageSaved", type="boolean", nullable=false, options={"unsigned"=true})
+     */
+    private $imageSaved;
+
+    /**
+     * @var int|null
+     *
+     * @ORM\Column(name="frequency", type="integer", nullable=true, options={"unsigned"=true})
+     */
+    private $frequency;
+
+    /**
+     * @var int|null
+     *
+     * @ORM\Column(name="folderEntryId", type="integer", nullable=true, options={"unsigned"=true})
+     */
+    private $folderEntryId;
+
+    /**
+     * @var int|null
+     *
+     * @ORM\Column(name="folderSetId", type="integer", nullable=true, options={"unsigned"=true})
+     */
+    private $folderSetId;
+
+    /**
+     * @var bool
+     *
+     * @ORM\Column(name="isStatic", type="boolean", nullable=false, options={"unsigned"=true})
+     */
+    private $isStatic;
+
+    /**
+     * @var int|null
+     *
+     * @ORM\Column(name="templateId", type="integer",  nullable=true, options={"unsigned"=true})
+     */
+    private $templateId;
 
     /**
      * @var User
@@ -60,13 +127,16 @@ class Entry
      * @ORM\JoinColumn(name="participantId", nullable=false, referencedColumnName="participantId")
      */
     private $user;
-	
-	/**
-	 * @var string
-	 *
-	 * @ORM\Column(name="entryToken", type="text", length=255, nullable=false)
-	 */
-	private $entryToken;
+
+    public function __construct(User $user)
+    {
+        $this->user = $user;
+    }
+
+    public function getEntryId(): ?int
+	{
+		return $this->entryId;
+	}
 	
 	public function getEntryToken(): string
 	{
@@ -80,13 +150,6 @@ class Entry
 		return $this;
 	}
 	
-	/**
-	 * @var string
-	 *
-	 * @ORM\Column(name="action", type="text", length=255, nullable=false)
-	 */
-	private $action;
-	
 	public function getAction(): string
 	{
 		return $this->action;
@@ -95,16 +158,8 @@ class Entry
 	public function setAction(string $val): self
 	{
 		$this->action = $val;
-		
 		return $this;
 	}
-	
-	/**
-	 * @var datetime
-	 *
-	 * @ORM\Column(name="timestamp_local", type="datetime", nullable=false)
-	 */
-	private $timestampLocal;
 
 	public function getTimestampLocal(): DateTime
 	{
@@ -116,31 +171,16 @@ class Entry
 		$this->timestampLocal = $val;
 	}
 	
-	/**
-	 * @var string
-	 *
-	 * @ORM\Column(name="timestamp_utcoffset", type="text", length=5, nullable=false)
-	 */
-	private $timestamp_utcoffset;
-	
-	public function get_timestamp_utcoffset(): string
+	public function getTimestampUtcOffset(): string
 	{
-		return $this->timestamp_utcoffset;
+		return $this->timestampUtcOffset;
 	}
 	
-	public function set_timestamp_utcoffset(string $val): self
+	public function setTimestampUtcOffset(string $val): self
 	{
-		$this->timestamp_utcoffset = $val;
-		
+		$this->timestampUtcOffset = $val;
 		return $this;
 	}
-	
-	/**
-	 * @var string
-	 *
-	 * @ORM\Column(name="entryType", type="text", length=255, nullable=false)
-	 */
-	private $entryType;
 	
 	public function getEntryType(): string
 	{
@@ -154,13 +194,6 @@ class Entry
 		return $this;
 	}
 	
-	/**
-	 * @var string
-	 *
-	 * @ORM\Column(name="title", type="text", length=65535, nullable=false)
-	 */
-	private $title;
-	
 	public function getTitle(): string
 	{
 		return $this->title;
@@ -169,16 +202,8 @@ class Entry
 	public function setTitle(string $val): self
 	{
 		$this->title = $val;
-		
 		return $this;
 	}
-	
-	/**
-	 * @var string
-	 *
-	 * @ORM\Column(name="content", type="text", length=65535, nullable=false)
-	 */
-	private $content;
 	
 	public function getContent(): string
 	{
@@ -192,13 +217,6 @@ class Entry
 		return $this;
 	}
 	
-	/**
-	 * @var int
-	 *
-	 * @ORM\Column(name="imageSaved", type="integer", nullable=false)
-	 */
-	private $imageSaved;
-	
 	public function getImageSaved(): int
 	{
 		return $this->imageSaved;
@@ -210,13 +228,6 @@ class Entry
 		
 		return $this;
 	}
-	
-	/**
-	 * @var int
-	 *
-	 * @ORM\Column(name="folderEntryId", type="integer", nullable=true)
-	 */
-	private $folderEntryId;
 	
 	public function getFolderEntryId(): ?int
 	{
@@ -230,13 +241,6 @@ class Entry
 		return $this;
 	}
 	
-	/**
-	 * @var int
-	 *
-	 * @ORM\Column(name="frequency", type="integer", nullable=true)
-	 */
-	private $frequency;
-	
 	public function getFrequency(): ?int
 	{
 		return $this->frequency;
@@ -245,9 +249,14 @@ class Entry
 	public function setFrequency(?int $val): self
 	{
 		$this->frequency = $val;
-		
 		return $this;
 	}
+
+    public function setUser(User $user): self
+    {
+        $this->user = $user;
+        return $this;
+    }
 
     public function getUser(): User
     {

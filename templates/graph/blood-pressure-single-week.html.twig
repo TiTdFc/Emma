@@ -1,0 +1,86 @@
+{% extends 'graph/graph_weekly.html.twig' %}
+
+{% block title %}Blood Pressure{% endblock %}
+
+{% block body %}
+    <div class="p-3">
+        <nav aria-label="breadcrumb">
+            <ol class="breadcrumb">
+                <li class="breadcrumb-item"><a href="{{ path('app_graph_index') }}">Graphs</a></li>
+                <li class="breadcrumb-item active" aria-current="page">Blood Pressure</li>
+            </ol>
+        </nav>
+
+        {{ form_start(form) }}
+        <div class="d-flex mb-3">
+            <div class="mr-3">
+                {{ form_row(form.start, {
+                    attr: {
+                        value: start|date('Y-m-d'),
+                        class: 'form-control'
+                    }
+                }) }}
+            </div>
+            <div>
+                {{ form_row(form.end, {
+                    attr: {
+                        value: end|date('Y-m-d'),
+                        class: 'form-control'
+                    }
+                }) }}
+            </div>
+        </div>
+        <button type="submit" class="btn btn-primary">Submit</button>
+        {{ form_end(form) }}
+
+        <div class="goal-title goal-box text-center mt-4">Blood Pressure Goal: {{ report.goal.systolic }}/{{ report.goal.diastolic }}</div>
+        <div class="graph-header mt-3">
+            <div class="graph-title">This Week's Blood Pressure</div>
+        </div>
+        <div>
+            <div
+                    class="js-single-week-graph"
+                    data-goal-systolic="{{ report.apexGoalSystolic|json_encode|e('html_attr') }}"
+                    data-goal-diastolic="{{ report.apexGoalDiastolic|json_encode|e('html_attr') }}"
+                    data-yaxis-title="Blood pressure mmHg"
+                    data-yaxis-min="{{ report.graphMin }}"
+                    data-yaxis-tick-amount="{{ report.ticks }}"
+                    data-yaxis-max="{{ report.graphMax }}"
+                    data-series-systolic="{{ report.apexSeriesSystolic|json_encode|e('html_attr') }}"
+                    data-series-diastolic="{{ report.apexSeriesDiastolic|json_encode|e('html_attr') }}">
+            </div>
+            <div
+                style="position: relative; top: -21px; width: 93%"
+                class="graph-box-grid">
+                <div class="graph-box-row">
+                    <div class="legend-container"></div>
+                    <div class="graph-box">Sun</div>
+                    <div class="graph-box">Mon</div>
+                    <div class="graph-box">Tues</div>
+                    <div class="graph-box">Wed</div>
+                    <div class="graph-box">Thurs</div>
+                    <div class="graph-box">Fri</div>
+                    <div class="graph-box">Sat</div>
+                </div>
+                <div class="graph-box-row">
+                    <div class="d-flex legend-container">
+                        <div class="legend-box bg-blue"></div>
+                        <div>Systolic</div>
+                    </div>
+                    {% for key, value in report.records %}
+                    <div class="graph-box">{{ value.systolic }}</div>
+                    {% endfor %}
+                </div>
+                <div class="graph-box-row">
+                    <div class="d-flex legend-container">
+                        <div class="legend-box bg-orange"></div>
+                        <div>Diastolic</div>
+                    </div>
+                    {% for key, value in report.records %}
+                    <div class="graph-box">{{ value.diastolic }}</div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+    </div>
+{% endblock %}

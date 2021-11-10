@@ -8,7 +8,7 @@
 
 namespace App\Entity;
 
-use DateTime;
+use Doctrine\Common\Collections\ArrayCollection;
 use Doctrine\Common\Collections\Collection;
 use Doctrine\ORM\Mapping as ORM;
 
@@ -23,6 +23,8 @@ class Element
     const CONTEXT_MILESTONE_ALERT = 'milestoneAlert';
 
 	/**
+     * @var int|null
+     *
 	 * @ORM\Column(name="elementId", type="integer", nullable=false)
 	 * @ORM\Id
 	 * @ORM\GeneratedValue(strategy="IDENTITY")
@@ -30,26 +32,36 @@ class Element
 	private $elementId;
 
 	/**
-	 * @ORM\Column(name="elementType", type="string", nullable=false)
+     * @var string|null
+     *
+	 * @ORM\Column(name="elementType", type="string", nullable=true)
 	 */
 	private $elementType;
 
 	/**
+     * @var string
+     *
 	 * @ORM\Column(name="context1", type="string", nullable=true)
 	 */
 	private $context1;
 
 	/**
+     * @var string
+     *
 	 * @ORM\Column(name="context2", type="string", nullable=true)
 	 */
 	private $context2;
 
 	/**
+     * @var string
+     *
 	 * @ORM\Column(name="context3", type="string", nullable=true)
 	 */
 	private $context3;
 
     /**
+     * @var string
+     *
      * @ORM\Column(name="tableName", type="string", nullable=true)
      */
     private $tableName;
@@ -61,79 +73,68 @@ class Element
      */
     private $interactions;
 
-	/**
-	 * @return mixed
-	 */
-	public function getElementId() {
+    public function __construct(string $elementType)
+    {
+        $this->elementType = $elementType;
+        $this->context1 = null;
+        $this->context2 = null;
+        $this->context3 = null;
+        $this->tableName = null;
+        $this->interactions = new ArrayCollection();
+    }
+
+	public function getElementId(): ?int {
 		return $this->elementId;
 	}
 
-	public function setElementId(int $elementId ) {
+	public function setElementId(int $elementId ): self {
 		$this->elementId = $elementId;
+
+        return $this;
 	}
 
-	/**
-	 * @return mixed
-	 */
-	public function getElementType() {
+	public function getElementType(): string {
 		return $this->elementType;
 	}
 
-	/**
-	 * @param mixed $elementType
-	 */
-	public function setElementType( $elementType ) {
+	public function setElementType(string $elementType): self {
 		$this->elementType = $elementType;
+
+        return $this;
 	}
 
-    /**
-     * @return string
-     */
-	public function getAllContext()
+	public function getAllContext(): string
     {
         return $this->context1 . ":" . $this->context2 . ":" . $this->context3;
     }
 
-	/**
-	 * @return mixed
-	 */
-	public function getContext1() {
+	public function getContext1(): string {
 		return $this->context1;
 	}
 
-	/**
-	 * @param mixed $context1
-	 */
-	public function setContext1( $context1 ) {
+	public function setContext1(string $context1): self {
 		$this->context1 = $context1;
+
+        return $this;
 	}
 
-	/**
-	 * @return mixed
-	 */
-	public function getContext2() {
+	public function getContext2(): string {
 		return $this->context2;
 	}
 
-	/**
-	 * @param mixed $context2
-	 */
-	public function setContext2( $context2 ) {
+	public function setContext2(string $context2 ): self {
 		$this->context2 = $context2;
+
+        return $this;
 	}
 
-	/**
-	 * @return mixed
-	 */
-	public function getContext3() {
+	public function getContext3(): string {
 		return $this->context3;
 	}
 
-	/**
-	 * @param mixed $context3
-	 */
-	public function setContext3( $context3 ) {
+	public function setContext3(string $context3): self {
 		$this->context3 = $context3;
+        return $this;
 	}
 
     /**
@@ -144,19 +145,14 @@ class Element
         return $this->interactions;
     }
 
-    /**
-     * @return mixed
-     */
-    public function getTableName()
+    public function getTableName(): string
     {
         return $this->tableName;
     }
 
-    /**
-     * @param mixed $tableName
-     */
-    public function setTableName($tableName): void
+    public function setTableName(string $tableName): self
     {
         $this->tableName = $tableName;
+        return $this;
     }
 }

@@ -112,3 +112,180 @@
     padding: 10px;
     text-align: center;
 }
+
+.graph-box-grid {
+    border-bottom: solid 1px gray;
+    border-left: solid 1px gray;
+}
+
+.graph-box-row {
+    display: flex;
+}
+
+.graph-box-row .graph-box {
+    flex-grow: 1;
+    width: 100%;
+    border-top: 1px solid gray;
+    border-right: 1px solid gray;
+    text-align: center;
+}
+
+.legend-container {
+    min-width: calc(80px + 6%);
+    border-top: 1px solid gray;
+    border-right: 1px solid gray;
+}
+
+.legend-box {
+    width: 10px;
+    height: 10px;
+    margin: 5px;
+}
+
+.small-box {
+    width: 20px;
+    height: 20px;
+}
+
+.flex-full-width {
+    width: 100%;
+    flex-grow: 1;
+}
+
+.border-top {
+    border-top: 1px solid black;
+}
+
+.border-right {
+    border-right: 1px solid black;
+}
+
+.flex-grid-item {
+    width: 100%;
+    flex-grow: 1;
+    border-top: 1px solid black;
+    border-right: 1px solid black;
+}
+
+.medication-single-week-graph {
+    border-left: 1px solid black;
+    border-bottom: 1px solid black;
+}
+
+.medication-single-week-graph .segment-row {
+    display: flex;
+    height: 120px;
+}
+
+.medication-single-week-graph .segment-row .segment-title {
+    width: 100px;
+    height: 120px;
+    font-size: 18px;
+    font-weight: bold;
+    text-align: center;
+    line-height: 120px;
+}
+
+.medication-single-week-graph .segment-row .segment-value {
+    padding: 10px;
+    min-height: 120px;
+}
+
+.medication-single-week-graph .segment-row .segment-value .segment-mark {
+    width: 100px;
+    height: 100px;
+    text-align: center;
+    line-height: 100px;
+    font-size: 48px;
+    color: white;
+}
+
+.medication-single-week-graph .segment-row .segment-value .segment-mark.cross {
+    line-height: 93px;
+}
+
+.day-row .day-blank {
+    width: 100px;
+}
+
+.day-row .day-value {
+    width: 121px;
+    font-size: 18px;
+    font-weight: bold;
+}
+
+@media (max-width: 768px) {
+    .medication-single-week-graph .segment-row {
+        height: 80px;
+    }
+
+    .medication-single-week-graph .segment-row .segment-title {
+        width: 90px;
+        height: 90px;
+        font-size: 14px;
+        line-height: 90px;
+    }
+
+    .medication-single-week-graph .segment-row .segment-value {
+        padding: 10px;
+        min-height: 90px;
+    }
+
+    .medication-single-week-graph .segment-row .segment-value .segment-mark {
+        width: 60px;
+        height: 60px;
+        line-height: 60px;
+        font-size: 36px;
+    }
+
+    .medication-single-week-graph .segment-row .segment-value .segment-mark.cross {
+        line-height: 52px;
+    }
+
+    .day-row .day-blank {
+        width: 90px;
+    }
+
+    .day-row .day-value {
+        width: 81px;
+        font-size: 18px;
+    }
+}
+
+@media (max-width: 576px) {
+    .medication-single-week-graph .segment-row {
+        height: 60px;
+    }
+
+    .medication-single-week-graph .segment-row .segment-title {
+        width: 70px;
+        height: 60px;
+        font-size: 14px;
+        line-height: 60px;
+    }
+
+    .medication-single-week-graph .segment-row .segment-value {
+        padding: 10px;
+        min-height: 60px;
+    }
+
+    .medication-single-week-graph .segment-row .segment-value .segment-mark {
+        width: 40px;
+        height: 40px;
+        line-height: 40px;
+        font-size: 36px;
+    }
+
+    .medication-single-week-graph .segment-row .segment-value .segment-mark.cross {
+        line-height: 36px;
+    }
+
+    .day-row .day-blank {
+        width: 70px;
+    }
+
+    .day-row .day-value {
+        width: 61px;
+        font-size: 18px;
+    }
+}

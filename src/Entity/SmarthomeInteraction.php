@@ -14,6 +14,8 @@ use Doctrine\ORM\Mapping as ORM;
 class SmarthomeInteraction
 {
     /**
+     * @var int
+     *
      * @ORM\Column(name="interactionId", type="integer", nullable=false)
      * @ORM\Id
      * @ORM\GeneratedValue(strategy="IDENTITY")
@@ -21,126 +23,93 @@ class SmarthomeInteraction
     private $interactionId;
 
     /**
-     * @ORM\Column(name="participantId", type="integer", nullable=false)
-     */
-    private $participantId;
-
-    /**
+     * This is most likely a relation to an Element Object, but as it doesn't seem to be used at all,
+     * leave it as is for now.
+     *
+     * @var int
+     *
      * @ORM\Column(name="elementId", type="integer", nullable=false)
      */
     private $elementId;
 
     /**
-     * @ORM\Column(name="timestamp_local", type="time", nullable=false)
+     * @var DateTime
+     *
+     * @ORM\Column(name="timestamp_local", type="datetime", nullable=false)
      */
     private $timestampLocal;
 
     /**
+     * @var string
+     *
      * @ORM\Column(name="timestamp_utcoffset", type="string", length=5, nullable=false)
      */
-    private $timestampUtcoffset;
+    private $timestampUtcOffset;
 
     /**
+     * @var string
+     *
      * @ORM\Column(name="interaction", type="text", nullable=false)
      */
     private $interaction;
 
-
-
     /**
-     * @return mixed
+     * @var User
+     * @ORM\ManyToOne(targetEntity=User::class, inversedBy="events")
+     * @ORM\JoinColumn(name="participantId", nullable=false, referencedColumnName="participantId")
      */
-    public function getInteractionId()
+    private $user;
+
+    public function __construct()
+    {
+    }
+
+    public function getInteractionId(): int
     {
         return $this->interactionId;
     }
 
-    /**
-     * @param mixed $interactionId
-     */
-    public function setInteractionId($interactionId): void
-    {
-        $this->interactionId = $interactionId;
-    }
-
-    /**
-     * @return mixed
-     */
-    public function getParticipantId()
-    {
-        return $this->participantId;
-    }
-
-    /**
-     * @param mixed $participantId
-     */
-    public function setParticipantId($participantId): void
-    {
-        $this->participantId = $participantId;
-    }
-
-    /**
-     * @return mixed
-     */
-    public function getElementId()
+    public function getElementId(): int
     {
         return $this->elementId;
     }
 
-    /**
-     * @param mixed $elementId
-     */
-    public function setElementId($elementId): void
+    public function setElementId(int $elementId): self
     {
         $this->elementId = $elementId;
+        return $this;
     }
 
-    /**
-     * @return mixed
-     */
-    public function getTimestampLocal()
+    public function getTimestampLocal(): DateTime
     {
         return $this->timestampLocal;
     }
 
-    /**
-     * @param mixed $timestampLocal
-     */
-    public function setTimestampLocal($timestampLocal): void
+    public function setTimestampLocal(DateTime $timestampLocal): self
     {
         $this->timestampLocal = $timestampLocal;
+        return $this;
     }
 
-    /**
-     * @return mixed
-     */
-    public function getTimestampUtcoffset()
+    public function getTimestampUtcOffset(): string
     {
-        return $this->timestampUtcoffset;
+        return $this->timestampUtcOffset;
     }
 
-    /**
-     * @param mixed $timestampUtcoffset
-     */
-    public function setTimestampUtcoffset($timestampUtcoffset): void
+    public function setTimestampUtcOffset(string $timestampUtcOffset): self
     {
-        $this->timestampUtcoffset = $timestampUtcoffset;
+        $this->timestampUtcOffset = $timestampUtcOffset;
+        return $this;
     }
 
-    /**
-     * @return mixed
-     */
-    public function getInteraction()
+    public function getInteraction(): string
     {
         return $this->interaction;
     }
 
-    /**
-     * @param mixed $interaction
-     */
-    public function setInteraction($interaction): void
+    public function setInteraction(string $interaction): self
     {
         $this->interaction = $interaction;
+        return $this;
     }
-
 }

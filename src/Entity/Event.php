@@ -2,7 +2,8 @@
 
 namespace App\Entity;
 
-use App\Util\DateUtil;
+use App\Utility\BloodPressure;
+use App\Utility\DateUtil;
 use DateTime;
 use Doctrine\ORM\Mapping as ORM;
 use LogicException;
@@ -18,21 +19,40 @@ class Event
     const TRACK_TYPE_PHYSICAL = 'phex';
     const TRACK_TYPE_MENTAL = 'meex';
     const TRACK_TYPE_WELLBEING = 'wellx';
+    const TRACK_TYPE_WEIGHT = 'weight';
+    const TRACK_TYPE_BLOOD_PRESSURE = 'bp';
+    const TRACK_TYPE_MEDICATION = 'meds';
 
     const ACTION_CREATE = 'create';
     const ACTION_EDIT = 'edit';
     const ACTION_DELETE = 'delete';
     const ACTION_COMPLETE = 'complete';
+    const ACTION_TRACKED = 'tracked';
 
     const TYPE_SCHEDULED = 'scheduled';
     const TYPE_TODO = 'todo';
+
+    const RECURRING_BLANK = '';
+    const RECURRING_NONE = 'none';
+    const RECURRING_DAILY = 'daily';
+    const RECURRING_DAY = 'day';
+    const RECURRING_WEEKLY = 'weekly';
+    const RECURRING_MONTHLY = 'monthly';
+    const RECURRING_YEARLY = 'yearly';
+
+    const EVENT_TYPE_BLANK = '';
+    const EVENT_TYPE_SCHEDULED = 'scheduled';
+    const EVENT_TYPE_TODO = 'todo';
 
     public static function isValidTrackType(string $trackType): bool
     {
         return in_array($trackType, [
             self::TRACK_TYPE_PHYSICAL,
             self::TRACK_TYPE_MENTAL,
-            self::TRACK_TYPE_WELLBEING
+            self::TRACK_TYPE_WELLBEING,
+            self::TRACK_TYPE_WEIGHT,
+            self::TRACK_TYPE_BLOOD_PRESSURE,
+            self::TRACK_TYPE_MEDICATION,
           ]
         );
     }
@@ -46,6 +66,301 @@ class Event
 	*/
 	private $eventId;
 
+    /**
+     * @var string|null
+     *
+     * Possible values are
+     *  * floating point values, like 23.45
+     *  * JSON objects, like blood pressure: {"s": "120", "d": "88"} (s = systolic, d = diastolic)
+     *
+     * @ORM\Column(name="healthTrackData", type="string", length=255, nullable=true)
+     */
+    private $healthTrackData;
+
+    /**
+     * @var string|null
+     *
+     * @ORM\Column(name="healthTrackGoal", type="string", length=255, nullable=true)
+     */
+    private $healthTrackGoal;
+
+    /**
+     * @var string|null
+     *
+     * @ORM\Column(name="healthTrackType", type="string", length=255, nullable=true)
+     */
+    private $healthTrackType;
+
+    /**
+     * @var string
+     *
+     * @ORM\Column(name="eventToken", type="string", length=255, nullable=false)
+     */
+    private $eventToken;
+
+    /**
+     * @var string
+     *
+     * @ORM\Column(name="action", type="text", length=255, nullable=false)
+     */
+    private $action;
+
+    /**
+     * @var string
+     *
+     * @ORM\Column(name="timestamp_utcoffset", type="string", length=5, nullable=false)
+     */
+    private $timestampUtcOffset;
+
+    /**
+     * @var string
+     *
+     * @ORM\Column(name="eventType", type="text", length=255, nullable=false)
+     */
+    private $eventType;
+
+    /**
+     * @var Datetime
+     *
+     * @ORM\Column(name="timestamp_local", type="datetime", nullable=false)
+     */
+    private $timestampLocal;
+
+    /**
+     * @var Datetime
+     *
+     * @ORM\Column(name="eventDate", type="date", nullable=false)
+     */
+    private $eventDate;
+
+    /**
+     * @var bool
+     *
+     * @ORM\Column(name="noSpecifiedTime", type="boolean", nullable=false, options={"unsigned"=true})
+     */
+    private $noSpecifiedTime;
+
+    /**
+     * @var DateTime|null
+     *
+     * @ORM\Column(name="startTime", type="time", nullable=true)
+     */
+    private $startTime;
+
+    /**
+     * @var DateTime|null
+     *
+     * @ORM\Column(name="endTime", type="time", nullable=true)
+     */
+    private $endTime;
+
+    /**
+     * @var string
+     *
+     * @ORM\Column(name="taskTitle", type="text", nullable=false)
+     */
+    private $taskTitle;
+
+    /**
+     * @var string
+     *
+     * @ORM\Column(name="taskDescription", type="text", nullable=false)
+     */
+    private $taskDescription;
+
+    /**
+     * @var bool
+     *
+     * @ORM\Column(name="priority", type="boolean", nullable=false, options={"unsigned"=true})
+     */
+    private $priority;
+
+    /**
+     * @var int
+     *
+     * @ORM\Column(name="reminderPrior", type="integer", nullable=false, options={"unsigned"=true})
+     */
+    private $reminderPrior;
+
+    /**
+     * @var bool
+     *
+     * @ORM\Column(name="reminderPriorSixth", type="boolean", nullable=false, options={"unsigned"=true})
+     */
+    private $reminderPriorSixth;
+
+    /**
+     * @var bool
+     *
+     * @ORM\Column(name="reminderPriorQuarter", type="boolean", nullable=false, options={"unsigned"=true})
+     */
+    private $reminderPriorQuarter;
+
+    /**
+     * @var bool
+     *
+     * @ORM\Column(name="reminderPriorHalf", type="boolean", nullable=false, options={"unsigned"=true})
+     */
+    private $reminderPriorHalf;
+
+    /**
+     * @var bool
+     *
+     * @ORM\Column(name="reminderPriorWhole", type="boolean", nullable=false, options={"unsigned"=true})
+     */
+    private $reminderPriorWhole;
+
+    /**
+     * @var bool
+     *
+     * @ORM\Column(name="reminderAtEvent", type="boolean", nullable=false, options={"unsigned"=true})
+     */
+    private $reminderAtEvent;
+
+    /**
+     * @var bool
+     *
+     * @ORM\Column(name="completed", type="boolean", nullable=false, options={"unsigned"=true})
+     */
+    private $completed;
+
+    /**
+     * @var bool
+     *
+     * @ORM\Column(name="recurring", type="boolean", nullable=false, options={"unsigned"=true})
+     */
+    private $recurring;
+
+    /**
+     * @var DateTime
+     *
+     * @ORM\Column(name="recurringStartDate", type="date", nullable=true)
+     */
+    private $recurringStartDate;
+
+    /**
+     * @var DateTime
+     *
+     * @ORM\Column(name="recurringEndDate", type="date", nullable=true)
+     */
+    private $recurringEndDate;
+
+    /**
+     * @var string
+     *
+     * @ORM\Column(name="recurringFrequency", type="text", length=255, nullable=false)
+     */
+    private $recurringFrequency;
+
+    /**
+     * @var bool
+     *
+     * @ORM\Column(name="recurringSunday", type="boolean", nullable=false, options={"unsigned"=true})
+     */
+    private $recurringSunday;
+
+    /**
+     * @var bool
+     *
+     * @ORM\Column(name="recurringMonday", type="boolean", nullable=false, options={"unsigned"=true})
+     */
+    private $recurringMonday;
+
+    /**
+     * @var bool
+     *
+     * @ORM\Column(name="recurringTuesday", type="boolean", nullable=false, options={"unsigned"=true})
+     */
+    private $recurringTuesday;
+
+    /**
+     * @var bool
+     *
+     * @ORM\Column(name="recurringWednesday", type="boolean", nullable=false, options={"unsigned"=true})
+     */
+    private $recurringWednesday;
+
+    /**
+     * @var bool
+     *
+     * @ORM\Column(name="recurringThursday", type="boolean", nullable=false, options={"unsigned"=true})
+     */
+    private $recurringThursday;
+
+    /**
+     * @var bool
+     *
+     * @ORM\Column(name="recurringFriday", type="boolean", nullable=false, options={"unsigned"=true})
+     */
+    private $recurringFriday;
+
+    /**
+     * @var bool
+     *
+     * @ORM\Column(name="recurringSaturday", type="boolean", nullable=false, options={"unsigned"=true})
+     */
+    private $recurringSaturday;
+
+    /**
+     * @var bool
+     *
+     * @ORM\Column(name="recurringHide", type="boolean", nullable=false, options={"unsigned"=true})
+     */
+    private $recurringHide;
+
+    /**
+     * @var bool
+     *
+     * @ORM\Column(name="isHealthTrack", type="boolean", nullable=false, options={"unsigned"=true})
+     */
+    private $isHealthTrack;
+
+    /**
+     * @var User
+     * @ORM\ManyToOne(targetEntity=User::class, inversedBy="events")
+     * @ORM\JoinColumn(name="participantId", nullable=false, referencedColumnName="participantId")
+     */
+    private $user;
+
+    public function __construct(User $user)
+    {
+        $now = new DateTime();
+
+        $this->setUser($user);
+        $this->setEventToken('');
+        $this->setAction('create');
+        $this->setEventType('');
+        $this->setTimestampLocal($now);
+        $this->setTimestampUtcOffset('UTCo');
+        $this->setEventDate($now);
+        $this->setNoSpecifiedTime(false);
+        $this->setStartTime(NULL);
+        $this->setEndTime(NULL);
+        $this->setTaskTitle('');
+        $this->setTaskDescription('');
+        $this->setPriority(0);
+        $this->setReminderPrior(0);
+        $this->setReminderPriorSixth(false);
+        $this->setReminderPriorQuarter(false);
+        $this->setReminderPriorHalf(false);
+        $this->setReminderPriorWhole(false);
+        $this->setReminderAtEvent(false);
+        $this->setCompleted(false);
+        $this->setRecurring(false);
+        $this->setRecurringStartDate(null);
+        $this->setRecurringEndDate(null);
+        $this->setRecurringFrequency('');
+        $this->setRecurringSunday(false);
+        $this->setRecurringMonday(false);
+        $this->setRecurringTuesday(false);
+        $this->setRecurringWednesday(false);
+        $this->setRecurringThursday(false);
+        $this->setRecurringFriday(false);
+        $this->setRecurringSaturday(false);
+        $this->setRecurringHide(false);
+        $this->setIsHealthTrack(false);
+    }
+
     public function getEventId(): int
 	{
 		return $this->eventId;
@@ -56,42 +371,29 @@ class Event
         return $this->eventId;
     }
 
-    /**
-     * @var string|null
-     *
-     * @ORM\Column(name="healthTrackData", type="string", length=255, nullable=true)
-     */
-    private $healthTrackData;
-
-	/**
-	 * @var int
-	 *
-	 * @ORM\Column(name="participantId", type="integer", nullable=false)
-	 */
-	private $participantId;
-	
-	public function getParticipantId(): int
-	{
-		return $this->participantId;
-	}
-	
-	public function setParticipantId(int $val): self
-	{
-		$this->participantId = $val;
-		
-		return $this;
-	}
-
-    /**
-     * @var string|null
-     *
-     * @ORM\Column(name="healthTrackType", type="string", length=255, nullable=true)
-     */
-    private $healthTrackType;
-
     public function getHealthTrackType(): ?string
     {
         return $this->healthTrackType;
+    }
+
+    public function getHealthTrackData(): ?string
+    {
+        return $this->healthTrackData;
+    }
+
+    public function setHealthTrackData(?string $healthTrackData): void
+    {
+        $this->healthTrackData = $healthTrackData;
+    }
+
+    public function getHealthTrackGoal(): string
+    {
+        return $this->healthTrackGoal;
+    }
+
+    public function setHealthTrackGoal(string $healthTrackGoal): void
+    {
+        $this->healthTrackGoal = $healthTrackGoal;
     }
 
     /**
@@ -102,12 +404,16 @@ class Event
     public function getHealthTrackTypeDisplay(): ?string
     {
         switch($this->healthTrackType) {
-            case 'wellx':
+            case Event::TRACK_TYPE_WELLBEING:
                 return 'Well-being Exercise';
-            case 'meex':
+            case Event::TRACK_TYPE_MENTAL:
                 return 'Cognitive Exercise';
-            case 'phex':
+            case Event::TRACK_TYPE_PHYSICAL:
                 return 'Physical Exercise';
+            case Event::TRACK_TYPE_WEIGHT:
+                return 'Weight';
+            case Event::TRACK_TYPE_BLOOD_PRESSURE:
+                return 'Blood Pressure';
         }
 
         return null;
@@ -116,7 +422,6 @@ class Event
     public function setHealthTrackType(string $healthTrackType): self
     {
         $this->healthTrackType = $healthTrackType;
-
         return $this;
     }
 
@@ -129,13 +434,21 @@ class Event
     {
         return (int)$this->healthTrackData;
     }
-        
-    /**
-     * @var User
-     * @ORM\ManyToOne(targetEntity=User::class, inversedBy="events")
-     * @ORM\JoinColumn(name="participantId", nullable=false, referencedColumnName="participantId")
-     */
-    private $user;
+
+    public function getHealthTrackDataBloodPressure(): ?BloodPressure
+    {
+        if (null === $this->healthTrackData) {
+            return null;
+        }
+
+        if ($this->healthTrackType !== self::TRACK_TYPE_BLOOD_PRESSURE) {
+            throw new LogicException("Event is not tracking blood pressure, unable to convert '{$this->healthTrackType}' to blood pressure.");
+        }
+
+        $data = json_decode($this->healthTrackData, true);
+
+        return new BloodPressure($data['s'], $data['d']);
+    }
 
     public function getUser(): User
     {
@@ -148,13 +461,6 @@ class Event
 
         return $this;
     }
-
-	/**
-	 * @var string
-	 *
-	 * @ORM\Column(name="eventToken", type="text", length=255, nullable=false)
-	 */
-	private $eventToken;
 	
 	public function getEventToken(): string
 	{
@@ -168,13 +474,6 @@ class Event
 		return $this;
 	}
 	
-	/**
-	 * @var string
-	 *
-	 * @ORM\Column(name="action", type="text", length=255, nullable=false)
-	 */
-	private $action;
-	
 	public function getAction(): string
 	{
 		return $this->action;
@@ -187,48 +486,26 @@ class Event
 		return $this;
 	}
 	
-	/**
-	 * @var Datetime
-	 *
-	 * @ORM\Column(name="timestamp_local", type="datetime", nullable=false)
-	 */
-	private $timestampLocal;
-	
 	public function getTimestampLocal(): ?DateTime
 	{
 		return $this->timestampLocal;
 	}
 	
-	public function settimestampLocal(DateTime $val): void
+	public function setTimestampLocal(DateTime $val): void
 	{
 		$this->timestampLocal = $val;
 	}
 	
-	/**
-	 * @var string
-	 *
-	 * @ORM\Column(name="timestamp_utcoffset", type="text", length=5, nullable=false)
-	 */
-	private $timestamp_utcoffset;
-	
-	public function get_timestamp_utcoffset(): string
+	public function getTimestampUtcOffset(): string
 	{
-		return $this->timestamp_utcoffset;
+		return $this->timestampUtcOffset;
 	}
 	
-	public function set_timestamp_utcoffset(string $val): self
+	public function setTimestampUtcOffset(string $val): self
 	{
-		$this->timestamp_utcoffset = $val;
-		
+		$this->timestampUtcOffset = $val;
 		return $this;
 	}
-	
-	/**
-	 * @var string
-	 *
-	 * @ORM\Column(name="eventType", type="text", length=255, nullable=false)
-	 */
-	private $eventType;
 	
 	public function getEventType(): string
 	{
@@ -238,16 +515,8 @@ class Event
 	public function setEventType(string $val): self
 	{
 		$this->eventType = $val;
-		
 		return $this;
 	}
-	
-	/**
-	 * @var Datetime
-	 *
-	 * @ORM\Column(name="eventDate", type="date", nullable=false)
-	 */
-	private $eventDate;
 	
 	public function getEventDate(): DateTime
 	{
@@ -259,38 +528,24 @@ class Event
 		$this->eventDate = $val;
 	}
 	
-	/**
-	 * @var int
-	 *
-	 * @ORM\Column(name="noSpecifiedTime", type="integer", nullable=false)
-	 */
-	private $noSpecifiedTime;
-	
-	public function getNoSpecifiedTime(): int
+	public function getNoSpecifiedTime(): bool
 	{
 		return $this->noSpecifiedTime;
 	}
 	
-	public function setNoSpecifiedTime(int $val): self
+	public function setNoSpecifiedTime(bool $val): self
 	{
 		$this->noSpecifiedTime = $val;
-		
 		return $this;
 	}
-	
-	/**
-	 * @var datetime
-	 *
-	 * @ORM\Column(name="startTime", type="time", nullable=true)
-	 */
-	private $startTime;
 	
 	public function getStartTime(): ?DateTime
 	{
 		return $this->startTime;
 	}
 
-    public function getStartMinutesFromMidnight(): int {
+    public function getStartMinutesFromMidnight(): int
+    {
         if (!$this->hasStartTime()) {
             throw new LogicException('No start time');
         }
@@ -307,13 +562,6 @@ class Event
 	{
 		$this->startTime = $val;
 	}
-
-	/**
-	 * @var datetime
-	 *
-	 * @ORM\Column(name="endTime", type="time", nullable=true)
-	 */
-	private $endTime;
 	
 	public function getEndTime(): ?DateTime
 	{
@@ -325,7 +573,8 @@ class Event
         return null !== $this->endTime;
     }
 
-    public function getEndMinutesFromMidnight(): int {
+    public function getEndMinutesFromMidnight(): int
+    {
         if (!$this->hasEndTime()) {
             throw new LogicException('No end time');
         }
@@ -333,17 +582,11 @@ class Event
         return DateUtil::minutesFromMidnight($this->endTime);
     }
 
-	public function setEndTime(?DateTime $val): void
+	public function setEndTime(?DateTime $val): self
 	{
 		$this->endTime = $val;
+        return $this;
 	}
-	
-	/**
-	 * @var string
-	 *
-	 * @ORM\Column(name="taskTitle", type="text", length=65535, nullable=false)
-	 */
-	private $taskTitle;
 	
 	public function getTaskTitle(): string
 	{
@@ -357,13 +600,6 @@ class Event
 		return $this;
 	}
 	
-	/**
-	 * @var string
-	 *
-	 * @ORM\Column(name="taskDescription", type="text", length=65535, nullable=false)
-	 */
-	private $taskDescription;
-	
 	public function getTaskDescription(): string
 	{
 		return $this->taskDescription;
@@ -372,19 +608,10 @@ class Event
 	public function setTaskDescription(string $val): self
 	{
 		$this->taskDescription = $val;
-		
 		return $this;
 	}
-	
-	/**
-	 * @var int
-	 *
-	 * @ORM\Column(name="priority", type="integer", nullable=false)
-	 */
-	private $priority;
 
-    // TODO is this an int, or a bool?
-	public function getPriority(): int
+	public function getPriority(): bool
 	{
 		return $this->priority;
 	}
@@ -396,16 +623,6 @@ class Event
 		return $this;
 	}
 
-    /**
-     * @var int
-     *
-     * @ORM\Column(name="reminderPrior", type="integer", nullable=false)
-     */
-    private $reminderPrior;
-
-    /**
-     * @return int
-     */
     public function getReminderPrior(): int
     {
         return $this->reminderPrior;
@@ -416,89 +633,50 @@ class Event
         $this->reminderPrior = $reminderPrior;
         return $this;
     }
-
-	/**
-	 * @var int
-	 *
-	 * @ORM\Column(name="reminderPriorSixth", type="integer", nullable=false)
-	 */
-	private $reminderPriorSixth;
 	
-	public function getReminderPriorSixth(): int
+	public function getReminderPriorSixth(): bool
 	{
 		return $this->reminderPriorSixth;
 	}
 	
-	public function setReminderPriorSixth(int $val): self
+	public function setReminderPriorSixth(bool $val): self
 	{
 		$this->reminderPriorSixth = $val;
-		
 		return $this;
 	}
 	
-	/**
-	 * @var int
-	 *
-	 * @ORM\Column(name="reminderPriorQuarter", type="integer", nullable=false)
-	 */
-	private $reminderPriorQuarter;
-	
-	public function getReminderPriorQuarter(): int
+	public function getReminderPriorQuarter(): bool
 	{
 		return $this->reminderPriorQuarter;
 	}
 	
-	public function setReminderPriorQuarter(int $val): self
+	public function setReminderPriorQuarter(bool $val): self
 	{
 		$this->reminderPriorQuarter = $val;
-		
 		return $this;
 	}
 	
-	/**
-	 * @var int
-	 *
-	 * @ORM\Column(name="reminderPriorHalf", type="integer", nullable=false)
-	 */
-	private $reminderPriorHalf;
-	
-	public function getReminderPriorHalf(): int
+	public function getReminderPriorHalf(): bool
 	{
 		return $this->reminderPriorHalf;
 	}
 	
-	public function setReminderPriorHalf(int $val): self
+	public function setReminderPriorHalf(bool $val): self
 	{
 		$this->reminderPriorHalf = $val;
-		
 		return $this;
 	}
 	
-	/**
-	 * @var int
-	 *
-	 * @ORM\Column(name="reminderPriorWhole", type="integer", nullable=false)
-	 */
-	private $reminderPriorWhole;
-	
-	public function getReminderPriorWhole(): int
+	public function getReminderPriorWhole(): bool
 	{
 		return $this->reminderPriorWhole;
 	}
 	
-	public function setReminderPriorWhole(int $val): self
+	public function setReminderPriorWhole(bool $val): self
 	{
 		$this->reminderPriorWhole = $val;
-		
 		return $this;
 	}
-	
-	/**
-	 * @var bool
-	 *
-	 * @ORM\Column(name="reminderAtEvent", type="boolean", nullable=false)
-	 */
-	private $reminderAtEvent;
 	
 	public function hasReminderAtEvent(): bool
 	{
@@ -508,16 +686,8 @@ class Event
 	public function setReminderAtEvent(bool $val): self
 	{
 		$this->reminderAtEvent = $val;
-		
 		return $this;
 	}
-	
-	/**
-	 * @var int
-	 *
-	 * @ORM\Column(name="completed", type="boolean", nullable=false)
-	 */
-	private $completed;
 	
 	public function isCompleted(): bool
 	{
@@ -539,13 +709,6 @@ class Event
         return $this;
     }
 	
-	/**
-	 * @var bool
-	 *
-	 * @ORM\Column(name="recurring", type="boolean", nullable=false)
-	 */
-	private $recurring;
-	
 	public function isRecurring(): bool
 	{
 		return $this->recurring;
@@ -557,13 +720,6 @@ class Event
 		return $this;
 	}
 	
-	/**
-	 * @var datetime
-	 *
-	 * @ORM\Column(name="recurringStartDate", type="date", nullable=true)
-	 */
-	private $recurringStartDate;
-	
 	public function getRecurringStartDate(): ?DateTime
 	{
 		return $this->recurringStartDate;
@@ -573,13 +729,6 @@ class Event
 	{
 		$this->recurringStartDate = $val;
 	}
-	
-	/**
-	 * @var datetime
-	 *
-	 * @ORM\Column(name="recurringEndDate", type="date", nullable=true)
-	 */
-	private $recurringEndDate;
 	
 	public function getRecurringEndDate(): ?DateTime
 	{
@@ -591,13 +740,6 @@ class Event
 		$this->recurringEndDate = $val;
 	}
 	
-	/**
-	 * @var string
-	 *
-	 * @ORM\Column(name="recurringFrequency", type="text", length=255, nullable=false)
-	 */
-	private $recurringFrequency;
-	
 	public function getRecurringFrequency(): string
 	{
 		return $this->recurringFrequency;
@@ -606,221 +748,106 @@ class Event
 	public function setRecurringFrequency(string $val): self
 	{
 		$this->recurringFrequency = $val;
-		
 		return $this;
 	}
 	
-	
-	///
-	
-	/**
-	 * @var int
-	 *
-	 * @ORM\Column(name="recurringSunday", type="integer", nullable=false)
-	 */
-	private $recurringSunday;
-	
-	public function getRecurringSunday(): int
+	public function getRecurringSunday(): bool
 	{
 		return $this->recurringSunday;
 	}
 	
-	public function setRecurringSunday(int $val): self
+	public function setRecurringSunday(bool $val): self
 	{
 		$this->recurringSunday = $val;
-		
 		return $this;
 	}
 	
-	/**
-	 * @var int
-	 *
-	 * @ORM\Column(name="recurringMonday", type="integer", nullable=false)
-	 */
-	private $recurringMonday;
-	
-	public function getRecurringMonday(): int
+	public function getRecurringMonday(): bool
 	{
 		return $this->recurringMonday;
 	}
 	
-	public function setRecurringMonday(int $val): self
+	public function setRecurringMonday(bool $val): self
 	{
 		$this->recurringMonday = $val;
-		
 		return $this;
 	}
 	
-	/**
-	 * @var int
-	 *
-	 * @ORM\Column(name="recurringTuesday", type="integer", nullable=false)
-	 */
-	private $recurringTuesday;
-	
-	public function getRecurringTuesday(): int
+	public function getRecurringTuesday(): bool
 	{
 		return $this->recurringTuesday;
 	}
 	
-	public function setRecurringTuesday(int $val): self
+	public function setRecurringTuesday(bool $val): self
 	{
 		$this->recurringTuesday = $val;
-		
 		return $this;
 	}
 	
-	/**
-	 * @var int
-	 *
-	 * @ORM\Column(name="recurringWednesday", type="integer", nullable=false)
-	 */
-	private $recurringWednesday;
-	
-	public function getRecurringWednesday(): int
+	public function getRecurringWednesday(): bool
 	{
 		return $this->recurringWednesday;
 	}
 	
-	public function setRecurringWednesday(int $val): self
+	public function setRecurringWednesday(bool $val): self
 	{
 		$this->recurringWednesday = $val;
-		
 		return $this;
 	}
 	
-	/**
-	 * @var int
-	 *
-	 * @ORM\Column(name="recurringThursday", type="integer", nullable=false)
-	 */
-	private $recurringThursday;
-	
-	public function getRecurringThursday(): int
+	public function getRecurringThursday(): bool
 	{
 		return $this->recurringThursday;
 	}
 	
-	public function setRecurringThursday(int $val): self
+	public function setRecurringThursday(bool $val): self
 	{
 		$this->recurringThursday = $val;
 		
 		return $this;
 	}
 	
-	/**
-	 * @var int
-	 *
-	 * @ORM\Column(name="recurringFriday", type="integer", nullable=false)
-	 */
-	private $recurringFriday;
-	
-	public function getRecurringFriday(): int
+	public function getRecurringFriday(): bool
 	{
 		return $this->recurringFriday;
 	}
 	
-	public function setRecurringFriday(int $val): self
+	public function setRecurringFriday(bool $val): self
 	{
 		$this->recurringFriday = $val;
-		
 		return $this;
 	}
 	
-	/**
-	 * @var int
-	 *
-	 * @ORM\Column(name="recurringSaturday", type="integer", nullable=false)
-	 */
-	private $recurringSaturday;
-	
-	public function getRecurringSaturday(): int
+	public function getRecurringSaturday(): bool
 	{
 		return $this->recurringSaturday;
 	}
 	
-	public function setRecurringSaturday(int $val): self
+	public function setRecurringSaturday(bool $val): self
 	{
 		$this->recurringSaturday = $val;
-		
 		return $this;
 	}
 	
-	/**
-	 * @var int
-	 *
-	 * @ORM\Column(name="recurringHide", type="integer", nullable=false)
-	 */
-	private $recurringHide;
-	
-	public function getRecurringHide(): int
+	public function getRecurringHide(): bool
 	{
 		return $this->recurringHide;
 	}
 	
-	public function setRecurringHide(int $val): self
+	public function setRecurringHide(bool $val): self
 	{
 		$this->recurringHide = $val;
-		
 		return $this;
 	}
-	
-	/**
-	 * @var int
-	 *
-	 * @ORM\Column(name="isHealthTrack", type="integer", nullable=false)
-	 */
-	private $isHealthTrack;
 
-    // TODO is this an int or a bool?
-	public function getIsHealthTrack(): int
+	public function getIsHealthTrack(): bool
 	{
 		return $this->isHealthTrack;
 	}
 	
-	public function setIsHealthTrack(int $val): self
+	public function setIsHealthTrack(bool $val): self
 	{
 		$this->isHealthTrack = $val;
-		
 		return $this;
 	}
-
-    public function __construct(User $user)
-    {
-        $now = new DateTime();
-
-        $this->setUser($user);
-        $this->setEventToken('');
-        $this->setAction('create');
-        $this->setEventType('');
-        $this->setTimestampLocal($now);
-        $this->set_timestamp_utcoffset('UTCo');
-        $this->setEventDate($now);
-        $this->setNoSpecifiedTime(0);
-        $this->setStartTime(NULL);
-        $this->setEndTime(NULL);
-        $this->setTaskTitle('');
-        $this->setTaskDescription('');
-        $this->setPriority(0);
-        $this->setReminderPrior(0);
-        $this->setReminderPriorSixth(0);
-        $this->setReminderPriorQuarter(0);
-        $this->setReminderPriorHalf(0);
-        $this->setReminderPriorWhole(0);
-        $this->setReminderAtEvent(0);
-        $this->setCompleted(0);
-        $this->setRecurring(0);
-        $this->setRecurringStartDate(NULL);
-        $this->setRecurringEndDate(NULL);
-        $this->setRecurringFrequency('');
-        $this->setRecurringSunday(0);
-        $this->setRecurringMonday(0);
-        $this->setRecurringTuesday(0);
-        $this->setRecurringWednesday(0);
-        $this->setRecurringThursday(0);
-        $this->setRecurringFriday(0);
-        $this->setRecurringSaturday(0);
-        $this->setRecurringHide(0);
-        $this->setIsHealthTrack(0);
-    }
 }

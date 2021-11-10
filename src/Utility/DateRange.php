@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace App\Util;
+namespace App\Utility;
 
 use DateInterval;
 use DateTime;
@@ -23,8 +23,12 @@ class DateRange
         return new DateRange($start, $end);
     }
 
-    public static function weekFromDateTime(DateTime $dateTime): DateRange
+    public static function weekFromDateTime(DateTime $dateTime = null): DateRange
     {
+        if(null === $dateTime) {
+            $dateTime = new DateTime();
+        }
+
         $start = clone $dateTime;
         $start->setTime(0, 0, 0, 0);
 
@@ -41,6 +45,28 @@ class DateRange
             $daysToAdd = 6 - $endDayOfWeek;
             $end->add(new DateInterval("P${daysToAdd}D"));
         }
+
+        return new DateRange($start, $end);
+    }
+
+    public static function monthFromDateTime(DateTime $dateTime = null): DateRange
+    {
+        if(null === $dateTime) {
+            $dateTime = new DateTime();
+        }
+
+        $start = clone $dateTime;
+        $start->setTime(0, 0, 0, 0);
+
+        $dayOfMonth = intval($start->format('j'));
+        if ($dayOfMonth > 1) {
+            $tillFirst = $dayOfMonth - 1;
+            $start->sub(new DateInterval("P{$tillFirst}D"));
+        }
+
+        $end = clone $dateTime;
+        $end->setTime(23, 59, 59);
+        $end->setDate(intval($end->format('Y')), intval($end->format('n')) + 1, 1);
 
         return new DateRange($start, $end);
     }

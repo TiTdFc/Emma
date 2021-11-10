@@ -4,8 +4,10 @@ declare(strict_types=1);
 
 namespace App\Report;
 
+use App\Entity\Event;
 use App\Entity\User;
 use App\Repository\EventRepository;
+use App\Utility\BloodPressure;
 use DateTime;
 
 class ReportService
@@ -38,7 +40,7 @@ class ReportService
             $report->addEvent($event);
         }
 
-        $report->calculateStats();
+        $report->process();
         $report->setGraphMin(0);
         $report->setGraphMax(max($report->getGraphMax(), $report->getGoal() + 30));
 
@@ -64,7 +66,7 @@ class ReportService
             $report->addEvent($event);
         }
 
-        $report->calculateStats();
+        $report->process();
         $report->setGraphMin(0);
         $report->setGraphMax(max($report->getGraphMax(), $report->getGoal() + 3));
 
@@ -90,9 +92,95 @@ class ReportService
             $report->addEvent($event);
         }
 
-        $report->calculateStats();
+        $report->process();
         $report->setGraphMin(0);
         $report->setGraphMax(max($report->getGraphMax(), $report->getGoal() + 3));
+
+        return $report;
+    }
+
+    public function weightSingleWeekReport(User $user, DateTime $start, DateTime $end): SingleWeekFloatReport {
+        $report = new SingleWeekFloatReport($start, $end, $user->getWeightGoal());
+
+        $events = $this->eventRepository->getWeightExercise($user, $start, $end);
+        foreach($events as $event) {
+            $report->addEvent($event);
+        }
+
+        $report->process();
+        $report->setGraphMin(0);
+        $report->setRoundTo(20);
+        $report->setYAxisIncrement(20);
+        $report->setGraphMax(max($report->getGraphMwwax(), $report->getGoal() + 10));
+
+        return $report;
+    }
+
+    public function weightWeeklyReport(User $user, DateTime $start, DateTime $end): WeekReport {
+        $report = new WeekReport($start, $end, $user->getWeightGoal());
+
+        $events = $this->eventRepository->getWeightExercise($user, $start, $end);
+        foreach($events as $event) {
+            $report->addEvent($event);
+        }
+
+        $report->process();
+        $report->setGraphMin(0);
+        $report->setRoundTo(20);
+        $report->setYAxisIncrement(20);
+        $report->setGraphMax(max($report->getGraphMax(), $report->getGoal() + 10));
+
+        return $report;
+    }
+
+    public function bloodPressureSingleWeekReport(User $user, DateTime $start, DateTime $end): SingleWeekBloodPressureReport {
+        $report = new SingleWeekBloodPressureReport($start, $end, $user->getBloodPressureGoal());
+
+        $events = $this->eventRepository->getBloodPressure($user, $start, $end);
+        foreach($events as $event) {
+            $report->addEvent($event);
+        }
+
+        $report->process();
+        $report->setGraphMin(0);
+        $report->setRoundTo(20);
+        $report->setYAxisIncrement(20);
+
+        $report->setGraphMax(max($report->getGraphMax(), $report->getGoal()->getMax() + 20));
+
+        return $report;
+    }
+
+    public function bloodPressureWeeklyReport(User $user, DateTime $start, DateTime $end): DayBloodPressureReport {
+        $report = new DayBloodPressureReport($start, $end, $user->getBloodPressureGoal());
+
+        $events = $this->eventRepository->getBloodPressure($user, $start, $end);
+        foreach($events as $event) {
+            $report->addEvent($event);
+        }
+
+        $report->process();
+        $report->setGraphMin(0);
+        $report->setRoundTo(20);
+        $report->setYAxisIncrement(20);
+        $report->setGraphMax(max($report->getGraphMax(), $report->getGoal()->getMax() + 20));
+
+        return $report;
+    }
+
+    public function medicationSingleWeekReport(User $user, DateTime $start, DateTime $end): MedicationsReport {
+        $report = new MedicationsReport($start, $end);
+
+        $events = $this->eventRepository->getMedicationsQueryBuilder($user, $start, $end)
+                        ->andWhere('event.action = :action')
+                        ->setParameter('action', Event::ACTION_TRACKED)
+                        ->getQuery()
+                        ->getResult()
+        ;
+
+        foreach($events as $event) {
+            $report->addEvent($event);
+        }
 
         return $report;
     }

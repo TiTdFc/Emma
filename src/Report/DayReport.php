@@ -5,7 +5,8 @@ declare(strict_types=1);
 namespace App\Report;
 
 use App\Entity\Event;
-use App\Util\TimeUtil;
+use App\Utility\TimeUtil;
+use App\Utility\GoalProgressBar;
 use DateInterval;
 use DateTime;
 
@@ -73,6 +74,11 @@ class DayReport {
 
     public function goalMet(): bool
     {
+        // If a goal is 0.0, we consider that to be no goal set.
+        if ($this->goal === 0.0) {
+            return false;
+        }
+
         return $this->total >= $this->goal;
     }
 
@@ -195,5 +201,10 @@ class DayReport {
         ];
 
         return $series;
+    }
+
+    public function getProgress(): GoalProgressBar
+    {
+        return new GoalProgressBar($this->total, $this->goal);
     }
 }

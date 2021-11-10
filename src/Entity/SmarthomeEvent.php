@@ -14,6 +14,8 @@ use Doctrine\ORM\Mapping as ORM;
 class SmarthomeEvent
 {
     /**
+     * @var int
+     *
      * @ORM\Column(name="eventId", type="integer", nullable=false)
      * @ORM\Id
      * @ORM\GeneratedValue(strategy="IDENTITY")
@@ -21,26 +23,29 @@ class SmarthomeEvent
     private $eventId;
 
     /**
+     * @var string
+     *
      * @ORM\Column(name="eventToken", type="string", length=255, nullable=false)
      */
     private $eventToken;
 
     /**
-     * @ORM\Column(name="participantId", type="integer", nullable=false)
-     */
-    private $participantId;
-
-    /**
-     * @ORM\Column(name="timestamp_local", type="time", nullable=false)
+     * @var DateTime
+     *
+     * @ORM\Column(name="timestamp_local", type="datetime", nullable=false)
      */
     private $timestampLocal;
 
     /**
+     * @var string
+     *
      * @ORM\Column(name="timestamp_utcoffset", type="string", length=5, nullable=false)
      */
-    private $timestampUtcoffset;
+    private $timestampUtcOffset;
 
     /**
+     * @var string
+     *
      * @ORM\Column(name="action", type="text", nullable=false)
      */
     private $action;
@@ -51,222 +56,164 @@ class SmarthomeEvent
     private $activityId;
 
     /**
+     * @var string
+     *
      * @ORM\Column(name="activityName", type="text", nullable=false)
      */
     private $activityName;
 
     /**
+     * @var string
+     *
      * @ORM\Column(name="activityType", type="text", nullable=false)
      */
     private $activityType;
 
     /**
-     * @ORM\Column(name="activityTime_local", type="time", nullable=false)
+     * @var DateTime
+     *
+     * @ORM\Column(name="activityTime_local", type="datetime", nullable=false)
      */
     private $activityTimeLocal;
 
     /**
+     * @var string
+     *
      * @ORM\Column(name="activityTime_utcoffset", type="string", length=5, nullable=false)
      */
-    private $activityTimeUtcoffset;
+    private $activityTimeUtcOffset;
 
     /**
-     * @ORM\Column(name="completed", type="integer", nullable=false)
+     * @var bool
+     *
+     * @ORM\Column(name="completed", type="boolean", nullable=false, options={"unsigned"=true})
      */
     private $completed;
 
-
     /**
-     * @return mixed
+     * @var User
+     * @ORM\ManyToOne(targetEntity=User::class, inversedBy="smarthomeEvents")
+     * @ORM\JoinColumn(name="participantId", nullable=false, referencedColumnName="participantId")
      */
-    public function getEventId()
+    private $user;
+
+    public function __construct()
+    {
+        $this->completed = false;
+    }
+
+    public function getEventId(): int
     {
         return $this->eventId;
     }
 
-    /**
-     * @param mixed $eventId
-     */
-    public function setEventId($eventId): void
-    {
-        $this->eventId = $eventId;
-    }
-
-    /**
-     * @return mixed
-     */
-    public function getEventToken()
+    public function getEventToken(): string
     {
         return $this->eventToken;
     }
 
-    /**
-     * @param mixed $eventToken
-     */
-    public function setEventToken($eventToken): void
+    public function setEventToken(string $eventToken): self
     {
         $this->eventToken = $eventToken;
+        return $this;
     }
 
-    /**
-     * @return mixed
-     */
-    public function getParticipantId()
-    {
-        return $this->participantId;
-    }
-
-    /**
-     * @param mixed $participantId
-     */
-    public function setParticipantId($participantId): void
-    {
-        $this->participantId = $participantId;
-    }
-
-    /**
-     * @return mixed
-     */
-    public function getTimestampLocal()
+    public function getTimestampLocal(): DateTime
     {
         return $this->timestampLocal;
     }
 
-    /**
-     * @param mixed $timestampLocal
-     */
-    public function setTimestampLocal($timestampLocal): void
+    public function setTimestampLocal(DateTime $timestampLocal): self
     {
         $this->timestampLocal = $timestampLocal;
+
+        return $this;
     }
 
-    /**
-     * @return mixed
-     */
-    public function getTimestampUtcoffset()
+    public function getTimestampUtcOffset(): string
     {
-        return $this->timestampUtcoffset;
+        return $this->timestampUtcOffset;
     }
 
-    /**
-     * @param mixed $timestampUtcoffset
-     */
-    public function setTimestampUtcoffset($timestampUtcoffset): void
+    public function setTimestampUtcOffset(string $timestampUtcOffset): self
     {
-        $this->timestampUtcoffset = $timestampUtcoffset;
+        $this->timestampUtcOffset = $timestampUtcOffset;
+        return $this;
     }
 
-    /**
-     * @return mixed
-     */
-    public function getAction()
+    public function getAction(): string
     {
         return $this->action;
     }
 
-    /**
-     * @param mixed $action
-     */
-    public function setAction($action): void
+    public function setAction(string $action): void
     {
         $this->action = $action;
     }
 
-    /**
-     * @return mixed
-     */
-    public function getActivityId()
+    public function getActivityId(): int
     {
         return $this->activityId;
     }
 
-    /**
-     * @param mixed $activityId
-     */
-    public function setActivityId($activityId): void
+    public function setActivityId(int $activityId): self
     {
         $this->activityId = $activityId;
+        return $this;
     }
 
-    /**
-     * @return mixed
-     */
-    public function getActivityName()
+    public function getActivityName(): string
     {
         return $this->activityName;
     }
 
-    /**
-     * @param mixed $activityName
-     */
-    public function setActivityName($activityName): void
+    public function setActivityName(string $activityName): self
     {
         $this->activityName = $activityName;
+        return $this;
     }
 
-    /**
-     * @return mixed
-     */
-    public function getActivityType()
+    public function getActivityType(): string
     {
         return $this->activityType;
     }
 
-    /**
-     * @param mixed $activityType
-     */
-    public function setActivityType($activityType): void
+    public function setActivityType(string $activityType): self
     {
         $this->activityType = $activityType;
+        return $this;
     }
 
-    /**
-     * @return mixed
-     */
-    public function getActivityTimeLocal()
+    public function getActivityTimeLocal(): DateTime
     {
         return $this->activityTimeLocal;
     }
 
-    /**
-     * @param mixed $activityTimeLocal
-     */
-    public function setActivityTimeLocal($activityTimeLocal): void
+    public function setActivityTimeLocal(DateTime $activityTimeLocal): self
     {
         $this->activityTimeLocal = $activityTimeLocal;
+        return $this;
     }
 
-    /**
-     * @return mixed
-     */
-    public function getActivityTimeUtcoffset()
+    public function getActivityTimeUtcOffset(): string
     {
-        return $this->activityTimeUtcoffset;
+        return $this->activityTimeUtcOffset;
     }
 
-    /**
-     * @param mixed $activityTimeUtcoffset
-     */
-    public function setActivityTimeUtcoffset($activityTimeUtcoffset): void
+    public function setActivityTimeUtcOffset(string $activityTimeUtcOffset): self
     {
-        $this->activityTimeUtcoffset = $activityTimeUtcoffset;
+        $this->activityTimeUtcOffset = $activityTimeUtcOffset;
+        return $this;
     }
 
-    /**
-     * @return mixed
-     */
-    public function getCompleted()
+    public function getCompleted(): bool
     {
         return $this->completed;
     }
 
-    /**
-     * @param mixed $completed
-     */
-    public function setCompleted($completed): void
+    public function setCompleted(bool $completed): self
     {
         $this->completed = $completed;
+        return $this;
     }
-
-
 }

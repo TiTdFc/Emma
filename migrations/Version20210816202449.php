@@ -7,11 +7,11 @@ namespace DoctrineMigrations;
 use Doctrine\DBAL\Schema\Schema;
 use Doctrine\Migrations\AbstractMigration;
 
-final class VersionUserMedsIdCols extends AbstractMigration
+final class Version20210816202449 extends AbstractMigration
 {
     public function getDescription(): string
     {
-        return '';
+        return 'Add user medications id columns';
     }
 
     public function up(Schema $schema): void

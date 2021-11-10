@@ -11,14 +11,13 @@ namespace App\Controller;
 use App\Entity\Event;
 use App\Entity\User;
 use App\Form\UserType;
+use App\Repository\UserRepository;
 use App\Utility\TimeSpec;
-use App\Utility\TrEx;
 use DateTime;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Annotation\Route;
-use Symfony\Component\Security\Core\Encoder\MessageDigestPasswordEncoder;
 use Symfony\Component\Security\Core\Encoder\UserPasswordEncoderInterface;
 
 
@@ -32,7 +31,7 @@ class AdminController extends AbstractController
     /**
      * @Route("/", name="admin_home")
      */
-    public function adminHome()
+    public function adminHome(): Response
     {
         $doctrine = $this->getDoctrine();
 
@@ -53,7 +52,7 @@ class AdminController extends AbstractController
      * @return Response
      * @throws \Exception
      */
-    public function adminUserAdd(Request $request, UserPasswordEncoderInterface $encoder)
+    public function adminUserAdd(Request $request, UserPasswordEncoderInterface $encoder): Response
     {
         $user = new User();
         $form = $this->createForm(UserType::class, $user);
@@ -68,11 +67,11 @@ class AdminController extends AbstractController
 
             $user->setToken(md5(rand()));
             $user->setRegisteredLocal(new DateTime("now"));
-            $user->setRegisteredUtcoffset("-700");
+            $user->setRegisteredUtcOffset("-700");
             $user->setLastLoginLocal(new DateTime("now"));
-            $user->setLastLoginUtcoffset("-700");
+            $user->setLastLoginUtcOffset("-700");
             $user->setLastUpdatedLocal(new DateTime("now"));
-            $user->setLastUpdatedUtcoffset("-700");
+            $user->setLastUpdatedUtcOffset("-700");
 
             if($request->request->get('user')['program'] === 'davis') {
                 $user->setGolPEX(150);
@@ -136,16 +135,16 @@ class AdminController extends AbstractController
 		
 		$event->setTaskDescription('');
 		
-		$event->setReminderAtEvent(1);
-		$event->setRecurring(1);
-		$event->setRecurringFrequency('daily');
+		$event->setReminderAtEvent(true);
+		$event->setRecurring(true);
+		$event->setRecurringFrequency(Event::RECURRING_DAILY);
 		$event->setAction($action);
 		$event->setRecurringStartDate($timeSpecDate->dateTime);
 		$event->setEventDate($timeSpecDate->dateTime);
-		$event->settimestampLocal($timeSpecDate->dateTime);
-		$event->setEventType('scheduled');
-		$event->set_timestamp_utcoffset('-0700');
-		$event->setHealthTrackType('meds');
+		$event->setTimestampLocal($timeSpecDate->dateTime);
+		$event->setEventType(Event::EVENT_TYPE_SCHEDULED);
+		$event->setTimestampUtcOffset('-0700');
+		$event->setHealthTrackType(Event::TRACK_TYPE_MEDICATION);
 		$event->setIsHealthTrack(true);
 		
 		$event->setEventToken($token);
@@ -170,20 +169,22 @@ class AdminController extends AbstractController
 		// Output the 36 character UUID.
 		return vsprintf('%s%s-%s-%s-%s-%s%s%s', str_split(bin2hex($data), 4));
 	}
-	
-	/**
+
+    /**
      * @Route("/user/edit/{id}", name="admin_user_edit", methods="GET|POST")
      * @param Request $request
      * @param $id
+     * @param UserRepository $userRepository
      * @param UserPasswordEncoderInterface $encoder
      * @return Response
      */
-    public function adminUserEdit(Request $request, $id, UserPasswordEncoderInterface $encoder)
+    public function adminUserEdit(
+        Request $request,
+        $id,
+        UserRepository $userRepository,
+        UserPasswordEncoderInterface $encoder): Response
     {
-        $doctrine = $this->getDoctrine();
-
-        $usersRepo = $doctrine->getRepository(User::class);
-        $user = $usersRepo->findOneBy(array('id' => $id));
+        $user = $userRepository->find($id);
 
         $form = $this->createForm(UserType::class, $user);
         $form->handleRequest($request);
@@ -213,7 +214,7 @@ class AdminController extends AbstractController
      * @Route("/reports", name="admin_reports", methods="GET|POST")
      * @return Response
      */
-    public function reportsPage()
+    public function reportsPage(): Response
     {
         return $this->render('admin/reports.html.twig', []);
     }
@@ -222,7 +223,7 @@ class AdminController extends AbstractController
      * @Route("/download/table", name="admin_download_table", methods="GET|POST")
      * @return Response
      */
-    public function tableDownloadPage()
+    public function tableDownloadPage(): Response
     {
         return $this->render('admin/download_table.html.twig', []);
     }
@@ -235,5 +236,4 @@ class AdminController extends AbstractController
     {
         return $this->render('admin/download_taps.html.twig');
     }
-
 }

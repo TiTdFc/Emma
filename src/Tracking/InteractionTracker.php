@@ -48,7 +48,7 @@ class InteractionTracker
         $interaction->setUser($user);
         $interaction->setElement($element);
         $interaction->setTimestampLocal($when);
-        $interaction->setTimestampUtcoffset('-0700');
+        $interaction->setTimestampUtcOffset('-0700');
         $interaction->setInteraction(Interaction::INTERACTION_TAP);
         $interaction->setToken($graphType);
         $interaction->setType('track');

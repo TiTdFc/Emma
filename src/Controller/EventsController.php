@@ -531,34 +531,34 @@ class EventsController extends BaseController
 		
 		$hiPri = $event->getPriority();
 		$hiPriItems = array(
-			new GroupItem('hiPriNo', 'NO', 'NO', ($hiPri == 0)),
-			new GroupItem('hiPriYes', 'YES', 'YES', ($hiPri == 1)));
+			new GroupItem('hiPriNo', 'NO', 'NO', $hiPri),
+			new GroupItem('hiPriYes', 'YES', 'YES', $hiPri));
 		$hiPriGroup = new RadioGroup('hiPri', $hiPriItems);
 		
 		$healthTrack = $event->getIsHealthTrack();
 		$healthTrackItems = array(
-			new GroupItem('healthTrackNo', 'NO', 'NO', ($healthTrack == 0)),
-			new GroupItem('healthTrackYes', 'YES', 'YES', ($healthTrack == 1)));
+			new GroupItem('healthTrackNo', 'NO', 'NO', $healthTrack),
+			new GroupItem('healthTrackYes', 'YES', 'YES', $healthTrack));
 		$healthTrackGroup = new RadioGroup('healthTrack', $healthTrackItems);
 		
 		$repeatDays = array(
-			new GroupItem('repeatDaysSu', 'Sun', '1', ($event->getRecurringSunday() == 1)),
-			new GroupItem('repeatDaysMo', 'Mon', '1', ($event->getRecurringMonday() == 1)),
-			new GroupItem('repeatDaysTu', 'Tue', '1', ($event->getRecurringTuesday() == 1)),
-			new GroupItem('repeatDaysWe', 'Wed', '1', ($event->getRecurringWednesday() == 1)),
-			new GroupItem('repeatDaysTh', 'Thu', '1', ($event->getRecurringThursday() == 1)),
-			new GroupItem('repeatDaysFr', 'Fri', '1', ($event->getRecurringFriday() == 1)),
-			new GroupItem('repeatDaysSa', 'Sat', '1', ($event->getRecurringSaturday() == 1)));
+			new GroupItem('repeatDaysSu', 'Sun', '1', $event->getRecurringSunday()),
+			new GroupItem('repeatDaysMo', 'Mon', '1', $event->getRecurringMonday()),
+			new GroupItem('repeatDaysTu', 'Tue', '1', $event->getRecurringTuesday()),
+			new GroupItem('repeatDaysWe', 'Wed', '1', $event->getRecurringWednesday()),
+			new GroupItem('repeatDaysTh', 'Thu', '1', $event->getRecurringThursday()),
+			new GroupItem('repeatDaysFr', 'Fri', '1', $event->getRecurringFriday()),
+			new GroupItem('repeatDaysSa', 'Sat', '1', $event->getRecurringSaturday()));
 		$repeatDaysGroup = new RadioGroup('repeatDays', $repeatDays);
 		
 		$remStart =  $event->hasReminderAtEvent();
-		$remTen =  ($event->getReminderPriorSixth() == 1);
-		$remFifteen =  ($event->getReminderPriorQuarter() == 1);
-		$remThirty =  ($event->getReminderPriorHalf() == 1);
-		$remSixty =  ($event->getReminderPriorWhole() == 1);
-		$someRem = ($remStart || $remTen || $remFifteen || $remThirty || $remSixty);
+		$remTen =  $event->getReminderPriorSixth();
+		$remFifteen = $event->getReminderPriorQuarter();
+		$remThirty =  $event->getReminderPriorHalf();
+		$remSixty =  $event->getReminderPriorWhole();
+		$someRem = $remStart || $remTen || $remFifteen || $remThirty || $remSixty;
 		$reminderSpanItems = array(
-			new GroupItem('reminderSpanNone', 'None', '1', ($someRem == false)),
+			new GroupItem('reminderSpanNone', 'None', '1', !$someRem),
 			new GroupItem('reminderSpanStart', 'Start Time', '1', $remStart),
 			new GroupItem('reminderSpanTen', '10 min', '1', $remTen),
 			new GroupItem('reminderSpanFifteen', '15 min', '1', $remFifteen),
@@ -894,7 +894,7 @@ class EventsController extends BaseController
 				'initDate' => $initDate,
 				'title' => $event->getTaskTitle(),
 				'description' => $event->getTaskDescription(),
-				'nostime' => ($event->getNoSpecifiedTime() == 1),
+				'nostime' => $event->getNoSpecifiedTime(),
 				'endDate' => $endDate,
 				'action' => 'edit'
 			));

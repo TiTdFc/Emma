@@ -3,8 +3,10 @@
 {% block javascripts %}
     {{ parent() }}
 
-    <script src="{{ asset('js/graph/goal-graph.js') }}"></script>
-    <script src="{{ asset('js/graph/weekly-graph.js') }}"></script>
+    <script src="{{ absolute_url(asset('js/graph/goal-graph.js')) }}"></script>
+    <script src="{{ absolute_url(asset('js/graph/weekly-graph.js')) }}"></script>
+    <script src="{{ absolute_url(asset('js/graph/single-week-graph.js')) }}"></script>
+    <script src="{{ absolute_url(asset('js/graph/blood-pressure.js')) }}"></script>
 
     <script>
         $(document).ready( () => {
@@ -19,12 +21,18 @@
                 const weeklyGraph = WeeklyGraphFromElementAndDataset(weeklyElement);
                 weeklyGraph.render();
             }
+
+            const bloodPressureElement = document.querySelector('.js-blood-pressure-graph');
+            if (bloodPressureElement) {
+                const bloodPressureGraph = BloodPressureGraphFromElementAndDataset(bloodPressureElement);
+                bloodPressureGraph.render();
+            }
+
+            const singleWeekElement = document.querySelector('.js-single-week-graph');
+            if (singleWeekElement) {
+                const singleWeekGraph = SingleWeekGraphFromElementAndDataset(singleWeekElement);
+                singleWeekGraph.render();
+            }
         });
     </script>
-{% endblock %}
-
-{% block stylesheets %}
-    {{ parent() }}
-
-    <link rel="stylesheet" href="{{ asset('css/graph.css') }}">
 {% endblock %}
