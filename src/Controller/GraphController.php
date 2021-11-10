@@ -831,7 +831,7 @@ class GraphController extends BaseController
     }
 
     /**
-     * @Route("/api/graph/blood_pressure/week", name="app_api_graph_blood_pressure_single_week", methods={"GET", "POST"})
+     * @Route("/api/graph/blood_pressure/weekly", name="app_api_graph_blood_pressure_single_week", methods={"GET", "POST"})
      */
     public function apiBloodPressureSingleWeekReport(
         Request $request,
