@@ -8,6 +8,7 @@ use App\Entity\Event;
 use App\Entity\User;
 use App\Repository\EventRepository;
 use App\Utility\BloodPressure;
+use App\Utility\DateRange;
 use DateTime;
 
 class ReportService
@@ -181,6 +182,55 @@ class ReportService
         foreach($events as $event) {
             $report->addEvent($event);
         }
+
+        return $report;
+    }
+
+    public function medicationMonthReport(User $user, DateTime $start): MedicationsMonthReport {
+        $range = DateRange::monthFromDateTime($start);
+
+        $report = new MedicationsMonthReport($range->getStart(), $range->getEnd());
+
+        // Need to get events that have action 'delete'
+        // To get # of medications needed per day, it is
+        // 4 - (# of records that have action delete for that day - day is eventDate)
+        $deletedEvents =  $this->eventRepository->getMedicationsQueryBuilder($user, $range->getStart(), $range->getEnd())
+            ->andWhere('event.action = :action')
+            ->setParameter('action', Event::ACTION_DELETE)
+            ->getQuery()
+            ->getResult()
+        ;
+
+        foreach($deletedEvents as $event) {
+            $report->addEvent($event);
+        }
+
+        $events = $this->eventRepository->getMedicationsQueryBuilder($user, $range->getStart(), $range->getEnd())
+            ->andWhere('event.action = :action')
+            ->setParameter('action', Event::ACTION_TRACKED)
+            ->getQuery()
+            ->getResult()
+        ;
+
+        foreach($events as $event) {
+            $report->addEvent($event);
+        }
+
+        return $report;
+    }
+
+    public function cognitiveDayReport(User $user, DateTime $start, DateTime $end): CognitiveDayReport {
+        $report = new CognitiveDayReport($start, $end);
+
+        $events = $this->eventRepository->getCognitivieTest($user, $start, $end);
+
+        foreach($events as $event) {
+            $report->addEvent($event);
+        }
+
+        $report->process();
+
+        $report->setRoundTo(10);
 
         return $report;
     }

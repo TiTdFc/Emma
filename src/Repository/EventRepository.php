@@ -137,6 +137,30 @@ class EventRepository extends ServiceEntityRepository
         return $queryBuilder;
     }
 
+    public function getCognitivieTestQueryBuilder(User $user, DateTime $start, DateTime $end): QueryBuilder
+    {
+        $queryBuilder = $this->createDefaultQueryBuilder()
+            ->andWhere('event.user = :user')
+            ->andWhere('event.healthTrackType = :healthTrackType')
+            ->andWhere('event.eventDate >= :start')
+            ->andWhere('event.eventDate <= :end')
+            ->setParameter('user', $user)
+            ->setParameter('healthTrackType', Event::TRACK_TYPE_COGNITIVE)
+            ->setParameter('start', $start)
+            ->setParameter('end', $end)
+        ;
+
+        return $queryBuilder;
+    }
+
+    public function getCognitivieTest(User $user, DateTime $start, DateTime $end): array
+    {
+        return $this->getCognitivieTestQueryBuilder($user, $start, $end)
+                    ->getQuery()
+                    ->getResult()
+        ;
+    }
+
     /**
      * @param int|User $participant either the user id as an integer, or the User entity
      * @return Event[]
