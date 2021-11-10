@@ -3,6 +3,7 @@
 namespace App\Entity;
 
 use App\Utility\BloodPressure;
+use App\Utility\CognitiveTestResult;
 use App\Utility\DateUtil;
 use DateTime;
 use Doctrine\ORM\Mapping as ORM;
@@ -22,6 +23,7 @@ class Event
     const TRACK_TYPE_WEIGHT = 'weight';
     const TRACK_TYPE_BLOOD_PRESSURE = 'bp';
     const TRACK_TYPE_MEDICATION = 'meds';
+    const TRACK_TYPE_COGNITIVE = 'cogt';
 
     const ACTION_CREATE = 'create';
     const ACTION_EDIT = 'edit';
@@ -53,6 +55,7 @@ class Event
             self::TRACK_TYPE_WEIGHT,
             self::TRACK_TYPE_BLOOD_PRESSURE,
             self::TRACK_TYPE_MEDICATION,
+            self::TRACK_TYPE_COGNITIVE
           ]
         );
     }
@@ -448,6 +451,26 @@ class Event
         $data = json_decode($this->healthTrackData, true);
 
         return new BloodPressure($data['s'], $data['d']);
+    }
+
+    public function getHealthTrackDataCognitiveTest(): ?CognitiveTestResult
+    {
+        if (null === $this->healthTrackData || '' === $this->healthTrackData) {
+            return null;
+        }
+
+        if ($this->healthTrackType !== self::TRACK_TYPE_COGNITIVE) {
+            throw new LogicException("Event is not tracking cognitive, unable to convert '{$this->healthTrackType}' to cognitive.");
+        }
+
+        $data = json_decode($this->healthTrackData, true);
+
+        return new CognitiveTestResult(
+            intval($data['cs']),
+            intval($data['cc']),
+            floatval($data['pc']),
+            floatval($data['ar'])
+        );
     }
 
     public function getUser(): User

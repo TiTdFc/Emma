@@ -1,0 +1,68 @@
+{% extends 'graph/graph_weekly.html.twig' %}
+
+{% block title %}Medications Monthly{% endblock %}
+
+{% block body %}
+    <div class="p-3">
+        <nav aria-label="breadcrumb">
+            <ol class="breadcrumb">
+                <li class="breadcrumb-item"><a href="{{ path('app_graph_index') }}">Graphs</a></li>
+                <li class="breadcrumb-item active" aria-current="page">Medications Monthly</li>
+            </ol>
+        </nav>
+
+        {{ form_start(form) }}
+        <div class="d-flex mb-3">
+            <div class="mr-3">
+                <label>Month</label>
+                {{ form_widget(form.start, {
+                    attr: {
+                        value: start|date('Y-m-d'),
+                        class: 'form-control'
+                    }
+                }) }}
+            </div>
+            <div class="d-none">
+                {{ form_row(form.end, {
+                    attr: {
+                        value: end|date('Y-m-d'),
+                        class: 'form-control'
+                    }
+                }) }}
+            </div>
+        </div>
+        <button type="submit" class="btn btn-primary">Submit</button>
+        {{ form_end(form) }}
+
+        <div class="goal-title goal-box text-center mt-4">Medications Monthly</div>
+        <div class="graph-header mt-3">
+            <div class="graph-title">{{ start|date('F Y') }}</div>
+        </div>
+        <div class="mt-3">
+            <div class="d-flex calendar-header">
+                <div class="flex-grow-1 w-100 calendar-header-item">Sun</div>
+                <div class="flex-grow-1 w-100 calendar-header-item">Mon</div>
+                <div class="flex-grow-1 w-100 calendar-header-item">Tues</div>
+                <div class="flex-grow-1 w-100 calendar-header-item">Wed</div>
+                <div class="flex-grow-1 w-100 calendar-header-item">Thurs</div>
+                <div class="flex-grow-1 w-100 calendar-header-item">Fri</div>
+                <div class="flex-grow-1 w-100 calendar-header-item">Sat</div>
+            </div>
+            <div>
+            {% for week in report.formattedData %}
+                <div class="d-flex">
+                {% for datum in week %}
+                    <div class="flex-grow-1 w-100 calendar-box {{ 'medication-' ~ datum.value }}">
+                        {% if datum.value != 'blank' %}
+                            <div class="calendar-box-value">
+                            {{ datum.day_of_month }}
+                            </div>
+                        {% endif %}
+                    </div>
+                {% endfor %}
+                </div>
+            {% endfor %}
+            </div>
+        </div>
+    </div>
+{% endblock %}

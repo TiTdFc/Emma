@@ -5,10 +5,6 @@ function WeeklyGraphFromElementAndDataset(element) {
         throw new Error('Missing dataset.series');
     }
 
-    if (!dataset.goal) {
-        throw new Error('Missing dataset.goal');
-    }
-
     if (!dataset.yaxisMin) {
         throw new Error('Missing dataset.yaxis-min');
     }
@@ -21,12 +17,12 @@ function WeeklyGraphFromElementAndDataset(element) {
         throw new Error('Missing dataset.yaxis-tick-amount');
     }
 
-    return new WeeklyGraph(element, {
+    const config = {
         series: JSON.parse(dataset.series),
         title: dataset.title,
-        goal: JSON.parse(dataset.goal),
         xaxis: {
-            title: dataset.xaxisTitle
+            title: dataset.xaxisTitle,
+            labels: {}
         },
         yaxis: {
             title: dataset.yaxisTitle,
@@ -34,7 +30,17 @@ function WeeklyGraphFromElementAndDataset(element) {
             max: parseFloat(dataset.yaxisMax),
             tickAmount: dataset.yaxisTickAmount
         }
-    });
+    };
+
+    if (dataset.goal) {
+        config.goal = JSON.parse(dataset.goal);
+    }
+
+    if (dataset.xaxisLabelFormat) {
+        config.xaxis.labels.format = dataset.xaxisLabelFormat;
+    }
+
+    return new WeeklyGraph(element, config);
 }
 
 class WeeklyGraph {
@@ -66,7 +72,7 @@ class WeeklyGraph {
             },
             labels: {
                 show: true,
-                format: 'MMM yyyy'
+                format: config.xaxis.labels.format || 'MMM yyyy'
             },
             tooltip: {
                 show: true,
@@ -137,13 +143,6 @@ class WeeklyGraph {
                 enabled: false
             },
             colors: this.colorPalette,
-            series: [{
-                name: 'Amount',
-                data: config.series,
-            }, {
-                name: 'Goal',
-                data: config.goal
-            }],
             legend: {
                 show: false,
             },
@@ -176,6 +175,23 @@ class WeeklyGraph {
                 }
             }
         }
+
+        const series = [];
+        if (config.series) {
+            series.push({
+                name: 'Amount',
+                data: config.series,
+            });
+        }
+
+        if (config.goal) {
+            series.push({
+                name: 'Goal',
+                data: config.goal
+            });
+        }
+
+        options.series = series;
 
         return options;
     }

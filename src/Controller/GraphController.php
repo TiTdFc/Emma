@@ -1043,4 +1043,167 @@ class GraphController extends BaseController
             'end' => $end
         ]);
     }
+
+    /**
+     * @Route("/downloads/graph/{userId}/medication/month", name="app_graph_medication_month")
+     * @return Response
+     */
+    public function medicationMonthReport(
+        Request $request,
+        ReportService $reportService,
+        UserRepository $userRepository,
+        FormFactoryInterface $formFactory,
+        int $userId): Response
+    {
+        $user = $userRepository->findOrException($userId);
+
+        $form = $this->createDateRangeForm($formFactory);
+        $dateRange = $this->getDateRangeFromRequest($request, $form, 'month');
+        $start = $dateRange->getStart();
+        $end = $dateRange->getEnd();
+
+        $report = $reportService->medicationMonthReport($user, $start, $end);
+
+        $this->interactionTracker->trackGraphVisit($user, Event::TRACK_TYPE_MEDICATION);
+
+        return $this->renderForm('graph/medication-month.html.twig', [
+            'report' => $report,
+            'form' => $form,
+            'start' => $start,
+            'end' => $end
+        ]);
+    }
+
+    /**
+     * @Route("/api/graph/medication/month", name="app_api_graph_medication_month", methods={"GET", "POST"})
+     */
+    public function apiMedicationMonthReport(
+        Request $request,
+        ReportService $reportService,
+        UserRepository $userRepository,
+        UserPasswordEncoderInterface $userPasswordEncoder,
+        FormFactoryInterface $formFactory): Response
+    {
+        $form = $this->createUserDateRangeForm(
+            $formFactory,
+            $request->getMethod(),
+            $this->generateUrl('app_api_graph_medication_month', [], UrlGeneratorInterface::ABSOLUTE_URL)
+        );
+
+        if ($request->getContentType() === 'json') {
+            $this->submitJsonForm($request, $form);
+        } else {
+            $form->handleRequest($request);
+            if (!$form->isSubmitted() || !$form->isValid()) {
+                throw new BadRequestHttpException('Form is not submitted or valid');
+            }
+        }
+
+        /** @var UserDateRangeModel $data */
+        $data = $form->getData();
+        $user = $this->getUserFromCredentials($userRepository, $userPasswordEncoder, $data->getUsername(), $data->getPassword());
+
+        $start = $data->getStart();
+        $end = $data->getEnd();
+
+        if (!$data->hasStart()) {
+            $start = new DateTime();
+        }
+
+        $report = $reportService->medicationMonthReport($user, $start);
+        $this->interactionTracker->trackGraphVisit($user, Event::TRACK_TYPE_MEDICATION);
+
+        return $this->renderForm('graph/medication-month-raw.html.twig', [
+            'report' => $report,
+            'form' => $form,
+            'start' => $start,
+            'end' => $end
+        ]);
+    }
+
+    /**
+     * @Route("/downloads/graph/{userId}/cognitive_test/month", name="app_graph_cognitive_test_month")
+     * @return Response
+     */
+    public function cognitiveTestDayReport(
+        Request $request,
+        ReportService $reportService,
+        UserRepository $userRepository,
+        FormFactoryInterface $formFactory,
+        int $userId): Response
+    {
+        $user = $userRepository->findOrException($userId);
+
+        $form = $this->createDateRangeForm($formFactory);
+        $dateRange = $this->getDateRangeFromRequest($request, $form, 'month');
+        $start = $dateRange->getStart();
+        $end = $dateRange->getEnd();
+
+        $report = $reportService->cognitiveDayReport($user, $start, $end);
+
+        $this->interactionTracker->trackGraphVisit($user, Event::TRACK_TYPE_COGNITIVE);
+
+        return $this->renderForm('graph/cognitive-day.html.twig', [
+            'report' => $report,
+            'form' => $form,
+            'start' => $start,
+            'end' => $end
+        ]);
+    }
+
+    /**
+     * @Route("/api/graph/cognitive_testing/month", name="app_api_graph_cognitive_testing_month", methods={"POST"})
+     */
+    public function apiMonthCognitiveTestingReport(
+        Request $request,
+        ReportService $reportService,
+        UserRepository $userRepository,
+        UserPasswordEncoderInterface $userPasswordEncoder,
+        EventRepository $eventRepository,
+        FormFactoryInterface $formFactory): Response
+    {
+        $form = $this->createUserDateRangeForm(
+            $formFactory,
+            $request->getMethod(),
+            $this->generateUrl('app_api_graph_cognitive_testing_month', [], UrlGeneratorInterface::ABSOLUTE_URL)
+        );
+
+        if ($request->getContentType() === 'json') {
+            $this->submitJsonForm($request, $form);
+        } else {
+            $form->handleRequest($request);
+            if (!$form->isSubmitted() || !$form->isValid()) {
+                throw new BadRequestHttpException('Form is not submitted or valid');
+            }
+        }
+
+        /** @var UserDateRangeModel $data */
+        $data = $form->getData();
+        $user = $this->getUserFromCredentials($userRepository, $userPasswordEncoder, $data->getUsername(), $data->getPassword());
+
+        $start = $data->getStart();
+        $end = $data->getEnd();
+
+        if (!$data->hasStart() || !$data->hasEnd()) {
+            $newStart = $eventRepository->getFirstActivity($user, Event::TRACK_TYPE_COGNITIVE);
+            if (null === $newStart) {
+                $newStart = new DateTime();
+            }
+            $start = $newStart;
+
+            $end = clone $newStart;
+            $end->add(new DateInterval('P1M'));
+        }
+
+        $report = $reportService->cognitiveDayReport($user, $start, $end);
+
+        $this->interactionTracker->trackGraphVisit($user, Event::TRACK_TYPE_COGNITIVE);
+
+        return $this->renderForm('graph/cognitive-day-raw.html.twig', [
+            'report' => $report,
+            'form' => $form,
+            'start' => $start,
+            'end' => $end
+        ]);
+    }
 }
