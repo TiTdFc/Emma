@@ -26,6 +26,7 @@ class TimeSpec
 	public const noon = 12;
 	
 	public const hourIntervalSpec = 'PT1H';
+	public const thirtyMinIntervalSpec = 'PT30M'; 
 	
 	public $dateTime;
 
@@ -128,14 +129,26 @@ class TimeSpec
 	{
 		$copy = new TimeSpec(
 			$this->dateTime->format(
-			self::dateTimeFormat));
+				self::dateTimeFormat));
 		
 		$copy->dateTime->add(new DateInterval(
 			self::hourIntervalSpec));
 		
 		return $copy;
 	}
-
+	
+	public function getThirtyMinLater() : TimeSpec
+	{
+		$copy = new TimeSpec(
+			$this->dateTime->format(
+				self::dateTimeFormat));
+		
+		$copy->dateTime->add(new DateInterval(
+			self::thirtyMinIntervalSpec));
+		
+		return $copy;
+	}
+	
 	public function getIsPm() : bool
 	{
 		return ($this->getHour24() > 11);

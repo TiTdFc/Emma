@@ -128,7 +128,7 @@ class AdminController extends AbstractController
 		
 		$event->setStartTime($startTimeSpec->dateTime);
 		
-		$endTimeSpec = $startTimeSpec->getNextHour();
+		$endTimeSpec = $startTimeSpec->getThirtyMinLater();
 		
 		$event->setEndTime($endTimeSpec->dateTime);
 		
