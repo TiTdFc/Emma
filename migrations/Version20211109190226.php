@@ -14,18 +14,30 @@ final class Version20211109190226 extends AbstractMigration
 {
     public function getDescription(): string
     {
-        return 'Add User weight and blood pressure goals';
+        return 'Add User weight, blood pressure, cognitive, and rate goals';
     }
 
     public function up(Schema $schema): void
     {
         // this up() migration is auto-generated, please modify it to your needs
-        $this->addSql('ALTER TABLE user ADD golWeight LONGTEXT DEFAULT NULL, ADD golBloodPressure JSON DEFAULT NULL');
+        $this->addSql(
+            'ALTER TABLE user   		               	'.
+            'ADD golWEIGHT 	LONGTEXT DEFAULT NULL,		'.
+            'ADD golBP 		LONGTEXT DEFAULT NULL,      '.
+            'ADD golCOGT 	LONGTEXT DEFAULT NULL,   	'.
+            'ADD golRATE 	LONGTEXT DEFAULT NULL     	'
+        );
     }
 
     public function down(Schema $schema): void
     {
         // this down() migration is auto-generated, please modify it to your needs
-        $this->addSql('ALTER TABLE user DROP golWeight, DROP golBloodPressure');
+        $this->addSql(
+            'ALTER TABLE user '.
+            'DROP golWEIGHT,  ' .
+            'DROP golBP,      ' .
+            'DROP golCOGT,    ' .
+            'DROP golRATE     '
+        );
     }
 }
