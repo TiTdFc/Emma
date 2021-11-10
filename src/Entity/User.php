@@ -274,9 +274,9 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
     private $golWeight;
 
     /**
-     * @var array|null
+     * @var string|null
      *
-     * @ORM\Column(name="golBP", type="json", nullable=true)
+     * @ORM\Column(name="golBP", type="text", nullable=true)
      */
     private $golBloodPressure;
 
@@ -836,20 +836,12 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
             return new BloodPressure(0, 0);
         }
 
-        $systolic = $this->golBloodPressure['s'];
-        $diastolic = $this->golBloodPressure['d'];
+        $data = json_decode($this->golBloodPressure, true);
+
+        $systolic = $data['s'];
+        $diastolic = $data['d'];
 
         return new BloodPressure($systolic, $diastolic);
-    }
-
-    public function getBloodPressureSystolicGoal(): float
-    {
-        return $this->getBloodPressureGoal()['systolic'];
-    }
-
-    public function getBloodPressureDiastolicGoal(): float
-    {
-        return $this->getBloodPressureGoal()['diastolic'];
     }
 
     public function setPhysicalExerciseGoal(?float $physicalExerciseGoal): self
