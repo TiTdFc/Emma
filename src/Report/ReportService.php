@@ -186,6 +186,25 @@ class ReportService
         return $report;
     }
 
+    public function medicationWeeklyReport(User $user, DateTime $start, DateTime $end): MedicationsWeeklyReport {
+        $report = new MedicationsWeeklyReport($start, $end);
+
+        $events = $this->eventRepository->getMedicationsQueryBuilder($user, $start, $end)
+            ->andWhere('event.action IN (:actions)')
+            ->setParameter('actions', [Event::ACTION_DELETE, EVENT::ACTION_COMPLETE])
+            ->getQuery()
+            ->getResult()
+        ;
+
+        foreach($events as $event) {
+            $report->addEvent($event);
+        }
+
+        $report->process();
+
+        return $report;
+    }
+
     public function medicationMonthReport(User $user, DateTime $start): MedicationsMonthReport {
         $range = DateRange::monthFromDateTime($start);
 
@@ -194,20 +213,9 @@ class ReportService
         // Need to get events that have action 'delete'
         // To get # of medications needed per day, it is
         // 4 - (# of records that have action delete for that day - day is eventDate)
-        $deletedEvents =  $this->eventRepository->getMedicationsQueryBuilder($user, $range->getStart(), $range->getEnd())
-            ->andWhere('event.action = :action')
-            ->setParameter('action', Event::ACTION_DELETE)
-            ->getQuery()
-            ->getResult()
-        ;
-
-        foreach($deletedEvents as $event) {
-            $report->addEvent($event);
-        }
-
         $events = $this->eventRepository->getMedicationsQueryBuilder($user, $range->getStart(), $range->getEnd())
-            ->andWhere('event.action = :action')
-            ->setParameter('action', Event::ACTION_TRACKED)
+            ->andWhere('event.action IN (:actions)')
+            ->setParameter('actions', [Event::ACTION_DELETE, Event::ACTION_COMPLETE])
             ->getQuery()
             ->getResult()
         ;

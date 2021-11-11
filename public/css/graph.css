@@ -224,6 +224,13 @@
     text-align: center;
 }
 
+.calendar-box.medication-blank .calendar-box-value  {
+    color: gray;
+    padding: 10px;
+    width: 40px;
+    height: 40px;
+}
+
 .calendar-box.medication-none .calendar-box-value  {
     color: red;
     border: 1px solid;
