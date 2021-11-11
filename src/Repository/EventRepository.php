@@ -7,6 +7,7 @@ namespace App\Repository;
 use App\Entity\Event;
 use App\Entity\User;
 use App\Traits\FindOrExceptionTrait;
+use DateInterval;
 use DateTime;
 use DateTimeInterface;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
@@ -135,6 +136,28 @@ class EventRepository extends ServiceEntityRepository
         ;
 
         return $queryBuilder;
+    }
+
+    public function getMedicationsForDay(User $user, DateTime $day): array
+    {
+        $start = clone $day;
+        $start->setTime(0, 0, 0, 0);
+        $end = clone $start;
+        $end->add(new DateInterval('P1D'));
+
+        $queryBuilder = $this->createDefaultQueryBuilder()
+            ->andWhere('event.user = :user')
+            ->andWhere('event.healthTrackType = :healthTrackType')
+            ->andWhere('event.eventDate >= :start')
+            ->andWhere('event.eventDate < :end')
+            ->setParameter('user', $user)
+            ->setParameter('healthTrackType', Event::TRACK_TYPE_MEDICATION)
+            ->setParameter('start', $start)
+            ->setParameter('end', $end)
+            ->orderBy('event.timestampLocal', 'ASC')
+        ;
+
+        return $queryBuilder->getQuery()->getResult();
     }
 
     public function getCognitivieTestQueryBuilder(User $user, DateTime $start, DateTime $end): QueryBuilder

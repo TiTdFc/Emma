@@ -5,21 +5,14 @@ declare(strict_types=1);
 namespace App\Report;
 
 use App\Entity\Event;
+use App\Utility\MedicationDay;
 use DateInterval;
 use DateTime;
 
 class MedicationsMonthReport
 {
-    // Used as a placeholder, don't display this value
-    const BLANK = 'blank';
-    const NO_MEDICATIONS = 'none';
-    const SOME_MEDICATIONS = 'some';
-    const ALL_MEDICATIONS = 'all';
-
-    const MAX_MEDICATIONS_PER_DAY = 4;
-
     /**
-     * @var array
+     * @var MedicationDay[]
      */
     private $data;
 
@@ -44,21 +37,9 @@ class MedicationsMonthReport
 
         $when = clone $start;
         for($i = 1; $i <= $this->getDaysInMonth(); $i++) {
-            $this->data[$i] = [
-                'day_of_week' => intval($when->format('w')),
-                'day_of_month' => $i,
-                'value' => self::NO_MEDICATIONS,
-                'goal' => self::MAX_MEDICATIONS_PER_DAY,
-                'count' => 0,
-            ];
-
+            $this->data[$i] = new MedicationDay($when);
             $when->add($oneDay);
         }
-    }
-
-    public function getState(int $day): string
-    {
-        return $this->data[$day];
     }
 
     public function getDaysInMonth(): int
@@ -70,19 +51,7 @@ class MedicationsMonthReport
     {
         $dayOfMonth = intval($event->getEventDate()->format('j'));
 
-        if ($event->getAction() === Event::ACTION_DELETE) {
-            $this->data[$dayOfMonth]['goal']--;
-        } else {
-            $this->data[$dayOfMonth]['count']++;
-
-            $count = $this->data[$dayOfMonth]['count'];
-            $goal = $this->data[$dayOfMonth]['goal'];
-            if ($count >= $goal) {
-                $this->data[$dayOfMonth]['value'] = self::ALL_MEDICATIONS;
-            } elseif ($count > 0) {
-                $this->data[$dayOfMonth]['value'] = self::SOME_MEDICATIONS;
-            }
-        }
+        $this->data[$dayOfMonth]->addEvent($event);
     }
 
     /**
@@ -102,11 +71,14 @@ class MedicationsMonthReport
     {
         $data = [];
 
+        $when = clone $this->start;
         $startDay = intval($this->start->format('w'));
         if ($startDay !== 0) {
             // Add 1 to account for day 0.
             $startDay = -$startDay + 1;
+            $when->add(new DateInterval("P{$startDay}D"));
         }
+
 
         $daysTillEndOfMonth = $this->getDaysInMonth() - 1;
         $endDay = clone $this->start;
@@ -116,10 +88,13 @@ class MedicationsMonthReport
             $endDay = $this->getDaysInMonth() + 6 - $endDay;
         }
 
+        $oneDay = new DateInterval("P1D");
+
         $count = 0;
-        $dayOfWeek = 0;
         $week = 0;
         for($i = $startDay; $i <= $endDay; $i++) {
+            $dayOfWeek = intval($when->format('w'));
+
             if (!array_key_exists($week, $data)) {
                 $data[$week] = [];
             }
@@ -127,21 +102,15 @@ class MedicationsMonthReport
             if (array_key_exists($i, $this->data)) {
                 $data[$week][$dayOfWeek] = $this->data[$i];
             } else {
-                $data[$week][$dayOfWeek] = [
-                    'day_of_week' => $dayOfWeek,
-                    'day_of_month' => $i,
-                    'goal' => self::MAX_MEDICATIONS_PER_DAY,
-                    'value' => self::BLANK,
-                    'count' => 0
-                ];
+                $data[$week][$dayOfWeek] = null;
             }
 
-            $dayOfWeek = ($dayOfWeek + 1) % 7;
             $count++;
             if ($count === 7) {
                 $week++;
                 $count = 0;
             }
+            $when->add($oneDay);
         }
 
         return $data;

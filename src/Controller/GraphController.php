@@ -1075,6 +1075,36 @@ class GraphController extends BaseController
     }
 
     /**
+     * @Route("/downloads/graph/{userId}/medication/weekly", name="app_graph_medication_weekly")
+     * @return Response
+     */
+    public function medicationWeeklyReport(
+        Request $request,
+        ReportService $reportService,
+        UserRepository $userRepository,
+        FormFactoryInterface $formFactory,
+        int $userId): Response
+    {
+        $user = $userRepository->findOrException($userId);
+
+        $form = $this->createDateRangeForm($formFactory);
+        $dateRange = $this->getDateRangeFromRequest($request, $form, 'year');
+        $start = $dateRange->getStart();
+        $end = $dateRange->getEnd();
+
+        $report = $reportService->medicationWeeklyReport($user, $start, $end);
+
+        $this->interactionTracker->trackGraphVisit($user, Event::TRACK_TYPE_MEDICATION);
+
+        return $this->renderForm('graph/medication-weekly.html.twig', [
+            'report' => $report,
+            'form' => $form,
+            'start' => $start,
+            'end' => $end
+        ]);
+    }
+
+    /**
      * @Route("/api/graph/medication/month", name="app_api_graph_medication_month", methods={"GET", "POST"})
      */
     public function apiMedicationMonthReport(
@@ -1200,6 +1230,62 @@ class GraphController extends BaseController
         $this->interactionTracker->trackGraphVisit($user, Event::TRACK_TYPE_COGNITIVE);
 
         return $this->renderForm('graph/cognitive-day-raw.html.twig', [
+            'report' => $report,
+            'form' => $form,
+            'start' => $start,
+            'end' => $end
+        ]);
+    }
+
+    /**
+     * @Route("/api/graph/medication/weekly", name="app_api_graph_medication_weekly", methods={"POST"})
+     */
+    public function apiWeeklyMedicationsReport(
+        Request $request,
+        ReportService $reportService,
+        UserRepository $userRepository,
+        UserPasswordEncoderInterface $userPasswordEncoder,
+        EventRepository $eventRepository,
+        FormFactoryInterface $formFactory): Response
+    {
+        $form = $this->createUserDateRangeForm(
+            $formFactory,
+            $request->getMethod(),
+            $this->generateUrl('app_api_graph_medication_weekly', [], UrlGeneratorInterface::ABSOLUTE_URL)
+        );
+
+        if ($request->getContentType() === 'json') {
+            $this->submitJsonForm($request, $form);
+        } else {
+            $form->handleRequest($request);
+            if (!$form->isSubmitted() || !$form->isValid()) {
+                throw new BadRequestHttpException('Form is not submitted or valid');
+            }
+        }
+
+        /** @var UserDateRangeModel $data */
+        $data = $form->getData();
+        $user = $this->getUserFromCredentials($userRepository, $userPasswordEncoder, $data->getUsername(), $data->getPassword());
+
+        $start = $data->getStart();
+        $end = $data->getEnd();
+
+        if (!$data->hasStart() || !$data->hasEnd()) {
+            $newStart = $eventRepository->getFirstActivity($user, Event::TRACK_TYPE_MEDICATION);
+            if (null === $newStart) {
+                $newStart = new DateTime();
+            }
+            $start = $newStart;
+
+            $end = clone $newStart;
+            $end->add(new DateInterval('P12M'));
+        }
+
+        $report = $reportService->medicationWeeklyReport($user, $start, $end);
+
+        $this->interactionTracker->trackGraphVisit($user, Event::TRACK_TYPE_MEDICATION);
+
+        return $this->renderForm('graph/medication-weekly-raw.html.twig', [
             'report' => $report,
             'form' => $form,
             'start' => $start,
