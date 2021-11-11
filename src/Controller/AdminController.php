@@ -34,6 +34,15 @@ class AdminController extends AbstractController
      */
     public function adminHome(): Response
     {
+        $em = $this->getDoctrine()->getManager();
+
+        $accessLog = new AccessLog();
+        $accessLog->setUserId($this->getUser()->getId());
+        $accessLog->setDescription("Admin Login: " . $this->getUser()->getUserIdentifier());
+
+        $em->persist($accessLog);
+        $em->flush();
+
         $doctrine = $this->getDoctrine();
 
         $usersRepo = $doctrine->getRepository(User::class);
