@@ -112,7 +112,7 @@ class ReportService
         $report->setGraphMin(0);
         $report->setRoundTo(20);
         $report->setYAxisIncrement(20);
-        $report->setGraphMax(max($report->getGraphMwwax(), $report->getGoal() + 10));
+        $report->setGraphMax(max($report->getGraphMax(), $report->getGoal() + 10));
 
         return $report;
     }
