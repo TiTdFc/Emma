@@ -1,0 +1,63 @@
+{% extends 'portal_base.html.twig' %}
+
+{% block title %}Medication for Day{% endblock %}
+
+{% block body %}
+<div class="p-3">
+    <h1 class="h2 text-center">{{ user.userIdentifier }}'s Medication Data for {{ when|date('M j, Y') }}</h1>
+
+    <table class="table">
+        <thead>
+            <tr>
+                <th class="font-weight-bold">Statistic</th>
+                <th class="font-weight-bold">Value</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td class="font-weight-bold">Taken</td>
+                <td>{{ medication.taken }}</td>
+            </tr>
+            <tr>
+                <td class="font-weight-bold">Goal</td>
+                <td>{{ medication.goal }}</td>
+            </tr>
+            <tr>
+                <td class="font-weight-bold">Goal Met</td>
+                <td>{{ medication.goalMet ? 'true' : 'false' }}</td>
+            </tr>
+        </tbody>
+    </table>
+
+    <h2 class="h3 text-center">Log</h2>
+    <table class="table table-striped">
+        <thead>
+            <tr>
+                <th>Action / Token</th>
+                <th>Timestamp local</th>
+                <th>Title</th>
+                <th>Description</th>
+                <th>Data</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for event in events %}
+                <tr>
+                    <td>
+                        <div>{{ event.action }}</div>
+                        <div>{{ event.eventToken }}</div>
+                    </td>
+                    <td>{{ event.timestampLocal|date('n/j/Y g:i:s A') }}</td>
+                    <td>{{ event.taskTitle }}</td>
+                    <td>{{ event.taskDescription }}</td>
+                    <td>{{ event.healthTrackData }}</td>
+                </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}
+
+
+
+

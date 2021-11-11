@@ -45,12 +45,12 @@
                 {% for week in report.formattedData %}
                     <div class="d-flex">
                         {% for datum in week %}
-                            <div class="flex-grow-1 w-100 calendar-box {{ 'medication-' ~ datum.value }}">
-                                {% if datum.value != 'blank' %}
-                                    <div class="calendar-box-value">
-                                        {{ datum.day_of_month }}
-                                    </div>
-                                {% endif %}
+                            <div class="flex-grow-1 w-100 calendar-box {% if datum %} {{ 'medication-' ~ datum.state }} {% endif %}">
+                                <div class="calendar-box-value">
+                                    {% if datum %}
+                                        {{ datum.dayOfMonth }}
+                                    {% endif %}
+                                </div>
                             </div>
                         {% endfor %}
                     </div>
