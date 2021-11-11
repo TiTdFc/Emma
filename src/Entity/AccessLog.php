@@ -5,6 +5,12 @@ namespace App\Entity;
 use DateTime;
 use Doctrine\ORM\Mapping as ORM;
 
+/**
+ * AccessLog
+ *
+ * @ORM\Table(name="access_log")
+ * @ORM\Entity
+ */
 class AccessLog
 {
     /**
