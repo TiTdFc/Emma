@@ -38,7 +38,7 @@ class AdminController extends AbstractController
 
         $accessLog = new AccessLog();
         $accessLog->setUserId($this->getUser()->getId());
-        $accessLog->setDescription("Admin Login: " . $this->getUser()->getUserIdentifier());
+        $accessLog->setDescription("Admin Home: " . $this->getUser()->getUserIdentifier());
 
         $em->persist($accessLog);
         $em->flush();
