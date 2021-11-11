@@ -79,14 +79,13 @@ class AdminController extends AbstractController
                 $user->setGolMEX(12);
                 $user->setGolWEX(3);
             }
-	
+
+            $em->persist($user);
+
 			$user->setMtet1($this->addSpecEvent($user, '08:00:00', 'Morning'));
 			$user->setMtet2($this->addSpecEvent($user, '12:00:00', 'Noon'));
 			$user->setMtet3($this->addSpecEvent($user, '17:00:00', 'Evening'));
 			$user->setMtet4($this->addSpecEvent($user, '20:00:00', 'Night'));
-	
-			$em->persist($user);
-			$em->flush();
 
             $accessLog = new AccessLog();
             $accessLog->setUserId($this->getUser()->getId());
@@ -204,7 +203,6 @@ class AdminController extends AbstractController
 //            }
 
             $em->persist($user);
-            $em->flush();
 
             $accessLog = new AccessLog();
             $accessLog->setUserId($this->getUser()->getId());
