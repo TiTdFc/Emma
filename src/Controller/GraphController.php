@@ -370,7 +370,7 @@ class GraphController extends BaseController
     }
 
     /**
-     * @Route("/downloads/graph/{userId}/physical/weekly", name="app_graph_physical_weekly")
+     * @Route("/downloads/graph/{userId}/physical/single_week", name="app_graph_physical_weekly")
      */
     public function weeklyPhysicalReport(
         Request $request,
@@ -401,7 +401,7 @@ class GraphController extends BaseController
     }
 
     /**
-     * @Route("/api/graph/physical/weekly", name="app_api_graph_physical_weekly", methods={"GET", "POST"})
+     * @Route("/api/graph/physical/single_week", name="app_api_graph_physical_weekly", methods={"GET", "POST"})
      */
     public function apiWeeklyPhysicalReport(
         Request $request,
@@ -459,7 +459,7 @@ class GraphController extends BaseController
     }
 
     /**
-     * @Route("/downloads/graph/{userId}/mental/weekly", name="app_graph_mental_weekly")
+     * @Route("/downloads/graph/{userId}/mental/single_week", name="app_graph_mental_weekly")
      */
     public function weeklyMentalReport(
         Request $request,
@@ -490,7 +490,7 @@ class GraphController extends BaseController
     }
 
     /**
-     * @Route("/api/graph/mental/weekly", name="app_api_graph_mental_weekly", methods={"POST"})
+     * @Route("/api/graph/mental/single_week", name="app_api_graph_mental_weekly", methods={"POST"})
      */
     public function apiWeeklyMentalReport(
         Request $request,
@@ -548,7 +548,7 @@ class GraphController extends BaseController
     }
 
     /**
-     * @Route("/downloads/graph/{userId}/wellbeing/weekly", name="app_graph_wellbeing_weekly")
+     * @Route("/downloads/graph/{userId}/wellbeing/single_week", name="app_graph_wellbeing_weekly")
      * @return Response
      */
     public function weeklyWellbeingReport(
@@ -580,7 +580,7 @@ class GraphController extends BaseController
     }
 
     /**
-     * @Route("/api/graph/wellbeing/weekly", name="app_api_graph_wellbeing_weekly", methods={"POST"})
+     * @Route("/api/graph/wellbeing/single_week", name="app_api_graph_wellbeing_weekly", methods={"POST"})
      */
     public function apiWeeklyWellbeingReport(
         Request $request,
