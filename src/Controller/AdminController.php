@@ -8,6 +8,7 @@
 
 namespace App\Controller;
 
+use App\Entity\AccessLog;
 use App\Entity\Event;
 use App\Entity\User;
 use App\Form\UserType;
@@ -78,9 +79,6 @@ class AdminController extends AbstractController
                 $user->setGolMEX(12);
                 $user->setGolWEX(3);
             }
-
-            $em->persist($user);
-            $em->flush();
 	
 			$user->setMtet1($this->addSpecEvent($user, '08:00:00', 'Morning'));
 			$user->setMtet2($this->addSpecEvent($user, '12:00:00', 'Noon'));
@@ -89,6 +87,13 @@ class AdminController extends AbstractController
 	
 			$em->persist($user);
 			$em->flush();
+
+            $accessLog = new AccessLog();
+            $accessLog->setUserId($this->getUser()->getId());
+            $accessLog->setDescription("Adding user: " . $user->getUserIdentifier());
+
+            $em->persist($accessLog);
+            $em->flush();
 
 			return $this->redirectToRoute('admin_home');
         }
@@ -199,6 +204,13 @@ class AdminController extends AbstractController
 //            }
 
             $em->persist($user);
+            $em->flush();
+
+            $accessLog = new AccessLog();
+            $accessLog->setUserId($this->getUser()->getId());
+            $accessLog->setDescription("Edit user: " . $user->getUserIdentifier());
+
+            $em->persist($accessLog);
             $em->flush();
 
             return $this->redirectToRoute('admin_home');

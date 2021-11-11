@@ -3,6 +3,7 @@
 namespace App\Controller;
 
 use App\Buttons\ButtonService;
+use App\Entity\AccessLog;
 use App\Entity\Event;
 use App\Form\DateInputFormType;
 use App\Utility\EventsFilter;
@@ -36,6 +37,17 @@ class HomeController extends BaseController
         Request $request,
         FormFactoryInterface $formFactory): Response
 	{
+        if ($this->getUser()->getUserIdentifier()) {
+            $em = $this->getDoctrine()->getManager();
+
+            $accessLog = new AccessLog();
+            $accessLog->setUserId($this->getUser()->getId());
+            $accessLog->setDescription("Login: " . $this->getUser()->getUserIdentifier());
+
+            $em->persist($accessLog);
+            $em->flush();
+        }
+
         if ($this->isGranted('ROLE_ADMIN')) {
             return $this->redirectToRoute("admin_home");
         }
