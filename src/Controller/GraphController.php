@@ -1183,7 +1183,8 @@ class GraphController extends BaseController
     }
 
     /**
-     * @Route("/api/graph/cognitive_testing/weekly", name="app_api_graph_cognitive_testing_month", methods={"POST"})
+     *
+     * @Route("/api/graph/cognitive_testing/single_week", name="app_api_graph_cognitive_testing_month", methods={"POST"})
      */
     public function apiMonthCognitiveTestingReport(
         Request $request,
