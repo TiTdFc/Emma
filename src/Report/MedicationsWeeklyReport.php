@@ -25,7 +25,7 @@ class MedicationsWeeklyReport extends DateRangeReport
     {
         parent::__construct($start, $end, 0);
         $this->graphMin = 0;
-        $this->graphMax = 5;
+        $this->graphMax = 7;
         $this->setYAxisIncrement(1);
         $this->setRoundTo(1);
 

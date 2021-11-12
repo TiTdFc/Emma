@@ -1105,7 +1105,8 @@ class GraphController extends BaseController
     }
 
     /**
-     * @Route("/api/graph/medication/month", name="app_api_graph_medication_month", methods={"GET", "POST"})
+     * // This name was changed to /weekly from /month to accomodate a request - it should be switched back eventually.
+     * @Route("/api/graph/medication/weekly", name="app_api_graph_medication_month", methods={"GET", "POST"})
      */
     public function apiMedicationMonthReport(
         Request $request,
@@ -1152,7 +1153,7 @@ class GraphController extends BaseController
     }
 
     /**
-     * @Route("/downloads/graph/{userId}/cognitive_test/month", name="app_graph_cognitive_test_month")
+     * @Route("/downloads/graph/{userId}/cognitive_test/weekly", name="app_graph_cognitive_test_month")
      * @return Response
      */
     public function cognitiveTestDayReport(
@@ -1182,7 +1183,7 @@ class GraphController extends BaseController
     }
 
     /**
-     * @Route("/api/graph/cognitive_testing/month", name="app_api_graph_cognitive_testing_month", methods={"POST"})
+     * @Route("/api/graph/cognitive_testing/weekly", name="app_api_graph_cognitive_testing_month", methods={"POST"})
      */
     public function apiMonthCognitiveTestingReport(
         Request $request,
@@ -1238,7 +1239,7 @@ class GraphController extends BaseController
     }
 
     /**
-     * @Route("/api/graph/medication/weekly", name="app_api_graph_medication_weekly", methods={"POST"})
+     * @Route("/api/graph/medication/month", name="app_api_graph_medication_weekly", methods={"POST"})
      */
     public function apiWeeklyMedicationsReport(
         Request $request,
