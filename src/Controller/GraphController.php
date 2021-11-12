@@ -1183,10 +1183,93 @@ class GraphController extends BaseController
     }
 
     /**
-     *
-     * @Route("/api/graph/cognitive_testing/single_week", name="app_api_graph_cognitive_testing_month", methods={"POST"})
+     * @Route("/downloads/graph/{userId}/cognitive_testing/single_week", name="app_graph_cognitive_testing_single_week")
      */
-    public function apiMonthCognitiveTestingReport(
+    public function cognitiveTestingSingleWeekReport(
+        Request $request,
+        ReportService $reportService,
+        UserRepository $userRepository,
+        FormFactoryInterface $formFactory,
+        int $userId): Response
+    {
+        $user = $userRepository->findOrException($userId);
+
+        $form = $this->createDateRangeForm($formFactory);
+        $dateRange = $this->getDateRangeFromRequest($request, $form, 'week');
+        $start = $dateRange->getStart();
+        $end = $dateRange->getEnd();
+
+        $report = $reportService->cognitiveSingleWeekReport($user, $start, $end);
+
+        $this->interactionTracker->trackGraphVisit($user, Event::TRACK_TYPE_COGNITIVE);
+
+        return $this->renderForm('graph/cognitive-single-week.html.twig', [
+            'report' => $report,
+            'form' => $form,
+            'start' => $start,
+            'end' => $end,
+            'show_breadcrumbs' => true,
+        ]);
+    }
+
+    /**
+     * @Route("/api/graph/cognitive_testing/single_week", name="app_api_graph_cognitive_testing_single_week", methods={"POST"})
+     */
+    public function apiCognitiveTestingSingleWeekReport(
+        Request $request,
+        ReportService $reportService,
+        UserRepository $userRepository,
+        UserPasswordEncoderInterface $userPasswordEncoder,
+        EventRepository $eventRepository,
+        FormFactoryInterface $formFactory): Response
+    {
+        $form = $this->createUserDateRangeForm(
+            $formFactory,
+            $request->getMethod(),
+            $this->generateUrl('app_api_graph_cognitive_testing_single_week', [], UrlGeneratorInterface::ABSOLUTE_URL)
+        );
+
+        if ($request->getContentType() === 'json') {
+            $this->submitJsonForm($request, $form);
+        } else {
+            $form->handleRequest($request);
+        }
+
+        $start = null;
+        $end = null;
+
+        if ($form->isSubmitted() && $form->isValid()) {
+            /** @var UserDateRangeModel $data */
+            $data = $form->getData();
+            $user = $this->getUserFromCredentials($userRepository, $userPasswordEncoder, $data->getUsername(), $data->getPassword());
+            $start = $data->getStart();
+            $end = $data->getEnd();
+        } else {
+            $user = $this->getUser();
+        }
+
+        if (null === $start || null === $end) {
+            $range = DateRange::weekFromDateTime(new DateTime());
+            $start = $range->getStart();
+            $end = $range->getEnd();
+        }
+
+        $report = $reportService->cognitiveSingleWeekReport($user, $start, $end);
+        $this->interactionTracker->trackGraphVisit($user, Event::TRACK_TYPE_COGNITIVE);
+
+        return $this->renderForm('graph/cognitive-single-week.html.twig', [
+            'report' => $report,
+            'form' => $form,
+            'start' => $start,
+            'end' => $end,
+            'show_breadcrumbs' => false,
+        ]);
+    }
+
+    /**
+     * @Route("/api/graph/cognitive_testing/weekly", name="app_api_graph_cognitive_testing_month", methods={"POST"})
+     */
+    public function apiCognitiveTestingWeeklyReport(
         Request $request,
         ReportService $reportService,
         UserRepository $userRepository,

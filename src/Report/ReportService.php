@@ -227,6 +227,22 @@ class ReportService
         return $report;
     }
 
+    public function cognitiveSingleWeekReport(User $user, DateTime $start, DateTime $end): CognitiveBarReport {
+        $report = new CognitiveBarReport($start, $end);
+
+        $events = $this->eventRepository->getCognitivieTest($user, $start, $end);
+
+        foreach($events as $event) {
+            $report->addEvent($event);
+        }
+
+        $report->process();
+
+        $report->setRoundTo(10);
+
+        return $report;
+    }
+
     public function cognitiveDayReport(User $user, DateTime $start, DateTime $end): CognitiveDayReport {
         $report = new CognitiveDayReport($start, $end);
 
