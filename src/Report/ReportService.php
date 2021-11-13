@@ -173,8 +173,8 @@ class ReportService
         $report = new MedicationsReport($start, $end);
 
         $events = $this->eventRepository->getMedicationsQueryBuilder($user, $start, $end)
-                        ->andWhere('event.action = :action')
-                        ->setParameter('action', Event::ACTION_TRACKED)
+                        ->andWhere('event.action IN (:actions)')
+                        ->setParameter('actions', [EVENT::ACTION_COMPLETE])
                         ->getQuery()
                         ->getResult()
         ;
