@@ -44,6 +44,8 @@ class ReportService
         $report->process();
         $report->setGraphMin(0);
         $report->setGraphMax(max($report->getGraphMax(), $report->getGoal() + 30));
+        $report->setRoundTo(40);
+        $report->setYAxisIncrement(40);
 
         return $report;
     }
@@ -70,6 +72,8 @@ class ReportService
         $report->process();
         $report->setGraphMin(0);
         $report->setGraphMax(max($report->getGraphMax(), $report->getGoal() + 3));
+        $report->setRoundTo(8);
+        $report->setYAxisIncrement(8);
 
         return $report;
     }
@@ -96,6 +100,8 @@ class ReportService
         $report->process();
         $report->setGraphMin(0);
         $report->setGraphMax(max($report->getGraphMax(), $report->getGoal() + 3));
+        $report->setRoundTo(4);
+        $report->setYAxisIncrement(4);
 
         return $report;
     }
@@ -244,7 +250,7 @@ class ReportService
     }
 
     public function cognitiveDayReport(User $user, DateTime $start, DateTime $end): CognitiveDayReport {
-        $report = new CognitiveDayReport($start, $end);
+        $report = new CognitiveDayReport($start, $end, $user->getCognitiveGoal());
 
         $events = $this->eventRepository->getCognitivieTest($user, $start, $end);
 

@@ -16,9 +16,9 @@ class CognitiveDayReport extends DateRangeReport
         return $when->format('n/j/Y');
     }
 
-    public function __construct(DateTime $start, DateTime $end)
+    public function __construct(DateTime $start, DateTime $end, float $goal)
     {
-        parent::__construct($start, $end, 0);
+        parent::__construct($start, $end, $goal);
 
         $oneDay = new DateInterval('P1D');
         $when = clone $start;

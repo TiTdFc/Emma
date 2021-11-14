@@ -6,24 +6,21 @@ use App\Entity\Event;
 use App\Entity\User;
 use App\Form\DateRangeFormType;
 use App\Form\Model\DateRangeModel;
-use App\Form\Model\UserDateRangeModel;
-use App\Form\UserDateRangeFormType;
 use App\Report\ReportService;
 use App\Repository\EventRepository;
 use App\Repository\UserRepository;
 use App\Tracking\InteractionTracker;
 use App\Utility\DateRange;
-use DateInterval;
+use App\Utility\UserService;
 use DateTime;
+use LogicException;
 use Symfony\Component\Form\FormFactoryInterface;
 use Symfony\Component\Form\FormInterface;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpKernel\Exception\BadRequestHttpException;
-use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 use Symfony\Component\Routing\Annotation\Route;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
-use Symfony\Component\Security\Core\Encoder\UserPasswordEncoderInterface;
 
 class GraphController extends BaseController
 {
@@ -32,65 +29,24 @@ class GraphController extends BaseController
      */
     private $interactionTracker;
 
-    public function __construct(InteractionTracker $interactionTracker)
+    /**
+     * @var UserService
+     */
+    private $userService;
+
+    /**
+     * @var FormFactoryInterface
+     */
+    private $formFactory;
+
+    public function __construct(
+        InteractionTracker $interactionTracker,
+        FormFactoryInterface $formFactory,
+        UserService $userService)
     {
         $this->interactionTracker = $interactionTracker;
-    }
-
-    private function createDateRangeForm(FormFactoryInterface $formFactory, string $method = 'GET'): FormInterface {
-        return $formFactory->createNamed(
-            '',
-            DateRangeFormType::class,
-            new DateRangeModel(),
-            [
-                'csrf_protection' => false,
-                'method' => $method,
-            ]
-        );
-    }
-
-    private function createUserDateRangeForm(FormFactoryInterface $formFactory, string $method = 'POST', string $action = null): FormInterface {
-        $options = [
-            'csrf_protection' => false,
-            'method' => $method,
-        ];
-
-        if (null !== $action) {
-            $options['action'] = $action;
-        }
-
-        return $formFactory->createNamed(
-            '',
-            UserDateRangeFormType::class,
-            new UserDateRangeModel(),
-            $options
-        );
-    }
-
-    private function getDateRangeFromRequest(Request $request, FormInterface $form, string $timeRange = 'week'): DateRange
-    {
-        $form->handleRequest($request);
-        if ($form->isSubmitted() && $form->isValid()) {
-            /** @var DateRangeModel $data */
-            $data = $form->getData();
-
-            $start = $data->getStart();
-            $end = $data->getEnd();
-        } elseif($timeRange === 'week') {
-            $range = DateRange::weekFromDateTime(new DateTime());
-            $start = $range->getStart();
-            $end = $range->getEnd();
-        } elseif($timeRange === 'month') {
-            $range = DateRange::monthFromDateTime(new DateTime());
-            $start = $range->getStart();
-            $end = $range->getEnd();
-        } elseif($timeRange === 'year') {
-            $range = DateRange::yearFromDateTime(new DateTime());
-            $start = $range->getStart();
-            $end = $range->getEnd();
-        }
-
-        return new DateRange($start, $end);
+        $this->formFactory = $formFactory;
+        $this->userService = $userService;
     }
 
     private function submitJsonForm(Request $request, FormInterface $form): FormInterface
@@ -108,23 +64,76 @@ class GraphController extends BaseController
         return $form;
     }
 
-    private function getUserFromCredentials(
-        UserRepository $userRepository,
-        UserPasswordEncoderInterface $userPasswordEncoder,
-        string $username,
-        string $password): User
+    private function createDateRangeForm(FormFactoryInterface $formFactory, string $method = 'POST', string $action = null): FormInterface {
+        $options = [
+            'csrf_protection' => false,
+            'method' => $method,
+            'allow_extra_fields' => true,
+        ];
+
+        if (null !== $action) {
+            $options['action'] = $action;
+        }
+
+        return $formFactory->createNamed(
+            '',
+            DateRangeFormType::class,
+            new DateRangeModel(),
+            $options
+        );
+    }
+
+    private function createAndSubmitDateRangeForm(Request $request, ?string $route = null): FormInterface
     {
-        $user = $userRepository->findOneBy(['username' => $username]);
-        if (null === $user) {
-            throw new NotFoundHttpException("username '$username' not found");
+        $action = null === $route ? null : $this->generateUrl($route, [], UrlGeneratorInterface::ABSOLUTE_URL);
+
+        $form = $this->createDateRangeForm(
+            $this->formFactory,
+            $request->getMethod(),
+            $action
+        );
+
+        if ($request->getContentType() === 'json') {
+            $this->submitJsonForm($request, $form);
+        } else {
+            $form->handleRequest($request);
         }
 
-        $valid = $userPasswordEncoder->isPasswordValid($user, $password);
-        if (!$valid) {
-            throw new BadRequestHttpException('Invalid user credentials');
+        return $form;
+    }
+
+    private function getDateRangeFromForm(FormInterface $form, ?string $timeRange = null): ?DateRange
+    {
+        if ($form->isSubmitted() && $form->isValid()) {
+            /** @var DateRangeModel $data */
+            $data = $form->getData();
+
+            if ($data->allFieldsSet()) {
+                return $data->toDateRange();
+            }
         }
 
-        return $user;
+        if (null === $timeRange) {
+            return null;
+        } elseif($timeRange === 'week') {
+            return DateRange::weekFromDateTime(new DateTime());
+        } elseif($timeRange === 'month') {
+            return DateRange::monthFromDateTime(new DateTime());
+        } elseif($timeRange === 'year') {
+            return DateRange::yearFromDateTime(new DateTime());
+        }
+
+        throw new LogicException("Unknown state or time range '{$timeRange}'");
+    }
+
+    private function getUserFromPostOrCurrentUser(): User
+    {
+        $user = $this->userService->getUserFromPostData();
+        if (null !== $user) {
+            return $user;
+        }
+
+        return $this->getUser();
     }
 
     /**
@@ -141,13 +150,13 @@ class GraphController extends BaseController
         Request $request,
         ReportService $reportService,
         UserRepository $userRepository,
-        FormFactoryInterface $formFactory,
         int $userId): Response
     {
         $user = $userRepository->findOrException($userId);
 
-        $form = $this->createDateRangeForm($formFactory);
-        $dateRange = $this->getDateRangeFromRequest($request, $form, 'week');
+        $form = $this->createAndSubmitDateRangeForm($request);
+        $dateRange = $this->getDateRangeFromForm($form, 'week');
+
         $start = $dateRange->getStart();
         $end = $dateRange->getEnd();
 
@@ -158,57 +167,36 @@ class GraphController extends BaseController
             'form' => $form,
             'start' => $start,
             'end' => $end,
+            'show_breadcrumbs' => true,
+            'show_form' => true
         ]);
     }
 
     /**
+     * @Route("/api/graph/physical/graph", name="app_api_graph_physical_graph", methods={"GET", "POST"})
      * @Route("/api/graph/physical/single_week", name="app_api_graph_physical", methods={"GET", "POST"})
      */
     public function apiPhysicalReport(
         Request $request,
-        ReportService $reportService,
-        UserRepository $userRepository,
-        FormFactoryInterface $formFactory,
-        UserPasswordEncoderInterface $userPasswordEncoder): Response
+        ReportService $reportService): Response
     {
-        $form = $this->createUserDateRangeForm(
-            $formFactory,
-            $request->getMethod(),
-            $this->generateUrl('app_api_graph_physical', [], UrlGeneratorInterface::ABSOLUTE_URL)
-        );
+        $form = $this->createAndSubmitDateRangeForm($request, 'app_api_graph_physical');
+        $dateRange = $this->getDateRangeFromForm($form, 'week');
 
-        if ($request->getContentType() === 'json') {
-            $this->submitJsonForm($request, $form);
-        } else {
-            $form->handleRequest($request);
-        }
+        $start = $dateRange->getStart();
+        $end = $dateRange->getEnd();
 
-        $start = null;
-        $end = null;
-
-        if ($form->isSubmitted() && $form->isValid()) {
-            /** @var UserDateRangeModel $data */
-            $data = $form->getData();
-            $user = $this->getUserFromCredentials($userRepository, $userPasswordEncoder, $data->getUsername(), $data->getPassword());
-            $start = $data->getStart();
-            $end = $data->getEnd();
-        } else {
-            $user = $this->getUser();
-        }
-
-        if (null === $start || null === $end) {
-            $range = DateRange::weekFromDateTime(new DateTime());
-            $start = $range->getStart();
-            $end = $range->getEnd();
-        }
+        $user = $this->getUserFromPostOrCurrentUser();
 
         $report = $reportService->physicalExerciseReport($user, $start, $end);
 
-        return $this->renderForm('graph/physical-raw.html.twig', [
+        return $this->renderForm('graph/physical.html.twig', [
             'report' => $report,
             'form' => $form,
             'start' => $start,
-            'end' => $end
+            'end' => $end,
+            'show_breadcrumbs' => true,
+            'show_form' => true
         ]);
     }
 
@@ -219,13 +207,12 @@ class GraphController extends BaseController
         Request $request,
         ReportService $reportService,
         UserRepository $userRepository,
-        FormFactoryInterface $formFactory,
         int $userId): Response
     {
         $user = $userRepository->findOrException($userId);
 
-        $form = $this->createDateRangeForm($formFactory);
-        $dateRange = $this->getDateRangeFromRequest($request, $form, 'week');
+        $form = $this->createAndSubmitDateRangeForm($request);
+        $dateRange = $this->getDateRangeFromForm($form, 'week');
         $start = $dateRange->getStart();
         $end = $dateRange->getEnd();
 
@@ -235,76 +222,53 @@ class GraphController extends BaseController
             'report' => $report,
             'form' => $form,
             'start' => $start,
-            'end' => $end
+            'end' => $end,
+            'show_breadcrumbs' => true,
+            'show_form' => true
         ]);
     }
 
     /**
+     * @Route("/api/graph/mental/graph", name="app_api_graph_mental_graph", methods={"GET", "POST"})
      * @Route("/api/graph/mental/single_week", name="app_api_graph_mental", methods={"GET", "POST"})
      */
     public function apiMentalReport(
         Request $request,
-        ReportService $reportService,
-        UserRepository $userRepository,
-        FormFactoryInterface $formFactory,
-        UserPasswordEncoderInterface $userPasswordEncoder): Response
+        ReportService $reportService): Response
     {
-        $form = $this->createUserDateRangeForm(
-            $formFactory,
-            $request->getMethod(),
-            $this->generateUrl('app_api_graph_mental', [], UrlGeneratorInterface::ABSOLUTE_URL)
-        );
+        $form = $this->createAndSubmitDateRangeForm($request, 'app_api_graph_mental');
+        $dateRange = $this->getDateRangeFromForm($form, 'week');
 
-        if ($request->getContentType() === 'json') {
-            $this->submitJsonForm($request, $form);
-        } else {
-            $form->handleRequest($request);
-        }
+        $start = $dateRange->getStart();
+        $end = $dateRange->getEnd();
 
-        $start = null;
-        $end = null;
-
-        if ($form->isSubmitted() && $form->isValid()) {
-            /** @var UserDateRangeModel $data */
-            $data = $form->getData();
-            $user = $this->getUserFromCredentials($userRepository, $userPasswordEncoder, $data->getUsername(), $data->getPassword());
-            $start = $data->getStart();
-            $end = $data->getEnd();
-        } else {
-            $user = $this->getUser();
-        }
-
-        if (null === $start || null === $end) {
-            $range = DateRange::weekFromDateTime(new DateTime());
-            $start = $range->getStart();
-            $end = $range->getEnd();
-        }
+        $user = $this->getUserFromPostOrCurrentUser();
 
         $report = $reportService->mentalExerciseReport($user, $start, $end);
 
-        return $this->renderForm('graph/mental-raw.html.twig', [
+        return $this->renderForm('graph/mental.html.twig', [
             'report' => $report,
             'form' => $form,
             'start' => $start,
-            'end' => $end
+            'end' => $end,
+            'show_breadcrumbs' => false,
+            'show_form' => false,
         ]);
     }
 
     /**
      * @Route("/downloads/graph/{userId}/wellbeing", name="app_graph_wellbeing")
-     * @return Response
      */
     public function wellbeingReport(
         Request $request,
         ReportService $reportService,
         UserRepository $userRepository,
-        FormFactoryInterface $formFactory,
         int $userId): Response
     {
         $user = $userRepository->findOrException($userId);
 
-        $form = $this->createDateRangeForm($formFactory);
-        $dateRange = $this->getDateRangeFromRequest($request, $form, 'week');
+        $form = $this->createAndSubmitDateRangeForm($request);
+        $dateRange = $this->getDateRangeFromForm($form, 'week');
         $start = $dateRange->getStart();
         $end = $dateRange->getEnd();
 
@@ -314,58 +278,36 @@ class GraphController extends BaseController
             'report' => $report,
             'form' => $form,
             'start' => $start,
-            'end' => $end
+            'end' => $end,
+            'show_breadcrumbs' => true,
+            'show_form' => true
         ]);
     }
 
     /**
+     * @Route("/api/graph/wellbeing/graph", name="app_api_graph_wellbeing_graph", methods={"GET", "POST"})
      * @Route("/api/graph/wellbeing/single_week", name="app_api_graph_wellbeing", methods={"GET", "POST"})
      */
     public function apiWellbeingReport(
         Request $request,
-        ReportService $reportService,
-        UserRepository $userRepository,
-        FormFactoryInterface $formFactory,
-        UserPasswordEncoderInterface $userPasswordEncoder): Response
+        ReportService $reportService): Response
     {
-        $form = $this->createUserDateRangeForm(
-            $formFactory,
-            $request->getMethod(),
-            $this->generateUrl('app_api_graph_wellbeing', [], UrlGeneratorInterface::ABSOLUTE_URL)
-        );
+        $form = $this->createAndSubmitDateRangeForm($request, 'app_api_graph_wellbeing');
+        $dateRange = $this->getDateRangeFromForm($form, 'week');
 
-        if ($request->getContentType() === 'json') {
-            $this->submitJsonForm($request, $form);
-        } else {
-            $form->handleRequest($request);
-        }
+        $start = $dateRange->getStart();
+        $end = $dateRange->getEnd();
 
-        $start = null;
-        $end = null;
-
-        if ($form->isSubmitted() && $form->isValid()) {
-            /** @var UserDateRangeModel $data */
-            $data = $form->getData();
-            $user = $this->getUserFromCredentials($userRepository, $userPasswordEncoder, $data->getUsername(), $data->getPassword());
-            $start = $data->getStart();
-            $end = $data->getEnd();
-        } else {
-            $user = $this->getUser();
-        }
-
-        if (null === $start || null === $end) {
-            $range = DateRange::weekFromDateTime(new DateTime());
-            $start = $range->getStart();
-            $end = $range->getEnd();
-        }
-
+        $user = $this->getUserFromPostOrCurrentUser();
         $report = $reportService->wellbeingExerciseReport($user, $start, $end);
 
-        return $this->renderForm('graph/wellbeing-raw.html.twig', [
+        return $this->renderForm('graph/wellbeing.html.twig', [
             'report' => $report,
             'form' => $form,
             'start' => $start,
-            'end' => $end
+            'end' => $end,
+            'show_breadcrumbs' => false,
+            'show_form' => false
         ]);
     }
 
@@ -376,19 +318,16 @@ class GraphController extends BaseController
         Request $request,
         ReportService $reportService,
         UserRepository $userRepository,
-        FormFactoryInterface $formFactory,
         int $userId): Response
     {
         $user = $userRepository->findOrException($userId);
 
-        $form = $this->createDateRangeForm($formFactory);
-        $dateRange = $this->getDateRangeFromRequest($request, $form, 'year');
+        $form = $this->createAndSubmitDateRangeForm($request);
+        $dateRange = $this->getDateRangeFromForm($form, 'year');
         $start = $dateRange->getStart();
         $end = $dateRange->getEnd();
 
         $report = $reportService->physicalExerciseWeeklyReport($user, $start, $end);
-        $report->setRoundTo(40);
-        $report->setYAxisIncrement(40);
 
         $this->interactionTracker->trackGraphVisit($user, Event::TRACK_TYPE_PHYSICAL);
 
@@ -396,65 +335,44 @@ class GraphController extends BaseController
             'report' => $report,
             'form' => $form,
             'start' => $start,
-            'end' => $end
+            'end' => $end,
+            'show_breadcrumbs' => true,
+            'show_form' => true
         ]);
     }
 
     /**
+     * @Route("/api/graph/physical/progress", name="app_api_graph_physical_progress", methods={"GET", "POST"})
      * @Route("/api/graph/physical/weekly", name="app_api_graph_physical_weekly", methods={"GET", "POST"})
      */
     public function apiWeeklyPhysicalReport(
         Request $request,
         ReportService $reportService,
-        UserRepository $userRepository,
-        UserPasswordEncoderInterface $userPasswordEncoder,
-        EventRepository $eventRepository,
-        FormFactoryInterface $formFactory): Response
+        EventRepository $eventRepository): Response
     {
-        $form = $this->createUserDateRangeForm(
-            $formFactory,
-            $request->getMethod(),
-            $this->generateUrl('app_api_graph_physical_weekly', [], UrlGeneratorInterface::ABSOLUTE_URL)
-        );
+        $form = $this->createAndSubmitDateRangeForm($request, 'app_api_graph_physical_weekly');
+        $dateRange = $this->getDateRangeFromForm($form);
+        $user = $this->getUserFromPostOrCurrentUser();
 
-        if ($request->getContentType() === 'json') {
-            $this->submitJsonForm($request, $form);
-        } else {
-            $form->handleRequest($request);
-            if (!$form->isSubmitted() || !$form->isValid()) {
-                throw new BadRequestHttpException('Form is not submitted or valid');
-            }
-        }
-
-        /** @var UserDateRangeModel $data */
-        $data = $form->getData();
-        $user = $this->getUserFromCredentials($userRepository, $userPasswordEncoder, $data->getUsername(), $data->getPassword());
-
-        $start = $data->getStart();
-        $end = $data->getEnd();
-
-        if (!$data->hasStart() || !$data->hasEnd()) {
+        if (null === $dateRange) {
             $newStart = $eventRepository->getFirstActivity($user, Event::TRACK_TYPE_PHYSICAL);
-            if (null === $newStart) {
-                $newStart = new DateTime();
-            }
-            $start = $newStart;
-
-            $end = clone $newStart;
-            $end->add(new DateInterval('P18M'));
+            $dateRange = DateRange::fromInterval($newStart, 'P18M');
         }
+
+        $start = $dateRange->getStart();
+        $end = $dateRange->getEnd();
 
         $report = $reportService->physicalExerciseWeeklyReport($user, $start, $end);
-        $report->setRoundTo(40);
-        $report->setYAxisIncrement(40);
 
         $this->interactionTracker->trackGraphVisit($user, Event::TRACK_TYPE_PHYSICAL);
 
-        return $this->renderForm('graph/physical-weekly-raw.html.twig', [
+        return $this->renderForm('graph/physical-weekly.html.twig', [
             'form' => $form,
             'report' => $report,
             'start' => $start,
-            'end' => $end
+            'end' => $end,
+            'show_breadcrumbs' => true,
+            'show_form' => true
         ]);
     }
 
@@ -465,19 +383,17 @@ class GraphController extends BaseController
         Request $request,
         ReportService $reportService,
         UserRepository $userRepository,
-        FormFactoryInterface $formFactory,
         int $userId): Response
     {
         $user = $userRepository->findOrException($userId);
 
-        $form = $this->createDateRangeForm($formFactory);
-        $dateRange = $this->getDateRangeFromRequest($request, $form, 'year');
+        $form = $this->createAndSubmitDateRangeForm($request);
+        $dateRange = $this->getDateRangeFromForm($form, 'year');
+
         $start = $dateRange->getStart();
         $end = $dateRange->getEnd();
 
         $report = $reportService->mentalExerciseWeeklyReport($user, $start, $end);
-        $report->setRoundTo(8);
-        $report->setYAxisIncrement(8);
 
         $this->interactionTracker->trackGraphVisit($user, Event::TRACK_TYPE_MENTAL);
 
@@ -490,60 +406,37 @@ class GraphController extends BaseController
     }
 
     /**
+     * @Route("/api/graph/mental/progress", name="app_api_graph_mental_progress", methods={"POST"})
      * @Route("/api/graph/mental/weekly", name="app_api_graph_mental_weekly", methods={"POST"})
      */
     public function apiWeeklyMentalReport(
         Request $request,
         ReportService $reportService,
-        UserRepository $userRepository,
-        UserPasswordEncoderInterface $userPasswordEncoder,
-        EventRepository $eventRepository,
-        FormFactoryInterface $formFactory): Response
+        EventRepository $eventRepository): Response
     {
-        $form = $this->createUserDateRangeForm(
-            $formFactory,
-            $request->getMethod(),
-            $this->generateUrl('app_api_graph_mental_weekly', [], UrlGeneratorInterface::ABSOLUTE_URL)
-        );
+        $form = $this->createAndSubmitDateRangeForm($request, 'app_api_graph_mental_weekly');
+        $dateRange = $this->getDateRangeFromForm($form);
+        $user = $this->getUserFromPostOrCurrentUser();
 
-        if ($request->getContentType() === 'json') {
-            $this->submitJsonForm($request, $form);
-        } else {
-            $form->handleRequest($request);
-            if (!$form->isSubmitted() || !$form->isValid()) {
-                throw new BadRequestHttpException('Form is not submitted or valid');
-            }
-        }
-
-        /** @var UserDateRangeModel $data */
-        $data = $form->getData();
-        $user = $this->getUserFromCredentials($userRepository, $userPasswordEncoder, $data->getUsername(), $data->getPassword());
-
-        $start = $data->getStart();
-        $end = $data->getEnd();
-
-        if (!$data->hasStart() || !$data->hasEnd()) {
+        if (null === $dateRange) {
             $newStart = $eventRepository->getFirstActivity($user, Event::TRACK_TYPE_MENTAL);
-            if (null === $newStart) {
-                $newStart = new DateTime();
-            }
-            $start = $newStart;
-
-            $end = clone $newStart;
-            $end->add(new DateInterval('P18M'));
+            $dateRange = DateRange::fromInterval($newStart, 'P18M');
         }
+
+        $start = $dateRange->getStart();
+        $end = $dateRange->getEnd();
 
         $report = $reportService->mentalExerciseWeeklyReport($user, $start, $end);
-        $report->setRoundTo(8);
-        $report->setYAxisIncrement(8);
 
         $this->interactionTracker->trackGraphVisit($user, Event::TRACK_TYPE_MENTAL);
 
-        return $this->renderForm('graph/mental-weekly-raw.html.twig', [
+        return $this->renderForm('graph/mental-weekly.html.twig', [
             'report' => $report,
             'form' => $form,
             'start' => $start,
-            'end' => $end
+            'end' => $end,
+            'show_breadcrumbs' => false,
+            'show_form' => true
         ]);
     }
 
@@ -555,19 +448,16 @@ class GraphController extends BaseController
         Request $request,
         ReportService $reportService,
         UserRepository $userRepository,
-        FormFactoryInterface $formFactory,
         int $userId): Response
     {
         $user = $userRepository->findOrException($userId);
 
-        $form = $this->createDateRangeForm($formFactory);
-        $dateRange = $this->getDateRangeFromRequest($request, $form, 'year');
+        $form = $this->createAndSubmitDateRangeForm($request);
+        $dateRange = $this->getDateRangeFromForm($form, 'year');
         $start = $dateRange->getStart();
         $end = $dateRange->getEnd();
 
         $report = $reportService->wellbeingExerciseWeeklyReport($user, $start, $end);
-        $report->setRoundTo(4);
-        $report->setYAxisIncrement(4);
 
         $this->interactionTracker->trackGraphVisit($user, Event::TRACK_TYPE_WELLBEING);
 
@@ -575,82 +465,60 @@ class GraphController extends BaseController
             'report' => $report,
             'form' => $form,
             'start' => $start,
-            'end' => $end
+            'end' => $end,
+            'show_breadcrumbs' => true
         ]);
     }
 
     /**
+     * @Route("/api/graph/wellbeing/progress", name="app_api_graph_wellbeing_progress", methods={"POST"})
      * @Route("/api/graph/wellbeing/weekly", name="app_api_graph_wellbeing_weekly", methods={"POST"})
      */
     public function apiWeeklyWellbeingReport(
         Request $request,
         ReportService $reportService,
-        UserRepository $userRepository,
-        UserPasswordEncoderInterface $userPasswordEncoder,
-        EventRepository $eventRepository,
-        FormFactoryInterface $formFactory): Response
+        EventRepository $eventRepository): Response
     {
-        $form = $this->createUserDateRangeForm(
-            $formFactory,
-            $request->getMethod(),
-            $this->generateUrl('app_api_graph_wellbeing_weekly', [], UrlGeneratorInterface::ABSOLUTE_URL)
-        );
+        $form = $this->createAndSubmitDateRangeForm($request, 'app_api_graph_wellbeing_weekly');
+        $dateRange = $this->getDateRangeFromForm($form);
+        $user = $this->getUserFromPostOrCurrentUser();
 
-        if ($request->getContentType() === 'json') {
-            $this->submitJsonForm($request, $form);
-        } else {
-            $form->handleRequest($request);
-            if (!$form->isSubmitted() || !$form->isValid()) {
-                throw new BadRequestHttpException('Form is not submitted or valid');
-            }
-        }
-
-        /** @var UserDateRangeModel $data */
-        $data = $form->getData();
-        $user = $this->getUserFromCredentials($userRepository, $userPasswordEncoder, $data->getUsername(), $data->getPassword());
-        
-        $start = $data->getStart();
-        $end = $data->getEnd();
-
-        if (!$data->hasStart() || !$data->hasEnd()) {
+        if (null === $dateRange) {
             $newStart = $eventRepository->getFirstActivity($user, Event::TRACK_TYPE_WELLBEING);
-            if (null === $newStart) {
-                $newStart = new DateTime();
-            }
-            $start = $newStart;
-
-            $end = clone $newStart;
-            $end->add(new DateInterval('P18M'));
+            $dateRange = DateRange::fromInterval($newStart, 'P18M');
         }
+
+        $start = $dateRange->getStart();
+        $end = $dateRange->getEnd();
 
         $report = $reportService->wellbeingExerciseWeeklyReport($user, $start, $end);
-        $report->setRoundTo(4);
-        $report->setYAxisIncrement(4);
 
         $this->interactionTracker->trackGraphVisit($user, Event::TRACK_TYPE_WELLBEING);
 
-        return $this->renderForm('graph/wellbeing-weekly-raw.html.twig', [
+        return $this->renderForm('graph/wellbeing-weekly.html.twig', [
             'report' => $report,
             'form' => $form,
             'start' => $start,
-            'end' => $end
+            'end' => $end,
+            'show_breadcrumbs' => false,
+            'show_form' => true
         ]);
     }
 
     /**
+     * @Route("/downloads/graph/{userId}/weight/graph", name="app_graph_weight_graph", methods={"GET", "POST"})
      * @Route("/downloads/graph/{userId}/weight/single_week", name="app_graph_weight_single_week", methods={"GET", "POST"})
      */
     public function weightSingleWeekReport(
         Request $request,
         ReportService $reportService,
         UserRepository $userRepository,
-        FormFactoryInterface $formFactory,
         int $userId): Response
     {
         $user = $userRepository->findOrException($userId);
 
-        $form = $this->createDateRangeForm($formFactory);
-        $dateRange = $this->getDateRangeFromRequest($request, $form, 'week');
+        $form = $this->createAndSubmitDateRangeForm($request);
+        $dateRange = $this->getDateRangeFromForm($form, 'week');
         $start = $dateRange->getStart();
         $end = $dateRange->getEnd();
 
@@ -661,60 +529,42 @@ class GraphController extends BaseController
             'report' => $report,
             'form' => $form,
             'start' => $start,
-            'end' => $end
+            'end' => $end,
+            'show_breadcrumbs' => true,
+            'show_form' => true
         ]);
     }
 
     /**
+     * @Route("/api/graph/weight/graph", name="app_api_graph_weight_graph", methods={"GET", "POST"})
      * @Route("/api/graph/weight/single_week", name="app_api_graph_weight_single_week", methods={"GET", "POST"})
      */
     public function apiWeightWeeklyReport(
         Request $request,
-        ReportService $reportService,
-        UserRepository $userRepository,
-        UserPasswordEncoderInterface $userPasswordEncoder,
-        FormFactoryInterface $formFactory): Response
+        ReportService $reportService): Response
     {
-        $form = $this->createUserDateRangeForm(
-            $formFactory,
-            $request->getMethod(),
-            $this->generateUrl('app_api_graph_weight_single_week', [], UrlGeneratorInterface::ABSOLUTE_URL)
-        );
+        $form = $this->createAndSubmitDateRangeForm($request, 'app_api_graph_weight_single_week');
+        $dateRange = $this->getDateRangeFromForm($form, 'week');
+        $user = $this->getUserFromPostOrCurrentUser();
 
-        if ($request->getContentType() === 'json') {
-            $this->submitJsonForm($request, $form);
-        } else {
-            $form->handleRequest($request);
-            if (!$form->isSubmitted() || !$form->isValid()) {
-                throw new BadRequestHttpException('Form is not submitted or valid');
-            }
-        }
-
-        /** @var UserDateRangeModel $data */
-        $data = $form->getData();
-        $user = $this->getUserFromCredentials($userRepository, $userPasswordEncoder, $data->getUsername(), $data->getPassword());
-
-        $start = $data->getStart();
-        $end = $data->getEnd();
-
-        if (!$data->hasStart() || !$data->hasEnd()) {
-            $dateRange = DateRange::weekFromDateTime();
-            $start = $dateRange->getStart();
-            $end = $dateRange->getEnd();
-        }
+        $start = $dateRange->getStart();
+        $end = $dateRange->getEnd();
 
         $report = $reportService->weightSingleWeekReport($user, $start, $end);
         $this->interactionTracker->trackGraphVisit($user, Event::TRACK_TYPE_WEIGHT);
 
-        return $this->renderForm('graph/weight-single-week-raw.html.twig', [
+        return $this->renderForm('graph/weight-single-week.html.twig', [
             'report' => $report,
             'form' => $form,
             'start' => $start,
-            'end' => $end
+            'end' => $end,
+            'show_breadcrumbs' => false,
+            'show_form' => true
         ]);
     }
 
     /**
+     * @Route("/downloads/graph/{userId}/weight/progress", name="app_graph_weight_progress")
      * @Route("/downloads/graph/{userId}/weight/weekly", name="app_graph_weight_weekly")
      * @return Response
      */
@@ -722,13 +572,12 @@ class GraphController extends BaseController
         Request $request,
         ReportService $reportService,
         UserRepository $userRepository,
-        FormFactoryInterface $formFactory,
         int $userId): Response
     {
         $user = $userRepository->findOrException($userId);
 
-        $form = $this->createDateRangeForm($formFactory);
-        $dateRange = $this->getDateRangeFromRequest($request, $form, 'year');
+        $form = $this->createAndSubmitDateRangeForm($request);
+        $dateRange = $this->getDateRangeFromForm($form, 'year');
         $start = $dateRange->getStart();
         $end = $dateRange->getEnd();
 
@@ -745,76 +594,54 @@ class GraphController extends BaseController
     }
 
     /**
+     * @Route("/api/graph/weight/progress", name="app_api_graph_weight_progress", methods={"POST"})
      * @Route("/api/graph/weight/weekly", name="app_api_graph_weight_weekly", methods={"POST"})
      */
     public function apiWeeklyWeightReport(
         Request $request,
         ReportService $reportService,
-        UserRepository $userRepository,
-        UserPasswordEncoderInterface $userPasswordEncoder,
-        EventRepository $eventRepository,
-        FormFactoryInterface $formFactory): Response
+        EventRepository $eventRepository): Response
     {
-        $form = $this->createUserDateRangeForm(
-            $formFactory,
-            $request->getMethod(),
-            $this->generateUrl('app_api_graph_weight_weekly', [], UrlGeneratorInterface::ABSOLUTE_URL)
-        );
+        $form = $this->createAndSubmitDateRangeForm($request, 'app_api_graph_weight_weekly');
+        $dateRange = $this->getDateRangeFromForm($form);
+        $user = $this->getUserFromPostOrCurrentUser();
 
-        if ($request->getContentType() === 'json') {
-            $this->submitJsonForm($request, $form);
-        } else {
-            $form->handleRequest($request);
-            if (!$form->isSubmitted() || !$form->isValid()) {
-                throw new BadRequestHttpException('Form is not submitted or valid');
-            }
-        }
-
-        /** @var UserDateRangeModel $data */
-        $data = $form->getData();
-        $user = $this->getUserFromCredentials($userRepository, $userPasswordEncoder, $data->getUsername(), $data->getPassword());
-
-        $start = $data->getStart();
-        $end = $data->getEnd();
-
-        if (!$data->hasStart() || !$data->hasEnd()) {
+        if (null === $dateRange) {
             $newStart = $eventRepository->getFirstActivity($user, Event::TRACK_TYPE_WEIGHT);
-            if (null === $newStart) {
-                $newStart = new DateTime();
-            }
-            $start = $newStart;
-
-            $end = clone $newStart;
-            $end->add(new DateInterval('P12M'));
+            $dateRange = DateRange::fromInterval($newStart, 'P12M');
         }
+
+        $start = $dateRange->getStart();
+        $end = $dateRange->getEnd();
 
         $report = $reportService->weightWeeklyReport($user, $start, $end);
 
         $this->interactionTracker->trackGraphVisit($user, Event::TRACK_TYPE_WEIGHT);
 
-        return $this->renderForm('graph/weight-weekly-raw.html.twig', [
+        return $this->renderForm('graph/weight-weekly.html.twig', [
             'report' => $report,
             'form' => $form,
             'start' => $start,
-            'end' => $end
+            'end' => $end,
+            'show_breadcrumbs' => false,
+            'show_form' => true
         ]);
     }
 
     /**
+     * @Route("/downloads/graph/{userId}/blood_pressure/graph", name="app_graph_blood_pressure_graph")
      * @Route("/downloads/graph/{userId}/blood_pressure/single_week", name="app_graph_blood_pressure_single_week")
-     * @return Response
      */
     public function bloodPressureSingleWeekReport(
         Request $request,
         ReportService $reportService,
         UserRepository $userRepository,
-        FormFactoryInterface $formFactory,
         int $userId): Response
     {
         $user = $userRepository->findOrException($userId);
 
-        $form = $this->createDateRangeForm($formFactory);
-        $dateRange = $this->getDateRangeFromRequest($request, $form, 'week');
+        $form = $this->createAndSubmitDateRangeForm($request);
+        $dateRange = $this->getDateRangeFromForm($form, 'week');
         $start = $dateRange->getStart();
         $end = $dateRange->getEnd();
 
@@ -826,47 +653,26 @@ class GraphController extends BaseController
             'report' => $report,
             'form' => $form,
             'start' => $start,
-            'end' => $end
+            'end' => $end,
+            'show_breadcrumbs' => true,
+            'show_form' => true,
         ]);
     }
 
     /**
+     * @Route("/api/graph/blood_pressure/graph", name="app_api_graph_blood_pressure_graph", methods={"GET", "POST"})
      * @Route("/api/graph/blood_pressure/single_week", name="app_api_graph_blood_pressure_single_week", methods={"GET", "POST"})
      */
     public function apiBloodPressureSingleWeekReport(
         Request $request,
-        ReportService $reportService,
-        UserRepository $userRepository,
-        UserPasswordEncoderInterface $userPasswordEncoder,
-        FormFactoryInterface $formFactory): Response
+        ReportService $reportService): Response
     {
-        $form = $this->createUserDateRangeForm(
-            $formFactory,
-            $request->getMethod(),
-            $this->generateUrl('app_api_graph_blood_pressure_single_week', [], UrlGeneratorInterface::ABSOLUTE_URL)
-        );
+        $form = $this->createAndSubmitDateRangeForm($request, 'app_api_graph_blood_pressure_single_week');
+        $dateRange = $this->getDateRangeFromForm($form, 'week');
+        $user = $this->getUserFromPostOrCurrentUser();
 
-        if ($request->getContentType() === 'json') {
-            $this->submitJsonForm($request, $form);
-        } else {
-            $form->handleRequest($request);
-            if (!$form->isSubmitted() || !$form->isValid()) {
-                throw new BadRequestHttpException('Form is not submitted or valid');
-            }
-        }
-
-        /** @var UserDateRangeModel $data */
-        $data = $form->getData();
-        $user = $this->getUserFromCredentials($userRepository, $userPasswordEncoder, $data->getUsername(), $data->getPassword());
-
-        $start = $data->getStart();
-        $end = $data->getEnd();
-
-        if (!$data->hasStart() || !$data->hasEnd()) {
-            $dateRange = DateRange::weekFromDateTime();
-            $start = $dateRange->getStart();
-            $end = $dateRange->getEnd();
-        }
+        $start = $dateRange->getStart();
+        $end = $dateRange->getEnd();
 
         $report = $reportService->bloodPressureSingleWeekReport($user, $start, $end);
         $this->interactionTracker->trackGraphVisit($user, Event::TRACK_TYPE_BLOOD_PRESSURE);
@@ -875,25 +681,26 @@ class GraphController extends BaseController
             'report' => $report,
             'form' => $form,
             'start' => $start,
-            'end' => $end
+            'end' => $end,
+            'show_breadcrumbs' => false,
+            'show_form' => true,
         ]);
     }
 
     /**
+     * @Route("/downloads/graph/{userId}/blood_pressure/progress", name="app_graph_blood_pressure_progress")
      * @Route("/downloads/graph/{userId}/blood_pressure/weekly", name="app_graph_blood_pressure_weekly")
-     * @return Response
      */
     public function weeklyBloodPressureReport(
         Request $request,
         ReportService $reportService,
         UserRepository $userRepository,
-        FormFactoryInterface $formFactory,
         int $userId): Response
     {
         $user = $userRepository->findOrException($userId);
 
-        $form = $this->createDateRangeForm($formFactory);
-        $dateRange = $this->getDateRangeFromRequest($request, $form, 'month');
+        $form = $this->createAndSubmitDateRangeForm($request);
+        $dateRange = $this->getDateRangeFromForm($form, 'month');
         $start = $dateRange->getStart();
         $end = $dateRange->getEnd();
 
@@ -905,67 +712,49 @@ class GraphController extends BaseController
             'report' => $report,
             'form' => $form,
             'start' => $start,
-            'end' => $end
+            'end' => $end,
+            'show_breadcrumbs' => true,
+            'show_form' => true,
         ]);
     }
 
     /**
+     * @Route("/api/graph/blood_pressure/progress", name="app_api_graph_blood_pressure_progress", methods={"POST"})
      * @Route("/api/graph/blood_pressure/weekly", name="app_api_graph_blood_pressure_weekly", methods={"POST"})
      */
     public function apiWeeklyBloodPressureReport(
         Request $request,
         ReportService $reportService,
-        UserRepository $userRepository,
-        UserPasswordEncoderInterface $userPasswordEncoder,
-        EventRepository $eventRepository,
-        FormFactoryInterface $formFactory): Response
+        EventRepository $eventRepository): Response
     {
-        $form = $this->createUserDateRangeForm(
-            $formFactory,
-            $request->getMethod(),
-            $this->generateUrl('app_api_graph_blood_pressure_weekly', [], UrlGeneratorInterface::ABSOLUTE_URL)
-        );
+        $form = $this->createAndSubmitDateRangeForm($request, 'app_api_graph_blood_pressure_weekly');
+        $dateRange = $this->getDateRangeFromForm($form);
+        $user = $this->getUserFromPostOrCurrentUser();
 
-        if ($request->getContentType() === 'json') {
-            $this->submitJsonForm($request, $form);
-        } else {
-            $form->handleRequest($request);
-            if (!$form->isSubmitted() || !$form->isValid()) {
-                throw new BadRequestHttpException('Form is not submitted or valid');
-            }
-        }
-
-        /** @var UserDateRangeModel $data */
-        $data = $form->getData();
-        $user = $this->getUserFromCredentials($userRepository, $userPasswordEncoder, $data->getUsername(), $data->getPassword());
-
-        $start = $data->getStart();
-        $end = $data->getEnd();
-
-        if (!$data->hasStart() || !$data->hasEnd()) {
+        if (null === $dateRange) {
             $newStart = $eventRepository->getFirstActivity($user, Event::TRACK_TYPE_BLOOD_PRESSURE);
-            if (null === $newStart) {
-                $newStart = new DateTime();
-            }
-            $start = $newStart;
-
-            $end = clone $newStart;
-            $end->add(new DateInterval('P1M'));
+            $dateRange = DateRange::fromInterval($newStart, 'P1M');
         }
+
+        $start = $dateRange->getStart();
+        $end = $dateRange->getEnd();
 
         $report = $reportService->bloodPressureWeeklyReport($user, $start, $end);
 
         $this->interactionTracker->trackGraphVisit($user, Event::TRACK_TYPE_BLOOD_PRESSURE);
 
-        return $this->renderForm('graph/blood-pressure-weekly-raw.html.twig', [
+        return $this->renderForm('graph/blood-pressure-weekly.html.twig', [
             'report' => $report,
             'form' => $form,
             'start' => $start,
-            'end' => $end
+            'end' => $end,
+            'show_breadcrumbs' => false,
+            'show_form' => true,
         ]);
     }
 
     /**
+     * @Route("/downloads/graph/{userId}/medication/graph", name="app_graph_medication_single_week")
      * @Route("/downloads/graph/{userId}/medication/single_week", name="app_graph_medication_single_week")
      * @return Response
      */
@@ -973,13 +762,12 @@ class GraphController extends BaseController
         Request $request,
         ReportService $reportService,
         UserRepository $userRepository,
-        FormFactoryInterface $formFactory,
         int $userId): Response
     {
         $user = $userRepository->findOrException($userId);
 
-        $form = $this->createDateRangeForm($formFactory);
-        $dateRange = $this->getDateRangeFromRequest($request, $form, 'week');
+        $form = $this->createAndSubmitDateRangeForm($request);
+        $dateRange = $this->getDateRangeFromForm($form, 'week');
         $start = $dateRange->getStart();
         $end = $dateRange->getEnd();
 
@@ -991,78 +779,57 @@ class GraphController extends BaseController
             'report' => $report,
             'form' => $form,
             'start' => $start,
-            'end' => $end
+            'end' => $end,
+            'show_breadcrumbs' => true,
+            'show_form' => true
         ]);
     }
 
     /**
+     * @Route("/api/graph/medication/graph", name="app_api_graph_medication_graph", methods={"GET", "POST"})
      * @Route("/api/graph/medication/single_week", name="app_api_graph_medication_single_week", methods={"GET", "POST"})
      */
     public function apiMedicationSingleWeekReport(
         Request $request,
-        ReportService $reportService,
-        UserRepository $userRepository,
-        UserPasswordEncoderInterface $userPasswordEncoder,
-        FormFactoryInterface $formFactory): Response
+        ReportService $reportService): Response
     {
-        $form = $this->createUserDateRangeForm(
-            $formFactory,
-            $request->getMethod(),
-            $this->generateUrl('app_api_graph_medication_single_week', [], UrlGeneratorInterface::ABSOLUTE_URL)
-        );
+        $form = $this->createAndSubmitDateRangeForm($request, 'app_api_graph_medication_single_week');
+        $dateRange = $this->getDateRangeFromForm($form, 'week');
+        $user = $this->getUserFromPostOrCurrentUser();
 
-        if ($request->getContentType() === 'json') {
-            $this->submitJsonForm($request, $form);
-        } else {
-            $form->handleRequest($request);
-            if (!$form->isSubmitted() || !$form->isValid()) {
-                throw new BadRequestHttpException('Form is not submitted or valid');
-            }
-        }
-
-        /** @var UserDateRangeModel $data */
-        $data = $form->getData();
-        $user = $this->getUserFromCredentials($userRepository, $userPasswordEncoder, $data->getUsername(), $data->getPassword());
-
-        $start = $data->getStart();
-        $end = $data->getEnd();
-
-        if (!$data->hasStart() || !$data->hasEnd()) {
-            $dateRange = DateRange::weekFromDateTime();
-            $start = $dateRange->getStart();
-            $end = $dateRange->getEnd();
-        }
+        $start = $dateRange->getStart();
+        $end = $dateRange->getEnd();
 
         $report = $reportService->medicationSingleWeekReport($user, $start, $end);
         $this->interactionTracker->trackGraphVisit($user, Event::TRACK_TYPE_MEDICATION);
 
-        return $this->renderForm('graph/medication-single-week-raw.html.twig', [
+        return $this->renderForm('graph/medication-single-week.html.twig', [
             'report' => $report,
             'form' => $form,
             'start' => $start,
-            'end' => $end
+            'end' => $end,
+            'show_breadcrumbs' => false,
+            'show_form' => false
         ]);
     }
 
     /**
      * @Route("/downloads/graph/{userId}/medication/month", name="app_graph_medication_month")
-     * @return Response
      */
     public function medicationMonthReport(
         Request $request,
         ReportService $reportService,
         UserRepository $userRepository,
-        FormFactoryInterface $formFactory,
         int $userId): Response
     {
         $user = $userRepository->findOrException($userId);
 
-        $form = $this->createDateRangeForm($formFactory);
-        $dateRange = $this->getDateRangeFromRequest($request, $form, 'month');
+        $form = $this->createAndSubmitDateRangeForm($request);
+        $dateRange = $this->getDateRangeFromForm($form, 'month');
         $start = $dateRange->getStart();
         $end = $dateRange->getEnd();
 
-        $report = $reportService->medicationMonthReport($user, $start, $end);
+        $report = $reportService->medicationMonthReport($user, $start);
 
         $this->interactionTracker->trackGraphVisit($user, Event::TRACK_TYPE_MEDICATION);
 
@@ -1070,11 +837,14 @@ class GraphController extends BaseController
             'report' => $report,
             'form' => $form,
             'start' => $start,
-            'end' => $end
+            'end' => $end,
+            'show_breadcrumbs' => true,
+            'show_form' => true
         ]);
     }
 
     /**
+     * @Route("/downloads/graph/{userId}/medication/progress", name="app_graph_medication_progress")
      * @Route("/downloads/graph/{userId}/medication/weekly", name="app_graph_medication_weekly")
      * @return Response
      */
@@ -1087,8 +857,8 @@ class GraphController extends BaseController
     {
         $user = $userRepository->findOrException($userId);
 
-        $form = $this->createDateRangeForm($formFactory);
-        $dateRange = $this->getDateRangeFromRequest($request, $form, 'year');
+        $form = $this->createAndSubmitDateRangeForm($request);
+        $dateRange = $this->getDateRangeFromForm($form, 'year');
         $start = $dateRange->getStart();
         $end = $dateRange->getEnd();
 
@@ -1100,73 +870,55 @@ class GraphController extends BaseController
             'report' => $report,
             'form' => $form,
             'start' => $start,
-            'end' => $end
+            'end' => $end,
+            'show_breadcrumbs' => true,
+            'show_form' => true
         ]);
     }
 
     /**
      * // This name was changed to /weekly from /month to accomodate a request - it should be switched back eventually.
+     * @Route("/api/graph/medication/progress", name="app_api_graph_medication_progress", methods={"GET", "POST"})
      * @Route("/api/graph/medication/weekly", name="app_api_graph_medication_month", methods={"GET", "POST"})
      */
     public function apiMedicationMonthReport(
         Request $request,
-        ReportService $reportService,
-        UserRepository $userRepository,
-        UserPasswordEncoderInterface $userPasswordEncoder,
-        FormFactoryInterface $formFactory): Response
+        ReportService $reportService): Response
     {
-        $form = $this->createUserDateRangeForm(
-            $formFactory,
-            $request->getMethod(),
-            $this->generateUrl('app_api_graph_medication_month', [], UrlGeneratorInterface::ABSOLUTE_URL)
-        );
+        $form = $this->createAndSubmitDateRangeForm($request, 'app_api_graph_medication_month');
+        $dateRange = $this->getDateRangeFromForm($form, 'month');
+        $user = $this->getUserFromPostOrCurrentUser();
 
-        if ($request->getContentType() === 'json') {
-            $this->submitJsonForm($request, $form);
-        } else {
-            $form->handleRequest($request);
-            if (!$form->isSubmitted() || !$form->isValid()) {
-                throw new BadRequestHttpException('Form is not submitted or valid');
-            }
-        }
-
-        /** @var UserDateRangeModel $data */
-        $data = $form->getData();
-        $user = $this->getUserFromCredentials($userRepository, $userPasswordEncoder, $data->getUsername(), $data->getPassword());
-
-        $start = $data->getStart();
-        $end = $data->getEnd();
-
-        if (!$data->hasStart()) {
-            $start = new DateTime();
-        }
+        $start = $dateRange->getStart();
+        $end = $dateRange->getEnd();
 
         $report = $reportService->medicationMonthReport($user, $start);
         $this->interactionTracker->trackGraphVisit($user, Event::TRACK_TYPE_MEDICATION);
 
-        return $this->renderForm('graph/medication-month-raw.html.twig', [
+        return $this->renderForm('graph/medication-month.html.twig', [
             'report' => $report,
             'form' => $form,
             'start' => $start,
-            'end' => $end
+            'end' => $end,
+            'show_breadcrumbs' => false,
+            'show_form' => true,
         ]);
     }
 
     /**
+     * @Route("/downloads/graph/{userId}/cognitive_test/progress", name="app_graph_cognitive_test_progress")
      * @Route("/downloads/graph/{userId}/cognitive_test/weekly", name="app_graph_cognitive_test_month")
-     * @return Response
      */
     public function cognitiveTestDayReport(
         Request $request,
         ReportService $reportService,
         UserRepository $userRepository,
-        FormFactoryInterface $formFactory,
         int $userId): Response
     {
         $user = $userRepository->findOrException($userId);
 
-        $form = $this->createDateRangeForm($formFactory);
-        $dateRange = $this->getDateRangeFromRequest($request, $form, 'month');
+        $form = $this->createAndSubmitDateRangeForm($request);
+        $dateRange = $this->getDateRangeFromForm($form, 'month');
         $start = $dateRange->getStart();
         $end = $dateRange->getEnd();
 
@@ -1178,24 +930,26 @@ class GraphController extends BaseController
             'report' => $report,
             'form' => $form,
             'start' => $start,
-            'end' => $end
+            'end' => $end,
+            'show_breadcrumbs' => true,
+            'show_form' => true
         ]);
     }
 
     /**
+     * @Route("/downloads/graph/{userId}/cognitive_testing/graph", name="app_graph_cognitive_testing_graph")
      * @Route("/downloads/graph/{userId}/cognitive_testing/single_week", name="app_graph_cognitive_testing_single_week")
      */
     public function cognitiveTestingSingleWeekReport(
         Request $request,
         ReportService $reportService,
         UserRepository $userRepository,
-        FormFactoryInterface $formFactory,
         int $userId): Response
     {
         $user = $userRepository->findOrException($userId);
 
-        $form = $this->createDateRangeForm($formFactory);
-        $dateRange = $this->getDateRangeFromRequest($request, $form, 'week');
+        $form = $this->createAndSubmitDateRangeForm($request);
+        $dateRange = $this->getDateRangeFromForm($form, 'week');
         $start = $dateRange->getStart();
         $end = $dateRange->getEnd();
 
@@ -1209,50 +963,24 @@ class GraphController extends BaseController
             'start' => $start,
             'end' => $end,
             'show_breadcrumbs' => true,
+            'show_form' => true,
         ]);
     }
 
     /**
+     * @Route("/api/graph/cognitive_testing/graph", name="app_api_graph_cognitive_testing_graph", methods={"POST"})
      * @Route("/api/graph/cognitive_testing/single_week", name="app_api_graph_cognitive_testing_single_week", methods={"POST"})
      */
     public function apiCognitiveTestingSingleWeekReport(
         Request $request,
-        ReportService $reportService,
-        UserRepository $userRepository,
-        UserPasswordEncoderInterface $userPasswordEncoder,
-        EventRepository $eventRepository,
-        FormFactoryInterface $formFactory): Response
+        ReportService $reportService): Response
     {
-        $form = $this->createUserDateRangeForm(
-            $formFactory,
-            $request->getMethod(),
-            $this->generateUrl('app_api_graph_cognitive_testing_single_week', [], UrlGeneratorInterface::ABSOLUTE_URL)
-        );
+        $form = $this->createAndSubmitDateRangeForm($request, 'app_api_graph_cognitive_testing_single_week');
+        $dateRange = $this->getDateRangeFromForm($form, 'week');
+        $user = $this->getUserFromPostOrCurrentUser();
 
-        if ($request->getContentType() === 'json') {
-            $this->submitJsonForm($request, $form);
-        } else {
-            $form->handleRequest($request);
-        }
-
-        $start = null;
-        $end = null;
-
-        if ($form->isSubmitted() && $form->isValid()) {
-            /** @var UserDateRangeModel $data */
-            $data = $form->getData();
-            $user = $this->getUserFromCredentials($userRepository, $userPasswordEncoder, $data->getUsername(), $data->getPassword());
-            $start = $data->getStart();
-            $end = $data->getEnd();
-        } else {
-            $user = $this->getUser();
-        }
-
-        if (null === $start || null === $end) {
-            $range = DateRange::weekFromDateTime(new DateTime());
-            $start = $range->getStart();
-            $end = $range->getEnd();
-        }
+        $start = $dateRange->getStart();
+        $end = $dateRange->getEnd();
 
         $report = $reportService->cognitiveSingleWeekReport($user, $start, $end);
         $this->interactionTracker->trackGraphVisit($user, Event::TRACK_TYPE_COGNITIVE);
@@ -1263,62 +991,42 @@ class GraphController extends BaseController
             'start' => $start,
             'end' => $end,
             'show_breadcrumbs' => false,
+            'show_form' => true
         ]);
     }
 
     /**
+     * @Route("/api/graph/cognitive_testing/progress", name="app_api_graph_cognitive_testing_progress", methods={"POST"})
      * @Route("/api/graph/cognitive_testing/weekly", name="app_api_graph_cognitive_testing_month", methods={"POST"})
      */
     public function apiCognitiveTestingWeeklyReport(
         Request $request,
         ReportService $reportService,
-        UserRepository $userRepository,
-        UserPasswordEncoderInterface $userPasswordEncoder,
-        EventRepository $eventRepository,
-        FormFactoryInterface $formFactory): Response
+        EventRepository $eventRepository): Response
     {
-        $form = $this->createUserDateRangeForm(
-            $formFactory,
-            $request->getMethod(),
-            $this->generateUrl('app_api_graph_cognitive_testing_month', [], UrlGeneratorInterface::ABSOLUTE_URL)
-        );
+        $form = $this->createAndSubmitDateRangeForm($request, 'app_api_graph_cognitive_testing_progress');
+        $dateRange = $this->getDateRangeFromForm($form);
+        $user = $this->getUserFromPostOrCurrentUser();
 
-        if ($request->getContentType() === 'json') {
-            $this->submitJsonForm($request, $form);
-        } else {
-            $form->handleRequest($request);
-            if (!$form->isSubmitted() || !$form->isValid()) {
-                throw new BadRequestHttpException('Form is not submitted or valid');
-            }
-        }
-
-        /** @var UserDateRangeModel $data */
-        $data = $form->getData();
-        $user = $this->getUserFromCredentials($userRepository, $userPasswordEncoder, $data->getUsername(), $data->getPassword());
-
-        $start = $data->getStart();
-        $end = $data->getEnd();
-
-        if (!$data->hasStart() || !$data->hasEnd()) {
+        if (null === $dateRange) {
             $newStart = $eventRepository->getFirstActivity($user, Event::TRACK_TYPE_COGNITIVE);
-            if (null === $newStart) {
-                $newStart = new DateTime();
-            }
-            $start = $newStart;
-
-            $end = clone $newStart;
-            $end->add(new DateInterval('P1M'));
+            $dateRange = DateRange::fromInterval($newStart, 'P1M');
         }
+
+        $start = $dateRange->getStart();
+        $end = $dateRange->getEnd();
 
         $report = $reportService->cognitiveDayReport($user, $start, $end);
 
         $this->interactionTracker->trackGraphVisit($user, Event::TRACK_TYPE_COGNITIVE);
 
-        return $this->renderForm('graph/cognitive-day-raw.html.twig', [
+        return $this->renderForm('graph/cognitive-day.html.twig', [
             'report' => $report,
             'form' => $form,
             'start' => $start,
-            'end' => $end
+            'end' => $end,
+            'show_breadcrumbs' => false,
+            'show_form' => true
         ]);
     }
 
@@ -1328,53 +1036,30 @@ class GraphController extends BaseController
     public function apiWeeklyMedicationsReport(
         Request $request,
         ReportService $reportService,
-        UserRepository $userRepository,
-        UserPasswordEncoderInterface $userPasswordEncoder,
-        EventRepository $eventRepository,
-        FormFactoryInterface $formFactory): Response
+        EventRepository $eventRepository): Response
     {
-        $form = $this->createUserDateRangeForm(
-            $formFactory,
-            $request->getMethod(),
-            $this->generateUrl('app_api_graph_medication_weekly', [], UrlGeneratorInterface::ABSOLUTE_URL)
-        );
-
-        if ($request->getContentType() === 'json') {
-            $this->submitJsonForm($request, $form);
-        } else {
-            $form->handleRequest($request);
-            if (!$form->isSubmitted() || !$form->isValid()) {
-                throw new BadRequestHttpException('Form is not submitted or valid');
-            }
-        }
-
-        /** @var UserDateRangeModel $data */
-        $data = $form->getData();
-        $user = $this->getUserFromCredentials($userRepository, $userPasswordEncoder, $data->getUsername(), $data->getPassword());
-
-        $start = $data->getStart();
-        $end = $data->getEnd();
-
-        if (!$data->hasStart() || !$data->hasEnd()) {
+        $user = $this->getUserFromPostOrCurrentUser();
+        $form = $this->createAndSubmitDateRangeForm($request, 'app_api_graph_medication_weekly');
+        $dateRange = $this->getDateRangeFromForm($form);
+        if (null === $dateRange) {
             $newStart = $eventRepository->getFirstActivity($user, Event::TRACK_TYPE_MEDICATION);
-            if (null === $newStart) {
-                $newStart = new DateTime();
-            }
-            $start = $newStart;
-
-            $end = clone $newStart;
-            $end->add(new DateInterval('P12M'));
+            $dateRange = DateRange::fromInterval($newStart, 'P12M');
         }
+
+        $start = $dateRange->getStart();
+        $end = $dateRange->getEnd();
 
         $report = $reportService->medicationWeeklyReport($user, $start, $end);
 
         $this->interactionTracker->trackGraphVisit($user, Event::TRACK_TYPE_MEDICATION);
 
-        return $this->renderForm('graph/medication-weekly-raw.html.twig', [
+        return $this->renderForm('graph/medication-weekly.html.twig', [
             'report' => $report,
             'form' => $form,
             'start' => $start,
-            'end' => $end
+            'end' => $end,
+            'show_breadcrumbs' => false,
+            'show_form' => true
         ]);
     }
 }
