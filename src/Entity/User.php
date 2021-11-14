@@ -257,11 +257,15 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
 	private $golWEX;
 	
 	/**
+     * @var string|null
+     *
 	* @ORM\Column(name="golCOGT", type="text", nullable=true)
 	*/
 	private $golCOGT;
 	
 	/**
+     * @var string/null
+     *
 	* @ORM\Column(name="golRATE", type="text", nullable=true)
 	*/
 	private $golRATE;
@@ -880,6 +884,15 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
         return $this;
     }
 
+    public function getCognitiveGoal(): float
+    {
+        if (null === $this->golCOGT) {
+            return 0.0;
+        }
+
+        return floatval($this->golCOGT);
+    }
+
     /**
      * @return Event[]|Collection
      */
@@ -914,7 +927,6 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
         $this->davisId = $davisId;
         return $this;
     }
-	
 	
 	public function getMtet1(): ?string
 	{
