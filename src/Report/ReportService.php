@@ -44,6 +44,8 @@ class ReportService
         $report->process();
         $report->setGraphMin(0);
         $report->setGraphMax(max($report->getGraphMax(), $report->getGoal() + 30));
+        $report->setRoundTo(40);
+        $report->setYAxisIncrement(40);
 
         return $report;
     }
@@ -70,6 +72,8 @@ class ReportService
         $report->process();
         $report->setGraphMin(0);
         $report->setGraphMax(max($report->getGraphMax(), $report->getGoal() + 3));
+        $report->setRoundTo(8);
+        $report->setYAxisIncrement(8);
 
         return $report;
     }
@@ -96,6 +100,8 @@ class ReportService
         $report->process();
         $report->setGraphMin(0);
         $report->setGraphMax(max($report->getGraphMax(), $report->getGoal() + 3));
+        $report->setRoundTo(4);
+        $report->setYAxisIncrement(4);
 
         return $report;
     }
@@ -173,8 +179,8 @@ class ReportService
         $report = new MedicationsReport($start, $end);
 
         $events = $this->eventRepository->getMedicationsQueryBuilder($user, $start, $end)
-                        ->andWhere('event.action = :action')
-                        ->setParameter('action', Event::ACTION_TRACKED)
+                        ->andWhere('event.action IN (:actions)')
+                        ->setParameter('actions', [EVENT::ACTION_COMPLETE])
                         ->getQuery()
                         ->getResult()
         ;
@@ -227,8 +233,24 @@ class ReportService
         return $report;
     }
 
+    public function cognitiveSingleWeekReport(User $user, DateTime $start, DateTime $end): CognitiveBarReport {
+        $report = new CognitiveBarReport($start, $end);
+
+        $events = $this->eventRepository->getCognitivieTest($user, $start, $end);
+
+        foreach($events as $event) {
+            $report->addEvent($event);
+        }
+
+        $report->process();
+
+        $report->setRoundTo(10);
+
+        return $report;
+    }
+
     public function cognitiveDayReport(User $user, DateTime $start, DateTime $end): CognitiveDayReport {
-        $report = new CognitiveDayReport($start, $end);
+        $report = new CognitiveDayReport($start, $end, $user->getCognitiveGoal());
 
         $events = $this->eventRepository->getCognitivieTest($user, $start, $end);
 

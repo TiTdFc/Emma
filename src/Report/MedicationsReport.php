@@ -61,10 +61,6 @@ class MedicationsReport
 
     public function addEvent(Event $event)
     {
-        if ($event->getAction() !== 'tracked') {
-            return;
-        }
-
         $day = intval($event->getEventDate()->format('w'));
         $hour = $event->getStartTime()->format('G');
 

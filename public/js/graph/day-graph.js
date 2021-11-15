@@ -12,6 +12,7 @@ function DayGraphFromElementAndDataset(element) {
             title: dataset.yaxisTitle,
             min: dataset.yMin,
             max: dataset.yMax,
+            tickAmount: dataset.yaxisTickAmount,
         }
     });
 
@@ -131,6 +132,10 @@ class DayGraph {
                     fontSize: '22px'
                 }
             }
+        }
+
+        if (config.yaxis.tickAmount) {
+            options.yaxis.tickAmount = config.yaxis.tickAmount;
         }
 
         return options;

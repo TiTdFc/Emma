@@ -9,13 +9,17 @@
          data-report-start="{{ start|date('Y-m-d') }}"
          data-report-name="wellbeing"
          data-goal-met="{{ report.goalMet }}">
+
+        {% if show_breadcrumbs %}
         <nav aria-label="breadcrumb">
             <ol class="breadcrumb">
                 <li class="breadcrumb-item"><a href="{{ path('app_graph_index') }}">Graphs</a></li>
                 <li class="breadcrumb-item active" aria-current="page">Wellbeing Exercise</li>
             </ol>
         </nav>
+        {% endif %}
 
+        {% if show_form %}
         {{ form_start(form) }}
         <div class="d-flex mb-3">
             <div class="mr-3">
@@ -37,6 +41,7 @@
         </div>
         <button type="submit" class="btn btn-primary">Submit</button>
         {{ form_end(form) }}
+        {% endif %}
 
         {% if report.goalMet %}
             <div id="goal-met" class="goal-met-backdrop js-goal-met d-none">
