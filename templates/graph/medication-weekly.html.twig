@@ -1,9 +1,19 @@
 {% extends 'graph/graph_weekly.html.twig' %}
 
-{% block title %}Cognitive Exercise{% endblock %}
+{% block title %}Medication Weekly{% endblock %}
 
 {% block body %}
     <div class="p-3">
+        {% if show_breadcrumbs %}
+        <nav aria-label="breadcrumb">
+            <ol class="breadcrumb">
+                <li class="breadcrumb-item"><a href="{{ path('app_graph_index') }}">Graphs</a></li>
+                <li class="breadcrumb-item active" aria-current="page">Medication Weekly</li>
+            </ol>
+        </nav>
+        {% endif %}
+
+        {% if show_form %}
         {{ form_start(form) }}
         <div class="d-flex mb-3">
             <div class="mr-3">
@@ -25,16 +35,16 @@
         </div>
         <button type="submit" class="btn btn-primary">Submit</button>
         {{ form_end(form) }}
-        <div class="goal-title goal-box text-center mt-4">Weekly Cognitive Exercise Goal: {{ report.goal }} activities</div>
+        {% endif %}
+
+        <div class="goal-title goal-box text-center mt-4">Medications Weekly</div>
         <div class="graph-header mt-3">
-            <div class="graph-title">Total Weekly Cognitive Exercise</div>
             <div class="graph-subtitle">{{ start|date('M j, Y') }} - {{ end|date('M j, Y') }}</div>
         </div>
         <div
                 class="js-weekly-graph"
-                data-goal="{{ report.apexGoal|json_encode|e('html_attr') }}"
                 data-xaxis-title="Time (Weeks)"
-                data-yaxis-title="Activities (#)"
+                data-yaxis-title="Took all medications for week"
                 data-yaxis-min="{{ report.graphMin }}"
                 data-yaxis-tick-amount="{{ report.ticks }}"
                 data-yaxis-max="{{ report.graphMax }}"

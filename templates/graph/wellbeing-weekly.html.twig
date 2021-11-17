@@ -4,12 +4,14 @@
 
 {% block body %}
     <div class="p-3">
+        {% if show_breadcrumbs %}
         <nav aria-label="breadcrumb">
             <ol class="breadcrumb">
                 <li class="breadcrumb-item"><a href="{{ path('app_graph_index') }}">Graphs</a></li>
                 <li class="breadcrumb-item active" aria-current="page">Physical Weekly</li>
             </ol>
         </nav>
+        {% endif %}
 
         {{ form_start(form) }}
         <div class="d-flex mb-3">

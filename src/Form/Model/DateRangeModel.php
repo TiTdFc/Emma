@@ -4,11 +4,19 @@ declare(strict_types=1);
 
 namespace App\Form\Model;
 
+use App\Utility\DateRange;
 use DateTime;
 
 class DateRangeModel
 {
+    /**
+     * @var DateTime|null
+     */
     private $start;
+
+    /**
+     * @var DateTime|null
+     */
     private $end;
 
     public function __construct(?DateTime $start = null, ?DateTime $end = null) {
@@ -43,5 +51,15 @@ class DateRangeModel
     {
         $this->end = $end;
         return $this;
+    }
+
+    public function toDateRange(): DateRange
+    {
+        return new DateRange($this->start, $this->end);
+    }
+
+    public function allFieldsSet(): bool
+    {
+        return null !== $this->start && null !== $this->end;
     }
 }

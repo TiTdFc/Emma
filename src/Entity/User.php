@@ -257,16 +257,22 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
 	private $golWEX;
 	
 	/**
+     * @var string|null
+     *
 	* @ORM\Column(name="golCOGT", type="text", nullable=true)
 	*/
 	private $golCOGT;
 	
 	/**
-	 * @ORM\Column(name="golRATE", type="text", nullable=true)
-	 */
+	 * @var string|null
+     *
+	* @ORM\Column(name="golRATE", type="text", nullable=true)
+	*/
 	private $golRATE;
 	
 	/**
+	 * @var string|null
+	 *
 	 * @ORM\Column(name="golERATE", type="text", nullable=true)
 	 */
 	private $golERATE;
@@ -453,7 +459,7 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
         return $this->token;
     }
 
-    public function setToken(string $token): self
+    public function setToken(?string $token): self
     {
         $this->token = $token;
         return $this;
@@ -464,7 +470,7 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
         return $this->registeredLocal;
     }
 
-    public function setRegisteredLocal(DateTime $registeredLocal): self
+    public function setRegisteredLocal(?DateTime $registeredLocal): self
     {
         $this->registeredLocal = $registeredLocal;
         return $this;
@@ -486,7 +492,7 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
         return $this->lastLoginLocal;
     }
 
-    public function setLastLoginLocal(DateTime $lastLoginLocal): void
+    public function setLastLoginLocal(?DateTime $lastLoginLocal): void
     {
         $this->lastLoginLocal = $lastLoginLocal;
     }
@@ -496,7 +502,7 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
         return $this->lastLoginUtcOffset;
     }
 
-    public function setLastLoginUtcOffset(string $lastLoginUtcOffset): self
+    public function setLastLoginUtcOffset(?string $lastLoginUtcOffset): self
     {
         $this->lastLoginUtcOffset = $lastLoginUtcOffset;
         return $this;
@@ -529,7 +535,7 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
         return $this->name;
     }
 
-    public function setName(string $name): self
+    public function setName(?string $name): self
     {
         $this->name = $name;
         return $this;
@@ -540,7 +546,7 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
         return $this->participantType;
     }
 
-    public function setParticipantType(int $participantType): self
+    public function setParticipantType(?int $participantType): self
     {
         $this->participantType = $participantType;
         return $this;
@@ -551,7 +557,7 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
         return $this->email;
     }
 
-    public function setEmail(string $email): self
+    public function setEmail(?string $email): self
     {
         $this->email = $email;
         return $this;
@@ -562,7 +568,7 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
         return $this->birthday;
     }
 
-    public function setBirthday(DateTime $birthday): self
+    public function setBirthday(?DateTime $birthday): self
     {
         $this->birthday = $birthday;
         return $this;
@@ -573,7 +579,7 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
         return $this->medicalConditions;
     }
 
-    public function setMedicalConditions(string $medicalConditions): self
+    public function setMedicalConditions(?string $medicalConditions): self
     {
         $this->medicalConditions = $medicalConditions;
         return $this;
@@ -584,7 +590,7 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
         return $this->medications;
     }
 
-    public function setMedications(string $medications): self
+    public function setMedications(?string $medications): self
     {
         $this->medications = $medications;
         return $this;
@@ -595,7 +601,7 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
         return $this->allergies;
     }
 
-    public function setAllergies(string $allergies): self
+    public function setAllergies(?string $allergies): self
     {
         $this->allergies = $allergies;
         return $this;
@@ -606,7 +612,7 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
         return $this->address;
     }
 
-    public function setAddress(string $address): self
+    public function setAddress(?string $address): self
     {
         $this->address = $address;
         return $this;
@@ -617,7 +623,7 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
         return $this->homePhone;
     }
 
-    public function setHomePhone(string $homePhone): self
+    public function setHomePhone(?string $homePhone): self
     {
         $this->homePhone = $homePhone;
         return $this;
@@ -628,7 +634,7 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
         return $this->cellPhone;
     }
 
-    public function setCellPhone(string $cellPhone): self
+    public function setCellPhone(?string $cellPhone): self
     {
         $this->cellPhone = $cellPhone;
         return $this;
@@ -639,7 +645,7 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
         return $this->doctorName;
     }
 
-    public function setDoctorName(string $doctorName): self
+    public function setDoctorName(?string $doctorName): self
     {
         $this->doctorName = $doctorName;
         return $this;
@@ -650,7 +656,7 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
         return $this->doctorPhone;
     }
 
-    public function setDoctorPhone(string $doctorPhone): self
+    public function setDoctorPhone(?string $doctorPhone): self
     {
         $this->doctorPhone = $doctorPhone;
         return $this;
@@ -661,7 +667,7 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
         return $this->alt1Name;
     }
 
-    public function setAlt1Name(string $alt1Name): self
+    public function setAlt1Name(?string $alt1Name): self
     {
         $this->alt1Name = $alt1Name;
         return $this;
@@ -672,7 +678,7 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
         return $this->alt1Relation;
     }
 
-    public function setAlt1Relation(string $alt1Relation): self
+    public function setAlt1Relation(?string $alt1Relation): self
     {
         $this->alt1Relation = $alt1Relation;
         return $this;
@@ -683,7 +689,7 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
         return $this->alt1Phone;
     }
 
-    public function setAlt1Phone(string $alt1Phone): self
+    public function setAlt1Phone(?string $alt1Phone): self
     {
         $this->alt1Phone = $alt1Phone;
         return $this;
@@ -694,7 +700,7 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
         return $this->alt1AltPhone;
     }
 
-    public function setAlt1AltPhone(string $alt1AltPhone): self
+    public function setAlt1AltPhone(?string $alt1AltPhone): self
     {
         $this->alt1AltPhone = $alt1AltPhone;
         return $this;
@@ -705,7 +711,7 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
         return $this->alt2Name;
     }
 
-    public function setAlt2Name(string $alt2Name): self
+    public function setAlt2Name(?string $alt2Name): self
     {
         $this->alt2Name = $alt2Name;
         return $this;
@@ -716,7 +722,7 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
         return $this->alt2Relation;
     }
 
-    public function setAlt2Relation(string $alt2Relation): self
+    public function setAlt2Relation(?string $alt2Relation): self
     {
         $this->alt2Relation = $alt2Relation;
         return $this;
@@ -727,7 +733,7 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
         return $this->alt2Phone;
     }
 
-    public function setAlt2Phone(string $alt2Phone): self
+    public function setAlt2Phone(?string $alt2Phone): self
     {
         $this->alt2Phone = $alt2Phone;
         return $this;
@@ -738,7 +744,7 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
         return $this->alt2AltPhone;
     }
 
-    public function setAlt2AltPhone(string $alt2AltPhone): self
+    public function setAlt2AltPhone(?string $alt2AltPhone): self
     {
         $this->alt2AltPhone = $alt2AltPhone;
         return $this;
@@ -749,7 +755,7 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
         return $this->program;
     }
 
-    public function setProgram(string $program): self
+    public function setProgram(?string $program): self
     {
         $this->program = $program;
         return $this;
@@ -760,7 +766,7 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
 		return $this->golPEX;
 	}
 
-	public function setGolPEX(string $golPEX): self
+	public function setGolPEX(?string $golPEX): self
     {
 		$this->golPEX = $golPEX;
         return $this;
@@ -771,7 +777,7 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
 		return $this->golMEX;
 	}
 
-	public function setGolMEX(string $golMEX): self
+	public function setGolMEX(?string $golMEX): self
     {
 		$this->golMEX = $golMEX;
         return $this;
@@ -782,7 +788,7 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
 		return $this->golWEX;
 	}
 
-	public function setGolWEX(string $golWEX): self
+	public function setGolWEX(?string $golWEX): self
     {
 		$this->golWEX = $golWEX;
         return $this;
@@ -804,7 +810,7 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
 		return $this->golRATE;
 	}
 	
-	public function setGolRATE(string $value): self
+	public function setGolRATE(?string $value): self
 	{
 		$this->golRATE = $value;
 		
@@ -816,7 +822,7 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
 		return $this->golERATE;
 	}
 	
-	public function setGolERATE(string $value): self
+	public function setGolERATE(?string $value): self
 	{
 		$this->golERATE = $value;
 		
@@ -897,6 +903,15 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
         return $this;
     }
 
+    public function getCognitiveGoal(): float
+    {
+        if (null === $this->golCOGT) {
+            return 0.0;
+        }
+
+        return floatval($this->golCOGT);
+    }
+
     /**
      * @return Event[]|Collection
      */
@@ -926,12 +941,11 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
         return $this->davisId;
     }
 
-    public function setDavisId(int $davisId): self
+    public function setDavisId(?int $davisId): self
     {
         $this->davisId = $davisId;
         return $this;
     }
-	
 	
 	public function getMtet1(): ?string
 	{

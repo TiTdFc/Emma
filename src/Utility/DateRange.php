@@ -90,6 +90,27 @@ class DateRange
         return new DateRange($start, $end);
     }
 
+    /**
+     * Create a date range given a start time and an interval as a string.
+     * If start is not supplied, a new date time is created - so "now" is used.
+     *
+     * @param DateTime|null $start
+     * @param string $interval
+     * @return DateRange
+     * @throws \Exception
+     */
+    public static function fromInterval(?DateTime $start, string $interval): DateRange
+    {
+        if (null === $start) {
+            $start = new DateTime();
+        }
+
+        $end = clone $start;
+        $end->add(new DateInterval($interval));
+
+        return new DateRange($start, $end);
+    }
+
     public function __construct(DateTime $start, DateTime $end)
     {
         $this->start = $start;

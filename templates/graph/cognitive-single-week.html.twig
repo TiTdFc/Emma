@@ -1,0 +1,69 @@
+{% extends 'graph/graph_day.html.twig' %}
+
+{% block title %}Cognitive Single Week Results{% endblock %}
+
+{% block body %}
+    <div class="p-3">
+        {% if show_breadcrumbs %}
+        <nav aria-label="breadcrumb">
+            <ol class="breadcrumb">
+                <li class="breadcrumb-item"><a href="{{ path('app_graph_index') }}">Graphs</a></li>
+                <li class="breadcrumb-item active" aria-current="page">Cognitive Test Results</li>
+            </ol>
+        </nav>
+        {% endif %}
+
+        {% if show_form %}
+        {{ form_start(form) }}
+        <div class="d-flex mb-3">
+            <div class="mr-3">
+                {{ form_row(form.start, {
+                    attr: {
+                        value: start|date('Y-m-d'),
+                        class: 'form-control'
+                    }
+                }) }}
+            </div>
+            <div>
+                {{ form_row(form.end, {
+                    attr: {
+                        value: end|date('Y-m-d'),
+                        class: 'form-control'
+                    }
+                }) }}
+            </div>
+        </div>
+        <button type="submit" class="btn btn-primary">Submit</button>
+        {{ form_end(form) }}
+        {% endif %}
+
+        <div class="goal-title goal-box text-center mt-4">Cognitive Test Results</div>
+        <div class="graph-header mt-3">
+            <div class="graph-subtitle">{{ start|date('M j, Y') }} - {{ end|date('M j, Y') }}</div>
+        </div>
+        <div
+            class="border border-dark mt-3">
+            <div
+                class="js-day-breakdown-graph mt-2"
+                data-title="This Week's Cognitive Testing"
+                data-categories="{{ report.apexCategories|json_encode|e('html_attr') }}"
+                data-series="{{ report.apexSeries|json_encode|e('html_attr') }}"
+                data-y-min="{{ report.graphMin }}"
+                data-yaxis-tick-amount="{{ report.ticks }}"
+                data-y-max="{{ report.graphMax }}">
+            </div>
+            <div class="physical-exercise-categories">
+                <div class="d-flex">
+                    {% for data in report.apexSeries %}
+                        <div class="d-flex-inline flex-column border flex-grow-1">
+                            <div class="text-center border-bottom">{{ data.x }}</div>
+                            <div class="text-center">
+                                {{ data.y }}
+                            </div>
+                        </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+    </div>
+{% endblock %}

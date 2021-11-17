@@ -214,6 +214,51 @@
     font-weight: bold;
 }
 
+.calendar-box {
+    min-height: 70px;
+    font-size: 14px;
+    font-weight: bold;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+}
+
+.calendar-box.medication-blank .calendar-box-value  {
+    color: gray;
+    padding: 10px;
+    width: 40px;
+    height: 40px;
+}
+
+.calendar-box.medication-none .calendar-box-value  {
+    color: red;
+    border: 1px solid;
+    border-radius: 2px;
+    padding: 10px;
+    width: 40px;
+    height: 40px;
+}
+
+.calendar-box.medication-all .calendar-box-value {
+    color: #00b507;
+    border: 1px solid;
+    border-radius: 50%;
+    padding: 10px;
+    width: 40px;
+    height: 40px;
+}
+
+.calendar-box.medication-some .calendar-box-value {
+    color: black;
+}
+
+.calendar-header .calendar-header-item {
+    text-align: center;
+    font-size: 16px;
+    font-weight: bold;
+}
+
 @media (max-width: 768px) {
     .medication-single-week-graph .segment-row {
         height: 80px;

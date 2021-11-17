@@ -70,7 +70,8 @@ class UserType extends AbstractType
                 'attr' => array('class' => 'form-control'),
                 'label_attr' => array('class' => 'form-label'),
                 'label' => 'Birthday',
-                'required' => false
+                'required' => false,
+                'widget' => 'single_text'
             ))
             ->add('medicalConditions', TextareaType::class, array(
                 'attr' => array('class' => 'form-control'),
