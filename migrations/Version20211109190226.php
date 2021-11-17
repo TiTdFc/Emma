@@ -25,7 +25,8 @@ final class Version20211109190226 extends AbstractMigration
             'ADD golWEIGHT 	LONGTEXT DEFAULT NULL,		'.
             'ADD golBP 		LONGTEXT DEFAULT NULL,      '.
             'ADD golCOGT 	LONGTEXT DEFAULT NULL,   	'.
-            'ADD golRATE 	LONGTEXT DEFAULT NULL     	'
+			'ADD golRATE 	LONGTEXT DEFAULT NULL,     	'.
+            'ADD golERATE 	LONGTEXT DEFAULT NULL     	'
         );
     }
 
@@ -37,7 +38,8 @@ final class Version20211109190226 extends AbstractMigration
             'DROP golWEIGHT,  ' .
             'DROP golBP,      ' .
             'DROP golCOGT,    ' .
-            'DROP golRATE     '
+			'DROP golRATE,    ' .
+            'DROP golERATE    '
         );
     }
 }

@@ -826,18 +826,19 @@ class APIController extends AbstractController
 				$golBP = $this->checkForPropertyOnObject ( $inputData, "golBP" );
 				$golCOGT = $this->checkForPropertyOnObject ( $inputData, "golCOGT" );
 				$golRATE = $this->checkForPropertyOnObject ( $inputData, "golRATE" );
+				$golERATE = $this->checkForPropertyOnObject ( $inputData, "golERATE" );
 
                 $query = "UPDATE user SET lastUpdated_local = ?, lastUpdated_utcoffset = ?, lastLogin_local = ?, lastLogin_utcoffset = ?,
             name = ?, email = ?, birthday = ?, medicalConditions = ?, medications = ?, allergies = ?,
             address = ?, homePhone = ?, cellPhone = ?, doctorName = ?, doctorPhone = ?,
             alt2Name = ?, alt2Relation = ?, alt2Phone = ?, alt2AltPhone = ?,
-            golPEX = ?, golMEX = ?, golWEX = ?, golWEIGHT = ?, golBP = ?, golCOGT = ?, golRATE = ?
+            golPEX = ?, golMEX = ?, golWEX = ?, golWEIGHT = ?, golBP = ?, golCOGT = ?, golRATE = ?, golERATE = ?
             WHERE participantId = ?";
                 $values = [$lastUpdatedLocal, $lastUpdatedUTCOffset, $lastLoginLocal, $lastLoginUTCOffset,
                     $name, $email, $birthday, $medicalConditions, $medications, $allergies,
                     $address, $homePhone, $cellPhone, $doctorName, $doctorPhone,
                     $alt1Name, $alt1Relation, $alt1Phone, $alt1AltPhone,
-					$golPEX, $golMEX, $golWEX, $golWEIGHT, $golBP, $golCOGT, $golRATE,
+					$golPEX, $golMEX, $golWEX, $golWEIGHT, $golBP, $golCOGT, $golRATE, $golERATE,
                     $participantId];
                 $statement = $dbh->prepare($query);
                 $result = $statement->execute($values);

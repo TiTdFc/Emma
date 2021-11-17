@@ -262,11 +262,16 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
 	private $golCOGT;
 	
 	/**
-	* @ORM\Column(name="golRATE", type="text", nullable=true)
-	*/
+	 * @ORM\Column(name="golRATE", type="text", nullable=true)
+	 */
 	private $golRATE;
-
-    /**
+	
+	/**
+	 * @ORM\Column(name="golERATE", type="text", nullable=true)
+	 */
+	private $golERATE;
+	
+	/**
      * @var string|null
      *
      * @ORM\Column(name="golWEIGHT", type="text", nullable=true)
@@ -798,14 +803,26 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
 	{
 		return $this->golRATE;
 	}
-
+	
 	public function setGolRATE(string $value): self
 	{
 		$this->golRATE = $value;
-
-        return $this;
+		
+		return $this;
 	}
-
+	
+	public function getGolERATE(): string
+	{
+		return $this->golERATE;
+	}
+	
+	public function setGolERATE(string $value): self
+	{
+		$this->golERATE = $value;
+		
+		return $this;
+	}
+	
 	public function getPhysicalExerciseGoal(): float
     {
         if (is_null($this->golPEX)) {
