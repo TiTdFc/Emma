@@ -54,6 +54,28 @@ class AdminController extends AbstractController
         ));
     }
 
+    /**
+     * @Route("/all-users/update", name="admin_all_user_update")
+     * @param UserRepository $userRepository
+     */
+    public function allUserUpdate(UserRepository $userRepository)
+    {
+        $users = $userRepository->findAll();
+        $em = $this->getDoctrine()->getManager();
+
+        foreach ($users as $user) {
+            $em->persist($user);
+
+            $user->setMtet1($this->addSpecEvent($user, '08:00:00', 'Morning'));
+            $user->setMtet2($this->addSpecEvent($user, '12:00:00', 'Noon'));
+            $user->setMtet3($this->addSpecEvent($user, '17:00:00', 'Evening'));
+            $user->setMtet4($this->addSpecEvent($user, '20:00:00', 'Night'));
+
+            $em->persist($user);
+        }
+
+        $em->flush();
+    }
 
     /**
      * @Route("/users/add", name="admin_user_add", methods="GET|POST")
