@@ -334,3 +334,42 @@
         font-size: 18px;
     }
 }
+
+
+
+.category-single-week-graph {
+    border-left: 1px solid black;
+    border-bottom: 1px solid black;
+}
+
+.category-single-week-graph .category-row {
+    display: flex;
+    height: 80px;
+}
+
+.category-single-week-graph .category-row .category-title {
+    width: 100px;
+    height: 80px;
+    font-size: 18px;
+    font-weight: bold;
+    text-align: center;
+    line-height: 80px;
+}
+
+.category-single-week-graph .category-row .category-value {
+    padding: 10px;
+    min-height: 80px;
+}
+
+.category-single-week-graph .category-row .category-value .category-mark {
+    width: 100px;
+    height: 60px;
+    text-align: center;
+    line-height: 60px;
+    font-size: 48px;
+    color: black;
+}
+
+.category-single-week-graph .category-row .category-value .category-mark.cross {
+    line-height: 63px;
+}

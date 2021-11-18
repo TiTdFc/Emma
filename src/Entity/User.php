@@ -809,6 +809,33 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
 	{
 		return $this->golRATE;
 	}
+
+    public function getGoalHealth(): ?string
+    {
+        return $this->golRATE;
+    }
+
+    public function getGoalHealthFormatted(): ?string
+    {
+        if (null === $this->golRATE) {
+            return null;
+        }
+
+        switch ($this->golRATE) {
+            case "0":
+                return "Alertness";
+            case "1":
+                return "Eating";
+            case "2":
+                return "Fatigue";
+            case "3":
+                return "Pain";
+            case "4":
+                return "Other";
+        }
+
+        return null;
+    }
 	
 	public function setGolRATE(?string $value): self
 	{
@@ -821,6 +848,33 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
 	{
 		return $this->golERATE;
 	}
+
+    public function getGoalEmotion(): ?string
+    {
+        return $this->golERATE;
+    }
+
+    public function getGoalEmotionFormatted(): ?string
+    {
+        if (null === $this->golERATE) {
+            return null;
+        }
+
+        switch ($this->golERATE) {
+            case "0":
+                return "Motivation";
+            case "1":
+                return "Optimism";
+            case "2":
+                return "Distress";
+            case "3":
+                return "Loneliness";
+            case "4":
+                return "Other";
+        }
+
+        return null;
+    }
 	
 	public function setGolERATE(?string $value): self
 	{

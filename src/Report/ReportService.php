@@ -264,4 +264,92 @@ class ReportService
 
         return $report;
     }
+
+    public function healthSingleWeekReport(User $user, DateTime $start, DateTime $end): HealthWeekReport
+    {
+        $report = new HealthWeekReport($start, $end);
+
+        $events = $this->eventRepository->getGenericQueryBuilder($user, $start, $end)
+            ->andWhere('event.healthTrackType = :healthTrackType')
+            ->setParameter('healthTrackType', Event::TRACK_TYPE_HEALTH)
+            ->orderBy('event.timestampLocal', 'ASC')
+            ->getQuery()
+            ->getResult()
+        ;
+
+        foreach($events as $event) {
+            $report->addEvent($event);
+        }
+
+        $report->process();
+
+        return $report;
+    }
+
+    public function healthWeeklyReport(User $user, DateTime $start, DateTime $end): HealthWeeklyReport
+    {
+        $report = new HealthWeeklyReport($start, $end);
+
+        $events = $this->eventRepository->getGenericQueryBuilder($user, $start, $end)
+            ->andWhere('event.healthTrackType = :healthTrackType')
+            ->setParameter('healthTrackType', Event::TRACK_TYPE_HEALTH)
+            ->orderBy('event.timestampLocal', 'ASC')
+            ->getQuery()
+            ->getResult()
+        ;
+
+        foreach($events as $event) {
+            $report->addEvent($event);
+        }
+
+        $report->process();
+
+        $report->setGraphMax(5);
+
+        return $report;
+    }
+
+    public function emotionSingleWeekReport(User $user, DateTime $start, DateTime $end): EmotionWeekReport
+    {
+        $report = new EmotionWeekReport($start, $end);
+
+        $events = $this->eventRepository->getGenericQueryBuilder($user, $start, $end)
+            ->andWhere('event.healthTrackType = :healthTrackType')
+            ->setParameter('healthTrackType', Event::TRACK_TYPE_EMOTION)
+            ->orderBy('event.timestampLocal', 'ASC')
+            ->getQuery()
+            ->getResult()
+        ;
+
+        foreach($events as $event) {
+            $report->addEvent($event);
+        }
+
+        $report->process();
+
+        return $report;
+    }
+
+    public function emotionWeeklyReport(User $user, DateTime $start, DateTime $end): EmotionWeeklyReport
+    {
+        $report = new EmotionWeeklyReport($start, $end);
+
+        $events = $this->eventRepository->getGenericQueryBuilder($user, $start, $end)
+            ->andWhere('event.healthTrackType = :healthTrackType')
+            ->setParameter('healthTrackType', Event::TRACK_TYPE_EMOTION)
+            ->orderBy('event.timestampLocal', 'ASC')
+            ->getQuery()
+            ->getResult()
+        ;
+
+        foreach($events as $event) {
+            $report->addEvent($event);
+        }
+
+        $report->process();
+
+        $report->setGraphMax(5);
+
+        return $report;
+    }
 }

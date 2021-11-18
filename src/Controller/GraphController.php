@@ -1062,4 +1062,265 @@ class GraphController extends BaseController
             'show_form' => true
         ]);
     }
+
+    /**
+     * @Route("/downloads/graph/{userId}/health/graph", name="app_graph_health_graph", methods={"GET", "POST"})
+     * @Route("/downloads/graph/{userId}/health/single_week", name="app_graph_health_single_week", methods={"GET", "POST"})
+     */
+    public function healthGraph(
+        Request $request,
+        UserRepository $userRepository,
+        ReportService $reportService,
+        int $userId
+    ): Response {
+        $user = $userRepository->findOrException($userId);
+
+        $form = $this->createAndSubmitDateRangeForm($request);
+        $dateRange = $this->getDateRangeFromForm($form, 'week');
+        $start = $dateRange->getStart();
+        $end = $dateRange->getEnd();
+
+        $report = $reportService->healthSingleWeekReport($user, $start, $end);
+
+        $this->interactionTracker->trackGraphVisit($user, Event::TRACK_TYPE_HEALTH);
+
+        return $this->renderForm('graph/health-single-week.html.twig', [
+            'report' => $report,
+            'form' => $form,
+            'start' => $start,
+            'end' => $end,
+            'show_breadcrumbs' => true,
+            'show_form' => true,
+        ]);
+    }
+
+    /**
+     * @Route("/api/graph/health/graph", name="app_api_graph_health_graph", methods={"GET", "POST"})
+     * @Route("/api/graph/health/single_week", name="app_api_graph_health_single_week", methods={"GET", "POST"})
+     */
+    public function apiHealthGraph(
+        Request $request,
+        ReportService $reportService,
+        EventRepository $eventRepository): Response
+    {
+        $user = $this->getUserFromPostOrCurrentUser();
+        $form = $this->createAndSubmitDateRangeForm($request, 'app_api_graph_health_graph');
+        $dateRange = $this->getDateRangeFromForm($form);
+        if (null === $dateRange) {
+            $newStart = $eventRepository->getFirstActivity($user, Event::TRACK_TYPE_HEALTH);
+            $dateRange = DateRange::fromInterval($newStart, 'P1W');
+        }
+
+        $start = $dateRange->getStart();
+        $end = $dateRange->getEnd();
+
+        $report = $reportService->healthSingleWeekReport($user, $start, $end);
+
+        $this->interactionTracker->trackGraphVisit($user, Event::TRACK_TYPE_HEALTH);
+
+        return $this->renderForm('graph/health-single-week.html.twig', [
+            'report' => $report,
+            'form' => $form,
+            'start' => $start,
+            'end' => $end,
+            'show_breadcrumbs' => false,
+            'show_form' => true
+        ]);
+    }
+
+    /**
+     * @Route("/downloads/graph/{userId}/health/progress", name="app_graph_health_progress", methods={"GET", "POST"})
+     * @Route("/downloads/graph/{userId}/health/weekly", name="app_graph_health_weekly", methods={"GET", "POST"})
+     */
+    public function healthProgress(
+        Request $request,
+        UserRepository $userRepository,
+        ReportService $reportService,
+        int $userId
+    ) {
+        $user = $userRepository->findOrException($userId);
+
+        $form = $this->createAndSubmitDateRangeForm($request);
+        $dateRange = $this->getDateRangeFromForm($form, 'year');
+        $start = $dateRange->getStart();
+        $end = $dateRange->getEnd();
+
+        $report = $reportService->healthWeeklyReport($user, $start, $end);
+
+        $this->interactionTracker->trackGraphVisit($user, Event::TRACK_TYPE_HEALTH);
+
+        return $this->renderForm('graph/health-weekly.html.twig', [
+            'report' => $report,
+            'form' => $form,
+            'start' => $start,
+            'end' => $end,
+            'show_breadcrumbs' => true,
+            'show_form' => true,
+        ]);
+    }
+
+    /**
+     * @Route("/api/graph/health/progress", name="app_api_graph_health_progress", methods={"GET", "POST"})
+     * @Route("/api/graph/health/weekly", name="app_api_graph_health_weekly", methods={"GET", "POST"})
+     */
+    public function apiHealthProgress(
+        Request $request,
+        EventRepository $eventRepository,
+        ReportService $reportService
+    ): Response {
+        $form = $this->createAndSubmitDateRangeForm($request, 'app_api_graph_cognitive_testing_progress');
+        $dateRange = $this->getDateRangeFromForm($form);
+        $user = $this->getUserFromPostOrCurrentUser();
+
+        if (null === $dateRange) {
+            $newStart = $eventRepository->getFirstActivity($user, Event::TRACK_TYPE_HEALTH);
+            $dateRange = DateRange::fromInterval($newStart, 'P12M');
+        }
+
+        $start = $dateRange->getStart();
+        $end = $dateRange->getEnd();
+
+        $report = $reportService->healthWeeklyReport($user, $start, $end);
+
+        $this->interactionTracker->trackGraphVisit($user, Event::TRACK_TYPE_HEALTH);
+
+        return $this->renderForm('graph/health-weekly.html.twig', [
+            'report' => $report,
+            'form' => $form,
+            'start' => $start,
+            'end' => $end,
+            'show_breadcrumbs' => false,
+            'show_form' => true
+        ]);
+    }
+
+    /**
+     * @Route("/downloads/graph/{userId}/emotion/graph", name="app_graph_emotion_graph", methods={"GET", "POST"})
+     * @Route("/downloads/graph/{userId}/emotion/single_week", name="app_graph_emotion_single_week", methods={"GET", "POST"})
+     */
+    public function emotionGraph(
+        Request $request,
+        UserRepository $userRepository,
+        ReportService $reportService,
+        int $userId): Response {
+        $user = $userRepository->findOrException($userId);
+
+        $form = $this->createAndSubmitDateRangeForm($request);
+        $dateRange = $this->getDateRangeFromForm($form, 'week');
+        $start = $dateRange->getStart();
+        $end = $dateRange->getEnd();
+
+        $report = $reportService->emotionSingleWeekReport($user, $start, $end);
+
+        $this->interactionTracker->trackGraphVisit($user, Event::TRACK_TYPE_EMOTION);
+
+        return $this->renderForm('graph/emotion-single-week.html.twig', [
+            'report' => $report,
+            'form' => $form,
+            'start' => $start,
+            'end' => $end,
+            'show_breadcrumbs' => true,
+            'show_form' => true,
+        ]);
+    }
+
+    /**
+     * @Route("/api/graph/emotion/graph", name="app_api_graph_emotion_graph", methods={"GET", "POST"})
+     * @Route("/api/graph/emotion/single_week", name="app_api_graph_emotion_single_week", methods={"GET", "POST"})
+     */
+    public function apiEmotionGraph(
+        Request $request,
+        ReportService $reportService,
+        EventRepository $eventRepository): Response
+    {
+        $user = $this->getUserFromPostOrCurrentUser();
+        $form = $this->createAndSubmitDateRangeForm($request, 'app_api_graph_emotion_graph');
+        $dateRange = $this->getDateRangeFromForm($form);
+        if (null === $dateRange) {
+            $newStart = $eventRepository->getFirstActivity($user, Event::TRACK_TYPE_EMOTION);
+            $dateRange = DateRange::fromInterval($newStart, 'P1W');
+        }
+
+        $start = $dateRange->getStart();
+        $end = $dateRange->getEnd();
+
+        $report = $reportService->emotionSingleWeekReport($user, $start, $end);
+
+        $this->interactionTracker->trackGraphVisit($user, Event::TRACK_TYPE_EMOTION);
+
+        return $this->renderForm('graph/emotion-single-week.html.twig', [
+            'report' => $report,
+            'form' => $form,
+            'start' => $start,
+            'end' => $end,
+            'show_breadcrumbs' => false,
+            'show_form' => true
+        ]);
+    }
+
+    /**
+     * @Route("/downloads/graph/{userId}/emotion/progress", name="app_graph_emotion_progress", methods={"GET", "POST"})
+     * @Route("/downloads/graph/{userId}/emotion/weekly", name="app_graph_emotion_weekly", methods={"GET", "POST"})
+     */
+    public function emotionProgress(
+        Request $request,
+        UserRepository $userRepository,
+        ReportService $reportService,
+        int $userId
+    ) {
+        $user = $userRepository->findOrException($userId);
+
+        $form = $this->createAndSubmitDateRangeForm($request);
+        $dateRange = $this->getDateRangeFromForm($form, 'year');
+        $start = $dateRange->getStart();
+        $end = $dateRange->getEnd();
+
+        $report = $reportService->emotionWeeklyReport($user, $start, $end);
+
+        $this->interactionTracker->trackGraphVisit($user, Event::TRACK_TYPE_EMOTION);
+
+        return $this->renderForm('graph/emotion-weekly.html.twig', [
+            'report' => $report,
+            'form' => $form,
+            'start' => $start,
+            'end' => $end,
+            'show_breadcrumbs' => true,
+            'show_form' => true,
+        ]);
+    }
+
+    /**
+     * @Route("/api/graph/emotion/progress", name="app_api_graph_emotion_graph", methods={"GET", "POST"})
+     * @Route("/api/graph/emotion/weekly", name="app_api_graph_emotion_weekly", methods={"GET", "POST"})
+     */
+    public function apiEmotionProgress(
+        Request $request,
+        EventRepository $eventRepository,
+        ReportService $reportService
+    ): Response {
+        $form = $this->createAndSubmitDateRangeForm($request, 'app_api_graph_emotion_graph');
+        $dateRange = $this->getDateRangeFromForm($form);
+        $user = $this->getUserFromPostOrCurrentUser();
+
+        if (null === $dateRange) {
+            $newStart = $eventRepository->getFirstActivity($user, Event::TRACK_TYPE_EMOTION);
+            $dateRange = DateRange::fromInterval($newStart, 'P12M');
+        }
+
+        $start = $dateRange->getStart();
+        $end = $dateRange->getEnd();
+
+        $report = $reportService->healthWeeklyReport($user, $start, $end);
+
+        $this->interactionTracker->trackGraphVisit($user, Event::TRACK_TYPE_EMOTION);
+
+        return $this->renderForm('graph/emotion-weekly.html.twig', [
+            'report' => $report,
+            'form' => $form,
+            'start' => $start,
+            'end' => $end,
+            'show_breadcrumbs' => false,
+            'show_form' => true
+        ]);
+    }
 }
