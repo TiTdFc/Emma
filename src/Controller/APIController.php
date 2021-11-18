@@ -8,21 +8,33 @@
 
 namespace App\Controller;
 
+use App\Api\ApiEvent;
+use App\Api\ApiFormError;
 use App\Entity\Event;
 use App\Entity\User;
+use App\Form\ApiIndexEventFormType;
+use App\Form\ApiTimestampFormType;
+use App\Form\Model\ApiIndexEventModel;
+use App\Form\Model\ApiTimestampModel;
+use App\Repository\EventRepository;
 use App\Repository\UserRepository;
 use App\Utility\TimeSpec;
 use App\Utility\TrEx;
 use App\Utility\UserOps;
 use DateTime;
 use Exception;
+use HttpException;
 use PDO;
 use stdClass;
+use Symfony\Component\Form\FormErrorIterator;
+use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Annotation\Route;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\Security\Core\Encoder\UserPasswordEncoderInterface;
+use Symfony\Component\Serializer\Normalizer\AbstractObjectNormalizer;
+use Symfony\Component\Validator\ConstraintViolation;
 
 
 /**
@@ -32,7 +44,17 @@ use Symfony\Component\Security\Core\Encoder\UserPasswordEncoderInterface;
  */
 class APIController extends AbstractController
 {
-	/**
+    /**
+     * @var UserRepository
+     */
+    private $userRepository;
+
+    public function __construct(UserRepository $userRepository)
+    {
+        $this->userRepository = $userRepository;
+    }
+
+    /**
 	 * @Route("/update-spec-event", name="api_update_spec_event", methods={"POST"})
 	 */
 	public function updateSpecEvent(Request $request)
@@ -1078,6 +1100,7 @@ class APIController extends AbstractController
     }
 
     /**
+     * TODO deprecated - use DateUtil's utcFromStrings (same exact logic)
      * @param $timestampLocal
      * @param $timestampUTC
      * @return mixed
@@ -1121,6 +1144,90 @@ class APIController extends AbstractController
 		return TRUE;
 	}
 
+    /**
+     * @Route("/event", name="api_index_event", methods={"POST"})
+     */
+    public function getEvents(Request $request, EventRepository $eventRepository)
+    {
+        $user = $this->getUserFromRequestByIdAndToken($request);
+
+        $form = $this->createForm(
+            ApiTimestampFormType::class,
+            new ApiTimestampModel(),
+            [
+                'csrf_protection' => false,
+                'allow_extra_fields' => true,
+            ]
+        );
+
+        $content = json_decode($request->getContent());
+
+        $form->submit($content);
+        if (!$form->isSubmitted()) {
+            return $this->json(['message' => 'data not submitted'], Response::HTTP_BAD_REQUEST);
+        }
+
+        if(!$form->isValid())
+        {
+           $errors = ApiFormError::formatFormError($form->getErrors(true));
+           return $this->json($errors, Response::HTTP_UNPROCESSABLE_ENTITY);
+        }
+
+        /** @var ApiTimestampModel $data */
+        $data = $form->getData();
+        $when = $data->toDateTime();
+
+        $events = $eventRepository->findForUserForEventDate($user, $when);
+
+        return $this->jsonNoNulls([
+            'count' => count($events),
+            'data' => ApiEvent::fromEntities($events)
+        ]);
+    }
+
+
+    /**
+     * Changes the serializer so that nulls are not output in the response, they are removed.
+     *
+     * @param $data
+     * @param int $status
+     * @param array $headers
+     * @param array $context
+     * @return JsonResponse
+     */
+    public function jsonNoNulls($data, int $status = 200, array $headers = [], array $context = []): JsonResponse
+    {
+        return $this->json($data, $status, $headers, array_merge([AbstractObjectNormalizer::SKIP_NULL_VALUES => true, $context]));
+    }
+
+    /**
+     * Attempts to load participantId and token from the request body, which is assumed to be JSON.
+     * If those fields are not there, an exception is thrown.
+     * If those fields are found, a User is loaded from the database, with an exception if a User is not found.
+     *
+     * @param Request $request
+     * @return User
+     * @throws HttpException
+     */
+    private function getUserFromRequestByIdAndToken(Request $request): User
+    {
+        $data = json_decode($request->getContent(), true);
+
+        if (!array_key_exists('participantId', $data)) {
+            throw new HttpException("participantId missing from payload");
+        }
+        $participantId = $data['participantId'];
+
+        if (!array_key_exists('token', $data)) {
+            throw new HttpException("token missing from payload");
+        }
+        $token = $data['token'];
+
+        return $this->userRepository->findOneByOrException([
+            'id' => $participantId,
+            'token' => $token
+        ]);
+    }
 }
 
 class ResponsePack

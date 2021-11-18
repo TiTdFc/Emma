@@ -7,7 +7,9 @@ use App\Utility\CategoryValue;
 use App\Utility\CognitiveTestResult;
 use App\Utility\DateUtil;
 use App\Utility\HealthRating;
+use App\Utility\Uuid;
 use DateTime;
+use DateTimeZone;
 use Doctrine\ORM\Mapping as ORM;
 use Exception;
 use LogicException;
@@ -68,7 +70,7 @@ class Event
     }
 
 	/**
-	* @var int
+	* @var int|null
 	*
 	* @ORM\Column(name="eventId", type="integer", nullable=false)
 	* @ORM\Id
@@ -337,11 +339,11 @@ class Event
         $now = new DateTime();
 
         $this->setUser($user);
-        $this->setEventToken('');
+        $this->setEventToken(Uuid::guidv4());
         $this->setAction('create');
-        $this->setEventType('');
+        $this->setEventType('todo');
         $this->setTimestampLocal($now);
-        $this->setTimestampUtcOffset('UTCo');
+        $this->setTimestampUtcOffset(DateUtil::formatAppTimezone($now));
         $this->setEventDate($now);
         $this->setNoSpecifiedTime(false);
         $this->setStartTime(NULL);
@@ -369,6 +371,8 @@ class Event
         $this->setRecurringSaturday(false);
         $this->setRecurringHide(false);
         $this->setIsHealthTrack(false);
+        $this->setHealthTrackGoal('');;
+        $this->setHealthTrackData('');
     }
 
     public function getEventId(): int
@@ -403,7 +407,7 @@ class Event
         $this->healthTrackData = $healthTrackData;
     }
 
-    public function getHealthTrackGoal(): string
+    public function getHealthTrackGoal(): ?string
     {
         return $this->healthTrackGoal;
     }
@@ -565,7 +569,28 @@ class Event
 		$this->timestampUtcOffset = $val;
 		return $this;
 	}
-	
+
+    public function getTimestampWithTimezone(): ?DateTime
+    {
+        if (null === $this->timestampLocal) {
+            return null;
+        }
+
+        $when = clone $this->timestampLocal;
+
+        if ($this->getTimestampUtcOffset() !== 'UTCo') {
+            $offset = $this->getTimestampUtcOffset();
+            if ($offset[0] === '+') {
+                $offset[0] = '-';
+            } else {
+                $offset[0] = '+';
+            }
+            $when->setTimezone(new DateTimeZone($offset));
+        }
+
+        return $when;
+    }
+
 	public function getEventType(): string
 	{
 		return $this->eventType;
@@ -761,6 +786,7 @@ class Event
 
     public function complete(float $healthTrackData): self
     {
+        // TODO clone and return a new object.
         $this->completed = true;
         $this->action = self::ACTION_COMPLETE;
         $this->healthTrackData = "$healthTrackData";
@@ -899,6 +925,48 @@ class Event
 		return $this;
 	}
 
+    /**
+     * @param int $dayOfWeek 0 = Sunday, 6 = Saturday
+     */
+    public function isRecurringOnDayOfWeek(int $dayOfWeek): bool
+    {
+        switch ($dayOfWeek)
+        {
+            case 0:
+            {
+                return $this->getRecurringSunday();
+            }
+            case 1:
+            {
+                return $this->getRecurringMonday();
+            }
+            case 2:
+            {
+                return $this->getRecurringTuesday();
+            }
+            case 3:
+            {
+                return $this->getRecurringWednesday();
+            }
+            case 4:
+            {
+                return $this->getRecurringThursday();
+            }
+            case 5:
+            {
+                return $this->getRecurringFriday();
+            }
+            case 6:
+            {
+                return $this->getRecurringSaturday();
+            }
+            default:
+            {
+                throw new LogicException("Unknown day of week '$dayOfWeek' values from 0-6 allowed. 0 being Sunday, 6 being Saturday");
+            }
+        }
+    }
+
 	public function getIsHealthTrack(): bool
 	{
 		return $this->isHealthTrack;
@@ -909,4 +977,70 @@ class Event
 		$this->isHealthTrack = $val;
 		return $this;
 	}
+
+    public function isAfter(Event $event): bool
+    {
+        if (null === $this->getTimestampLocal()) {
+            return false;
+        }
+
+        if (null === $event->getTimestampLocal()) {
+            return true;
+        }
+
+        $left = $this->getTimestampWithTimezone();
+        $right = $event->getTimestampWithTimezone();
+
+        // PHP's date time comparison does not include timezone, so we need to get the offset
+        // to get a true comparison including timezone
+        return ($left->getTimestamp() + $left->getOffset()) >
+            ($right->getTimestamp() + $right->getOffset())
+        ;
+    }
+
+    public function isBefore(Event $event): bool
+    {
+        if (null === $this->getTimestampLocal()) {
+            return false;
+        }
+
+        if (null === $event->getTimestampLocal()) {
+            return false;
+        }
+
+        $left = $this->getTimestampWithTimezone();
+        $right = $event->getTimestampWithTimezone();
+
+        // PHP's date time comparison does not include timezone, so we need to get the offset
+        // to get a true comparison including timezone
+        return ($left->getTimestamp() + $left->getOffset()) <
+               ($right->getTimestamp() + $right->getOffset())
+        ;
+    }
+
+    /**
+     * Creates a copy of this event.
+     * The timestampLocal is updated to now (when the method is called)
+     *
+     * @return Event
+     */
+    public function copy(): Event
+    {
+        $when = new DateTime();
+
+        $copy = clone $this;
+        $copy->eventId = null;
+        $copy->setTimestampLocal(new DateTime());
+        $copy->setTimestampUtcOffset(DateUtil::formatAppTimezone($when));
+
+        return $copy;
+    }
+
+    public function edit(): Event
+    {
+        $copy = $this->copy();
+        $copy->action = self::ACTION_EDIT;
+
+        return $copy;
+    }
 }

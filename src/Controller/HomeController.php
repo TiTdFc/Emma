@@ -6,6 +6,7 @@ use App\Buttons\ButtonService;
 use App\Entity\AccessLog;
 use App\Entity\Event;
 use App\Form\DateInputFormType;
+use App\Repository\EventRepository;
 use App\Utility\EventsFilter;
 
 use App\Entity\EventDate;
@@ -234,18 +235,22 @@ class HomeController extends BaseController
             )
         );
 	}
-	
-	/**
-	 * @Route("/timeline/{year}/{month}/{day}", name="timeline")
-	 * @return Response
-	 */
-	public function timeline($year, $month, $day): Response
+
+    /**
+     * @Route("/timeline/{year}/{month}/{day}", name="timeline")
+     * @throws \Exception
+     */
+	public function timeline(EventRepository $eventRepository, $year, $month, $day): Response
 	{
 		$datestring = $year . '-' . $month . '-' . $day . ' 00:00:00' ;
 
+        $when = new \DateTime($year . '-' . $month . '-' . $day);
 		$user = $this->getUser();
-		$allEvents = $user->getEvents();
-		$events = EventsFilter::filtered($allEvents, $datestring);
+
+        $allEvents = $eventRepository->findForUserForEventDate($user, $when);
+
+        $events = EventsFilter::leaveNewest($allEvents);
+		$events = EventsFilter::filtered($events, $datestring);
 
         /** @var Event[] $relevantEvents */
 		$relevantEvents = [];
@@ -268,18 +273,22 @@ class HomeController extends BaseController
             )
         );
 	}
-	
+
 	/**
 	 * @Route("/todos/{year}/{month}/{day}", name="todos")
 	 */
-	public function todos($year, $month, $day): Response
+	public function todos(EventRepository $eventRepository, $year, $month, $day): Response
 	{
 		$datestring = $year . '-' . $month . '-' . $day . ' 00:00:00' ;
-		
-		$user = $this->getUser();
-		$allEvents = $user->getEvents();
-		$events = EventsFilter::filtered($allEvents, $datestring);
-		
+
+        $when = new \DateTime($year . '-' . $month . '-' . $day);
+        $user = $this->getUser();
+
+        $allEvents = $eventRepository->findForUserForEventDate($user, $when);
+
+        $events = EventsFilter::leaveNewest($allEvents);
+		$events = EventsFilter::filtered($events, $datestring);
+
 		return $this->render(
 			'views/todo-list.html.twig',
 			array(

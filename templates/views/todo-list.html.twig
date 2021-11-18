@@ -39,6 +39,7 @@
       {% for e in events %}
          <tr class="todo-vert todo-item {% if e.completed %}completed{% endif %}"
              data-id="{{ e.id }}"
+             data-token="{{ e.eventToken }}"
              data-title="{{ e.taskTitle }}"
              data-description="{{ e.taskDescription }}"
              data-date="{{ e.eventDate|date('F j, Y') }}">

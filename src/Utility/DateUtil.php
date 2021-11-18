@@ -19,4 +19,40 @@ class DateUtil {
     {
         return $end->diff($start)->y;
     }
+
+    /**
+     * Gets the timezone from the given date and formats it according to app format, which is
+     * something like -0800.
+     */
+    public static function formatAppTimezone(DateTime $when): string
+    {
+        // timezone offset in seconds
+        $seconds = intval($when->format('Z'));
+
+        // 0 is positive, arbitrary.
+        $sign = $seconds < 0 ? '-' : '+';
+
+        $seconds = abs($seconds);
+
+        $hours = floor($seconds / 3600);
+        $minutes = floor($seconds / 60);
+
+        $hoursString = strval($hours);
+        if (strlen($hoursString) < 2) {
+            $hoursString = '0' . $hoursString;
+        }
+
+        $minutesString = strval($minutes);
+        if (strlen($minutesString) < 2) {
+            $minutesString = '0' . $minutesString;
+        }
+
+        return "{$sign}{$hoursString}{$minutesString}";
+    }
+
+    public static function utcFromStrings(string $timestampLocal, string $timestampUTC): DateTime {
+        $timeString = $timestampLocal . ' ' . $timestampUTC;
+
+        return DateTime::createFromFormat("Y-m-d H:i:s O", $timeString);
+    }
 }
