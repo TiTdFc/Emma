@@ -159,6 +159,7 @@ class AdminController extends AbstractController
 		$event->setTimestampUtcOffset('-0700');
 		$event->setHealthTrackType(Event::TRACK_TYPE_MEDICATION);
 		$event->setIsHealthTrack(true);
+		$event->setRecurringHide(true);
 		
 		$event->setEventToken($token);
 		
