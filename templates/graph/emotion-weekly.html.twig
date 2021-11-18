@@ -1,0 +1,64 @@
+{% extends 'graph/graph_weekly.html.twig' %}
+
+{% block title %}Emotion Progress{% endblock %}
+
+{% block body %}
+    <div class="p-3">
+        {% if show_breadcrumbs %}
+            <nav aria-label="breadcrumb">
+                <ol class="breadcrumb">
+                    <li class="breadcrumb-item"><a href="{{ path('app_graph_index') }}">Graphs</a></li>
+                    <li class="breadcrumb-item active" aria-current="page">Emotion Weekly</li>
+                </ol>
+            </nav>
+        {% endif %}
+
+        {% if show_form %}
+            {{ form_start(form) }}
+            <div class="d-flex mb-3">
+                <div class="mr-3">
+                    {{ form_row(form.start, {
+                        attr: {
+                            value: start|date('Y-m-d'),
+                            class: 'form-control'
+                        }
+                    }) }}
+                </div>
+                <div>
+                    {{ form_row(form.end, {
+                        attr: {
+                            value: end|date('Y-m-d'),
+                            class: 'form-control'
+                        }
+                    }) }}
+                </div>
+            </div>
+            <button type="submit" class="btn btn-primary">Submit</button>
+            {{ form_end(form) }}
+        {% endif %}
+
+        <div class="goal-title goal-box text-center mt-4">Emotion Rating</div>
+        <div class="graph-header mt-3">
+            <div class="graph-subtitle">{{ start|date('M j, Y') }} - {{ end|date('M j, Y') }}</div>
+        </div>
+        <div
+                class="js-blood-pressure-graph"
+                {% for category, values in report.records %}
+                    data-series-{{report.displayCategory(category)}}="{{ report.apexSeries(category)|json_encode|e('html_attr') }}"
+                {% endfor %}
+                data-colors="#2d7af6,#e08247,#F44336,#E91E63"
+                data-yaxis-title="Rating (average)"
+                data-yaxis-min="{{ report.graphMin }}"
+                data-yaxis-tick-amount="{{ report.ticks }}"
+                data-yaxis-max="{{ report.graphMax }}">
+        </div>
+        {#        <div class="d-flex align-center">#}
+        {#            <div class="small-box bg-blue m-1"></div>#}
+        {#            <div>TODO</div>#}
+        {#        </div>#}
+        {#        <div class="d-flex align-center">#}
+        {#            <div class="small-box bg-orange m-1"></div>#}
+        {#            <div>TODO</div>#}
+        {#        </div>#}
+    </div>
+{% endblock %}

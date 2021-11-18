@@ -1,0 +1,48 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Utility;
+
+use LogicException;
+
+class HealthRating
+{
+    public static function valueFromString(string $value): int
+    {
+        switch ($value)
+        {
+            case 'mental alertness':
+                return 0;
+            case 'healthy eating':
+                return 1;
+            case 'fatigue':
+                return 2;
+            case 'pain':
+                return 3;
+            case 'other':
+                return 4;
+        }
+
+        throw new LogicException("Unknown health rating '$value'");
+    }
+
+    public static function valueFromInt(int $value): string
+    {
+        switch ($value)
+        {
+            case 0:
+                return 'mental alertness';
+            case 1:
+                return 'healthy eating';
+            case 2:
+                return 'fatigue';
+            case 3:
+                return 'pain';
+            case 4:
+                return 'other';
+        }
+
+        throw new LogicException("Unknown health rating '$value'");
+    }
+}

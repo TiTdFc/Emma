@@ -3,10 +3,13 @@
 namespace App\Entity;
 
 use App\Utility\BloodPressure;
+use App\Utility\CategoryValue;
 use App\Utility\CognitiveTestResult;
 use App\Utility\DateUtil;
+use App\Utility\HealthRating;
 use DateTime;
 use Doctrine\ORM\Mapping as ORM;
+use Exception;
 use LogicException;
 
 /**
@@ -24,6 +27,8 @@ class Event
     const TRACK_TYPE_BLOOD_PRESSURE = 'bp';
     const TRACK_TYPE_MEDICATION = 'meds';
     const TRACK_TYPE_COGNITIVE = 'cogt';
+    const TRACK_TYPE_HEALTH = 'hrt';
+    const TRACK_TYPE_EMOTION = 'ert';
 
     const ACTION_CREATE = 'create';
     const ACTION_EDIT = 'edit';
@@ -55,7 +60,9 @@ class Event
             self::TRACK_TYPE_WEIGHT,
             self::TRACK_TYPE_BLOOD_PRESSURE,
             self::TRACK_TYPE_MEDICATION,
-            self::TRACK_TYPE_COGNITIVE
+            self::TRACK_TYPE_COGNITIVE,
+            self::TRACK_TYPE_HEALTH,
+            self::TRACK_TYPE_EMOTION
           ]
         );
     }
@@ -384,6 +391,13 @@ class Event
         return $this->healthTrackData;
     }
 
+    public function hasHealthTrackData(): bool
+    {
+        return null !== $this->healthTrackData &&
+                 '' !== $this->healthTrackData
+        ;
+    }
+
     public function setHealthTrackData(?string $healthTrackData): void
     {
         $this->healthTrackData = $healthTrackData;
@@ -471,6 +485,28 @@ class Event
             floatval($data['pc']),
             floatval($data['ar'])
         );
+    }
+
+    public function getHealthTrackCategoryValue(): ?CategoryValue
+    {
+        if (!$this->hasHealthTrackData()) {
+            return null;
+        }
+
+        if ($this->healthTrackType !== self::TRACK_TYPE_HEALTH &&
+            $this->healthTrackType !== self::TRACK_TYPE_EMOTION) {
+            throw new LogicException("Event is not tracking blood pressure, unable to convert '{$this->healthTrackType}' to category value.");
+        }
+
+        $data = json_decode($this->healthTrackData, true);
+
+        if (!is_array($data)) {
+            // old data was just an integer, we can't know what the target was, so use a default.
+            return new CategoryValue(0, intval($data));
+        }
+
+        $target = HealthRating::valueFromString($data['target']);
+        return new CategoryValue($target, intval($data['rating']));
     }
 
     public function getUser(): User

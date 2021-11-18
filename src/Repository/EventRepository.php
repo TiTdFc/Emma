@@ -138,6 +138,20 @@ class EventRepository extends ServiceEntityRepository
         return $queryBuilder;
     }
 
+    public function getGenericQueryBuilder(User $user, DateTime $start, DateTime $end): QueryBuilder
+    {
+        $queryBuilder = $this->createDefaultQueryBuilder()
+            ->andWhere('event.user = :user')
+            ->andWhere('event.eventDate >= :start')
+            ->andWhere('event.eventDate <= :end')
+            ->setParameter('user', $user)
+            ->setParameter('start', $start)
+            ->setParameter('end', $end)
+        ;
+
+        return $queryBuilder;
+    }
+
     public function getMedicationsForDay(User $user, DateTime $day): array
     {
         $start = clone $day;
