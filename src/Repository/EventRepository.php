@@ -7,6 +7,8 @@ namespace App\Repository;
 use App\Entity\Event;
 use App\Entity\User;
 use App\Traits\FindOrExceptionTrait;
+use App\Utility\DateRange;
+use App\Utility\DateUtil;
 use DateInterval;
 use DateTime;
 use DateTimeInterface;
@@ -224,6 +226,28 @@ class EventRepository extends ServiceEntityRepository
      * @param int|User $participant either the user id as an integer, or the User entity
      * @return Event[]
      */
+    public function findForUserForEventDate($participant, DateTime $when)
+    {
+        $range = DateRange::dayFromDateTime($when);
+
+        $queryBuilder = $this->createQueryBuilder('event')
+            ->andWhere('event.user = :user')
+            ->andWhere('event.eventDate >= :start')
+            ->andWhere('event.eventDate <= :end')
+            ->setParameters([
+                                'user' => $participant,
+                                'start' => $range->getStart(),
+                                'end' => $range->getEnd(),
+            ])
+        ;
+
+        return $queryBuilder->getQuery()->getResult();
+    }
+
+    /**
+     * @param int|User $participant either the user id as an integer, or the User entity
+     * @return Event[]
+     */
     public function findForUserWithMaxEventToken($participant, DateTimeInterface $start, DateTimeInterface $end) {
         $maxQueryBuilder = $this->createQueryBuilder('event')
                                 ->select('MAX(event.timestampLocal)')
@@ -269,5 +293,16 @@ class EventRepository extends ServiceEntityRepository
         $when->setTime(0, 0, 0, 0);
 
         return $when;
+    }
+
+    public function getForUserQueryBuilder(User $user): QueryBuilder
+    {
+        $queryBuilder = $this->createDefaultQueryBuilder()
+                             ->andWhere('event.user = :user')
+                             ->setParameter('user', $user)
+                             ->orderBy('event.timestampLocal', 'ASC')
+        ;
+
+        return $queryBuilder;
     }
 }

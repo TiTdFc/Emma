@@ -22,14 +22,10 @@ class EventsFilter
 		
 		foreach ($events as $event)
 		{
-			//echo $event->getEventId();
-			
 			$eventDate = $event->getEventDate();
 			$isRecurring = $event->isRecurring();
 			$recurringFrequency = $event->getRecurringFrequency();
-			
-			$showEvent = false;
-			
+
 			$thisYear = $thisDateSpec->dateTime->format('Y');
 			$thisMonth = $thisDateSpec->dateTime->format('n');
 			$thisDOM = $thisDateSpec->dateTime->format('j');
@@ -49,84 +45,43 @@ class EventsFilter
 			// test for: event is today:
 			$sameYear = ($eventYear == $thisYear);
 			$isToday = ($sameYear && $sameMonth && $sameDay);
-			$showEvent = ($showEvent || $isToday);
-			
+            if ($isToday) {
+                array_push($filtered, $event);
+                continue;
+            }
+
 			// test for: event is recurring daily:
 			$isDaily = ($recurringFrequency == 'day');
 			$isRecurringDaily = ($isDaily && $isRecurring && $isAfterStart);
-			$showEvent = ($showEvent || $isRecurringDaily);
-			
+            if ($isRecurringDaily) {
+                array_push($filtered, $event);
+                continue;
+            }
+
+            $eventRecurringToday = $event->isRecurringOnDayOfWeek(intval($thisDOW));
+
 			// test for: event is recurring weekly:
-			$eventRecurringToday = false;
-            // TODO this should be in the event class
-            // something like - $event->isRecurring($dayOfWeek) and document that 0 = sun, 6 = sat
-			switch ($thisDOW)
-			{
-				case 0:
-					{
-						$eventRecurringToday = ($event->getRecurringSunday() > 0);
-						
-						break;
-					}
-				case 1:
-					{
-						$eventRecurringToday = ($event->getRecurringMonday() > 0);
-						
-						break;
-					}
-				case 2:
-					{
-						$eventRecurringToday = ($event->getRecurringTuesday() > 0);
-						
-						break;
-					}
-				case 3:
-					{
-						$eventRecurringToday = ($event->getRecurringWednesday() > 0);
-						
-						break;
-					}
-				case 4:
-					{
-						$eventRecurringToday = ($event->getRecurringThursday() > 0);
-						
-						break;
-					}
-				case 5:
-					{
-						$eventRecurringToday = ($event->getRecurringFriday() > 0);
-						
-						break;
-					}
-				case 6:
-					{
-						$eventRecurringToday = ($event->getRecurringSaturday() > 0);
-						
-						break;
-					}
-				default:
-					{
-						$eventRecurringToday = false;
-					}
-			}
-			
 			$isWeekly = ($recurringFrequency == 'week');
 			$isRecurringWeekly = ($isWeekly && $isRecurring && $isAfterStart && $eventRecurringToday);
-			$showEvent = ($showEvent || $isRecurringWeekly);
-			
+            if ($isRecurringWeekly) {
+                array_push($filtered, $event);
+                continue;
+            }
+
 			// test for: event is recurring monthly:
 			$isMonthly = ($recurringFrequency == 'month');
 			$isTodayDOM = ($eventDOM == $thisDOM);
 			$isRecurringMonthly = ($isMonthly && $isRecurring && $isAfterStart && $isTodayDOM);
-			$showEvent = ($showEvent || $isRecurringMonthly);
-			
+            if ($isRecurringMonthly) {
+                array_push($filtered, $event);
+                continue;
+            }
+
 			// test for: event is recurring yearly:
 			$isYearly = ($recurringFrequency == 'year');
 			$isTodayYearly = ($sameMonth && $sameDay);
 			$isRecurringYearly = ($isYearly && $isRecurring && $isAfterStart && $isTodayYearly);
-			$showEvent = ($showEvent || $isRecurringYearly);
-			
-			if ($showEvent)
+			if ($isRecurringYearly)
 			{
 				array_push($filtered, $event);
 			}
@@ -134,4 +89,32 @@ class EventsFilter
 		
 		return $filtered;
 	}
+
+    /**
+     * Goes through the events, and only leaves those that have the latest timestampLocal.
+     *
+     * @param iterable|Event[] $events
+     * @return array
+     */
+    public static function leaveNewest(iterable $events): array
+    {
+        /** @var Event[] $result */
+        $result = [];
+
+        foreach($events as $event)
+        {
+            $key = $event->getEventToken();
+            if (!array_key_exists($key, $result)) {
+                $result[$key] = $event;
+            } else {
+                // Event is already in the list, leave only the most recent one.
+                $currentEvent = $result[$key];
+                if ($currentEvent->isBefore($event)) {
+                    $result[$key] = $event;
+                }
+            }
+        }
+
+        return $result;
+    }
 }

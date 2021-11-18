@@ -14,6 +14,7 @@ use App\Entity\User;
 use App\Form\UserType;
 use App\Repository\UserRepository;
 use App\Utility\TimeSpec;
+use App\Utility\Uuid;
 use DateTime;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
@@ -77,11 +78,11 @@ class AdminController extends AbstractController
 
             $user->setToken(md5(rand()));
             $user->setRegisteredLocal(new DateTime("now"));
-            $user->setRegisteredUtcOffset("-700");
+            $user->setRegisteredUtcOffset("-0700");
             $user->setLastLoginLocal(new DateTime("now"));
-            $user->setLastLoginUtcOffset("-700");
+            $user->setLastLoginUtcOffset("-0700");
             $user->setLastUpdatedLocal(new DateTime("now"));
-            $user->setLastUpdatedUtcOffset("-700");
+            $user->setLastUpdatedUtcOffset("-0700");
 
             if($request->request->get('user')['program'] === 'davis') {
                 $user->setGolPEX(150);
@@ -114,7 +115,7 @@ class AdminController extends AbstractController
 	
 	public function addSpecEvent($user, $startTime, $title)
 	{
-		$token =  self::guidv4();
+		$token =  Uuid::guidv4();
 		
 		// add the event:
 		self::addSpecEventGuts($token, $user, $startTime, $title, "create");
@@ -167,21 +168,6 @@ class AdminController extends AbstractController
 		$em->flush();
 		
 		return $token;
-	}
-	
-	public static function guidv4($data = null)
-	{
-		// Generate 16 bytes (128 bits) of random data or use the data passed into the function.
-		$data = $data ?? random_bytes(16);
-		assert(strlen($data) == 16);
-		
-		// Set version to 0100
-		$data[6] = chr(ord($data[6]) & 0x0f | 0x40);
-		// Set bits 6-7 to 10
-		$data[8] = chr(ord($data[8]) & 0x3f | 0x80);
-		
-		// Output the 36 character UUID.
-		return vsprintf('%s%s-%s-%s-%s-%s%s%s', str_split(bin2hex($data), 4));
 	}
 
     /**

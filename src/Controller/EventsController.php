@@ -222,7 +222,7 @@ class EventsController extends BaseController
 			$user = $this->getUser();
 
 			$event = new Event($user);
-			$event->setNoSpecifiedTime($nosTime ? 1 : 0);
+			$event->setNoSpecifiedTime($nosTime);
 			
 			foreach ($_POST as $key => $val)
 			{
@@ -264,8 +264,7 @@ class EventsController extends BaseController
 							
 							$event->setRecurringFrequency($val);
 							
-							$event->setRecurring(
-								$repNone ? 0 : 1);
+							$event->setRecurring($repNone);
 							
 							break;
 						}
@@ -273,8 +272,7 @@ class EventsController extends BaseController
 						{
 							$hideIt = ($val == '1');
 							
-							$event->setRecurringHide(
-								$hideIt ? 1 : 0);
+							$event->setRecurringHide($hideIt);
 							
 							break;
 						}
@@ -282,8 +280,7 @@ class EventsController extends BaseController
 						{
 							$thisDay = ($val == 'true');
 							
-							$event->setRecurringSunday(
-								$thisDay ? 1 : 0);
+							$event->setRecurringSunday($thisDay);
 							
 							break;
 						}
@@ -291,8 +288,7 @@ class EventsController extends BaseController
 						{
 							$thisDay = ($val == 'true');
 							
-							$event->setRecurringMonday(
-								$thisDay ? 1 : 0);
+							$event->setRecurringMonday($thisDay);
 							
 							break;
 						}
@@ -300,8 +296,7 @@ class EventsController extends BaseController
 						{
 							$thisDay = ($val == 'true');
 							
-							$event->setRecurringTuesday(
-								$thisDay ? 1 : 0);
+							$event->setRecurringTuesday($thisDay);
 							
 							break;
 						}
@@ -309,8 +304,7 @@ class EventsController extends BaseController
 						{
 							$thisDay = ($val == 'true');
 							
-							$event->setRecurringWednesday(
-								$thisDay ? 1 : 0);
+							$event->setRecurringWednesday($thisDay);
 							
 							break;
 						}
@@ -318,8 +312,7 @@ class EventsController extends BaseController
 						{
 							$thisDay = ($val == 'true');
 							
-							$event->setRecurringThursday(
-								$thisDay ? 1 : 0);
+							$event->setRecurringThursday($thisDay);
 							
 							break;
 						}
@@ -327,8 +320,7 @@ class EventsController extends BaseController
 						{
 							$thisDay = ($val == 'true');
 							
-							$event->setRecurringFriday(
-								$thisDay ? 1 : 0);
+							$event->setRecurringFriday($thisDay);
 							
 							break;
 						}
@@ -336,8 +328,7 @@ class EventsController extends BaseController
 						{
 							$thisDay = ($val == 'true');
 							
-							$event->setRecurringSaturday(
-								$thisDay ? 1 : 0);
+							$event->setRecurringSaturday($thisDay);
 							
 							break;
 						}
@@ -385,29 +376,27 @@ class EventsController extends BaseController
 						}
 					case 'hiPri':
 						{
-							$event->setPriority(
-								($val == 'YES') ? 1 : 0);
+							$event->setPriority($val == 'YES');
 							
 							break;
 						}
 					case 'healthTrack':
 						{
-							$event->setIsHealthTrack(
-								($val == 'YES') ? 1 : 0);
+							$event->setIsHealthTrack($val == 'YES');
 							
 							break;
 						}
 					case 'reminderSpanStart':
 						{
-							$event->setReminderAtEvent(
-								$timeless ? 0 : $val);
+                            // TODO check this one
+							$event->setReminderAtEvent($timeless ? 0 : $val);
 							
 							break;
 						}
 					case 'reminderSpanTen':
 						{
-							$event->setReminderPriorSixth(
-								$timeless ? 0 : $val);
+                            // TODO check this one
+							$event->setReminderPriorSixth($timeless ? 0 : $val);
 							
 							break;
 						}
@@ -482,7 +471,8 @@ class EventsController extends BaseController
         EventRepository $eventRepository,
         EntityManagerInterface $entityManager): Response
 	{
-		$event = $eventRepository->findOneByOrException(['eventId' => $eventId]);
+		$event = $eventRepository->findOrException($eventId);
+        $event = $event->edit();
 		
 		$startTime = NULL;
 		$endTime = NULL;
@@ -645,7 +635,7 @@ class EventsController extends BaseController
 			
 			$timeless = ($nosTime || $remNone);
             
-			$event->setNoSpecifiedTime($nosTime ? 1 : 0);
+			$event->setNoSpecifiedTime($nosTime);
 			
 			foreach ($_POST as $key => $val)
 			{
@@ -696,8 +686,7 @@ class EventsController extends BaseController
 						{
 							$hideIt = ($val == '1');
 							
-							$event->setRecurringHide(
-								$hideIt ? 1 : 0);
+							$event->setRecurringHide($hideIt);
 							
 							break;
 						}
@@ -705,8 +694,7 @@ class EventsController extends BaseController
 						{
 							$thisDay = ($val == 'true');
 							
-							$event->setRecurringSunday(
-								$thisDay ? 1 : 0);
+							$event->setRecurringSunday($thisDay);
 							
 							break;
 						}
@@ -714,8 +702,7 @@ class EventsController extends BaseController
 						{
 							$thisDay = ($val == 'true');
 							
-							$event->setRecurringMonday(
-								$thisDay ? 1 : 0);
+							$event->setRecurringMonday($thisDay);
 							
 							break;
 						}
@@ -723,8 +710,7 @@ class EventsController extends BaseController
 						{
 							$thisDay = ($val == 'true');
 							
-							$event->setRecurringTuesday(
-								$thisDay ? 1 : 0);
+							$event->setRecurringTuesday($thisDay);
 							
 							break;
 						}
@@ -732,8 +718,7 @@ class EventsController extends BaseController
 						{
 							$thisDay = ($val == 'true');
 							
-							$event->setRecurringWednesday(
-								$thisDay ? 1 : 0);
+							$event->setRecurringWednesday($thisDay);
 							
 							break;
 						}
@@ -741,8 +726,7 @@ class EventsController extends BaseController
 						{
 							$thisDay = ($val == 'true');
 							
-							$event->setRecurringThursday(
-								$thisDay ? 1 : 0);
+							$event->setRecurringThursday($thisDay);
 							
 							break;
 						}
@@ -750,8 +734,7 @@ class EventsController extends BaseController
 						{
 							$thisDay = ($val == 'true');
 							
-							$event->setRecurringFriday(
-								$thisDay ? 1 : 0);
+							$event->setRecurringFriday($thisDay);
 							
 							break;
 						}
@@ -759,8 +742,7 @@ class EventsController extends BaseController
 						{
 							$thisDay = ($val == 'true');
 							
-							$event->setRecurringSaturday(
-								$thisDay ? 1 : 0);
+							$event->setRecurringSaturday($thisDay);
 							
 							break;
 						}
@@ -808,22 +790,20 @@ class EventsController extends BaseController
 						}
 					case 'hiPri':
 						{
-							$event->setPriority(
-								($val == 'YES') ? 1 : 0);
+							$event->setPriority($val == 'YES');
 							
 							break;
 						}
 					case 'healthTrack':
 						{
-							$event->setIsHealthTrack(
-								($val == 'YES') ? 1 : 0);
+							$event->setIsHealthTrack($val == 'YES');
 							
 							break;
 						}
 					case 'reminderSpanStart':
 						{
-							$event->setReminderAtEvent(
-								$timeless ? 0 : $val);
+                            // TODO check
+							$event->setReminderAtEvent($timeless ? 0 : $val);
 							
 							break;
 						}
@@ -934,8 +914,10 @@ class EventsController extends BaseController
 
         $healthTrackData = $request->request->get('healthTrackData');
 
-        $event->complete(floatval($healthTrackData));
+        $copy = $event->copy();
+        $copy->complete(floatval($healthTrackData));
 
+        $entityManager->persist($copy);
         $entityManager->flush();
 
         return new JsonResponse();
