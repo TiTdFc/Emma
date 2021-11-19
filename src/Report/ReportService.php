@@ -9,6 +9,8 @@ use App\Entity\User;
 use App\Repository\EventRepository;
 use App\Utility\BloodPressure;
 use App\Utility\DateRange;
+use App\Utility\EmotionRating;
+use App\Utility\HealthRating;
 use DateTime;
 
 class ReportService
@@ -265,9 +267,9 @@ class ReportService
         return $report;
     }
 
-    public function healthSingleWeekReport(User $user, DateTime $start, DateTime $end): HealthWeekReport
+    public function healthSingleWeekReport(User $user, DateTime $start, DateTime $end): WeekCategoryReport
     {
-        $report = new HealthWeekReport($start, $end);
+        $report = new WeekCategoryReport($start, $end, HealthRating::nameToValue);
 
         $events = $this->eventRepository->getGenericQueryBuilder($user, $start, $end)
             ->andWhere('event.healthTrackType = :healthTrackType')
@@ -305,13 +307,14 @@ class ReportService
         $report->process();
 
         $report->setGraphMax(5);
+        $report->setYAxisIncrement(1);
 
         return $report;
     }
 
-    public function emotionSingleWeekReport(User $user, DateTime $start, DateTime $end): EmotionWeekReport
+    public function emotionSingleWeekReport(User $user, DateTime $start, DateTime $end): WeekCategoryReport
     {
-        $report = new EmotionWeekReport($start, $end);
+        $report = new WeekCategoryReport($start, $end, EmotionRating::nameToValue);
 
         $events = $this->eventRepository->getGenericQueryBuilder($user, $start, $end)
             ->andWhere('event.healthTrackType = :healthTrackType')
@@ -349,6 +352,7 @@ class ReportService
         $report->process();
 
         $report->setGraphMax(5);
+        $report->setYAxisIncrement(1);
 
         return $report;
     }

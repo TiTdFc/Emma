@@ -6,6 +6,7 @@ use App\Utility\BloodPressure;
 use App\Utility\CategoryValue;
 use App\Utility\CognitiveTestResult;
 use App\Utility\DateUtil;
+use App\Utility\EmotionRating;
 use App\Utility\HealthRating;
 use App\Utility\Uuid;
 use DateTime;
@@ -509,7 +510,12 @@ class Event
             return new CategoryValue(0, intval($data));
         }
 
-        $target = HealthRating::valueFromString($data['target']);
+        if ($this->healthTrackType === self::TRACK_TYPE_HEALTH) {
+            $target = HealthRating::valueFromString($data['target']);
+        } else {
+            $target = EmotionRating::valueFromString($data['target']);
+        }
+
         return new CategoryValue($target, intval($data['rating']));
     }
 
@@ -784,14 +790,15 @@ class Event
 		return $this;
 	}
 
-    public function complete(float $healthTrackData): self
+    public function complete(string $healthTrackData): Event
     {
-        // TODO clone and return a new object.
-        $this->completed = true;
-        $this->action = self::ACTION_COMPLETE;
-        $this->healthTrackData = "$healthTrackData";
+        $copy = $this->copy();
 
-        return $this;
+        $copy->completed = true;
+        $copy->action = self::ACTION_COMPLETE;
+        $copy->healthTrackData = $healthTrackData;
+
+        return $copy;
     }
 	
 	public function isRecurring(): bool
@@ -988,14 +995,7 @@ class Event
             return true;
         }
 
-        $left = $this->getTimestampWithTimezone();
-        $right = $event->getTimestampWithTimezone();
-
-        // PHP's date time comparison does not include timezone, so we need to get the offset
-        // to get a true comparison including timezone
-        return ($left->getTimestamp() + $left->getOffset()) >
-            ($right->getTimestamp() + $right->getOffset())
-        ;
+        return DateUtil::compareDateTimeTimeZone($this->getTimestampWithTimezone(), $event->getTimestampWithTimezone()) > 0;
     }
 
     public function isBefore(Event $event): bool
@@ -1008,14 +1008,7 @@ class Event
             return false;
         }
 
-        $left = $this->getTimestampWithTimezone();
-        $right = $event->getTimestampWithTimezone();
-
-        // PHP's date time comparison does not include timezone, so we need to get the offset
-        // to get a true comparison including timezone
-        return ($left->getTimestamp() + $left->getOffset()) <
-               ($right->getTimestamp() + $right->getOffset())
-        ;
+        return DateUtil::compareDateTimeTimeZone($this->getTimestampWithTimezone(), $event->getTimestampWithTimezone()) < 0;
     }
 
     /**

@@ -463,7 +463,6 @@ class EventsController extends BaseController
 
 	/**
 	 * @Route("/edit/{eventId}", name="edit_event")
-	 * @return Response
 	 */
 	public function edit(
         Request $request,
@@ -890,7 +889,7 @@ class EventsController extends BaseController
 		if ($_SERVER['REQUEST_METHOD'] == 'POST')
 		{
             $eventId = $_POST["deleteEventId"];
-			$eventToDelete = $eventRepository->findOneByOrException(['eventId' => $eventId]);
+			$eventToDelete = $eventRepository->findOrException($eventId);
 			$entityManager->remove($eventToDelete);
 			$entityManager->flush();
 		}
@@ -909,13 +908,12 @@ class EventsController extends BaseController
     {
         $event = $eventRepository->findOneByOrException(['eventId' => $eventId]);
         if ($event->isCompleted()) {
-            return new JsonResponse(null, 400);
+            return new JsonResponse(null, Response::HTTP_BAD_REQUEST);
         }
 
         $healthTrackData = $request->request->get('healthTrackData');
 
-        $copy = $event->copy();
-        $copy->complete(floatval($healthTrackData));
+        $copy = $event->complete($healthTrackData);
 
         $entityManager->persist($copy);
         $entityManager->flush();

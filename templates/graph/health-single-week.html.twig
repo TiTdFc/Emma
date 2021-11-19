@@ -47,7 +47,7 @@
                     <div class="category-row d-flex">
                         <div class="category-title border-top border-right">{{ category }}</div>
                         {% for day, dayValue in report.daysOfWeek %}
-                            {% set mark = report.data(dayValue,categoryValue) %}
+                            {% set mark = report.data(categoryValue, dayValue) %}
                             <div
                                 class="category-value border-top border-right">
                                 <div class="category-mark">

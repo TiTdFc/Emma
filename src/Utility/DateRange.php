@@ -12,6 +12,17 @@ class DateRange
     private $start;
     private $end;
 
+    public static function stepThrough(DateTime $start, DateTime $end, DateInterval $interval)
+    {
+        $when = clone $start;
+
+        while($when < $end) {
+            yield $when;
+
+            $when->add($interval);
+        }
+    }
+
     public static function dayFromDateTime(DateTime $dateTime): DateRange
     {
         $start = clone $dateTime;
