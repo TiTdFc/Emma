@@ -2,6 +2,7 @@
 
 namespace App\Utility;
 
+use DateInterval;
 use DateTime;
 
 class DateUtil {
@@ -54,5 +55,30 @@ class DateUtil {
         $timeString = $timestampLocal . ' ' . $timestampUTC;
 
         return DateTime::createFromFormat("Y-m-d H:i:s O", $timeString);
+    }
+
+    public static function compareDateTimeTimeZone(DateTime $left, DateTime $right): int
+    {
+        return ($left->getTimestamp() + $left->getOffset()) -
+               ($right->getTimestamp() + $right->getOffset())
+        ;
+    }
+
+    /**
+     * Returns a DateTime that is the previous Sunday from the input $dateTime.
+     *
+     * @param DateTime $dateTime
+     * @return DateTime
+     */
+    public static function getStartOfWeek(DateTime $dateTime): DateTime
+    {
+        $when = clone $dateTime;
+
+        $dayOfWeek = intval($when->format('w'));
+        if ($dayOfWeek !== 0) {
+            $when->sub(new DateInterval("P{$dayOfWeek}D"));
+        }
+
+        return $when;
     }
 }

@@ -22,10 +22,15 @@ class AggregateCategoryValue
      */
     private $count;
 
-    public function __construct(DateTime $when)
+    public function __construct(?DateTime $when = null)
     {
+        if (null === $when) {
+            $when = new DateTime('1960-1-1'); // random date from the past
+        }
+
         $this->when = $when;
         $this->value = 0.0;
+        $this->count = 0;
     }
 
     public function getWhen(): DateTime
@@ -43,6 +48,15 @@ class AggregateCategoryValue
 
     public function getAverage(): float
     {
+        if ($this->count === 0) {
+            return $this->value;
+        }
+
         return $this->value / floatval($this->count);
+    }
+
+    public function hasData(): bool
+    {
+        return 0 !== $this->count;
     }
 }

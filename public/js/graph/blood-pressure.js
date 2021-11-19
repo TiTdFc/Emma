@@ -57,7 +57,8 @@ function BloodPressureGraphFromElementAndDataset(element) {
         title: dataset.title,
         goal: goals,
         xaxis: {
-            title: dataset.xaxisTitle
+            title: dataset.xaxisTitle,
+            labels: {}
         },
         yaxis: {
             title: dataset.yaxisTitle,
@@ -103,7 +104,7 @@ class BloodPressureGraph {
             },
             labels: {
                 show: true,
-
+                format: config.xaxis.labels.format || 'MMM yyyy'
             },
             tooltip: {
                 show: true,
@@ -184,6 +185,7 @@ class BloodPressureGraph {
                 },
                 min: config.yaxis.min,
                 max: config.yaxis.max,
+                decimalsInFloat: 1,
                 labels: {
                     style: {
                         fontSize: 18
@@ -227,8 +229,6 @@ class BloodPressureGraph {
         options.markers = {
             size: markers
         };
-
-        console.log(allSeries);
 
         return options;
     }

@@ -8,6 +8,14 @@ use LogicException;
 
 class HealthRating
 {
+    public const nameToValue = [
+        'Alertness' => 0,
+        'Eating' => 1,
+        'Fatigue' => 2,
+        'Pain' => 3,
+        'Other' => 4
+    ];
+
     public static function valueFromString(string $value): int
     {
         switch ($value)
