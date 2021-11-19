@@ -163,7 +163,8 @@ class AdminController extends AbstractController
 		
 		$event->setStartTime($startTimeSpec->dateTime);
 		
-		$endTimeSpec = $startTimeSpec->getThirtyMinLater();
+		// 18 minutes for optimal event height:
+		$endTimeSpec = $startTimeSpec->getEighteenMinLater();
 		
 		$event->setEndTime($endTimeSpec->dateTime);
 		

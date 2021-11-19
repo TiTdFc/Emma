@@ -26,7 +26,8 @@ class TimeSpec
 	public const noon = 12;
 	
 	public const hourIntervalSpec = 'PT1H';
-	public const thirtyMinIntervalSpec = 'PT30M'; 
+	public const thirtyMinIntervalSpec = 'PT30M';
+	public const eighteenMinIntervalSpec = 'PT18M';
 	
 	public $dateTime;
 
@@ -145,6 +146,18 @@ class TimeSpec
 		
 		$copy->dateTime->add(new DateInterval(
 			self::thirtyMinIntervalSpec));
+		
+		return $copy;
+	}
+	
+	public function getEighteenMinLater() : TimeSpec
+	{
+		$copy = new TimeSpec(
+			$this->dateTime->format(
+				self::dateTimeFormat));
+		
+		$copy->dateTime->add(new DateInterval(
+			self::eighteenMinIntervalSpec));
 		
 		return $copy;
 	}
