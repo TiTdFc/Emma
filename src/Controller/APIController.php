@@ -547,7 +547,7 @@ class APIController extends AbstractController
                 $templateId = $this->checkForPropertyOnObject ( $inputData, "templateId" );
                 $folderSetId = $this->checkForPropertyOnObject ( $inputData, "folderSetId" );
                 $isStatic = $this->checkForPropertyOnObject ( $inputData, "isStatic" );
-                $statement = $dbh->prepare("INSERT INTO entries (participantId, timestamp_local, timestamp_utcoffset, title, content, entryToken, entryType, action, imageSaved, folderEntryId, frequency, templateId, folderSetId, isStatic)
+                $statement = $dbh->prepare("INSERT INTO entries (participantId, timestamp_local, timestamp_utcoffset, title, content, entryToken, entryType, action, imageSaved, folderEntryId, folderToken, frequency, templateId, folderSetId, isStatic)
                                     VALUES (:participantId, :timestampLocal, :timestampUTCOffset, :title, :content, :entryToken, :entryType, :action, :imageSaved, :folderEntryId, :folderToken, :frequency, :templateId, :folderSetId, :isStatic)");
                 $statement->bindParam(":participantId", $participantId, PDO::PARAM_INT);
                 $statement->bindParam(":timestampLocal", $timestampLocal, PDO::PARAM_STR);
