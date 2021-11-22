@@ -79,6 +79,41 @@ class AdminController extends AbstractController
     }
 
     /**
+     * @Route("/users/delete/{id}", name="admin_user_delete", methods="GET|POST")
+     * @param Request $request
+     * @param $id
+     * @param UserRepository $userRepository
+     * @param UserPasswordEncoderInterface $encoder
+     * @return Response
+     */
+    public function adminDeactivateUser(
+        Request $request,
+        $id,
+        UserRepository $userRepository,
+        UserPasswordEncoderInterface $encoder): Response
+    {
+        $user = $userRepository->findOrException($id);
+        $em = $this->getDoctrine()->getManager();
+
+        $date = new DateTime();
+        $newPassword = $user->getUsername() . $date->format('Y-m-d H:i:s');
+        $encoded = $encoder->encodePassword($user, $newPassword);
+        $user->setPassword($encoded);
+        $user->setDeactivated(1);
+
+        $em->persist($user);
+
+        $accessLog = new AccessLog();
+        $accessLog->setUserId($this->getUser()->getId());
+        $accessLog->setDescription("Delete user: " . $user->getUserIdentifier());
+
+        $em->persist($accessLog);
+        $em->flush();
+
+        return $this->redirectToRoute('admin_home');
+    }
+
+    /**
      * @Route("/users/add", name="admin_user_add", methods="GET|POST")
      * @param Request $request
      * @param UserPasswordEncoderInterface $encoder
