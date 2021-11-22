@@ -40,6 +40,13 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
     private $password;
 
     /**
+     * @var int|null
+     *
+     * @ORM\Column(name="deactivated", type="integer", nullable=true)
+     */
+    private $deactivated;
+
+    /**
      * @var string|null
      *
      * @ORM\Column(name="token", type="string", length=255, nullable=true)
@@ -1044,4 +1051,20 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
 		$this->mtet4 = $val;
 		return $this;
 	}
+
+    /**
+     * @return int|null
+     */
+    public function getDeactivated(): ?int
+    {
+        return $this->deactivated;
+    }
+
+    /**
+     * @param int|null $deactivated
+     */
+    public function setDeactivated(?int $deactivated): void
+    {
+        $this->deactivated = $deactivated;
+    }
 }
