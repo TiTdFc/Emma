@@ -92,15 +92,22 @@ class Entry
      * @ORM\Column(name="frequency", type="integer", nullable=true, options={"unsigned"=true})
      */
     private $frequency;
+	
+	/**
+	 * @var int|null
+	 *
+	 * @ORM\Column(name="folderEntryId", type="integer", nullable=true, options={"unsigned"=true})
+	 */
+	private $folderEntryId;
 
-    /**
-     * @var int|null
-     *
-     * @ORM\Column(name="folderEntryId", type="integer", nullable=true, options={"unsigned"=true})
-     */
-    private $folderEntryId;
-
-    /**
+	/**
+	 * @var string|null
+	 *
+	 * @ORM\Column(name="folderToken", type="text", nullable=true)
+	 */
+	private $folderToken;
+	
+	/**
      * @var int|null
      *
      * @ORM\Column(name="folderSetId", type="integer", nullable=true, options={"unsigned"=true})
@@ -237,6 +244,18 @@ class Entry
 	public function setFolderEntryId(?int $val): self
 	{
 		$this->folderEntryId = $val;
+		
+		return $this;
+	}
+	
+	public function getFolderToken(): string
+	{
+		return $this->folderToken;
+	}
+	
+	public function setFolderToken(string $val): self
+	{
+		$this->folderToken = $val;
 		
 		return $this;
 	}
