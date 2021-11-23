@@ -436,6 +436,8 @@ class Event
                 return 'Weight';
             case Event::TRACK_TYPE_BLOOD_PRESSURE:
                 return 'Blood Pressure';
+            case Event::TRACK_TYPE_MEDICATION:
+                return 'Medications';
         }
 
         return null;
@@ -931,6 +933,13 @@ class Event
 		$this->recurringHide = $val;
 		return $this;
 	}
+
+    public function recurringDaily(): bool
+    {
+        return $this->recurring &&
+              ($this->recurringFrequency === 'day' || $this->recurringFrequency === 'daily')
+        ;
+    }
 
     /**
      * @param int $dayOfWeek 0 = Sunday, 6 = Saturday
