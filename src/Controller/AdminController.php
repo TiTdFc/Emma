@@ -47,7 +47,7 @@ class AdminController extends AbstractController
         $doctrine = $this->getDoctrine();
 
         $usersRepo = $doctrine->getRepository(User::class);
-        $users = $usersRepo->findAll();
+        $users = $usersRepo->findBy(array('deactivated' => null));
 
         return $this->render('admin/admin_user_list.html.twig', array(
             'users'     => $users,

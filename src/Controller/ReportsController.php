@@ -32,7 +32,7 @@ class ReportsController extends AbstractController
      */
     public function interactionUserList(UserRepository $userRepository)
     {
-        $users = $userRepository->findAll();
+        $users = $userRepository->findBy(array('deactivated' => null));
 
         return $this->render('reports/interaction_user_list.html.twig',
             array(
