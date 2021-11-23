@@ -173,7 +173,7 @@ class GraphController extends BaseController
     }
 
     /**
-     * @Route("/api/graph/physical", name="app_api_graph_physical", methods={"GET", "POST"})
+     * @Route("/api/graph/physical", name="app_api_graph_physical_back", methods={"GET", "POST"})
      * @Route("/api/graph/physical/graph", name="app_api_graph_physical_graph", methods={"GET", "POST"})
      * @Route("/api/graph/physical/single_week", name="app_api_graph_physical", methods={"GET", "POST"})
      */
@@ -230,7 +230,7 @@ class GraphController extends BaseController
     }
 
     /**
-     * @Route("/api/graph/mental", name="app_api_graph_mental", methods={"GET", "POST"})
+     * @Route("/api/graph/mental", name="app_api_graph_mental_back", methods={"GET", "POST"})
      * @Route("/api/graph/mental/graph", name="app_api_graph_mental_graph", methods={"GET", "POST"})
      * @Route("/api/graph/mental/single_week", name="app_api_graph_mental", methods={"GET", "POST"})
      */
@@ -287,7 +287,7 @@ class GraphController extends BaseController
     }
 
     /**
-     * @Route("/api/graph/wellbeing", name="app_api_graph_wellbeing", methods={"GET", "POST"})
+     * @Route("/api/graph/wellbeing", name="app_api_graph_wellbeing_back", methods={"GET", "POST"})
      * @Route("/api/graph/wellbeing/graph", name="app_api_graph_wellbeing_graph", methods={"GET", "POST"})
      * @Route("/api/graph/wellbeing/single_week", name="app_api_graph_wellbeing", methods={"GET", "POST"})
      */
