@@ -8,6 +8,7 @@ use DateTime;
 use Doctrine\Common\Collections\ArrayCollection;
 use Doctrine\Common\Collections\Collection;
 use Doctrine\ORM\Mapping as ORM;
+use LogicException;
 use Symfony\Component\Security\Core\User\PasswordAuthenticatedUserInterface;
 use Symfony\Component\Security\Core\User\UserInterface;
 
@@ -934,7 +935,19 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
         return $this;
     }
 
+    /**
+     * @deprecated Use getCognitiveExerciseGoal. Same thing, just a name change.
+     */
     public function getMentalExerciseGoal(): float
+    {
+        if (is_null($this->golMEX)) {
+            return 0.0;
+        }
+
+        return floatval($this->golMEX);
+    }
+
+    public function getCognitiveExerciseGoal(): float
     {
         if (is_null($this->golMEX)) {
             return 0.0;
@@ -1066,5 +1079,35 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
     public function setDeactivated(?int $deactivated): void
     {
         $this->deactivated = $deactivated;
+    }
+    
+    public function isEmmaProgram(): bool
+    {
+        return $this->program === 'emma';
+    }
+
+    public function isDavisProgram(): bool
+    {
+        return $this->program === 'davis';
+    }
+
+    public function setGoal(string $goalType, string $goalValue)
+    {
+        switch ($goalType) {
+            case 'physical_exercise';
+                $this->golPEX = $goalValue;
+                return;
+            case 'cognitive_exercise':
+                $this->golMEX = $goalValue;
+                return;
+            case 'wellbeing_exercise':
+                $this->golWEX = $goalValue;
+                return;
+            case 'weight':
+                $this->golWeight = $goalValue;
+                return;
+        }
+
+        throw new LogicException("Unsupported goal type '$goalType'");
     }
 }

@@ -116,16 +116,6 @@ class HomeController extends BaseController
 	}
 
 	/**
-	 * @Route("/health", name="health")
-	 *
-	 * @return Response
-	 */
-	public function health(ButtonService $buttonService)
-	{
-        return $this->render('views/health-view.html.twig');
-	}
-	
-	/**
 	 * @Route("/notes", name="notes")
 	 *
 	 * @return Response

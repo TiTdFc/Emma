@@ -1,0 +1,35 @@
+<div
+    class="d-flex flex-column w-100 align-items-center"
+    data-controller="keypad">
+    <div class="number-pad-width">
+        <div>
+            <div class="keypad-input-control js-keypad-input-control">{% if value is defined %}{{ value }}{% endif %}</div>
+        </div>
+        <div class="number-pad js-number-pad mt-2">
+            <div class="number-pad-row">
+                <div class="number-pad-item black-gray-text bg-cyan" data-value="1">1</div>
+                <div class="number-pad-item black-gray-text bg-cyan ml-2 mr-2" data-value="2">2</div>
+                <div class="number-pad-item black-gray-text bg-cyan" data-value="3">3</div>
+            </div>
+            <div class="number-pad-row mt-2">
+                <div class="number-pad-item black-gray-text bg-cyan" data-value="4">4</div>
+                <div class="number-pad-item black-gray-text bg-cyan ml-2 mr-2" data-value="5">5</div>
+                <div class="number-pad-item black-gray-text bg-cyan" data-value="6">6</div>
+            </div>
+            <div class="number-pad-row mt-2">
+                <div class="number-pad-item black-gray-text bg-cyan" data-value="7">7</div>
+                <div class="number-pad-item black-gray-text bg-cyan ml-2 mr-2" data-value="8">8</div>
+                <div class="number-pad-item black-gray-text bg-cyan" data-value="9">9</div>
+            </div>
+            <div class="number-pad-row mt-2">
+                <div class="number-pad-item black-gray-text bg-orange text-black center-child" data-value="clear">
+                    <img alt="clear" src="{{ asset('img/cancel.png') }}">
+                </div>
+                <div class="number-pad-item black-gray-text bg-cyan ml-2 mr-2" data-value="0">0</div>
+                <div class="number-pad-item black-gray-text bg-orange text-black center-child" data-value="backspace">
+                    <img alt="backspace" src="{{ asset('img/backspace.png') }}">
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

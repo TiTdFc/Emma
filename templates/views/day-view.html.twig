@@ -323,26 +323,6 @@
 
    <script src="{{ asset('js/common.js') }}"></script>
    <script type="text/javascript">
-      class FrameWrapper {
-         constructor(element) {
-            this.element = element;
-            this.frame = element.querySelector('iframe');
-            this.loadingIndicator = element.querySelector('.js-loading-indicator');
-
-            this.frame.addEventListener('load',  () => {
-               this.loadingIndicator.classList.add('d-none');
-               this.frame.classList.remove('d-none');
-            });
-         }
-
-         reload() {
-            this.loadingIndicator.classList.remove('d-none');
-            this.frame.classList.add('d-none');
-
-            this.frame.contentWindow.location.reload(true);
-         }
-      }
-
       const todoFrame = new FrameWrapper(document.getElementById('todo-frame-container'));
       const timeFrame = new FrameWrapper(document.getElementById('time-frame-container'));
 
