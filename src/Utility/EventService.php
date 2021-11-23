@@ -28,7 +28,7 @@ class EventService
      */
     public function findForUserDate(User $user, DateTime $when)
     {
-        $datestring = $when->format('Y-n-j') . ' 00:00:00' ;
+        $datestring = $when->format('Y-n-j') . ' 00:00:00';
 
         $allEvents = $this->eventRepository->findForUserForEventDateOrRecurring($user, $when);
 

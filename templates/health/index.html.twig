@@ -1,0 +1,76 @@
+{% extends 'mobileframe_base_bootstrap.html.twig' %}
+
+{% block title %}Health{% endblock %}
+
+{% block body %}
+   <div class="p-1 border-box d-flex flex-column vh-100">
+      {{ include('components/header.html.twig', {active: 'health'}) }}
+
+      <div class="d-flex pt-2 flex-grow-1">
+         <button
+                 class="w-100 h-100 flex-grow-1 strong-border text-center bg-orange big-text center-child no-rounded-border"
+                 data-toggle="modal"
+                 data-target="#healthActivitiesModal">
+            Tracked Health Events
+         </button>
+         <button class="w-100 h-100 flex-grow-1 strong-border text-center bg-orange big-text center-child no-rounded-border ml-1">
+            Medical Information
+         </button>
+      </div>
+   </div>
+
+   <!-- Modal -->
+   <div class="modal fade show" id="healthActivitiesModal" tabindex="-1" aria-labelledby="healthActivitiesModal" aria-hidden="true">
+      <div class="modal-dialog modal-dialog-centered app-bs-modal app-bs-modal-fullscreen p-3">
+         <div class="modal-content">
+            <div class="modal-header">
+               <h5 class="modal-title w-100 text-center font-weight-bold">Tracked Health Activities</h5>
+            </div>
+            <div class="modal-body d-flex flex-wrap">
+               {% set button_classes = 'flex-grow-1 btn app-bs-btn w-100 m-1 p-1 center-child text-center text-white bg-orange font-medium no-underline' %}
+                  <div class="d-flex w-100">
+                     <a href="{{ path('app_health_weight_graph_report') }}" role="button" class="{{ button_classes }}">Weight</a>
+                     <a href="{{ path('app_health_blood_pressure_graph_report') }}" role="button" class="{{ button_classes }}">Blood Pressure</a>
+                     <a href="{{ path('app_health_medication_graph_report') }}" role="button" class="{{ button_classes }}">Medications</a>
+                  </div>
+               {% if app.user.emmaProgram %}
+                  <div class="d-flex w-100">
+                     <a href="{{ path('app_health_physical_exercise_graph_report') }}" role="button" class="{{ button_classes }}">Physical Exercise</a>
+                     <a href="{{ path('app_health_cognitive_exercise_graph_report') }}" role="button" class="{{ button_classes }}">Cognitive Exercise</a>
+                     <a href="{{ path('app_health_wellbeing_exercise_graph_report') }}" role="button" class="{{ button_classes }}">Well-being Exercise</a>
+                  </div>
+                  <div class="d-flex w-100">
+                     <a href="{{ path('app_health_cognitive_testing_graph_report') }}" role="button" class="{{ button_classes }}">Cognitive Testing</a>
+                     <a href="{{ path('app_health_health_graph_report') }}" role="button" class="{{ button_classes }}">Health Rating</a>
+                     <a href="{{ path('app_health_emotion_graph_report') }}" role="button" class="{{ button_classes }}">Emotion Rating</a>
+                  </div>
+               {% endif %}
+            </div>
+            <div class="modal-footer flex-row-reverse">
+               <button type="button" class="btn btn-primary app-bs-btn app-bs-btn-primary" data-dismiss="modal">Cancel</button>
+            </div>
+         </div>
+      </div>
+   </div>
+{% endblock %}
+
+{% block javascripts %}
+   {{ parent() }}
+
+   <script>
+      $(document).ready(() => {
+         // On page load, check if we have ?show_modal=true
+         // If we do, show the modal.
+         const queryParamIndex = window.location.href.indexOf('?');
+         if (queryParamIndex >= 0) {
+            const params = new URLSearchParams(window.location.href.substr(queryParamIndex));
+            if (params.get('show_modal')) {
+               const $element = $('#healthActivitiesModal');
+               $element.removeClass('fade');
+               $element.modal('show');
+               $element.addClass('fade');
+            }
+         }
+      });
+   </script>
+{% endblock %}
