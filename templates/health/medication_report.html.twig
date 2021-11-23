@@ -1,0 +1,38 @@
+{% extends 'mobileframe_base_bootstrap.html.twig' %}
+
+{% block title %}Physical Exercise{% endblock %}
+
+{% block body %}
+    <div class="d-flex flex-column vh-100">
+        <div id="frame-container" class="w-100 flex-grow-1 js-content-time">
+            <div id="time-frame-spinner" class="w-100 h-100 d-flex align-center justify-center js-loading-indicator">
+                <span class="spinner-border" role="status" aria-hidden="true"></span>
+            </div>
+            <iframe
+                    src="{{ path('app_api_graph_medication_graph') }}"
+                    class="w-100 h-100 border-0 d-none">
+            </iframe>
+        </div>
+        <div class="d-flex justify-content-between m-2">
+            <a href="{{ path('health', {'show_modal': 'true'}) }}"
+               class="btn btn-primary font-weight-bold app-bs-btn app-bs-btn-primary">
+                Cancel
+            </a>
+
+            <a href="{{ path('app_health_medication_progress_report') }}"
+               class="btn btn-primary font-weight-bold app-bs-btn app-bs-btn-primary">
+                View Progress
+            </a>
+        </div>
+    </div>
+{% endblock %}
+
+{% block javascripts %}
+    {{ parent() }}
+
+    <script>
+        $(document).ready(() => {
+            const graphFrame = new FrameWrapper(document.getElementById('frame-container'));
+        });
+    </script>
+{% endblock %}

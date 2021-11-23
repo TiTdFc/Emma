@@ -1,0 +1,17 @@
+{% extends 'mobileframe_base_bootstrap.html.twig' %}
+
+{% block title %}Emotion Progress{% endblock %}
+
+{% block body %}
+    <div class="d-flex flex-column vh-100">
+        <iframe
+                src="{{ path('app_api_graph_emotion_progress') }}"
+                class="w-100 h-100 flex-grow-1 border-0">
+        </iframe>
+        <div class="d-flex justify-content-center m-2">
+            <a
+                href="{{ path('app_health_emotion_graph_report') }}"
+                class="btn btn-primary font-weight-bold app-bs-btn app-bs-btn-primary">Close</a>
+        </div>
+    </div>
+{% endblock %}

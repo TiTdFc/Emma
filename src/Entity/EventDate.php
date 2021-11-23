@@ -84,4 +84,14 @@ class EventDate
         $this->d = '';
         $this->set = false;
     }
+
+    public function toYearMonthDay(): string
+    {
+        return $this->y . '-' . $this->m . '-' . $this->d;
+    }
+
+    public function toDateTime(): DateTime
+    {
+        return new DateTime("{$this->y}-{$this->m}-{$this->d}");
+    }
 }

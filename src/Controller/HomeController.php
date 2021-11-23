@@ -4,12 +4,11 @@ namespace App\Controller;
 
 use App\Buttons\ButtonService;
 use App\Entity\AccessLog;
-use App\Entity\Event;
 use App\Form\DateInputFormType;
-use App\Repository\EventRepository;
+use App\Utility\EventService;
 use App\Utility\EventsFilter;
-
 use App\Entity\EventDate;
+use DateTime;
 use Symfony\Component\Form\FormFactoryInterface;
 use Symfony\Component\HttpFoundation\Exception\BadRequestException;
 use Symfony\Component\HttpFoundation\Request;
@@ -116,16 +115,6 @@ class HomeController extends BaseController
         );
 	}
 
-	/**
-	 * @Route("/health", name="health")
-	 *
-	 * @return Response
-	 */
-	public function health(ButtonService $buttonService)
-	{
-        return $this->render('views/health-view.html.twig');
-	}
-	
 	/**
 	 * @Route("/notes", name="notes")
 	 *
@@ -240,33 +229,17 @@ class HomeController extends BaseController
      * @Route("/timeline/{year}/{month}/{day}", name="timeline")
      * @throws \Exception
      */
-	public function timeline(EventRepository $eventRepository, $year, $month, $day): Response
+	public function timeline(EventService $eventService, $year, $month, $day): Response
 	{
-		$datestring = $year . '-' . $month . '-' . $day . ' 00:00:00' ;
+        $when = new DateTime($year . '-' . $month . '-' . $day);
+        $events = $eventService->findForUserDate($this->getUser(), $when);
+        $events = EventsFilter::leaveNewest($events);
+		$events = EventsFilter::leaveHasStartAndEnd($events);
 
-        $when = new \DateTime($year . '-' . $month . '-' . $day);
-		$user = $this->getUser();
-
-        $allEvents = $eventRepository->findForUserForEventDate($user, $when);
-
-        $events = EventsFilter::leaveNewest($allEvents);
-		$events = EventsFilter::filtered($events, $datestring);
-
-        /** @var Event[] $relevantEvents */
-		$relevantEvents = [];
-
-		foreach ($events as $event)
-		{
-			if ($event->hasStartTime() && $event->hasEndTime())
-			{
-                $relevantEvents[] = $event;
-			}
-		}
-		
 		return $this->render(
 			'views/timeline-view.html.twig',
 			array(
-				'events' => $relevantEvents,
+				'events' => $events,
 				'year' => $year,
 				'month' => $month,
 				'day' => $day
@@ -277,19 +250,12 @@ class HomeController extends BaseController
 	/**
 	 * @Route("/todos/{year}/{month}/{day}", name="todos")
 	 */
-	public function todos(EventRepository $eventRepository, $year, $month, $day): Response
+	public function todos(EventService $eventService, $year, $month, $day): Response
 	{
-		$datestring = $year . '-' . $month . '-' . $day . ' 00:00:00' ;
+        $when = new DateTime($year . '-' . $month . '-' . $day);
+        $events = $eventService->findForUserDate($this->getUser(), $when);
 
-        $when = new \DateTime($year . '-' . $month . '-' . $day);
-        $user = $this->getUser();
-
-        $allEvents = $eventRepository->findForUserForEventDate($user, $when);
-
-        $events = EventsFilter::leaveNewest($allEvents);
-		$events = EventsFilter::filtered($events, $datestring);
-
-		return $this->render(
+        return $this->render(
 			'views/todo-list.html.twig',
 			array(
 				'events' => $events,

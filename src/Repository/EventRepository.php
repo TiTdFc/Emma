@@ -248,6 +248,40 @@ class EventRepository extends ServiceEntityRepository
      * @param int|User $participant either the user id as an integer, or the User entity
      * @return Event[]
      */
+    public function findForUserForEventDateOrRecurring($participant, DateTime $when)
+    {
+        $range = DateRange::dayFromDateTime($when);
+
+        $queryBuilder = $this->createDefaultQueryBuilder();
+        $queryBuilder = $queryBuilder
+            ->andWhere('event.user = :user')
+            ->andWhere(
+                $queryBuilder->expr()->orX(
+                    $queryBuilder->expr()->andX(
+                        $queryBuilder->expr()->gte('event.eventDate', ':start'),
+                        $queryBuilder->expr()->lte('event.eventDate', ':end')
+                    ),
+                    $queryBuilder->expr()->andX(
+                        $queryBuilder->expr()->gte('event.recurring', ':recurring'),
+                        $queryBuilder->expr()->lte('event.recurringStartDate', ':end')
+                    )
+                )
+            )
+            ->setParameters([
+                                'user' => $participant,
+                                'start' => $range->getStart(),
+                                'end' => $range->getEnd(),
+                                'recurring' => true,
+                            ])
+        ;
+
+        return $queryBuilder->getQuery()->getResult();
+    }
+
+    /**
+     * @param int|User $participant either the user id as an integer, or the User entity
+     * @return Event[]
+     */
     public function findForUserWithMaxEventToken($participant, DateTimeInterface $start, DateTimeInterface $end) {
         $maxQueryBuilder = $this->createQueryBuilder('event')
                                 ->select('MAX(event.timestampLocal)')

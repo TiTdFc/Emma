@@ -195,7 +195,7 @@ class GraphController extends BaseController
             'form' => $form,
             'start' => $start,
             'end' => $end,
-            'show_breadcrumbs' => true,
+            'show_breadcrumbs' => false,
             'show_form' => true
         ]);
     }
@@ -371,7 +371,7 @@ class GraphController extends BaseController
             'report' => $report,
             'start' => $start,
             'end' => $end,
-            'show_breadcrumbs' => true,
+            'show_breadcrumbs' => false,
             'show_form' => true
         ]);
     }
@@ -406,8 +406,8 @@ class GraphController extends BaseController
     }
 
     /**
-     * @Route("/api/graph/mental/progress", name="app_api_graph_mental_progress", methods={"POST"})
-     * @Route("/api/graph/mental/weekly", name="app_api_graph_mental_weekly", methods={"POST"})
+     * @Route("/api/graph/mental/progress", name="app_api_graph_mental_progress", methods={"GET", "POST"})
+     * @Route("/api/graph/mental/weekly", name="app_api_graph_mental_weekly", methods={"GET", "POST"})
      */
     public function apiWeeklyMentalReport(
         Request $request,
@@ -471,8 +471,8 @@ class GraphController extends BaseController
     }
 
     /**
-     * @Route("/api/graph/wellbeing/progress", name="app_api_graph_wellbeing_progress", methods={"POST"})
-     * @Route("/api/graph/wellbeing/weekly", name="app_api_graph_wellbeing_weekly", methods={"POST"})
+     * @Route("/api/graph/wellbeing/progress", name="app_api_graph_wellbeing_progress", methods={"GET", "POST"})
+     * @Route("/api/graph/wellbeing/weekly", name="app_api_graph_wellbeing_weekly", methods={"GET", "POST"})
      */
     public function apiWeeklyWellbeingReport(
         Request $request,
@@ -531,7 +531,8 @@ class GraphController extends BaseController
             'start' => $start,
             'end' => $end,
             'show_breadcrumbs' => true,
-            'show_form' => true
+            'show_form' => true,
+            'user' => $user,
         ]);
     }
 
@@ -559,7 +560,31 @@ class GraphController extends BaseController
             'start' => $start,
             'end' => $end,
             'show_breadcrumbs' => false,
-            'show_form' => true
+            'show_form' => true,
+            'user' => $user
+        ]);
+    }
+
+    /**
+     * @Route("/partial/graph/weight/graph", name="app_partial_graph_weight_graph", methods={"GET"})
+     */
+    public function weightGraphContent(
+        Request $request,
+        ReportService $reportService,
+        UserRepository $userRepository): Response
+    {
+        $userId = $request->query->get('userId', -1);
+
+        $user = $userRepository->findOrException($userId);
+        $start = new DateTime($request->query->get('startTime'));
+        $end = new DateTime($request->query->get('endTime'));
+
+        $report = $reportService->weightSingleWeekReport($user, $start, $end);
+        $this->interactionTracker->trackGraphVisit($user, Event::TRACK_TYPE_WEIGHT);
+
+        return $this->render('graph/partials/_weight_graph.html.twig', [
+            'report' => $report,
+            'user' => $user
         ]);
     }
 
@@ -594,8 +619,8 @@ class GraphController extends BaseController
     }
 
     /**
-     * @Route("/api/graph/weight/progress", name="app_api_graph_weight_progress", methods={"POST"})
-     * @Route("/api/graph/weight/weekly", name="app_api_graph_weight_weekly", methods={"POST"})
+     * @Route("/api/graph/weight/progress", name="app_api_graph_weight_progress", methods={"GET", "POST"})
+     * @Route("/api/graph/weight/weekly", name="app_api_graph_weight_weekly", methods={"GET", "POST"})
      */
     public function apiWeeklyWeightReport(
         Request $request,
@@ -719,8 +744,8 @@ class GraphController extends BaseController
     }
 
     /**
-     * @Route("/api/graph/blood_pressure/progress", name="app_api_graph_blood_pressure_progress", methods={"POST"})
-     * @Route("/api/graph/blood_pressure/weekly", name="app_api_graph_blood_pressure_weekly", methods={"POST"})
+     * @Route("/api/graph/blood_pressure/progress", name="app_api_graph_blood_pressure_progress", methods={"GET", "POST"})
+     * @Route("/api/graph/blood_pressure/weekly", name="app_api_graph_blood_pressure_weekly", methods={"GET", "POST"})
      */
     public function apiWeeklyBloodPressureReport(
         Request $request,
@@ -968,8 +993,8 @@ class GraphController extends BaseController
     }
 
     /**
-     * @Route("/api/graph/cognitive_testing/graph", name="app_api_graph_cognitive_testing_graph", methods={"POST"})
-     * @Route("/api/graph/cognitive_testing/single_week", name="app_api_graph_cognitive_testing_single_week", methods={"POST"})
+     * @Route("/api/graph/cognitive_testing/graph", name="app_api_graph_cognitive_testing_graph", methods={"GET", "POST"})
+     * @Route("/api/graph/cognitive_testing/single_week", name="app_api_graph_cognitive_testing_single_week", methods={"GET", "POST"})
      */
     public function apiCognitiveTestingSingleWeekReport(
         Request $request,
@@ -996,8 +1021,8 @@ class GraphController extends BaseController
     }
 
     /**
-     * @Route("/api/graph/cognitive_testing/progress", name="app_api_graph_cognitive_testing_progress", methods={"POST"})
-     * @Route("/api/graph/cognitive_testing/weekly", name="app_api_graph_cognitive_testing_month", methods={"POST"})
+     * @Route("/api/graph/cognitive_testing/progress", name="app_api_graph_cognitive_testing_progress", methods={"GET", "POST"})
+     * @Route("/api/graph/cognitive_testing/weekly", name="app_api_graph_cognitive_testing_month", methods={"GET", "POST"})
      */
     public function apiCognitiveTestingWeeklyReport(
         Request $request,
@@ -1290,7 +1315,7 @@ class GraphController extends BaseController
     }
 
     /**
-     * @Route("/api/graph/emotion/progress", name="app_api_graph_emotion_graph", methods={"GET", "POST"})
+     * @Route("/api/graph/emotion/progress", name="app_api_graph_emotion_progress", methods={"GET", "POST"})
      * @Route("/api/graph/emotion/weekly", name="app_api_graph_emotion_weekly", methods={"GET", "POST"})
      */
     public function apiEmotionProgress(
