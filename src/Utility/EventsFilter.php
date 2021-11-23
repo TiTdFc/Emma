@@ -51,8 +51,7 @@ class EventsFilter
             }
 
 			// test for: event is recurring daily:
-			$isDaily = ($recurringFrequency == 'day');
-			$isRecurringDaily = ($isDaily && $isRecurring && $isAfterStart);
+			$isRecurringDaily = $event->recurringDaily() && $isRecurring && $isAfterStart;
             if ($isRecurringDaily) {
                 array_push($filtered, $event);
                 continue;
@@ -107,11 +106,30 @@ class EventsFilter
             if (!array_key_exists($key, $result)) {
                 $result[$key] = $event;
             } else {
-                // Event is already in the list, leave only the most recent one.
-                $currentEvent = $result[$key];
-                if ($currentEvent->isBefore($event)) {
-                    $result[$key] = $event;
+                if ($event->getAction() === Event::ACTION_DELETE) {
+                    unset($result[$key]);
+                } else {
+                    // Event is already in the list, leave only the most recent one.
+                    $currentEvent = $result[$key];
+                    if ($currentEvent->isBefore($event)) {
+                        $result[$key] = $event;
+                    }
                 }
+            }
+        }
+
+        return $result;
+    }
+
+    /**
+     * @param iterable|Event[] $events
+     */
+    public static function leaveHasStartAndEnd(iterable $events) {
+        $result = [];
+
+        foreach($events as $event) {
+            if ($event->hasStartTime() && $event->hasEndTime()) {
+                $result[] = $event;
             }
         }
 

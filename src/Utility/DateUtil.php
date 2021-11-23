@@ -4,6 +4,8 @@ namespace App\Utility;
 
 use DateInterval;
 use DateTime;
+use DateTimeZone;
+use Symfony\Component\Validator\Constraints\Date;
 
 class DateUtil {
     static function minutesFromMidnight(DateTime $when): int {
@@ -78,6 +80,14 @@ class DateUtil {
         if ($dayOfWeek !== 0) {
             $when->sub(new DateInterval("P{$dayOfWeek}D"));
         }
+
+        return $when;
+    }
+
+    public static function dateTimeWithTimezoneOffset(DateTime $when, $offset): DateTime {
+        $when = clone $when;
+
+        $when->setTimezone(new DateTimeZone($offset));
 
         return $when;
     }
