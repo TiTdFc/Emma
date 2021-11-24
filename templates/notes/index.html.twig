@@ -27,7 +27,7 @@
             id="folders"
             class="d-flex flex-grow-1 w-100 flex-column"
             data-url="{{ path('notes_partial_folders') }}"
-            data-selected-folder="{{ selectedFolder.entryToken }}">
+            data-selected-folder="{% if selectedFolder %}{{ selectedFolder.entryToken }}{% endif %}">
             <button class="btn app-bs-btn btn-secondary app-bs-btn-secondary m-1">Folders</button>
             <div id="folder-list" class="d-flex h-100 overflow-auto">
                 <div class="spinner-border js-loading d-none" role="status">
@@ -207,8 +207,12 @@
                 this.sort = 'relevant';
 
                 const folderToken = $('#folders').data('selectedFolder');
-                this.selectedFolder = $(`.js-folder[data-token=${folderToken}]`)[0].dataset;
-                this.selectFolderVisual(this.selectedFolder.token);
+                if (folderToken) {
+                    this.selectedFolder = $(`.js-folder[data-token=${folderToken}]`)[0].dataset;
+                    this.selectFolderVisual(this.selectedFolder.token);
+                } else {
+                    this.selectedFolder = { token: null };
+                }
 
                 $('#folder-list').on('click', '.js-folder', (event) => {
                     this.onFolderSelected(event.currentTarget.dataset);
