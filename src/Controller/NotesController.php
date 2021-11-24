@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Controller;
 
 use App\Entity\Entry;
+use App\Entity\User;
 use App\Repository\EntryRepository;
 use App\Utility\EntityFilter;
 use Symfony\Component\HttpFoundation\Request;
@@ -47,27 +48,70 @@ class NotesController extends BaseController
         ]);
     }
 
-    /**
-     * @Route("/notes/partial_folders", name="notes_partial_folders")
-     */
-    public function partialFolders(Request $request, EntryRepository $entryRepository): Response
+    private function partialFoldersWithQuery(
+        EntryRepository $entryRepository,
+        User $user,
+        string $query,
+        string $sort)
     {
-        $sort = $request->query->get('sort', 'relevant');
-        $query = $request->query->get('q');
+        $likeQuery = '%' . $query . '%';
 
+        // Get all folders that have a LIKE title name
         $queryBuilder = $entryRepository->createQueryBuilder('entry')
-                ->andWhere('entry.entryType = :entryType')
-                ->andWhere('entry.user = :user')
-                ->setParameters([
-                    'entryType' => Entry::TYPE_FOLDER,
-                    'user' => $this->getUser()
-                ])
+            ->andWhere('entry.entryType = :entryType')
+            ->andWhere('entry.user = :user')
+            ->andWhere('entry.title LIKE :query')
+            ->setParameters([
+                'entryType' => Entry::TYPE_FOLDER,
+                'user' => $user,
+                'query' => $likeQuery
+            ])
         ;
 
-        if ($query) {
-            $queryBuilder->andWhere('entry.title LIKE :query')
-                         ->setParameter('query', '%' . $query . '%');
+        $folders = $queryBuilder->getQuery()->getResult();
+
+        // Get all notes that have a name or content like query
+        /** @var Entry[] $notes */
+        $notes = $entryRepository->createNotesForUserQueryBuilder($user, $likeQuery)
+                                 ->getQuery()
+                                 ->getResult()
+        ;
+
+        $folderTokens = [];
+        foreach($notes as $note) {
+            $folderTokens[] = $note->getFolderToken();
         }
+
+        if (count($folderTokens) !== 0) {
+            $folders = array_merge($folders, $entryRepository->findByTokens($folderTokens));
+        }
+
+        $folders = EntityFilter::leaveNewest($folders);
+
+        if ($sort === 'relevant') {
+            // Sort by entryId ASC
+            usort($folders, function(Entry $a, Entry $b) {
+                return $a->getEntryId() - $b->getEntryId();
+            });
+        } else {
+            // Sort by title ASC
+            usort($folders, function(Entry $a, Entry $b) {
+                return strcmp($a->getTitle(), $b->getTitle());
+            });
+        }
+
+        return $folders;
+    }
+
+    private function partialFoldersWithoutQuery(EntryRepository $entryRepository, User $user, string $sort)
+    {
+        $queryBuilder = $entryRepository->createQueryBuilder('entry')
+            ->andWhere('entry.entryType = :entryType')
+            ->andWhere('entry.user = :user')
+            ->setParameters([
+                'entryType' => Entry::TYPE_FOLDER,
+                'user' => $user,
+        ]);
 
         if ($sort === 'relevant') {
             $queryBuilder = $queryBuilder->orderBy('entry.entryId', 'ASC');
@@ -77,7 +121,22 @@ class NotesController extends BaseController
 
         $entries = $queryBuilder->getQuery()->getResult();
 
-        $entries = EntityFilter::leaveNewest($entries);
+        return EntityFilter::leaveNewest($entries);
+    }
+
+    /**
+     * @Route("/notes/partial_folders", name="notes_partial_folders")
+     */
+    public function partialFolders(Request $request, EntryRepository $entryRepository): Response
+    {
+        $sort = $request->query->get('sort', 'relevant');
+        $query = $request->query->get('q');
+
+        if ($query) {
+            $entries = $this->partialFoldersWithQuery($entryRepository, $this->getUser(), $query, $sort);
+        } else {
+            $entries = $this->partialFoldersWithoutQuery($entryRepository, $this->getUser(), $sort);
+        }
 
         return $this->render('notes/_folders.html.twig', [
             'entries' => $entries
@@ -97,21 +156,17 @@ class NotesController extends BaseController
         $sort = $request->query->get('sort', 'relevant');
         $query = $request->query->get('q');
 
-        $queryBuilder = $entryRepository->createQueryBuilder('entry')
-            ->andWhere('entry.entryType = :entryType')
-            ->andWhere('entry.user = :user')
-            ->andWhere('entry.folderToken = :folderToken')
-            ->setParameters([
-                                'entryType' => Entry::TYPE_NOTE,
-                                'user' => $this->getUser(),
-                                'folderToken' => $folderToken
-                            ])
-        ;
-
+        $likeQuery = null;
         if ($query) {
-            $queryBuilder->andWhere('entry.title LIKE :query')
-                ->setParameter('query', '%' . $query . '%');
+            $likeQuery = '%' . $query . '%';
         }
+
+        $queryBuilder = $entryRepository->createNotesForUserQueryBuilder($this->getUser(), $likeQuery);
+
+        $queryBuilder = $queryBuilder
+            ->andWhere('entry.folderToken = :folderToken')
+            ->setParameter('folderToken', $folderToken)
+        ;
 
         if ($sort === 'relevant') {
             $queryBuilder = $queryBuilder->orderBy('entry.entryId', 'ASC');

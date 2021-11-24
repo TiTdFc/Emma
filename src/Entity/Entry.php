@@ -256,7 +256,7 @@ class Entry
 		return $this;
 	}
 	
-	public function getFolderToken(): string
+	public function getFolderToken(): ?string
 	{
 		return $this->folderToken;
 	}

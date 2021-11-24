@@ -87,4 +87,40 @@ class EntryRepository extends ServiceEntityRepository
 
         return $queryBuilder->getQuery()->getResult();
     }
+
+    public function createNotesForUserQueryBuilder(User $user, ?string $query = null) {
+        $queryBuilder = $this->createQueryBuilder('entry')
+            ->andWhere('entry.entryType = :entryType')
+            ->andWhere('entry.user = :user')
+            ->setParameters([
+                'entryType' => Entry::TYPE_NOTE,
+                'user' => $user,
+            ])
+        ;
+
+        if ($query) {
+            $queryBuilder->andWhere(
+                $queryBuilder->expr()->orX(
+                    $queryBuilder->expr()->like('entry.title', ':query'),
+                    $queryBuilder->expr()->like('entry.content', ':query')
+                )
+            )->setParameter('query', $query);
+        }
+
+        return $queryBuilder;
+    }
+
+    /**
+     * @param string[] $tokens
+     * @return Entry[]
+     */
+    public function findByTokens($tokens)
+    {
+        return $this->createQueryBuilder('entry')
+                             ->andWhere('entry.entryToken IN (:tokens)')
+                             ->setParameter('tokens', $tokens)
+                             ->getQuery()
+                             ->getResult()
+        ;
+    }
 }
