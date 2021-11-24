@@ -30,6 +30,6 @@ services:
     # please note that last definitions always *replace* previous ones
     App\EventListener\SlidingSessionTimeout:
         arguments:
-            $timeToLiveSeconds: 1800
+            $timeToLiveSeconds: 600
         tags:
             - { name: kernel.event_listener, event: kernel.request }
