@@ -156,6 +156,7 @@
                 this.$button.on('click', () => {
                     this.$search.val('');
                     this.onSearchValueChange('');
+                    this.onSearchValueChangeDebounce('');
                 })
             }
 
@@ -245,12 +246,12 @@
                 $('.js-folder').removeClass('bg-manilla');
             }
 
-            onFolderSelected(folder) {
+            onFolderSelected(folder, force) {
                 if (!folder) {
                     return;
                 }
 
-                if (this.selectedFolder.token === folder.token) {
+                if (this.selectedFolder.token === folder.token && !force) {
                     return;
                 }
 
@@ -260,7 +261,7 @@
                 this.selectFolderVisual(folder.token);
 
                 this.notes.startLoadingUI();
-                const url = this.getLoadFilesUrl(folder.token);
+                const url = this.getLoadFilesUrl(folder.token) + '?' + this.getQueryParams();
                 $.get(url, (data) => {
                     this.notes.setContent(data);
                     this.notes.stopLoadingUI();
@@ -277,7 +278,17 @@
             onSearch(query) {
                 this.query = query;
 
-                // TODO reload folders and files
+                this.loadFolders();
+            }
+
+            getQueryParams() {
+                const params = new URLSearchParams();
+                params.append('sort', this.sort);
+                if (this.query) {
+                    params.append('q', this.query);
+                }
+
+                return params.toString();
             }
 
             onSortSelected(value, display) {
@@ -294,18 +305,12 @@
             }
 
             loadFolders() {
-                // TODO this.sort
-                // TODO this.query
-
-                // TODO select first folder
-
-                // TODO search parameters
                 let url = document.getElementById('folders').dataset.url;
 
-                const params = new URLSearchParams();
-                params.append('sort', this.sort);
+                url = url + '?' + this.getQueryParams();
 
-                url = url + '?' + params.toString();
+                this.notes.startLoadingUI();
+                this.notes.setContent('');
 
                 this.folders.startLoadingUI();
                 $.get(url, (data) => {
@@ -313,7 +318,9 @@
                     this.folders.stopLoadingUI();
                     const $first = this.folders.$content.find('.js-folder:first');
                     if ($first.length !== 0) {
-                        this.onFolderSelected($first[0].dataset);
+                        this.onFolderSelected($first[0].dataset, true);
+                    } else {
+                        this.notes.stopLoadingUI();
                     }
                 })
             }

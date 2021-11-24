@@ -18,9 +18,6 @@ class NotesController extends BaseController
      */
     public function notes(EntryRepository $entryRepository): Response
     {
-        // TODO if sort by relevant, it's entryId ASC
-        // TODO search
-        // TODO sort
         // TODO extra folders by specific type
         $folders = $entryRepository->findBy([
             'entryType' => 'folder',
@@ -56,6 +53,7 @@ class NotesController extends BaseController
     public function partialFolders(Request $request, EntryRepository $entryRepository): Response
     {
         $sort = $request->query->get('sort', 'relevant');
+        $query = $request->query->get('q');
 
         $queryBuilder = $entryRepository->createQueryBuilder('entry')
                 ->andWhere('entry.entryType = :entryType')
@@ -65,6 +63,11 @@ class NotesController extends BaseController
                     'user' => $this->getUser()
                 ])
         ;
+
+        if ($query) {
+            $queryBuilder->andWhere('entry.title LIKE :query')
+                         ->setParameter('query', '%' . $query . '%');
+        }
 
         if ($sort === 'relevant') {
             $queryBuilder = $queryBuilder->orderBy('entry.entryId', 'ASC');
@@ -84,19 +87,39 @@ class NotesController extends BaseController
     /**
      * @Route("/notes/{folderToken}/partial_notes", name="notes_partial_notes")
      */
-    public function partialNotes(EntryRepository $entryRepository, string $folderToken): Response
+    public function partialNotes(Request $request, EntryRepository $entryRepository, string $folderToken): Response
     {
         $folder = $entryRepository->findOneByOrException(['entryToken' => $folderToken]);
         if ($folder && $folder->getUser()->getId() !== $this->getUser()->getId()) {
             $this->createAccessDeniedException();
         }
 
-        $entries = $entryRepository->findBy([
-            'entryType' => 'note',
-            'user' => $this->getUser(),
-            'folderToken' => $folderToken
-        ]);
+        $sort = $request->query->get('sort', 'relevant');
+        $query = $request->query->get('q');
 
+        $queryBuilder = $entryRepository->createQueryBuilder('entry')
+            ->andWhere('entry.entryType = :entryType')
+            ->andWhere('entry.user = :user')
+            ->andWhere('entry.folderToken = :folderToken')
+            ->setParameters([
+                                'entryType' => Entry::TYPE_NOTE,
+                                'user' => $this->getUser(),
+                                'folderToken' => $folderToken
+                            ])
+        ;
+
+        if ($query) {
+            $queryBuilder->andWhere('entry.title LIKE :query')
+                ->setParameter('query', '%' . $query . '%');
+        }
+
+        if ($sort === 'relevant') {
+            $queryBuilder = $queryBuilder->orderBy('entry.entryId', 'ASC');
+        } else {
+            $queryBuilder = $queryBuilder->orderBy('entry.title', 'ASC');
+        }
+
+        $entries = $queryBuilder->getQuery()->getResult();
         $entries = EntityFilter::leaveNewest($entries);
 
         return $this->render('notes/_notes.html.twig', [
