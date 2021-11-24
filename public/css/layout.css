@@ -541,6 +541,18 @@ form.app-modal h1 {
     background-color: #9C27B0;
 }
 
+.bg-gray {
+    background-color: gray;
+}
+
+.bg-dark-gray {
+    background-color: #555555;
+}
+
+.bg-manilla {
+    background-color: #fcebc2;
+}
+
 .app-bs-modal .modal-header {
     border-bottom: none;
 }
@@ -559,6 +571,17 @@ form.app-modal h1 {
 
 .app-bs-modal-fullscreen .modal-content {
     width: 100%;
+    height: 100%;
+}
+
+.app-bs-modal-full-height {
+    margin-top: 0;
+    margin-bottom: 0;
+    height: 100vh;
+    min-height: 100vh;
+}
+
+.app-bs-modal-full-height .modal-content {
     height: 100%;
 }
 
@@ -583,6 +606,7 @@ form.app-modal h1 {
     box-shadow: none;
 }
 
+/* Start primary button adjustments */
 .app-bs-btn-primary {
     background-color: #92DEF7;
     color: black;
@@ -625,6 +649,98 @@ form.app-modal h1 {
 .app-bs-btn-primary:not(:disabled):not(.disabled):active:focus {
     box-shadow: none;
 }
+/* End primary button adjustments */
+
+/* Start secondary button adjustments */
+.app-bs-btn-secondary {
+    background-color: #FF8000;
+    color: black;
+}
+
+.app-bs-btn-secondary:hover {
+    background-color: #FF8000;
+    color: black;
+    border: solid black 2px;
+    border-radius: 4px;
+}
+
+.app-bs-btn-secondary:focus {
+    background-color: #FF8000;
+    color: black;
+    border: solid black 2px;
+    border-radius: 4px;
+    box-shadow: none;
+}
+
+.btn-secondary.app-bs-btn-secondary:disabled {
+    background-color: #555555;
+    color: white;
+    border-color: black;
+}
+
+.btn-secondary.app-bs-btn-secondary.disabled {
+    background-color: #555555;
+    color: white;
+    border-color: black;
+}
+
+.app-bs-btn-secondary:not(:disabled):not(.disabled):active {
+    background-color: #FF8000;
+    color: rgba(0, 0, 0, 0.5) !important;
+    border: solid black 2px;
+    border-radius: 4px;
+}
+
+.app-bs-btn-secondary:not(:disabled):not(.disabled):active:focus {
+    box-shadow: none;
+}
+/* End secondary button adjustments */
+
+
+/* Start tertiary button adjustments */
+.app-bs-btn-tertiary {
+    background-color: #811e80;
+    color: white;
+}
+
+.app-bs-btn-tertiary:hover {
+    background-color: #811e80;
+    color: white;
+    border: solid black 2px;
+    border-radius: 4px;
+}
+
+.app-bs-btn-tertiary:focus {
+    background-color: #811e80;
+    color: white;
+    border: solid black 2px;
+    border-radius: 4px;
+    box-shadow: none;
+}
+
+.btn-tertiary.app-bs-btn-tertiary:disabled {
+    background-color: #555555;
+    color: white;
+    border-color: black;
+}
+
+.btn-tertiary.app-bs-btn-tertiary.disabled {
+    background-color: #555555;
+    color: white;
+    border-color: black;
+}
+
+.app-bs-btn-tertiary:not(:disabled):not(.disabled):active {
+    background-color: #811e80;
+    color: rgba(0, 0, 0, 0.5) !important;
+    border: solid black 2px;
+    border-radius: 4px;
+}
+
+.app-bs-btn-tertiary:not(:disabled):not(.disabled):active:focus {
+    box-shadow: none;
+}
+/* End secondary button adjustments */
 
 .no-underline:hover {
     text-decoration: none;
@@ -648,6 +764,18 @@ form.app-modal h1 {
     font-size: 30px;
     min-height: 49px;
     text-align: center;
+    -webkit-user-select: none !important;
+    -moz-user-select: none !important;
+    -ms-user-select: none !important;
+    user-select: none !important;
+}
+
+.app-input-btn {
+    border: 2px solid black;
+    color: black;
+    background-color: white;
+    font-size: 24px;
+    min-height: 30px;
     -webkit-user-select: none !important;
     -moz-user-select: none !important;
     -ms-user-select: none !important;
@@ -734,4 +862,46 @@ form.app-modal h1 {
 
 .text-light-gray {
     color: gray;
+}
+
+.font-smaller {
+    font: normal 16px Arial, Helvetica, sans-serif;
+}
+
+.font-smaller-xs {
+    font: normal 14px Arial, Helvetica, sans-serif;
+}
+
+.font-subtitle {
+    font: normal 12px Arial, Helvetica, sans-serif;
+}
+
+.font-size-subtitle {
+    font-size: 12px;
+}
+
+.ios-search {
+    border: none;
+}
+
+.ios-search:focus-visible {
+    outline-color: #E0E0E0;
+}
+
+.ios-search input {
+    border: none;
+    border-radius: 10px;
+    background-color: #ECECEC;
+    padding-left: 8px;
+    min-height: 32px;
+}
+
+.ios-search input:focus-visible {
+    outline-color: #E0E0E0;
+}
+
+.center-child {
+    display: flex;
+    align-items: center;
+    justify-content: center;
 }

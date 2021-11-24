@@ -114,16 +114,6 @@ class HomeController extends BaseController
             )
         );
 	}
-
-	/**
-	 * @Route("/notes", name="notes")
-	 *
-	 * @return Response
-	 */
-	public function notes(ButtonService $buttonService)
-	{
-        return $this->render('views/notes-view.html.twig');
-	}
 	
 	/**
 	 * @Route("/notes/list", name="notes_list")

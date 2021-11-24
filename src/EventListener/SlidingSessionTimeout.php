@@ -34,14 +34,7 @@ class SlidingSessionTimeout
             return;
         }
 
-        // If we are in the dev firewall, don't enforce it.
-        $firewallContext = $event->getRequest()->attributes->get('_firewall_context');
-        if($firewallContext === 'security.firewall.map.context.dev')
-        {
-            return;
-        }
-
         // Update the session to expire in timeToLiveSeconds from now.
-        $this->requestStack->getSession()->migrate(true, $this->timeToLiveSeconds);
+        $this->requestStack->getSession()->migrate(false, $this->timeToLiveSeconds);
     }
 }
