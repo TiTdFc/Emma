@@ -1,0 +1,322 @@
+{% extends 'mobileframe_base_bootstrap.html.twig' %}
+
+{% block title %}Notes{% endblock %}
+
+{% block body %}
+<div>
+    <div class="p-1">
+        {{ include('components/header.html.twig', { active: 'notes' }) }}
+        <h1 class="h3 text-center mt-2">Notes</h1>
+    </div>
+
+    <div class="d-flex p-1">
+        <div class="d-flex align-items-center flex-grow-1 w-100">
+            <div class="font-weight-bold mr-2">Sort by:</div>
+            <button id="sort-button" type="button" class="app-input-btn text-left flex-grow-1 mr-3" data-toggle="modal" data-target="#sort-modal">Relevant</button>
+            <div class="font-weight-bold mr-2">Search</div>
+        </div>
+        <div id="entry-search" class="d-flex align-items-center flex-grow-1 w-100">
+            <div class="flex-grow-1 mr-2 ios-search">
+                <input class="w-100" type="search"/>
+            </div>
+            <button id="entry-search-clear" type="button" class="btn btn-tertiary app-bs-btn app-bs-btn-tertiary" disabled>Clear</button>
+        </div>
+    </div>
+    <div class="d-flex" style="height: calc(100vh - 3.25rem - 120px);">
+        <div
+            id="folders"
+            class="d-flex flex-grow-1 w-100 flex-column"
+            data-url="{{ path('notes_partial_folders') }}"
+            data-selected-folder="{{ selectedFolder.entryToken }}">
+            <button class="btn app-bs-btn btn-secondary app-bs-btn-secondary m-1">Folders</button>
+            <div id="folder-list" class="d-flex h-100 overflow-auto">
+                <div class="spinner-border js-loading d-none" role="status">
+                    <span class="sr-only">Loading...</span>
+                </div>
+                <div class="js-content w-100">
+                    {{ include('notes/_folders.html.twig', { entries: folders }) }}
+                </div>
+            </div>
+        </div>
+        <div
+            id="notes"
+            class="d-flex flex-grow-1 w-100 flex-column bg-manilla"
+            data-url="{{ path('notes_partial_notes', {folderToken: '_FOLDER_ID_'}) }}">
+            <button class="btn app-bs-btn btn-secondary app-bs-btn-secondary m-1">Notes</button>
+            <div id="note-list" class="d-flex h-100 overflow-auto">
+                <div class="spinner-border js-loading d-none" role="status">
+                    <span class="sr-only">Loading...</span>
+                </div>
+                <div class="js-content w-100">
+                    {{ include('notes/_notes.html.twig', { entries: notes }) }}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade show" id="note-modal" tabindex="-1" aria-labelledby="note-modal" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered app-bs-modal app-bs-modal-fullscreen p-3">
+        <div class="modal-content">
+            <div class="modal-header pb-2">
+                <h5 class="modal-title w-100 text-center font-weight-bold">Viewing Note</h5>
+            </div>
+            <div class="modal-body pt-0">
+                <h5 class="modal-title w-100 text-center font-weight-bold js-title-2"></h5>
+                <div class="d-flex flex-column h-100 w-100">
+                    <div class="font-smaller font-weight-bold">Title:</div>
+                    <div class="app-input-btn mt-2 pl-1 js-title-content"></div>
+                    <div class="font-smaller mt-3 font-weight-bold">Content:</div>
+                    <div class="app-input-btn mt-3 flex-grow-1 pl-1 js-content-content"></div>
+                </div>
+            </div>
+            <div class="modal-footer mt-2 flex-row-reverse">
+                <button type="button" class="btn btn-primary app-bs-btn app-bs-btn-primary font-weight-bold" data-dismiss="modal">Close</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade show" id="sort-modal" tabindex="-1" aria-labelledby="sort-modal" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered app-bs-modal app-bs-modal-full-height p-3">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title w-100 text-center font-medium font-weight-bold">Sort By</h5>
+            </div>
+            <div class="modal-body pb-0">
+                <div class="h-100 w-100 d-flex flex-column border-solid pl-2">
+                    <div class="border-bottom js-sort pt-1 pb-1" data-value="alphabetical" data-display="A - Z">
+                        <div class="font-smaller">A - Z</div>
+                        <div class="font-smaller-xs">Alphabetical Order</div>
+                    </div>
+                    <div class="border-bottom js-sort pt-1 pb-1" data-value="relevant" data-display="Relevant">
+                        <div class="font-smaller">Relevant</div>
+                        <div class="font-smaller-xs">Most Often Used</div>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer flex-row-reverse">
+                <button type="button" class="btn btn-primary app-bs-btn app-bs-btn-primary font-weight-bold" data-dismiss="modal">Close</button>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block javascripts %}
+    {{ parent() }}
+
+    <script>
+        class NoteModal {
+            constructor(element) {
+                this.$element = $(element);
+                this.$title = this.$element.find('.js-title-content');
+                this.$content = this.$element.find('.js-content-content');
+                this.$secondTitle = this.$element.find('.js-title-2');
+            }
+
+            setTitle(value) {
+                this.$title.text(value);
+            }
+
+            setContent(value) {
+                this.$content.text(value);
+            }
+
+            setSecondTitle(value) {
+                this.$secondTitle.text(value);
+            }
+
+            open() {
+                this.$element.modal('show');
+            }
+
+            close() {
+                this.$element.modal('hide');
+            }
+        }
+
+        class NoteSearch {
+            constructor(element) {
+                this.$element = $(element);
+                this.$search = this.$element.find('input');
+                this.$button = this.$element.find('button');
+
+                // Debounce the search input so it's not fired per character.
+                let searchHandle = 0;
+                this.$search.on('input', (event)  => {
+                    this.onSearchValueChange(event.currentTarget.value);
+                    clearTimeout(searchHandle);
+                    searchHandle = setTimeout(() => {
+                        this.onSearchValueChangeDebounce(event.currentTarget.value);
+                        searchHandle = 0;
+                    }, 300);
+                })
+
+                this.$button.on('click', () => {
+                    this.$search.val('');
+                    this.onSearchValueChange('');
+                })
+            }
+
+            onSearchValueChange(value) {
+                if (value) {
+                    this.$button.removeAttr('disabled');
+                } else {
+                    this.$button.attr('disabled', true);
+                }
+            }
+
+            onSearchValueChangeDebounce(value) {
+                if (this.onChange) {
+                    this.onChange(value);
+                }
+            }
+        }
+
+        class FileContent {
+            constructor(element) {
+                this.$element = $(element);
+                this.$loading = $(element).find('.js-loading');
+                this.$content = $(element).find('.js-content');
+            }
+
+            startLoadingUI() {
+                this.$content.addClass('d-none');
+                this.$element.addClass('justify-content-center align-items-center');
+                this.$loading.removeClass('d-none');
+            }
+
+            stopLoadingUI() {
+                this.$content.removeClass('d-none');
+                this.$element.removeClass('justify-content-center align-items-center');
+                this.$loading.addClass('d-none');
+            }
+
+            setContent(html) {
+                this.$content.html(html);
+            }
+        }
+
+        class FolderNotes {
+            constructor() {
+                this.loadFilesBaseUrl = document.getElementById('notes').dataset.url;
+                this.notes = new FileContent(document.getElementById('note-list'));
+                this.folders = new FileContent(document.getElementById('folder-list'));
+                this.noteModal = new NoteModal(document.getElementById('note-modal'));
+                this.sort = 'relevant';
+
+                const folderToken = $('#folders').data('selectedFolder');
+                this.selectedFolder = $(`.js-folder[data-token=${folderToken}]`)[0].dataset;
+                this.selectFolderVisual(this.selectedFolder.token);
+
+                $('#folder-list').on('click', '.js-folder', (event) => {
+                    this.onFolderSelected(event.currentTarget.dataset);
+                })
+
+                this.search = new NoteSearch(document.getElementById('entry-search'));
+                this.search.onChange = (query) => {
+                    this.onSearch(query);
+                }
+
+                $('#note-list').on('click', '.js-note', (event) => {
+                    this.onNoteSelected(event.currentTarget.dataset);
+                });
+
+                $('.js-sort').on('click', (event) => {
+                    const dataset = event.currentTarget.dataset;
+                    this.onSortSelected(dataset.value, dataset.display);
+                })
+            }
+
+            getLoadFilesUrl(folderId) {
+                return this.loadFilesBaseUrl.replace('_FOLDER_ID_', folderId);
+            }
+
+            selectFolderVisual(folderToken) {
+                $(`.js-folder[data-token=${folderToken}]`).addClass('bg-manilla');
+            }
+
+            deselectAllFoldersVisual() {
+                $('.js-folder').removeClass('bg-manilla');
+            }
+
+            onFolderSelected(folder) {
+                if (!folder) {
+                    return;
+                }
+
+                if (this.selectedFolder.token === folder.token) {
+                    return;
+                }
+
+                this.selectedFolder = folder;
+
+                this.deselectAllFoldersVisual();
+                this.selectFolderVisual(folder.token);
+
+                this.notes.startLoadingUI();
+                const url = this.getLoadFilesUrl(folder.token);
+                $.get(url, (data) => {
+                    this.notes.setContent(data);
+                    this.notes.stopLoadingUI();
+                })
+            }
+
+            onNoteSelected(data) {
+                this.noteModal.setSecondTitle(this.selectedFolder.title);
+                this.noteModal.setTitle(data.title);
+                this.noteModal.setContent(data.content);
+                this.noteModal.open();
+            }
+
+            onSearch(query) {
+                this.query = query;
+
+                // TODO reload folders and files
+            }
+
+            onSortSelected(value, display) {
+                $('#sort-modal').modal('hide');
+
+                if (this.sort === value) {
+                    return;
+                }
+
+                this.sort = value;
+                $('#sort-button').text(display);
+
+                this.loadFolders();
+            }
+
+            loadFolders() {
+                // TODO this.sort
+                // TODO this.query
+
+                // TODO select first folder
+
+                // TODO search parameters
+                let url = document.getElementById('folders').dataset.url;
+
+                const params = new URLSearchParams();
+                params.append('sort', this.sort);
+
+                url = url + '?' + params.toString();
+
+                this.folders.startLoadingUI();
+                $.get(url, (data) => {
+                    this.folders.setContent(data);
+                    this.folders.stopLoadingUI();
+                    const $first = this.folders.$content.find('.js-folder:first');
+                    if ($first.length !== 0) {
+                        this.onFolderSelected($first[0].dataset);
+                    }
+                })
+            }
+        }
+
+        $(document).ready(() => {
+            const folderNotes = new FolderNotes();
+        });
+    </script>
+{% endblock %}

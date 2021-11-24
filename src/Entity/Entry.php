@@ -2,6 +2,7 @@
 
 namespace App\Entity;
 
+use App\Traits\LocalTimestampableTrait;
 use DateTime;
 use Doctrine\ORM\Mapping as ORM;
 
@@ -13,6 +14,8 @@ use Doctrine\ORM\Mapping as ORM;
  */
 class Entry
 {
+    use LocalTimestampableTrait;
+
     const ACTION_CREATE = 'create';
     const ACTION_EDIT = 'edit';
     const ACTION_DELETE = 'delete';
@@ -144,7 +147,12 @@ class Entry
 	{
 		return $this->entryId;
 	}
-	
+
+    public function getToken(): string
+    {
+        return $this->entryToken;
+    }
+
 	public function getEntryToken(): string
 	{
 		return $this->entryToken;
