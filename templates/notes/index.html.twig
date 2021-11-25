@@ -5,11 +5,11 @@
 {% block body %}
 <div>
     <div class="p-1">
-        {{ include('components/header.html.twig', { active: 'notes' }) }}
+        {{ include('components/header.html.twig', { active: activeNavigation }) }}
         <h1 class="h3 text-center mt-2">Notes</h1>
     </div>
 
-    <div class="d-flex p-1">
+    <div id="notes-container" class="d-flex p-1" data-category="{{ category }}">
         <div class="d-flex align-items-center flex-grow-1 w-100">
             <div class="font-weight-bold mr-2">Sort by:</div>
             <button id="sort-button" type="button" class="app-input-btn text-left flex-grow-1 mr-3" data-toggle="modal" data-target="#sort-modal">Relevant</button>
@@ -55,22 +55,174 @@
     </div>
 </div>
 
-<div class="modal fade show" id="note-modal" tabindex="-1" aria-labelledby="note-modal" aria-hidden="true">
+<div class="modal fade show" id="note-detail-title-content" tabindex="-1" aria-labelledby="note-detail-title-content" aria-hidden="true">
     <div class="modal-dialog modal-dialog-centered app-bs-modal app-bs-modal-fullscreen p-3">
         <div class="modal-content">
-            <div class="modal-header pb-2">
+            <div class="modal-header d-flex flex-column pb-2">
                 <h5 class="modal-title w-100 text-center font-weight-bold">Viewing Note</h5>
+                <h5 class="modal-title w-100 text-center font-weight-bold js-folder-title"></h5>
             </div>
             <div class="modal-body pt-0">
-                <h5 class="modal-title w-100 text-center font-weight-bold js-title-2"></h5>
                 <div class="d-flex flex-column h-100 w-100">
                     <div class="font-smaller font-weight-bold">Title:</div>
-                    <div class="app-input-btn mt-2 pl-1 js-title-content"></div>
+                    <div class="app-input-btn mt-2 pl-1 js-note-title"></div>
                     <div class="font-smaller mt-3 font-weight-bold">Content:</div>
-                    <div class="app-input-btn mt-3 flex-grow-1 pl-1 js-content-content"></div>
+                    <div class="app-input-btn mt-3 flex-grow-1 pl-1 js-note-content"></div>
                 </div>
             </div>
             <div class="modal-footer mt-2 flex-row-reverse">
+                <button type="button" class="btn btn-primary app-bs-btn app-bs-btn-primary font-weight-bold" data-dismiss="modal">Close</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade show" id="note-detail-doctor-information" tabindex="-1" aria-labelledby="note-detail-doctor-information" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered app-bs-modal app-bs-modal-fullscreen p-3">
+        <div class="modal-content">
+            <div class="modal-header d-flex flex-column">
+                <h5 class="modal-title w-100 text-center font-medium font-weight-bold">Viewing Doctor Note</h5>
+                <h5 class="modal-title w-100 text-center font-medium font-weight-bold mt-2">Doctors Information</h5>
+            </div>
+            <div class="modal-body pb-0 m-3">
+                <div class="row border-bottom align-items-center input-note-row no-gutters">
+                    <div class="col-4 font-weight-bold">Name</div>
+                    <div class="app-input-btn js-note-name col-8"></div>
+                </div>
+                <div class="row border-bottom align-items-center input-note-row no-gutters">
+                    <div class="col-4 font-weight-bold">Phone Number</div>
+                    <div class="app-input-btn js-note-phone col-8"></div>
+                </div>
+                <div class="row border-bottom align-items-center input-note-row no-gutters">
+                    <div class="col-4 font-weight-bold">Address</div>
+                    <div class="app-input-btn js-note-address col-8"></div>
+                </div>
+                <div class="row border-bottom align-items-center input-note-row no-gutters">
+                    <div class="col-4 font-weight-bold">Details</div>
+                    <div class="app-input-btn js-note-details col-8"></div>
+                </div>
+            </div>
+            <div class="modal-footer flex-row-reverse">
+                <button type="button" class="btn btn-primary app-bs-btn app-bs-btn-primary font-weight-bold" data-dismiss="modal">Close</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade show" id="note-detail-medical-history" tabindex="-1" aria-labelledby="note-detail-medical-history" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered app-bs-modal app-bs-modal-fullscreen p-3">
+        <div class="modal-content">
+            <div class="modal-header d-flex flex-column">
+                <h5 class="modal-title w-100 text-center font-medium font-weight-bold">Viewing Immunization Note</h5>
+                <h5 class="modal-title w-100 text-center font-medium font-weight-bold mt-2">Medical History</h5>
+            </div>
+            <div class="modal-body pb-0 m-3">
+                <div class="row border-bottom align-items-center input-note-row no-gutters">
+                    <div class="col-4 font-weight-bold">Vaccine</div>
+                    <div class="app-input-btn js-note-vaccine col-8"></div>
+                </div>
+                <div class="row border-bottom align-items-center input-note-row no-gutters">
+                    <div class="col-4 font-weight-bold">Date</div>
+                    <div class="app-input-btn js-note-date col-8"></div>
+                </div>
+                <div class="row border-bottom align-items-center input-note-row no-gutters">
+                    <div class="col-4 font-weight-bold">Details</div>
+                    <div class="app-input-btn js-note-details col-8"></div>
+                </div>
+            </div>
+            <div class="modal-footer flex-row-reverse">
+                <button type="button" class="btn btn-primary app-bs-btn app-bs-btn-primary font-weight-bold" data-dismiss="modal">Close</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade show" id="note-detail-medical-conditions" tabindex="-1" aria-labelledby="note-detail-medical-conditions" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered app-bs-modal app-bs-modal-fullscreen p-3">
+        <div class="modal-content">
+            <div class="modal-header d-flex flex-column">
+                <h5 class="modal-title w-100 text-center font-medium font-weight-bold">Viewing Condition Note</h5>
+                <h5 class="modal-title w-100 text-center font-medium font-weight-bold mt-2">Medical Conditions</h5>
+            </div>
+            <div class="modal-body pb-0 m-3">
+                <div class="row border-bottom align-items-center input-note-row no-gutters">
+                    <div class="col-4 font-weight-bold">Name</div>
+                    <div class="app-input-btn js-note-name col-8"></div>
+                </div>
+                <div class="row border-bottom align-items-center input-note-row no-gutters">
+                    <div class="col-4 font-weight-bold">Date</div>
+                    <div class="app-input-btn js-note-date col-8"></div>
+                </div>
+                <div class="row border-bottom align-items-center input-note-row no-gutters">
+                    <div class="col-4 font-weight-bold">Details</div>
+                    <div class="app-input-btn js-note-details col-8"></div>
+                </div>
+            </div>
+            <div class="modal-footer flex-row-reverse">
+                <button type="button" class="btn btn-primary app-bs-btn app-bs-btn-primary font-weight-bold" data-dismiss="modal">Close</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade show" id="note-detail-medication-list" tabindex="-1" aria-labelledby="note-detail-medication-list" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered app-bs-modal app-bs-modal-fullscreen p-3">
+        <div class="modal-content">
+            <div class="modal-header d-flex flex-column">
+                <h5 class="modal-title w-100 text-center font-medium font-weight-bold">Viewing Medication Note</h5>
+                <h5 class="modal-title w-100 text-center font-medium font-weight-bold mt-2">Medication List</h5>
+            </div>
+            <div class="modal-body pb-0 m-3">
+                <div class="row border-bottom align-items-center input-note-row no-gutters">
+                    <div class="col-4 font-weight-bold">Name</div>
+                    <div class="app-input-btn js-note-name col-8"></div>
+                </div>
+                <div class="row border-bottom align-items-center input-note-row no-gutters">
+                    <div class="col-4 font-weight-bold">Dosage</div>
+                    <div class="app-input-btn js-note-dosage col-8"></div>
+                </div>
+                <div class="row border-bottom align-items-center input-note-row no-gutters">
+                    <div class="col-4 font-weight-bold">When</div>
+                    <div class="app-input-btn js-note-when col-8"></div>
+                </div>
+                <div class="row border-bottom align-items-center input-note-row no-gutters">
+                    <div class="col-4 font-weight-bold">Details</div>
+                    <div class="app-input-btn js-note-details col-8"></div>
+                </div>
+            </div>
+            <div class="modal-footer flex-row-reverse">
+                <button type="button" class="btn btn-primary app-bs-btn app-bs-btn-primary font-weight-bold" data-dismiss="modal">Close</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade show" id="note-detail-appointment-details" tabindex="-1" aria-labelledby="note-detail-appointment-details" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered app-bs-modal app-bs-modal-fullscreen p-3">
+        <div class="modal-content">
+            <div class="modal-header d-flex flex-column">
+                <h5 class="modal-title w-100 text-center font-medium font-weight-bold">Viewing Appointment Note</h5>
+                <h5 class="modal-title w-100 text-center font-medium font-weight-bold mt-2">Appointment Details</h5>
+            </div>
+            <div class="modal-body pb-0 m-3">
+                <div class="row border-bottom align-items-center input-note-row no-gutters">
+                    <div class="col-4 font-weight-bold">Name</div>
+                    <div class="app-input-btn js-note-name col-8"></div>
+                </div>
+                <div class="row border-bottom align-items-center input-note-row no-gutters">
+                    <div class="col-4 font-weight-bold">Date</div>
+                    <div class="app-input-btn js-note-date col-8"></div>
+                </div>
+                <div class="row border-bottom align-items-center input-note-row no-gutters">
+                    <div class="col-4 font-weight-bold">Reason</div>
+                    <div class="app-input-btn js-note-reason col-8"></div>
+                </div>
+                <div class="row border-bottom align-items-center input-note-row no-gutters">
+                    <div class="col-4 font-weight-bold">Details</div>
+                    <div class="app-input-btn js-note-details col-8"></div>
+                </div>
+            </div>
+            <div class="modal-footer flex-row-reverse">
                 <button type="button" class="btn btn-primary app-bs-btn app-bs-btn-primary font-weight-bold" data-dismiss="modal">Close</button>
             </div>
         </div>
@@ -106,228 +258,12 @@
 {% block javascripts %}
     {{ parent() }}
 
+    <script src="{{ asset('js/notes.js') }}"></script>
+
     <script>
-        class NoteModal {
-            constructor(element) {
-                this.$element = $(element);
-                this.$title = this.$element.find('.js-title-content');
-                this.$content = this.$element.find('.js-content-content');
-                this.$secondTitle = this.$element.find('.js-title-2');
-            }
-
-            setTitle(value) {
-                this.$title.text(value);
-            }
-
-            setContent(value) {
-                this.$content.text(value);
-            }
-
-            setSecondTitle(value) {
-                this.$secondTitle.text(value);
-            }
-
-            open() {
-                this.$element.modal('show');
-            }
-
-            close() {
-                this.$element.modal('hide');
-            }
-        }
-
-        class NoteSearch {
-            constructor(element) {
-                this.$element = $(element);
-                this.$search = this.$element.find('input');
-                this.$button = this.$element.find('button');
-
-                // Debounce the search input so it's not fired per character.
-                let searchHandle = 0;
-                this.$search.on('input', (event)  => {
-                    this.onSearchValueChange(event.currentTarget.value);
-                    clearTimeout(searchHandle);
-                    searchHandle = setTimeout(() => {
-                        this.onSearchValueChangeDebounce(event.currentTarget.value);
-                        searchHandle = 0;
-                    }, 300);
-                })
-
-                this.$button.on('click', () => {
-                    this.$search.val('');
-                    this.onSearchValueChange('');
-                    this.onSearchValueChangeDebounce('');
-                })
-            }
-
-            onSearchValueChange(value) {
-                if (value) {
-                    this.$button.removeAttr('disabled');
-                } else {
-                    this.$button.attr('disabled', true);
-                }
-            }
-
-            onSearchValueChangeDebounce(value) {
-                if (this.onChange) {
-                    this.onChange(value);
-                }
-            }
-        }
-
-        class FileContent {
-            constructor(element) {
-                this.$element = $(element);
-                this.$loading = $(element).find('.js-loading');
-                this.$content = $(element).find('.js-content');
-            }
-
-            startLoadingUI() {
-                this.$content.addClass('d-none');
-                this.$element.addClass('justify-content-center align-items-center');
-                this.$loading.removeClass('d-none');
-            }
-
-            stopLoadingUI() {
-                this.$content.removeClass('d-none');
-                this.$element.removeClass('justify-content-center align-items-center');
-                this.$loading.addClass('d-none');
-            }
-
-            setContent(html) {
-                this.$content.html(html);
-            }
-        }
-
-        class FolderNotes {
-            constructor() {
-                this.loadFilesBaseUrl = document.getElementById('notes').dataset.url;
-                this.notes = new FileContent(document.getElementById('note-list'));
-                this.folders = new FileContent(document.getElementById('folder-list'));
-                this.noteModal = new NoteModal(document.getElementById('note-modal'));
-                this.sort = 'relevant';
-
-                const folderToken = $('#folders').data('selectedFolder');
-                if (folderToken) {
-                    this.selectedFolder = $(`.js-folder[data-token=${folderToken}]`)[0].dataset;
-                    this.selectFolderVisual(this.selectedFolder.token);
-                } else {
-                    this.selectedFolder = { token: null };
-                }
-
-                $('#folder-list').on('click', '.js-folder', (event) => {
-                    this.onFolderSelected(event.currentTarget.dataset);
-                })
-
-                this.search = new NoteSearch(document.getElementById('entry-search'));
-                this.search.onChange = (query) => {
-                    this.onSearch(query);
-                }
-
-                $('#note-list').on('click', '.js-note', (event) => {
-                    this.onNoteSelected(event.currentTarget.dataset);
-                });
-
-                $('.js-sort').on('click', (event) => {
-                    const dataset = event.currentTarget.dataset;
-                    this.onSortSelected(dataset.value, dataset.display);
-                })
-            }
-
-            getLoadFilesUrl(folderId) {
-                return this.loadFilesBaseUrl.replace('_FOLDER_ID_', folderId);
-            }
-
-            selectFolderVisual(folderToken) {
-                $(`.js-folder[data-token=${folderToken}]`).addClass('bg-manilla');
-            }
-
-            deselectAllFoldersVisual() {
-                $('.js-folder').removeClass('bg-manilla');
-            }
-
-            onFolderSelected(folder, force) {
-                if (!folder) {
-                    return;
-                }
-
-                if (this.selectedFolder.token === folder.token && !force) {
-                    return;
-                }
-
-                this.selectedFolder = folder;
-
-                this.deselectAllFoldersVisual();
-                this.selectFolderVisual(folder.token);
-
-                this.notes.startLoadingUI();
-                const url = this.getLoadFilesUrl(folder.token) + '?' + this.getQueryParams();
-                $.get(url, (data) => {
-                    this.notes.setContent(data);
-                    this.notes.stopLoadingUI();
-                })
-            }
-
-            onNoteSelected(data) {
-                this.noteModal.setSecondTitle(this.selectedFolder.title);
-                this.noteModal.setTitle(data.title);
-                this.noteModal.setContent(data.content);
-                this.noteModal.open();
-            }
-
-            onSearch(query) {
-                this.query = query;
-
-                this.loadFolders();
-            }
-
-            getQueryParams() {
-                const params = new URLSearchParams();
-                params.append('sort', this.sort);
-                if (this.query) {
-                    params.append('q', this.query);
-                }
-
-                return params.toString();
-            }
-
-            onSortSelected(value, display) {
-                $('#sort-modal').modal('hide');
-
-                if (this.sort === value) {
-                    return;
-                }
-
-                this.sort = value;
-                $('#sort-button').text(display);
-
-                this.loadFolders();
-            }
-
-            loadFolders() {
-                let url = document.getElementById('folders').dataset.url;
-
-                url = url + '?' + this.getQueryParams();
-
-                this.notes.startLoadingUI();
-                this.notes.setContent('');
-
-                this.folders.startLoadingUI();
-                $.get(url, (data) => {
-                    this.folders.setContent(data);
-                    this.folders.stopLoadingUI();
-                    const $first = this.folders.$content.find('.js-folder:first');
-                    if ($first.length !== 0) {
-                        this.onFolderSelected($first[0].dataset, true);
-                    } else {
-                        this.notes.stopLoadingUI();
-                    }
-                })
-            }
-        }
-
         $(document).ready(() => {
-            const folderNotes = new FolderNotes();
+            const notesContainer = document.getElementById('notes-container');
+            const folderNotes = new FolderNotes(notesContainer.dataset.category);
         });
     </script>
 {% endblock %}

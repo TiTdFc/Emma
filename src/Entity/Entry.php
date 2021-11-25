@@ -3,6 +3,7 @@
 namespace App\Entity;
 
 use App\Traits\LocalTimestampableTrait;
+use App\Utility\DateUtil;
 use DateTime;
 use Doctrine\ORM\Mapping as ORM;
 
@@ -21,8 +22,15 @@ class Entry
     const ACTION_DELETE = 'delete';
 
     const TYPE_NOTE = 'note';
-    const TYPE_JOURNAL = 'journal';
     const TYPE_FOLDER = 'folder';
+
+    /**
+     * @deprecated
+     */
+    const TYPE_JOURNAL = 'journal';
+
+    const CATEGORY_NOTES = 'notes';
+    const CATEGORY_MEDICAL = 'medical';
 
 	/**
 	* @var int|null
@@ -132,15 +140,29 @@ class Entry
     private $templateId;
 
     /**
-     * @var User
+     * @var User|null
      * @ORM\ManyToOne(targetEntity=User::class, inversedBy="entries")
-     * @ORM\JoinColumn(name="participantId", nullable=false, referencedColumnName="participantId")
+     * @ORM\JoinColumn(name="participantId", nullable=true, referencedColumnName="participantId")
      */
     private $user;
 
-    public function __construct(User $user)
+    public function __construct(?User $user = null)
     {
         $this->user = $user;
+        $this->timestampLocal = new DateTime();
+        $this->timestampUtcOffset = DateUtil::formatAppTimezone($this->timestampLocal);
+        $this->entryType = self::TYPE_NOTE;
+        $this->action = self::ACTION_CREATE;
+        $this->entryToken = '';
+        $this->title = '';
+        $this->content = '';
+        $this->imageSaved = false;
+        $this->folderEntryId = null;
+        $this->folderToken = null;
+        $this->frequency = 0;
+        $this->templateId = 0;
+        $this->folderSetId = 0;
+        $this->isStatic = false;
     }
 
     public function getEntryId(): ?int
@@ -285,8 +307,69 @@ class Entry
         return $this;
     }
 
-    public function getUser(): User
+    public function getUser(): ?User
     {
         return $this->user;
+    }
+
+    public function getFolderSetId(): ?int
+    {
+        return $this->folderSetId;
+    }
+
+    public function setFolderSetId(?int $folderSetId): self
+    {
+        $this->folderSetId = $folderSetId;
+        return $this;
+    }
+
+    public function isStatic(): bool
+    {
+        return $this->isStatic;
+    }
+
+    public function setIsStatic(bool $isStatic): self
+    {
+        $this->isStatic = $isStatic;
+        return $this;
+    }
+
+    public function getTemplateId(): ?int
+    {
+        return $this->templateId;
+    }
+
+    public function setTemplateId(?int $templateId): self
+    {
+        $this->templateId = $templateId;
+        return $this;
+    }
+
+    public function isAssignedTo(User $user, bool $allowNull = true): bool
+    {
+        if (null === $this->user) {
+            return $allowNull;
+        }
+
+        return $this->getUser()->getId() === $user->getId();
+    }
+
+    public function getNoteViewType(): string
+    {
+        switch ($this->entryToken)
+        {
+            case 'BE3D7B47-50CE-42F2-B97F-E325FF011DB0':
+                return 'doctor_information';
+            case '1B584326-1541-4D75-8D08-4E424D401C73':
+                return 'medical_history';
+            case '0AF67EC0-8A51-4FAD-B1ED-5E791FFFDF1C':
+                return 'medical_conditions';
+            case 'A94471A9-A6E2-4C62-98A5-46A16AADB812':
+                return 'medication_list';
+            case '828720CE-A732-490F-B181-257B18B96E43':
+                return 'appointment_details';
+        }
+
+        return 'title_content';
     }
 }

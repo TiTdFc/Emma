@@ -23,4 +23,29 @@ class StaticEntryRepository extends ServiceEntityRepository
     {
         parent::__construct($registry, StaticEntries::class);
     }
+
+    public function findNoteFolders(string $program)
+    {
+        $folderSetId = 1;
+
+        if ($program === 'davis') {
+            $folderSetId = 4;
+        }
+
+        return $this->findBy([
+            'folderSetId' => $folderSetId
+        ]);
+    }
+
+    public function findMedicalInformationFolders(string $program)
+    {
+        $folderSetId = 2;
+        if ($program === 'davis') {
+            $folderSetId = 3;
+        }
+
+        return $this->findBy([
+             'folderSetId' => $folderSetId
+        ]);
+    }
 }

@@ -11,11 +11,15 @@
                  class="w-100 h-100 flex-grow-1 strong-border text-center bg-orange big-text center-child no-rounded-border"
                  data-toggle="modal"
                  data-target="#healthActivitiesModal">
-            Tracked Health Events
+               Tracked Health Activities
          </button>
-         <button class="w-100 h-100 flex-grow-1 strong-border text-center bg-orange big-text center-child no-rounded-border ml-1">
-            Medical Information
-         </button>
+         <a href="{{ path('notes', {'category': 'medical'}) }}" class="w-100 h-100 flex-grow-1 strong-border text-center bg-orange big-text center-child no-rounded-border ml-1">
+            {% if app.user.emmaProgram %}
+               Medical Information
+            {% else %}
+               Well-being Journal
+            {% endif %}
+         </a>
       </div>
    </div>
 

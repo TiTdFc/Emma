@@ -9,6 +9,7 @@ use App\Entity\User;
 use App\Traits\FindOrExceptionTrait;
 use DateTimeInterface;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
+use Doctrine\ORM\QueryBuilder;
 use Doctrine\Persistence\ManagerRegistry;
 
 /**
@@ -26,6 +27,11 @@ class EntryRepository extends ServiceEntityRepository
     public function __construct(ManagerRegistry $registry)
     {
         parent::__construct($registry, Entry::class);
+    }
+
+    public function createDefaultQueryBuilder()
+    {
+        return $this->createQueryBuilder('entry');
     }
 
     /**
@@ -88,15 +94,10 @@ class EntryRepository extends ServiceEntityRepository
         return $queryBuilder->getQuery()->getResult();
     }
 
-    public function createNotesForUserQueryBuilder(User $user, ?string $query = null) {
-        $queryBuilder = $this->createQueryBuilder('entry')
-            ->andWhere('entry.entryType = :entryType')
-            ->andWhere('entry.user = :user')
-            ->setParameters([
-                'entryType' => Entry::TYPE_NOTE,
-                'user' => $user,
-            ])
-        ;
+    public function createNotesForUserQueryBuilder(User $user, bool $allowNoUser = true, ?string $query = null) {
+        $queryBuilder = $this->createDefaultQueryBuilder();
+        $queryBuilder = $this->forUser($queryBuilder, $user, $allowNoUser);
+        $queryBuilder = $this->forNotes($queryBuilder);
 
         if ($query) {
             $queryBuilder->andWhere(
@@ -121,6 +122,77 @@ class EntryRepository extends ServiceEntityRepository
                              ->setParameter('tokens', $tokens)
                              ->getQuery()
                              ->getResult()
+        ;
+    }
+
+    public function forUser(QueryBuilder $queryBuilder, User $user, bool $allowNoUser = true): QueryBuilder
+    {
+        if (!$allowNoUser) {
+            return $queryBuilder->andWhere('entry.user = :user')
+                                ->setParameter('user', $user);
+        }
+
+        $queryBuilder = $queryBuilder->andWhere(
+            $queryBuilder->expr()->orX(
+                $queryBuilder->expr()->eq('entry.user', ':user'),
+                $queryBuilder->expr()->isNull('entry.user')
+            )
+        )->setParameter('user', $user);
+
+        return $queryBuilder;
+    }
+
+    public function forEntryType(QueryBuilder $queryBuilder, string $entryType): QueryBuilder
+    {
+        return $queryBuilder->andWhere('entry.entryType = :entryType')
+                            ->setParameter('entryType', $entryType)
+        ;
+    }
+
+    public function forNotes(QueryBuilder $queryBuilder): QueryBuilder
+    {
+        return $this->forEntryType($queryBuilder, Entry::TYPE_NOTE);
+    }
+
+    public function forFolders(QueryBuilder $queryBuilder): QueryBuilder
+    {
+        return $this->forEntryType($queryBuilder, Entry::TYPE_FOLDER);
+    }
+
+    public function forCategoryProgram(QueryBuilder $queryBuilder, string $category, string $program): QueryBuilder
+    {
+        $folderSetId = 0;
+        if ($program === 'emma' && $category === Entry::CATEGORY_NOTES) {
+            $folderSetId = 1;
+        } else if ($program === 'emma' && $category === Entry::CATEGORY_MEDICAL ) {
+            $folderSetId = 2;
+        } else if ($program === 'davis' && $category === Entry::CATEGORY_MEDICAL) {
+            $folderSetId = 3;
+        } else if ($program === 'davis' && $category === Entry::CATEGORY_NOTES) {
+            $folderSetId = 4;
+        } else {
+            throw new \LogicException("Unknown (category, program) = ('$category', '$program')");
+        }
+
+        return $queryBuilder->andWhere('entry.folderSetId = :folderSetId')
+                            ->setParameter('folderSetId', $folderSetId)
+        ;
+    }
+
+    public function forLikeQuery(QueryBuilder $queryBuilder, string $query): QueryBuilder
+    {
+        return $queryBuilder->andWhere(
+            $queryBuilder->expr()->orX(
+                $queryBuilder->expr()->like('entry.title', ':query'),
+                $queryBuilder->expr()->like('entry.content', ':query')
+            )
+        )->setParameter('query', $query);
+    }
+
+    public function forFolder(QueryBuilder $queryBuilder, string $folderToken): QueryBuilder
+    {
+        return $queryBuilder->andWhere('entry.folderToken = :folderToken')
+                            ->setParameter('folderToken', $folderToken)
         ;
     }
 }
