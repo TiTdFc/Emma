@@ -1,0 +1,103 @@
+{
+  "type": "entry",
+  "items": [
+    {
+      "entryToken": "BE3D7B47-50CE-42F2-B97F-E325FF011DB0",
+      "title": "Doctors Information",
+      "frequency": "33",
+      "templateId": "1",
+      "folderSetId": "2"
+    },
+    {
+      "entryToken": "1B584326-1541-4D75-8D08-4E424D401C73",
+      "title": "Medical History",
+      "frequency": "30",
+      "templateId": "2",
+      "folderSetId": "2"
+    },
+    {
+      "entryToken": "0AF67EC0-8A51-4FAD-B1ED-5E791FFFDF1C",
+      "title": "Medical Conditions",
+      "frequency": "30",
+      "templateId": "2",
+      "folderSetId": "2"
+    },
+    {
+      "entryToken": "A94471A9-A6E2-4C62-98A5-46A16AADB812",
+      "title": "Medication List",
+      "frequency": "18",
+      "templateId": "4",
+      "folderSetId": "2"
+    },
+    {
+      "entryToken": "828720CE-A732-490F-B181-257B18B96E43",
+      "title": "Appointment Details",
+      "frequency": "15",
+      "templateId": "5",
+      "folderSetId": "2"
+    },
+    {
+      "entryToken": "080B85CE-E425-46CA-B4E5-F09933601DD3",
+      "title": "Gratitude",
+      "frequency": "66",
+      "templateId": "0",
+      "folderSetId": "3"
+    },
+    {
+      "entryToken": "17485AD5-85E7-4FC4-8162-A9B711EEF6F2",
+      "title": "Acts Of Kindness",
+      "frequency": "33",
+      "templateId": "0",
+      "folderSetId": "3"
+    },
+    {
+      "entryToken": "B9CAF182-695D-49FC-8919-C27493A3DF21",
+      "title": "Positive Daily Events",
+      "frequency": "15",
+      "templateId": "0",
+      "folderSetId": "3"
+    },
+    {
+      "entryToken": "828720CE-A732-490F-B181-257B18B96E43",
+      "title": "Appointment Details",
+      "frequency": "15",
+      "templateId": "5",
+      "folderSetId": "2"
+    },
+    {
+      "entryToken": "080B85CE-E425-46CA-B4E5-F09933601FF3",
+      "title": "Mindfulness",
+      "frequency": "12",
+      "templateId": "0",
+      "folderSetId": "3"
+    },
+    {
+      "entryToken": "180B85CE-E425-46CA-B4E5-F09933601773",
+      "title": "Functional Zones",
+      "frequency": "24",
+      "templateId": "0",
+      "folderSetId": "4"
+    },
+    {
+      "entryToken": "280B85CE-E425-46CA-B4E5-F09933601883",
+      "title": "Long-term Goals",
+      "frequency": "12",
+      "templateId": "0",
+      "folderSetId": "4"
+    },
+    {
+      "entryToken": "E1000046-763D-4699-8635-A6313FCDCE90",
+      "title": "Goals",
+      "frequency": "33",
+      "templateId": "0",
+      "folderSetId": "1"
+    },
+    {
+      "entryToken": "0A26DC9B-825F-4E2B-8AE7-171BFF48B585",
+      "title": "Lists",
+      "frequency": "30",
+      "templateId": "0",
+      "folderSetId": "1"
+    }
+  ]
+}
