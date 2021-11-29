@@ -75,8 +75,8 @@ class MedicationsMonthReport
         $startDay = intval($this->start->format('w'));
         if ($startDay !== 0) {
             // Add 1 to account for day 0.
-            $startDay = -$startDay + 1;
-            $when->add(new DateInterval("P{$startDay}D"));
+//            $startDay = -$startDay + 1;
+            $when->sub(new DateInterval("P{$startDay}D"));
         }
 
 
