@@ -326,7 +326,7 @@ class GraphController extends BaseController
             'start' => $start,
             'end' => $end,
             'show_breadcrumbs' => false,
-            'show_form' => false
+            'show_form' => true
         ]);
     }
 
@@ -485,7 +485,8 @@ class GraphController extends BaseController
             'form' => $form,
             'start' => $start,
             'end' => $end,
-            'show_breadcrumbs' => true
+            'show_breadcrumbs' => true,
+            'show_form' => true
         ]);
     }
 
