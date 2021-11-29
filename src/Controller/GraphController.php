@@ -566,7 +566,7 @@ class GraphController extends BaseController
     {
         $form = $this->createAndSubmitDateRangeForm($request, 'app_api_graph_weight_single_week');
         $dateRange = $this->getDateRangeFromForm($form, 'week');
-        $user = $this->getUserFromPostOrCurrentUser();
+        $user = $this->getUserFromPostOrCurrentUser($request);
 
         $start = $dateRange->getStart();
         $end = $dateRange->getEnd();
@@ -581,29 +581,6 @@ class GraphController extends BaseController
             'end' => $end,
             'show_breadcrumbs' => false,
             'show_form' => true,
-            'user' => $user
-        ]);
-    }
-
-    /**
-     * @Route("/partial/graph/weight/graph", name="app_partial_graph_weight_graph", methods={"GET"})
-     */
-    public function weightGraphContent(
-        Request $request,
-        ReportService $reportService,
-        UserRepository $userRepository): Response
-    {
-        $userId = $request->query->get('userId', -1);
-
-        $user = $userRepository->findOrException($userId);
-        $start = new DateTime($request->query->get('startTime'));
-        $end = new DateTime($request->query->get('endTime'));
-
-        $report = $reportService->weightSingleWeekReport($user, $start, $end);
-        $this->interactionTracker->trackGraphVisit($user, Event::TRACK_TYPE_WEIGHT);
-
-        return $this->render('graph/partials/_weight_graph.html.twig', [
-            'report' => $report,
             'user' => $user
         ]);
     }
@@ -652,7 +629,6 @@ class GraphController extends BaseController
         $form = $this->createAndSubmitDateRangeForm($request, 'app_api_graph_weight_weekly');
         $dateRange = $this->getDateRangeFromForm($form);
         $user = $this->getUserFromPostOrCurrentUser($request);
-        // TODO
 
         if (null === $dateRange) {
             $newStart = $eventRepository->getFirstActivity($user, Event::TRACK_TYPE_WEIGHT);
