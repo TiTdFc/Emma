@@ -270,7 +270,7 @@ class GraphController extends BaseController
             'start' => $start,
             'end' => $end,
             'show_breadcrumbs' => false,
-            'show_form' => false,
+            'show_form' => true,
         ]);
     }
 
