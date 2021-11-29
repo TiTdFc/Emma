@@ -1192,7 +1192,7 @@ class GraphController extends BaseController
         EventRepository $eventRepository,
         ReportService $reportService
     ): Response {
-        $form = $this->createAndSubmitDateRangeForm($request, 'app_api_graph_cognitive_testing_progress');
+        $form = $this->createAndSubmitDateRangeForm($request, 'app_api_graph_health_progress');
         $dateRange = $this->getDateRangeFromForm($form);
         $user = $this->getUserFromPostOrCurrentUser($request);
 
