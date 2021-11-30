@@ -14,27 +14,7 @@
         {% endif %}
 
         {% if show_form %}
-        {{ form_start(form) }}
-        <div class="d-flex mb-3">
-            <div class="mr-3">
-                {{ form_row(form.start, {
-                    attr: {
-                        value: start|date('Y-m-d'),
-                        class: 'form-control'
-                    }
-                }) }}
-            </div>
-            <div>
-                {{ form_row(form.end, {
-                    attr: {
-                        value: end|date('Y-m-d'),
-                        class: 'form-control'
-                    }
-                }) }}
-            </div>
-        </div>
-        <button type="submit" class="btn btn-primary">Submit</button>
-        {{ form_end(form) }}
+            {{ include('graph/partials/_date_range.html.twig') }}
         {% endif %}
 
         <div class="goal-title goal-box text-center mt-4">Weekly Cognitive Exercise Goal: {{ report.goal }} activities</div>

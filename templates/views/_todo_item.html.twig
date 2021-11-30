@@ -1,0 +1,52 @@
+{% if event.healthTrackType == 'phex' %}
+    {% set graphUrl = path('app_health_physical_exercise_graph_report') %}
+{% elseif event.healthTrackType == 'meex' %}
+    {% set graphUrl = path('app_health_cognitive_exercise_graph_report') %}
+{% elseif event.healthTrackType == 'wellx' %}
+    {% set graphUrl = path('app_health_wellbeing_exercise_graph_report') %}
+{% elseif event.healthTrackType == 'weight' %}
+    {% set graphUrl = path('app_health_weight_graph_report') %}
+{% else %}
+    {% set graphUrl = '#' %}
+{% endif %}
+
+{# TODO session. Always clear when clicking on one of the above #}
+
+<div
+    class="d-flex align-items-center todo-item js-todo-item border-bottom p-1 {% if event.completed %}bg-gray{% endif %}"
+    data-controller="todo-item"
+    data-event-id="{{ event.id }}"
+    data-task-title="{{ event.taskTitle }}"
+    data-description="{{ event.taskDescription }}"
+    data-event-date="{{ event.eventDate|date('F j, Y') }}"
+    data-graph-url="{{ graphUrl }}"
+    data-health-track-type="{{ event.healthTrackType }}"
+    data-health-track-type-display="{{ event.healthTrackTypeDisplay }}"
+    data-completed="{{ event.completed }}">
+    {% if event.completed %}
+        <div class="big-checkbox checked">
+            <span class="big-checkbox-check">✓</span>
+        </div>
+    {% else %}
+        <div class="big-checkbox"></div>
+    {% endif %}
+    <div class="ml-2">
+        <div class="font-small">{{ event.taskTitle }}</div>
+        {% if event.endTime is not null %}
+        <div class="font-small mt-1">{{ event.startTime|date('g:ia') }} - {{ event.endTime|date('g:ia') }}</div>
+        {% endif %}
+    </div>
+    <div class="flex-grow-1"></div>
+    <div class="d-inline-flex flex-column mr-2">
+        {% if event.priority %}
+            <img class="small-icon" src="{{ asset('/img/event_redflag_50x50.png') }}">
+        {% endif %}
+        {% if event.isHealthTrack %}
+            <img class="small-icon" src="{{ asset('/img/HeartScopeIcon_50px2.png') }}">
+        {% endif %}
+        {% if event.recurring %}
+            <img class="small-icon" src="{{ asset('/img/recurring_icon_100x100.png') }}">
+        {% endif %}
+    </div>
+    <button type="button" class="btn btn-primary app-bs-btn app-bs-btn-primary font-weight-bold js-view">View</button>
+</div>
