@@ -40,12 +40,10 @@ class EventRepository extends ServiceEntityRepository
     public function getActivityQueryBuilder(User $user, DateTime $start, DateTime $end, string $healthTrackType): QueryBuilder {
         $queryBuilder = $this->createDefaultQueryBuilder()
             ->andWhere('event.user = :user')
-            ->andWhere('event.action = :action')
             ->andWhere('event.healthTrackType = :healthTrackType')
             ->andWhere('event.eventDate >= :start')
             ->andWhere('event.eventDate <= :end')
             ->setParameter('user', $user)
-            ->setParameter('action', 'complete')
             ->setParameter('healthTrackType', $healthTrackType)
             ->setParameter('start', $start)
             ->setParameter('end', $end)
@@ -108,6 +106,7 @@ class EventRepository extends ServiceEntityRepository
             ->getQuery()
             ->getResult()
         ;
+
     }
 
     /**

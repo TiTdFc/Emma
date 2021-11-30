@@ -5,9 +5,7 @@ declare(strict_types=1);
 namespace App\Controller;
 
 use App\Entity\Entry;
-use App\Entity\User;
 use App\Repository\EntryRepository;
-use App\Repository\StaticEntryRepository;
 use App\Utility\EntityFilter;
 use App\Utility\NoteService;
 use Symfony\Component\HttpFoundation\Request;
@@ -30,7 +28,7 @@ class NotesController extends BaseController
         }
 
         $folders = $noteService->findFolders($this->getUser(), $category, $this->getUser()->getProgram());
-        $folders = EntityFilter::leaveNewest($folders);
+        $folders = EntityFilter::leaveNewestByToken($folders);
         NoteService::sort($folders, 'relevant');
 
         $selectedFolder = null;
@@ -41,7 +39,7 @@ class NotesController extends BaseController
             $notes = $noteService->findNotesForFolder($this->getUser(), $selectedFolder);
         }
 
-        $notes = EntityFilter::leaveNewest($notes);
+        $notes = EntityFilter::leaveNewestByToken($notes);
         NoteService::sort($notes, 'relevant');
 
         return $this->render('notes/index.html.twig', [
@@ -63,7 +61,7 @@ class NotesController extends BaseController
         $query = $request->query->get('q');
 
         $entries = $noteService->findFolders($this->getUser(), $category, $this->getUser()->getProgram(), $query);
-        $entries = EntityFilter::leaveNewest($entries);
+        $entries = EntityFilter::leaveNewestByToken($entries);
         NoteService::sort($entries, $sort);
 
         return $this->render('notes/_folders.html.twig', [
@@ -103,7 +101,7 @@ class NotesController extends BaseController
         }
 
         $entries = $queryBuilder->getQuery()->getResult();
-        $entries = EntityFilter::leaveNewest($entries);
+        $entries = EntityFilter::leaveNewestByToken($entries);
 
         return $this->render('notes/_notes.html.twig', [
             'entries' => $entries

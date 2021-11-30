@@ -10,6 +10,8 @@ use App\Repository\EventRepository;
 use App\Utility\BloodPressure;
 use App\Utility\DateRange;
 use App\Utility\EmotionRating;
+use App\Utility\EntityFilter;
+use App\Utility\EventsFilter;
 use App\Utility\HealthRating;
 use DateTime;
 
@@ -22,6 +24,25 @@ class ReportService
 
     public function __construct(EventRepository $eventRepository) {
         $this->eventRepository = $eventRepository;
+    }
+
+    /**
+     * Goes through the events and removes any that have the same token (leaving latest modified)
+     * and removing any that have a 'DELETE' action.
+     *
+     * @param Event[] $events
+     * @return Event[]
+     */
+    private function preProcessEvents($events)
+    {
+        $events = EntityFilter::leaveNewestByToken($events);
+        $events = EventsFilter::leaveNewestByTypeAndDate($events);
+
+        usort($events, function($a, $b) {
+            return $a->getEventDate()->getTimestamp() - $b->getEventDate()->getTimestamp();
+        });
+
+        return $events;
     }
 
     public function physicalExerciseReport(User $user, DateTime $start, DateTime $end): DayReport {
@@ -108,56 +129,134 @@ class ReportService
         return $report;
     }
 
-    public function weightSingleWeekReport(User $user, DateTime $start, DateTime $end): SingleWeekFloatReport {
-        $report = new SingleWeekFloatReport($start, $end, $user->getWeightGoal());
+    public function weightSingleWeekReport(User $user, DateTime $start, DateTime $end): ApexGraph {
+        $events = $this->eventRepository->getActivityQueryBuilder($user, $start, $end, Event::TRACK_TYPE_WEIGHT)
+                                        ->orderBy('event.eventDate', 'ASC')
+                                        ->getQuery()
+                                        ->getResult()
+        ;
 
-        $events = $this->eventRepository->getWeightExercise($user, $start, $end);
-        foreach($events as $event) {
-            $report->addEvent($event);
+        $events = $this->preProcessEvents($events);
+
+        $weightSeries = new ApexSeries('weight', GraphDataFormatter::processDateToValue($events));
+        $goalSeries = ApexSeries::goal('goal', GraphDataFormatter::goal($start, $end, $user->getWeightGoal()));
+
+        // We add a fake day at the beginning and end so the graph is easier to display
+        // with the days of the week underneath. Otherwise, the first day starts at the very left of the graph
+        // and it's not visually pretty to have the box label under that and the y-axis labels
+        $fakeSeries = new ApexSeries('', GraphDataFormatter::fakeExpandData($start, $end, null, 'P1D'));
+        $fakeSeries->makeInvisible();
+
+        $dates = DateRange::generateDateRangeKeys($start, $end, new \DateInterval('P1D'), 'n/j/Y');
+        $miscData = new GraphMiscData();
+        $miscData->addRow(['Sun', 'Mon', 'Tue', 'Wed', 'Thur', 'Fri', 'Sat']);
+        $row = [];
+        foreach($dates as $date)
+        {
+            $row[] = $weightSeries->getYValueForX($date);
         }
+        $miscData->addRow($row);
 
-        $report->process();
-        $report->setGraphMin(0);
-        $report->setRoundTo(20);
-        $report->setYAxisIncrement(20);
-        $report->setGraphMax(max($report->getGraphMax(), $report->getGoal() + 10));
+        $graph = new ApexGraph($weightSeries, $goalSeries, $fakeSeries);
+        $graph->setMiscData($miscData);
+        $graph->setGoal($user->getWeightGoal());
+        $graph->addMax(10);
+        $graph->setTicks(8);
+        $graph->roundYMaxTo(100);
+        $graph->roundY(10);
+        $graph->setMin(0);
+        $graph->setShowXAxisLabels(false);
 
-        return $report;
+        return $graph;
     }
 
-    public function weightWeeklyReport(User $user, DateTime $start, DateTime $end): WeekReport {
-        $report = new WeekReport($start, $end, $user->getWeightGoal());
+    public function weightWeeklyReport(User $user, DateTime $start, DateTime $end): ApexGraph {
+        $events = $this->eventRepository->getActivityQueryBuilder($user, $start, $end, Event::TRACK_TYPE_WEIGHT)
+                                        ->orderBy('event.eventDate', 'ASC')
+                                        ->getQuery()
+                                        ->getResult()
+        ;
+        $events = $this->preProcessEvents($events);
 
-        $events = $this->eventRepository->getWeightExercise($user, $start, $end);
-        foreach($events as $event) {
-            $report->addEvent($event);
-        }
+        $weightSeries = new ApexSeries('weight', GraphDataFormatter::processAverageStartOfWeek($events));
+        $goalSeries = ApexSeries::goal('goal', GraphDataFormatter::goal($start, $end, $user->getWeightGoal()));
 
-        $report->process();
-        $report->setGraphMin(0);
-        $report->setRoundTo(20);
-        $report->setYAxisIncrement(20);
-        $report->setGraphMax(max($report->getGraphMax(), $report->getGoal() + 10));
+        $graph = new ApexGraph($weightSeries, $goalSeries);
+        $graph->setGoal($user->getWeightGoal());
+        $graph->addMax(10);
+        $graph->setTicks(8);
+        $graph->roundYMaxTo(100);
+        $graph->roundY(10);
+        $graph->setMin(0);
+        $graph->setShowXAxisLabels(true);
 
-        return $report;
+        return $graph;
     }
 
-    public function bloodPressureSingleWeekReport(User $user, DateTime $start, DateTime $end): SingleWeekBloodPressureReport {
-        $report = new SingleWeekBloodPressureReport($start, $end, $user->getBloodPressureGoal());
+    public function bloodPressureSingleWeekReport(User $user, DateTime $start, DateTime $end): ApexGraph
+    {
+        $events = $this->eventRepository->getActivityQueryBuilder($user, $start, $end, Event::TRACK_TYPE_BLOOD_PRESSURE)
+                                        ->orderBy('event.eventDate', 'ASC')
+                                        ->getQuery()
+                                        ->getResult()
+        ;
+        $events = $this->preProcessEvents($events);
 
-        $events = $this->eventRepository->getBloodPressure($user, $start, $end);
-        foreach($events as $event) {
-            $report->addEvent($event);
+        $systolic = new ApexSeries('systolic', GraphDataFormatter::processBloodPressureSystolicWeek($events));
+        $systolic->setColor(ApexSeries::COLOR_BLUE);
+
+        $diastolic = new ApexSeries('diastolic', GraphDataFormatter::processBloodPressureDiastolicWeek($events));
+        $diastolic->setColor(ApexSeries::COLOR_ORANGE);
+
+        $goalSystolic = ApexSeries::goal('goal-systolic', GraphDataFormatter::goal($start, $end, $user->getBloodPressureGoal()->getSystolic()));
+        $goalSystolic->setColor(ApexSeries::COLOR_BLUE);
+
+        $goalDiastolic = ApexSeries::goal('goal-diastolic', GraphDataFormatter::goal($start, $end, $user->getBloodPressureGoal()->getDiastolic()));
+        $goalDiastolic->setColor(ApexSeries::COLOR_ORANGE);
+
+        $fakeSeries = new ApexSeries('', GraphDataFormatter::fakeExpandData($start, $end, null, 'P1D'));
+        $fakeSeries->makeInvisible();
+
+        $dates = DateRange::generateDateRangeKeys($start, $end, new \DateInterval('P1D'), 'n/j/Y');
+        $miscData = new GraphMiscData();
+        $miscData->addRow(['Sun', 'Mon', 'Tue', 'Wed', 'Thur', 'Fri', 'Sat']);
+        $rowSystolic = [];
+        $rowDiastolic = [];
+        foreach($dates as $date)
+        {
+            $rowSystolic[] = $systolic->getYValueForX($date);
+            $rowDiastolic[] = $diastolic->getYValueForX($date);
         }
+        $miscData->addRow($rowSystolic);
+        $miscData->addRow($rowDiastolic);
 
-        $report->process();
-        $report->setGraphMin(0);
-        $report->setRoundTo(20);
-        $report->setYAxisIncrement(20);
+        $graph = new ApexGraph($systolic, $diastolic, $goalSystolic, $goalDiastolic, $fakeSeries);
+        $graph->setMiscData($miscData);
+        $graph->setGoal($user->getBloodPressureGoal());
+        $graph->addMax(10);
+        $graph->setTicks(8);
+        $graph->roundYMaxTo(100);
+        $graph->roundY(10);
+        $graph->setMin(0);
+        $graph->setShowXAxisLabels(false);
 
-        $report->setGraphMax(max($report->getGraphMax(), $report->getGoal()->getMax() + 20));
+        return $graph;
 
-        return $report;
+//        $report = new SingleWeekBloodPressureReport($start, $end, $user->getBloodPressureGoal());
+//
+//        $events = $this->eventRepository->getBloodPressure($user, $start, $end);
+//        foreach($events as $event) {
+//            $report->addEvent($event);
+//        }
+//
+//        $report->process();
+//        $report->setGraphMin(0);
+//        $report->setRoundTo(20);
+//        $report->setYAxisIncrement(20);
+//
+//        $report->setGraphMax(max($report->getGraphMax(), $report->getGoal()->getMax() + 20));
+//
+//        return $report;
     }
 
     public function bloodPressureWeeklyReport(User $user, DateTime $start, DateTime $end): DayBloodPressureReport {

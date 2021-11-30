@@ -556,6 +556,7 @@ class GraphController extends BaseController
         ]);
     }
 
+
     /**
      * @Route("/api/graph/weight/graph", name="app_api_graph_weight_graph", methods={"GET", "POST"})
      * @Route("/api/graph/weight/single_week", name="app_api_graph_weight_single_week", methods={"GET", "POST"})

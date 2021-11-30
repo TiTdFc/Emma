@@ -114,12 +114,15 @@
 }
 
 .graph-box-grid {
-    border-bottom: solid 1px gray;
-    border-left: solid 1px gray;
 }
 
 .graph-box-row {
     display: flex;
+}
+
+.graph-box-row .graph-box-sizing {
+    flex-grow: 1;
+    width: 100%;
 }
 
 .graph-box-row .graph-box {
@@ -127,7 +130,16 @@
     width: 100%;
     border-top: 1px solid gray;
     border-right: 1px solid gray;
+    border-bottom: solid 1px gray;
     text-align: center;
+}
+
+.graph-border-left {
+    border-left: solid 1px gray;
+}
+
+.graph-border-right {
+    border-right: solid 1px gray;
 }
 
 .legend-container {

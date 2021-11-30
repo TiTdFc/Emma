@@ -29,7 +29,7 @@ class HealthController extends BaseController
     /**
      * @Route("/health/physical_exercise/graph/report", name="app_health_physical_exercise_graph_report")
      */
-    public function physicalExerciseGraphReport(): Response
+    public function physicalExerciseGraphReport(Request $request): Response
     {
         return $this->render('health/physical_exercise_report.html.twig');
     }

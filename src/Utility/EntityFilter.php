@@ -11,11 +11,12 @@ class EntityFilter
     /**
      * Goes through the entities, and only leaves those that have the latest timestampLocal.
      * Delete any that have the latest event of 'deleted'
+     * Events are only compared if they have the same 'token'.
      *
      * @param iterable $entities
      * @return array
      */
-    public static function leaveNewest(iterable $entities): array
+    public static function leaveNewestByToken(iterable $entities): array
     {
         $result = [];
 

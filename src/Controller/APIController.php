@@ -32,6 +32,7 @@ use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Annotation\Route;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
+use Symfony\Component\Routing\RouterInterface;
 use Symfony\Component\Security\Core\Encoder\UserPasswordEncoderInterface;
 use Symfony\Component\Serializer\Normalizer\AbstractObjectNormalizer;
 use Symfony\Component\Validator\ConstraintViolation;
@@ -1149,7 +1150,7 @@ class APIController extends AbstractController
     /**
      * @Route("/event", name="api_index_event", methods={"POST"})
      */
-    public function getEvents(Request $request, EventRepository $eventRepository)
+    public function getEvents(Request $request, EventRepository $eventRepository, RouterInterface $router)
     {
         $user = $this->getUserFromRequestByIdAndToken($request);
 
@@ -1183,7 +1184,7 @@ class APIController extends AbstractController
 
         return $this->jsonNoNulls([
             'count' => count($events),
-            'data' => ApiEvent::fromEntities($events)
+            'data' => ApiEvent::fromEntities($events, $router)
         ]);
     }
 

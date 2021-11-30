@@ -135,4 +135,29 @@ class EventsFilter
 
         return $result;
     }
+
+    /**
+     * @param iterable|Event[] $entities
+     * @return array
+     */
+    public static function leaveNewestByTypeAndDate(iterable $entities): array
+    {
+        $result = [];
+
+        foreach($entities as $entity)
+        {
+            $key = $entity->getHealthTrackType() . '_' . $entity->getEventDate()->format('n-j-Y');
+            if (!array_key_exists($key, $result)) {
+                $result[$key] = $entity;
+            } else {
+                // Event is already in the list, leave only the most recent one.
+                $currentEntity = $result[$key];
+                if ($currentEntity->isBefore($entity)) {
+                    $result[$key] = $entity;
+                }
+            }
+        }
+
+        return array_values($result);
+    }
 }

@@ -1,142 +1,42 @@
-{% extends 'mobileframe_base.html.twig' %}
+{% extends 'mobileframe_base_bootstrap.html.twig' %}
 
 {% block title %}Home{% endblock %}
 
 {% block stylesheets %}
    {{ parent() }}
 
-   <link rel="stylesheet" href="{{ absolute_url(asset('css/layout.css')) }}">
-
    <style>
-      .bottom-sticky {
-         position: fixed;
-         bottom: 0;
-         left: 0;
-         right: 0;
-      }
-
-      .more-information {
-         font-size: 12px;
-      }
-
-      #healthTrackingComplete .app-modal-footer {
-         display: flex;
-      }
-
-      #healthTrackingComplete .app-modal-footer button {
-         margin-left: 0.5rem;
-      }
-
-      #healthTrackingComplete .app-modal-footer button:first-child {
-         margin-left: 0;
-      }
-
-      .js-health-tracking .js-track-type-container {
-         margin-left: 1rem;
-         margin-right: 0.5rem;
-      }
-
-      .health-tracking-input-container {
-         width: 50%;
-      }
-
-      .number-pad {
-         display: flex;
-         flex-direction: column;
-         width: 50%;
-      }
-
-      .number-pad .number-pad-row {
-         display: flex;
-      }
-
-      .number-pad .number-pad-row .number-pad-item {
-         flex-grow: 1;
-         width: 100%;
-         font-size: 30px;
-         border: 4px solid black;
-         border-radius: 4px;
-         padding: 4px;
-         font-weight: bold;
-         text-align: center;
-         min-height: 60px;
-         line-height: 60px;
+      .content-height {
+         height: calc(100vh - 1.0rem - 128px) !important;
       }
 
       @media (max-width: 576px) {
-         .number-pad {
-            width: 80%;
-         }
-
-         .health-tracking-input-container {
-            width: 80%;
-         }
-
-         .margin-bottom-mobile-buttons {
-            margin-bottom: 58px;
-         }
-
-         .more-information {
-            font-size: 18px;
-            text-align: center;
-         }
-
-         #healthTrackingComplete .app-modal-footer {
-            flex-direction: column-reverse;
-         }
-
-         #healthTrackingComplete .app-modal-footer button {
-            margin-left: 0;
-            margin-top: 0.5rem;
-         }
-
-         #healthTrackingComplete .app-modal-footer button:last-child {
-            margin-top: 0;
-         }
-
-         .js-health-tracking {
-            flex-direction: column;
-         }
-
-         .js-health-tracking .js-label {
-            width: 100%;
-            text-align: center;
-         }
-
-         .js-health-tracking .js-track-type-container {
-            width: 100%;
-            margin-left: 0;
-            margin-right: 0;
-            margin-top: 0.5rem;
-         }
-
-         .js-health-tracking .js-health-track-graph-link {
-            width: 100%;
-            margin-top: 0.5rem;
+         .content-height {
+            height: calc(100vh - 1.0rem - 128px - 54px) !important;
          }
       }
    </style>
 {% endblock %}
 
 {% block body %}
-   <div class="p-1 d-flex flex-column border-box vh-100">
-      {{ include('components/header.html.twig', {active: 'home'}) }}
+   <div class="p-1 d-flex flex-column vh-100">
+      {{ include('components/header.html.twig', {active: 'home', calendar: clientDate}) }}
 
-      <div class="pt-2 d-flex align-center">
-         <div class="flex-grow-1 w-100 js-content-time">
+      <div class="pt-2 d-flex">
+         <div class="flex-grow-1 w-100 js-content-time d-none d-sm-block">
             <a
-                    id="new-event-link"
-                    href="#"
-                    class="img-btn color-orange big-text underline-on-hover flex-grow-1 w-100">
+                 id="new-event-link"
+                 href="{{ path('create_event', {when: clientDate.toYearMonthDay}) }}"
+                 class="img-btn bg-orange big-text underline-on-hover flex-grow-1 w-100">
                <img width="50" height="50" src="{{ asset('img/circle-plus.png') }}"/>
                <span class="flex-grow-1 text-left">
                     Add Entry/Event
                 </span>
             </a>
          </div>
-         <div class="d-flex-inline flex-grow-1 w-100 flex-column align-center js-content-todo d-no-phone">
-            <div id="ct"></div>
-            <div class="more-information">
+         <div class="d-inline-flex flex-grow-1 w-100 flex-column text-center js-content-todo d-sm-block">
+            <div class="font-medium font-weight-bold">{{ when|date('l, F j') }}</div>
+            <div class="font-smaller">
                <span>Tap the View button for any item in the</span>
                <span class="font-bold">To Do List</span>
                <span>for more information</span>
@@ -144,173 +44,205 @@
          </div>
       </div>
 
-      <div class="d-flex flex-grow-1 pt-2 margin-bottom-mobile-buttons">
-         <div id="time-frame-container" class="time-frame-with-nav w-100 flex-grow-1 js-content-time">
-            <div id="time-frame-spinner" class="w-100 h-100 d-flex align-center justify-center js-loading-indicator">
-               <div class="spinner"></div>
-            </div>
-            <iframe id="time-frame" class="w-100 h-100" src=""></iframe>
-         </div>
-         <div id="todo-frame-container" class="todo-frame-with-nav js-content-todo w-100 flex-grow-1 ml-2 d-no-phone">
-            <div id="todo-frame-spinner" class="w-100 h-100 d-flex align-center justify-center js-loading-indicator">
-               <div class="spinner"></div>
-            </div>
-            <iframe id="todo-frame" src="" class="w-100 h-100"></iframe>
-         </div>
-      </div>
-
-      <div class="d-flex-only-phone w-100 app-btn-list bottom-sticky pl-1 pr-1 pb-1">
-         <button class="btn btn-large font-bold flex-grow-1 w-100 js-show-time active">Schedule</button>
-         <button class="btn btn-large font-bold flex-grow-1 w-100 js-show-todo">Todo</button>
-      </div>
-
-      {# event view popup form #}
-      <div class="app-modal" id="event-view-popup">
-         <input type="hidden" id="eventId">
-         <div class="modal-content">
-            <h1 class="text-center">Entry/Event Details</h1>
-            <div class="d-flex align-baseline">
-               <div class="font-large font-bold w-20">Date:</div>
-               <div id="eventDate" class="font-medium"></div>
-            </div>
-
-            <div class="d-flex align-baseline mt-2">
-               <div class="font-large font-bold w-20">Title:</div>
-               <div id="eventTitle" class="font-medium"></div>
-            </div>
-
-            <div class="font-large font-bold mt-2">Description:</div>
-            <div id="eventDesc" class="font-medium ml-1"></div>
-
-            <div class="js-health-tracking align-baseline mt-3 d-flex d-none">
-               <div class="font-large font-bold js-label">Tracking:</div>
-               <div class="font-bold big-text bg-dark-gray text-white text-center center-child p-2 flex-grow-2 js-track-type-container">
-                  <span class="js-health-track-type"></span>
+      <div class="d-flex flex-grow-1 content-height pt-2">
+         <div
+              id="timeline-container"
+              class="time-frame-with-nav w-100 flex-grow-1 js-content-time d-none d-sm-block overflow-auto"
+              data-url="{{ path('json_timeline', {when: clientDate.toYearMonthDay}) }}">
+            <div id="timeline-frame-spinner" class="w-100 h-100 d-flex align-items-center justify-content-center js-loading-indicator">
+               <div class="spinner-border" role="status">
+                  <span class="sr-only">Loading...</span>
                </div>
-               <button class="btn btn-large font-bold color-cyan flex-grow-1 js-health-track-graph-link">View Graph</button>
             </div>
-            <div class="full-buttons mt-3">
-               <button class="btn btn-large font-bold color-cyan flex-grow-2" type="button" id="eventViewCancel">Cancel</button>
-               <div class="flex-grow-1"></div>
-               <button class="btn btn-large font-bold btn-danger flex-grow-2" type="button" id="eventViewDelete">Delete</button>
-               <div class="flex-grow-1"></div>
-               <button
-                       class="btn btn-large btn-loading js-btn-loading font-bold color-cyan flex-grow-2"
-                       type="button"
-                       id="eventViewEdit">
-                  <span class="spinner spinner-small d-none mr-2"></span>
-                  Edit
-               </button>
+            <canvas id="cal-canvas" class="js-content d-none"></canvas>
+         </div>
+         <div id="todo-container"
+              class="todo-frame-with-nav js-content-todo w-100 flex-grow-1 ml-2 overflow-auto d-sm-block"
+              data-url="{{ path('partial_todos', {when: clientDate.toYearMonthDay}) }}">
+            <div id="todo-frame-spinner" class="w-100 h-100 d-flex align-items-center justify-content-center js-loading-indicator">
+               <div class="spinner-border" role="status">
+                  <span class="sr-only">Loading...</span>
+               </div>
             </div>
+            <div class="w-100 h-100 js-content"></div>
          </div>
       </div>
 
-      {# event-view-delete-confirm-popup form #}
-      <form class="app-modal modal-center" id="event-view-delete-confirm-popup" method="post" action="/events/delete">
-         <div class="modal-content">
-            <input type="hidden" name="deleteEventId" id="deleteEventId">
-            <h1 class="text-center">Event Delete</h1>
-            <h1 class="text-center mt-3">Are you sure?</h1>
-            <div class="full-buttons mt-3">
-               <button class="btn btn-large font-bold color-cyan flex-grow-2" type="button" id="eventDeleteCancel">Cancel</button>
-               <div class="flex-grow-1"></div>
-               <button class="btn btn-large font-bold btn-danger flex-grow-2" type="submit" id="eventDeleteExecute">Delete</button>
-            </div>
-         </div>
-      </form>
+      <div class="d-flex d-sm-none w-100 pl-1 pr-1 pb-1">
+         <button class="btn btn-primary app-bs-btn app-bs-btn-primary btn-large font-bold flex-grow-1 w-100 mr-1 js-show-time">Schedule</button>
+         <button class="btn btn-primary app-bs-btn app-bs-btn-primary btn-large font-bold flex-grow-1 w-100 js-show-todo disabled">Todo</button>
+      </div>
+   </div>
 
-      <div id="healthTrackingComplete" class="app-modal justify-center overflow-scroll-y overflow-x-hide border-box">
-         <div class="modal-content h-100 d-flex flex-column">
-            <div class="app-modal-header text-center">
-               Health Tracking:
-               <span class="js-health-tracking-exercise-type"></span>
+
+   {# event view popup form #}
+   <div
+        id="event-view-popup"
+        class="modal fade show"
+        tabindex="-1"
+        aria-labelledby="event-view-popup"
+        aria-hidden="true"
+        data-edit-url="{{ path('edit_event', {eventId: '_EVENT_ID_'}) }}">
+      <div class="modal-dialog modal-dialog-centered app-bs-modal app-bs-modal-fullscreen p-3">
+         <div class="modal-content">
+            <div class="modal-header">
+               <h5 class="modal-title font-medium w-100 text-center font-weight-bold">Entry/Event Details</h5>
             </div>
-            <div class="app-modal-body flex-grow-1 d-flex h-100 mt-2">
-               <div class="h-100 w-100 center-child flex-column">
-                  <div class="app-modal-header-2 font-bold text-center js-health-tracking-exercise-type-message"></div>
-                  <div class="js-input-container border-solid bg-white text-center font-medium mt-2 w-50 center-child" style="height: 44px;">
-                     <div class="js-input"></div>
+            <div class="modal-body d-flex flex-column pb-0">
+               <div class="flex-grow-1">
+                  <table class="font-small">
+                     <tbody>
+                     <tr>
+                        <td class="p-2">Date:</td>
+                        <td id="eventDate"></td>
+                     </tr>
+                        <tr>
+                           <td class="p-2">Title:</td>
+                           <td id="eventTitle"></td>
+                        </tr>
+                        <tr>
+                           <td class="p-2">Description:</td>
+                           <td id="eventDesc"></td>
+                        </tr>
+                     </tbody>
+                  </table>
+               </div>
+               <div class="row no-gutters js-health-tracking">
+                  <div class="col-md-auto mr-5 center-child">
+                     <span class="font-small">Tracking:</span>
                   </div>
-                  <input type="hidden" name="health-tracking-type">
-                  <input type="hidden" name="health-tracking-value">
+                  <div class="col font-small bg-dark-gray text-white center-child mr-2">
+                     <span class="js-health-track-type"></span>
+                  </div>
+                  <div class="col">
+                     <a href="#" type="button" class="w-100 btn btn-primary app-bs-btn app-bs-btn-primary font-weight-bold js-health-track-graph-link">View Graph</a>
+                  </div>
                </div>
             </div>
-            <div class="app-modal-footer">
-               <button
-                       type="button"
-                       data-modal-close="true"
-                       data-value="cancel"
-                       class="btn app-btn btn-large font-bold color-cyan flex-grow-1 w-100">Cancel
-               </button>
-               <button
-                       type="button"
-                       class="btn app-btn btn-large font-bold color-cyan flex-grow-1 w-100 js-save-view-graph js-btn-loading"
-                       disabled>
-                  <span class="spinner spinner-small d-none mr-2"></span>
-                  Save and View Graph
-               </button>
-               <button
-                       type="button"
-                       class="btn app-btn btn-large font-bold color-cyan flex-grow-1 w-100 js-save js-btn-loading"
-                       disabled>
-                  <span class="spinner spinner-small d-none mr-2"></span>
-                  Save
-               </button>
+            <div class="modal-footer row no-gutters pt-1">
+               <div class="col">
+                  <button type="button" class="w-100 btn btn-primary app-bs-btn app-bs-btn-primary font-weight-bold" data-dismiss="modal">Close</button>
+               </div>
+               <div class="col">
+                  <button id="event-view-delete" type="button" class="w-100 btn btn-danger app-bs-btn app-bs-btn-danger font-weight-bold">Delete</button>
+               </div>
+               <div class="col">
+                  <a
+                    id="eventViewEdit"
+                    href="#"
+                    class="w-100 btn btn-primary app-bs-btn app-bs-btn-primary font-weight-bold">
+                     <span class="spinner-border spinner-border-sm d-none js-loader" role="status" aria-hidden="true"></span>
+                     Edit
+                  </a>
+               </div>
             </div>
          </div>
       </div>
+   </div>
 
-      <div id="healthTrackingCompleteValue" class="app-modal justify-center overflow-scroll-y overflow-x-hide border-box">
-         <div class="modal-content h-100 d-flex flex-column">
-            <div class="app-modal-body flex-grow-1 d-flex flex-column h-100 mt-2 align-center justify-center">
-               <div class="app-modal-header text-center">
-                  Enter value for
+   <div
+        id="event-delete-modal"
+        class="modal fade show"
+        tabindex="-1"
+        aria-labelledby="event-delete-modal"
+        aria-hidden="true">
+      <div class="modal-dialog modal-dialog-centered">
+         <div class="modal-content">
+            <div class="modal-header border-bottom-0">
+               <h5 class="modal-title font-medium w-100 text-center font-weight-bold">Event Delete</h5>
+            </div>
+            <div class="modal-body border-bottom-0">
+               <h5 class="text-center">Are you sure?</h5>
+            </div>
+            <div class="modal-footer d-flex justify-content-between border-top-0">
+               <button id="delete-event-cancel" type="button" class="btn btn-primary app-bs-btn app-bs-btn-primary font-weight-bold">Cancel</button>
+
+               <form id="event-view-delete-confirm-popup" method="post" action="{{ path('delete_event') }}">
+                  <input type="hidden" name="deleteEventId" id="deleteEventId">
+                  <button type="submit" class="w-100 btn btn-danger app-bs-btn app-bs-btn-danger font-weight-bold">Delete</button>
+               </form>
+            </div>
+         </div>
+      </div>
+   </div>
+
+
+   <div
+        id="health-tracking-complete"
+        class="modal fade show"
+        tabindex="-1"
+        aria-labelledby="health-tracking-complete"
+        aria-hidden="true">
+      <div class="modal-dialog modal-dialog-centered app-bs-modal app-bs-modal-fullscreen p-3">
+         <div class="modal-content">
+            <div class="modal-header">
+               <h5 class="modal-title font-medium w-100 text-center font-weight-bold">
+                  Health Tracking:
                   <span class="js-health-tracking-exercise-type"></span>
-                  Minutes
-               </div>
-               <div class="health-tracking-input-container border-solid bg-white text-center font-medium mt-2 center-child" style="height: 44px;">
-                  <div class="js-health-tracking-value-input"></div>
-               </div>
-               <div class="number-pad js-number-pad mt-2">
-                  <div class="number-pad-row">
-                     <div class="number-pad-item color-cyan" data-value="1">1</div>
-                     <div class="number-pad-item color-cyan ml-2 mr-2" data-value="2">2</div>
-                     <div class="number-pad-item color-cyan" data-value="3">3</div>
-                  </div>
-                  <div class="number-pad-row mt-2">
-                     <div class="number-pad-item color-cyan" data-value="4">4</div>
-                     <div class="number-pad-item color-cyan ml-2 mr-2" data-value="5">5</div>
-                     <div class="number-pad-item color-cyan" data-value="6">6</div>
-                  </div>
-                  <div class="number-pad-row mt-2">
-                     <div class="number-pad-item color-cyan" data-value="7">7</div>
-                     <div class="number-pad-item color-cyan ml-2 mr-2" data-value="8">8</div>
-                     <div class="number-pad-item color-cyan" data-value="9">9</div>
-                  </div>
-                  <div class="number-pad-row mt-2">
-                     <div class="number-pad-item color-orange text-black center-child" data-value="clear">
-                        <img alt="clear" src="{{ asset('img/cancel.png') }}">
-                     </div>
-                     <div class="number-pad-item color-cyan ml-2 mr-2" data-value="0">0</div>
-                     <div class="number-pad-item color-orange text-black center-child" data-value="backspace">
-                        <img alt="backspace" src="{{ asset('img/backspace.png') }}">
-                     </div>
-                  </div>
+               </h5>
+            </div>
+            <div class="modal-body d-flex flex-wrap flex-column align-items-center justify-content-center">
+               <div class="keypad-input-label js-keypad-input-label p-2"></div>
+               <div
+                    id="goalInput"
+                    class="keypad-input-control black-gray-text w-50 js-input js-input-container"
+                    data-value="0">
+                  0
                </div>
             </div>
-            <div class="app-modal-footer d-flex">
+            <div class="modal-footer d-flex pt-1">
+                  <button
+                           type="button"
+                           class="btn btn-primary app-bs-btn app-bs-btn-primary font-weight-bold"
+                           data-dismiss="modal">
+                     Cancel
+                  </button>
+                  <button
+                          type="button"
+                          class="btn btn-primary app-bs-btn app-bs-btn-primary flex-grow-1 font-weight-bold js-save-and-view-graph">
+                     <span class="spinner-border spinner-border-sm js-loader d-none" role="status" aria-hidden="true"></span>
+                     Save and View Graph
+                  </button>
+                  <button
+                          type="button"
+                          class="btn btn-primary app-bs-btn app-bs-btn-primary font-weight-bold js-save">
+                     <span class="spinner-border spinner-border-sm js-loader d-none" role="status" aria-hidden="true"></span>
+                     Save
+                  </button>
+            </div>
+         </div>
+      </div>
+   </div>
+
+   <div
+        id="health-tracking-complete-value"
+        class="modal fade show"
+        tabindex="-1"
+        aria-labelledby="health-tracking-complete"
+        aria-hidden="true">
+      <div class="modal-dialog modal-dialog-centered app-bs-modal app-bs-modal-fullscreen p-3">
+         <div class="modal-content">
+            <div class="modal-header">
+               <h5 class="modal-title font-medium w-100 text-center font-weight-bold">
+                  Health Tracking:
+                  <span class="js-health-tracking-exercise-type"></span>
+               </h5>
+            </div>
+            <div class="modal-body d-flex flex-wrap flex-column align-items-center justify-content-center">
+               {{ include('components/keypad.html.twig') }}
+            </div>
+            <div class="modal-footer d-flex justify-content-between pt-1">
                <button
                        type="button"
-                       data-modal-close="true"
-                       data-value="cancel"
-                       class="btn app-btn btn-large font-bold color-cyan flex-grow-1 w-100">Cancel
+                       class="btn btn-primary app-bs-btn app-bs-btn-primary font-weight-bold"
+                       data-dismiss="modal">
+                  Cancel
                </button>
                <button
                        type="button"
-                       data-modal-close="true"
-                       data-value="save"
-                       class="btn app-btn btn-large font-bold color-cyan flex-grow-1 w-100 ml-2 js-save"
-                       disabled>Save
+                       class="btn btn-primary app-bs-btn app-bs-btn-primary font-weight-bold js-save">
+                  <span class="spinner-border spinner-border-sm js-loader d-none" role="status" aria-hidden="true"></span>
+                  Save
                </button>
             </div>
          </div>
@@ -321,44 +253,23 @@
 {% block javascripts %}
    {{ parent() }}
 
-   <script src="{{ asset('js/common.js') }}"></script>
    <script type="text/javascript">
-      const todoFrame = new FrameWrapper(document.getElementById('todo-frame-container'));
-      const timeFrame = new FrameWrapper(document.getElementById('time-frame-container'));
-
       class HealthTrackingInputModal {
-         constructor(element, data) {
-            this.element = element;
+         constructor(element) {
             this.$element = $(element);
-            this.modal = new Modal(element);
-            this.valueAsString = '';
             this.$saveButton = this.$element.find('.js-save');
-            this.$input = $('.js-health-tracking-value-input');
+            this.keypad = new Keypad(this.$element.find('[data-controller="keypad"]'));
+            this.keypad.onChange = (value) => {
+               this.setSaveEnabled(value !== '');
+            }
 
-            this.$element.find('.number-pad-item[data-value]').on('click', (event) => {
-               const value = event.currentTarget.dataset.value;
-
-               if (value === 'clear') {
-                  this.valueAsString = '';
-               } else if (value === 'backspace') {
-                  this.valueAsString = this.valueAsString.substr(0, this.valueAsString.length - 1);
-               } else {
-                  this.valueAsString += value;
+            this.$saveButton.on('click', (event) => {
+               if (this.closeCallback) {
+                  this.closeCallback(event, this.keypad.valueAsString);
                }
 
-               this.setSaveEnabled(this.valueAsString !== '');
-
-               this.setInput(this.valueAsString);
-
-            });
-         }
-
-         setInput(value) {
-            this.$input.html(this.valueAsString);
-         }
-
-         clearInput() {
-            this.setInput('');
+               this.$element.modal('hide');
+            })
          }
 
          setSaveEnabled(enabled) {
@@ -377,48 +288,38 @@
                initialValue = data.value;
             }
 
-            this.setInput(data.value);
-
-            $(this.element).find('.js-health-tracking-exercise-type').html(data.healthTrackTypeDisplay);
-            this.modal.closeCallback = (event) => {
-               if (event === 'cancel') {
-                  this.valueAsString = initialValue;
-               }
-
-               if (this.closeCallback) {
-                  this.closeCallback(event, this.valueAsString);
-               }
-            };
-
-            this.modal.open();
+            this.keypad.setInput(initialValue);
+            this.$element.find('.js-health-tracking-exercise-type').html(data.healthTrackTypeDisplay);
+            this.$element.modal('show');
          }
       }
 
       class HealthTrackingModal {
          constructor(element) {
             this.element = element;
-            this.sourceCheckbox = null;
             this.healthTrackType = null;
             this.data = null;
-            this.modal = new Modal(element);
-            this.healthTrackingInputModal = new HealthTrackingInputModal(document.getElementById('healthTrackingCompleteValue'));
+            this.healthTrackingInputModal = new HealthTrackingInputModal(document.getElementById('health-tracking-complete-value'));
 
-            this.modal.closeCallback = (event) => {
+            this.healthTrackingInputModal.closeCallback = (event, value) => {
                if (event === 'cancel') {
-                  if (this.sourceCheckbox) {
-                     $(this.sourceCheckbox).prop('checked', false);
-                  }
-
                   this.setValue('');
+               } else {
+                  this.setValue(value);
                }
             }
 
             this.$healthTrackingComplete = $(element);
-            this.$healthTrackingComplete.find('.js-save').on('click', (event) => {
+
+            const $saveButtonElement = this.$healthTrackingComplete.find('.js-save');
+            this.saveButton = new LoadingButton($saveButtonElement[0]);
+            this.saveButton.on('click', (event) => {
                this.save();
             })
 
-            this.$healthTrackingComplete.find('.js-save-view-graph').on('click', (event) => {
+            const $saveAndCancelButtonElement = this.$healthTrackingComplete.find('.js-save-and-view-graph');
+            this.saveAndCancelButton = new LoadingButton($saveAndCancelButtonElement[0]);
+            this.saveAndCancelButton.on('click', (event) => {
                this.saveAndViewGraph();
             })
 
@@ -428,26 +329,31 @@
          }
 
          save() {
-            const eventId = this.$healthTrackingComplete.data('eventId');
-            const healthTrackData = this.$healthTrackingComplete.find('input[name=health-tracking-value]').val();
+            this.saveButton.startLoading();
+            const eventId = this.data.eventId;
+            const healthTrackData = $('#goalInput').data('value');
 
+            // TODO replace url
             $.post(`/events/json/${eventId}/complete`, {
                healthTrackData
             }, (data, status) => {
-               this.modal.close();
-               todoFrame.reload();
+               $(this.element).modal('hide');
+               reloadTodo();
+               this.saveButton.stopLoading();
             }, 'json');
          }
 
          saveAndViewGraph() {
-            const eventId = this.$healthTrackingComplete.data('eventId');
-            const healthTrackData = this.$healthTrackingComplete.find('input[name=health-tracking-value]').val();
+            this.saveAndCancelButton.startLoading();
+            const eventId = this.data.eventId;
 
-            const graphUrl = this.data.graphLink;
+            const healthTrackData = $('#goalInput').data('value');
+            const graphUrl = this.data.graphUrl;
 
             $.post(`/events/json/${eventId}/complete`, {
                healthTrackData
             }, (data, status) => {
+               this.saveAndCancelButton.stopLoading();
                window.location.href = graphUrl;
             }, 'json');
          }
@@ -469,36 +375,43 @@
             const $healthTrackingComplete = $(this.element);
 
             if (enabled) {
-               $healthTrackingComplete.find('.js-save-view-graph').removeAttr('disabled');
+               $healthTrackingComplete.find('.js-save-and-view-graph').removeAttr('disabled');
                $healthTrackingComplete.find('.js-save').removeAttr('disabled');
             } else {
-               $healthTrackingComplete.find('.js-save-view-graph').attr('disabled', true);
+               $healthTrackingComplete.find('.js-save-and-view-graph').attr('disabled', true);
                $healthTrackingComplete.find('.js-save').attr('disabled', true);
             }
          }
 
          setValue(value) {
-            const $element = $(this.element);
-            $element.find('.js-input').text(value);
-            $element.find('input[name=health-tracking-value]').val(value);
+            this.setSaveEnabled(value !== '');
 
-            this.setSaveEnabled(value != '');
+            const $input = $(this.element).find('.js-input');
+            if (value === '') {
+               $input.text('Tap Here');
+               $input.addClass('text-light-gray');
+            } else {
+               $input.text(value);
+               $input.removeClass('text-light-gray');
+            }
+
+            $input[0].dataset.value = value;
          }
 
          getValue() {
-            const $element = $(this.element);
-            return $element.find('input[name=health-tracking-value]').val();
+            return $(this.element).find('.js-input')[0].dataset.value;
          }
 
          open(data) {
             this.data = data;
             this.sourceCheckbox = data.source;
             this.element.dataset.eventId = data.id;
+            this.setValue('');
 
             const $element = $(this.element);
             $element.find('.js-health-tracking-exercise-type').text(data.healthTrackTypeDisplay);
 
-            const $exerciseTypeMessage = $element.find('.js-health-tracking-exercise-type-message');
+            const $exerciseTypeMessage = $element.find('.js-keypad-input-label');
 
             switch(data.healthTrackType) {
                case 'phex':
@@ -510,36 +423,110 @@
                case 'meex':
                   $exerciseTypeMessage.text('Enter Number of Cognitive Exercises');
                   break;
+               case 'weight':
+                  $exerciseTypeMessage.text('Enter Current Weight in Pounds:');
+                  break;
             }
 
 
             $element.find('[health-tracking-type]').val(data.healthTrackType);
 
-            this.modal.open();
+            $(this.element).modal('show');
          }
       }
 
       let healthTrackingCompleteModal = null;
-      $(document).ready( () => {
-         $('.js-show-time').on('click', () => {
-            $('.js-content-time').removeClass('d-no-phone');
-            $('.js-content-todo').addClass('d-no-phone');
-            $('.js-show-todo').removeClass('active');
-            $('.js-show-time').addClass('active');
 
-            // the timeFrame window has a special exported function, redrawCanvas that we can use
-            // to immediately redraw it.
-            const timeFrame = document.getElementById("time-frame");
-            timeFrame.contentWindow.redrawCanvas();
+      function openEventViewPopup(event)
+      {
+         const $eventViewPopup = $("#event-view-popup");
+         const editUrlBase = $eventViewPopup.data('editUrl');
+
+         if (event.healthTrackType !== 'none') {
+            $eventViewPopup.find('.js-health-tracking').removeClass('d-none');
+            $eventViewPopup.find('.js-health-track-graph-link').attr('href', event.graphUrl);
+            $eventViewPopup.find('.js-health-track-type').text(event.healthTrackTypeDisplay);
+         } else {
+            $eventViewPopup.find('.js-health-tracking').addClass('d-none');
+         }
+
+         $("#eventTitle").html(event.taskTitle);
+         $("#eventDesc").html(event.description);
+         $("#eventDate").html(event.eventDate);
+
+         const editUrl = editUrlBase.replace('_EVENT_ID_', event.eventId);
+         $("#eventViewEdit").attr('href', editUrl);
+
+         $eventViewPopup.modal('show');
+
+         $('#deleteEventId').val(event.eventId);
+      }
+
+      function reloadTodo() {
+         const todoContainer = document.getElementById('todo-container');
+         const todoUrl = todoContainer.dataset.url;
+         $.get(todoUrl, (data) => {
+            $('#todo-container .js-content').html(data);
+            $('#todo-frame-spinner').removeClass('d-flex');
+            $('#todo-frame-spinner').addClass('d-none');
+         })
+      }
+
+      $(document).ready(() => {
+         healthTrackingCompleteModal = new HealthTrackingModal(document.getElementById('health-tracking-complete'));
+
+         const timelineContainer = document.getElementById('timeline-container');
+         const timeline = new Timeline(
+              document.getElementById('cal-canvas'),
+              timelineContainer.offsetWidth
+         );
+         timeline.onEventClick = openEventViewPopup;
+
+         const timelineUrl = timelineContainer.dataset.url;
+         $.get(timelineUrl, (data) => {
+            timeline.events = data;
+            timeline.start();
+
+            $('#timeline-frame-spinner').removeClass('d-flex');
+            $('#timeline-frame-spinner').addClass('d-none');
+            $('#timeline-container .js-content').removeClass('d-none');
+         })
+
+         reloadTodo();
+
+         $('#todo-container .js-content').on(
+                 'click',
+                 '.js-todo-item',
+                 (event) => {
+                    if ($(event.target).hasClass('js-view')) {
+                       openEventViewPopup(event.currentTarget.dataset);
+                    } else {
+                       if (!event.currentTarget.dataset.completed) {
+                          healthTrackingCompleteModal.open(event.currentTarget.dataset);
+                       }
+                    }
+                 });
+
+
+         $('.js-show-time').on('click', () => {
+            $('.js-content-time').removeClass('d-none');
+            $('.js-content-todo').removeClass('d-inline-flex');
+            $('.js-content-todo').addClass('d-none');
+            $('.js-show-todo').removeClass('disabled');
+            $('.js-show-time').addClass('disabled');
+
+            timeline.width = timelineContainer.offsetWidth;
+            timeline.display_ct();
 
             window.scrollTo(0, 0);
          });
 
          $('.js-show-todo').on('click', () => {
-            $('.js-content-time').addClass('d-no-phone');
-            $('.js-content-todo').removeClass('d-no-phone');
-            $('.js-show-todo').addClass('active');
-            $('.js-show-time').removeClass('active');
+            $('.js-content-time').addClass('d-none');
+            $('.js-content-todo').addClass('d-inline-flex');
+            $('.js-content-todo').removeClass('d-none');
+            $('.js-show-todo').addClass('disabled');
+            $('.js-show-time').removeClass('disabled');
 
             window.scrollTo(0, 0);
          });
@@ -548,241 +535,19 @@
             $('#event-view-delete-confirm-popup').removeClass('open');
          });
 
-         healthTrackingCompleteModal = new HealthTrackingModal(document.getElementById('healthTrackingComplete'));
-      });
-
-      let months =
-              [  "January",
-                 "February",
-                 "March",
-                 "April",
-                 "May",
-                 "June",
-                 "July",
-                 "August",
-                 "September",
-                 "October",
-                 "November",
-                 "December"];
-
-      let days =
-              [  "Sunday",
-                 "Monday",
-                 "Tuesday",
-                 "Wednesday",
-                 "Thursday",
-                 "Friday",
-                 "Saturday"];
-
-      // true if the date was specified:
-      let clientDateSet = {% if clientDate.set %}true{% else %}false{% endif %};
-      let clientYear = {% if clientDate.set %}{{ clientDate.y }}{% else %}0{% endif %};
-      let clientMonth = {% if clientDate.set %}{{ clientDate.m }}{% else %}0{% endif %};
-      let clientDay = {% if clientDate.set %}{{ clientDate.d }}{% else %}0{% endif %};
-
-      if (clientDateSet)
-      {
-         initFrames(new Date(clientYear, clientMonth, clientDay));
-      }
-      else
-      {
-         initFrames(new Date());
-      }
-
-      // time markers, for normalizing hours and determining AM or PM
-      let timeMarkerMidnight  = 0;
-      let timeMarkerMorning   = 1;
-      let timeMarkerNoon      = 2;
-      let timeMarkerAfternoon = 3;
-
-      // general use constants:
-      let pseudoClassChecked = ":checked";
-      let attributeChecked = "checked";
-      let styleDisplay = "display";
-      let styleDisplayNone = "none";
-      let styleDisplayBlock = "block";
-      let inputRadio = " input[type=radio]";
-
-      // event-view form constants:
-      let eventViewPopup = "#event-view-popup";
-      let eventViewDeleteConfirmPopup = "#event-view-delete-confirm-popup";
-
-      function initFrames(x)
-      {
-         let fullYear = x.getFullYear();
-         let yearString = fullYear.toString();
-
-         let month = x.getMonth() + 1;
-         let monthString = ((month < 10) ? "0" : "") + month.toString();
-
-         let date = x.getDate();
-         let dateString = ((date < 10) ? "0" : "") + date.toString();
-
-         let y = new Date();
-
-         let hour = y.getHours();
-         let hourString = ((hour < 10) ? "0" : "") + hour.toString();
-
-         let minute = y.getMinutes();
-         let minuteString = ((minute < 10) ? "0" : "") + minute.toString();
-
-         document.getElementById('ct').innerHTML =
-                 days[x.getDay()] + ", " +
-                 months[x.getMonth()] + " " +
-                 x.getDate();
-
-         var timeParameters =
-                 "/" + yearString +
-                 "/" + monthString +
-                 "/" + dateString;
-
-         let timeFrameLink = "/timeline" + timeParameters;
-
-         $("#time-frame").prop("src", timeFrameLink);
-
-         let todoFrameLink = "/todos" + timeParameters;
-
-         $("#todo-frame").prop("src", todoFrameLink);
-
-         var theseParameters =
-                 "?y=" + yearString +
-                 "&m=" + monthString +
-                 "&d=" + dateString +
-                 "&h=" + hourString +
-                 "&i=" + minuteString;
-
-         let newEventLink = "/events/create" + theseParameters;
-
-         $("#new-event-link").prop("href", newEventLink);
-      }
-
-      function hide(item)
-      {
-         setDisplay(item, styleDisplayNone);
-      }
-
-      function show(item)
-      {
-         setDisplay(item, styleDisplayBlock);
-      }
-
-      function setDisplay(item, setting)
-      {
-         $(item).css(styleDisplay, setting);
-      }
-
-      function selected(item)
-      {
-         // return 'is checked' state:
-         return ($(item).is(pseudoClassChecked));
-      }
-
-      function select(item)
-      {
-         // set the check on the item:
-         $(item).prop(attributeChecked, true);
-      }
-
-      function deselect(item)
-      {
-         // set the check on the item:
-         $(item).prop(attributeChecked, false);
-      }
-
-      function selectIf(value, match, item)
-      {
-         if (value == match)
-         {
-            select(item);
-         }
-      }
-
-      function openEventViewPopup(title, description, eventId, date, extra)
-      {
-         const eventViewPopup = document.getElementById("event-view-popup");
-         if (extra.healthTrackType !== 'none') {
-            eventViewPopup.querySelector('.js-health-tracking').classList.remove('d-none');
-            eventViewPopup.querySelector('.js-health-track-graph-link').onclick = function() {
-               window.location.href = extra.graphLink;
-            };
-
-            const textElement = eventViewPopup.querySelector('.js-health-track-type');
-            textElement.textContent = extra.healthTrackTypeDisplay;
-
-         } else {
-            eventViewPopup.querySelector('.js-health-tracking').classList.add('d-none');
-         }
-
-         // apparently, jquery does not work for this kind of action:
-         document.getElementById("eventTitle").innerHTML = title;
-         document.getElementById("eventDesc").innerHTML = description;
-         document.getElementById("eventDate").innerHTML = date;
-
-         $("#eventId").val(eventId);
-
-         document.getElementById("eventViewEdit").onclick = function()
-         {
-            window.location.href ="/events/edit/" + eventId;
-         };
-
-
-         show(eventViewPopup);
-      }
-
-      function closeEventViewPopup(save)
-      {
-         if (save === undefined)
-         {
-            save = false;
-         }
-
-         if (save)
-         {
-            //let entireString = (hourSelected + ":" + minuteString + " " + meridianSelected + "M");
-
-            // save the selected values:
-            //$(meridianTarget).val(meridianSelected);
-            //$(timeDisplayTarget).text(entireString);
-         }
-
-         hide(eventViewPopup);
-      }
-
-      function showEventDeleteForm(deleteEventId)
-      {
-         $("#deleteEventId").val(deleteEventId);
-
-         $(eventViewDeleteConfirmPopup).addClass('open');
-      }
-
-      jQuery(document).ready(function ()
-      {
-         jQuery("#eventViewCancel").click(function()
-         {
-            closeEventViewPopup(false);
+         $("#event-view-delete").on('click', () => {
+            $("#event-view-popup").modal('hide');
+            $('#event-delete-modal').modal('show');
          });
 
-         jQuery("#eventViewDelete").click(function()
-         {
-            showEventDeleteForm($("#eventId").val());
+         $("#delete-event-cancel").on('click', () => {
+            $('#event-delete-modal').modal('hide');
+            $("#event-view-popup").modal('show');
          });
 
-         $('#idCALENDAR').attr('href', function(i, str)
-         {
-            var td = new Date();
-
-            if (clientDateSet)
-            {
-               td = new Date(clientYear, clientMonth, clientDay);
-            }
-
-            return str + '?y=' + td.getFullYear() + '&m=' + td.getMonth() + '&d=' + td.getDate();
-         });
-      });
-
-      function completeEvent(data) {
-         healthTrackingCompleteModal.open(data);
-      }
-
+         $(window).resize(() => {
+            timeline.width = timelineContainer.offsetWidth;
+         })
+      })
    </script>
 {% endblock %}
