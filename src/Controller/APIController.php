@@ -542,14 +542,13 @@ class APIController extends AbstractController
                 $entryType = $this->checkForPropertyOnObject ( $inputData, "entryType" );
                 $action = $this->checkForPropertyOnObject ( $inputData, "action" );
                 $imageSaved = $this->checkForPropertyOnObject ( $inputData, "imageSaved" ); // Boolean as int: 0 or 1
-				$folderEntryId = $this->checkForPropertyOnObject ( $inputData, "folderEntryId" );
 				$folderToken = $this->checkForPropertyOnObject ( $inputData, "folderToken" );
                 $frequency = $this->checkForPropertyOnObject ( $inputData, "frequency" );
                 $templateId = $this->checkForPropertyOnObject ( $inputData, "templateId" );
                 $folderSetId = $this->checkForPropertyOnObject ( $inputData, "folderSetId" );
                 $isStatic = $this->checkForPropertyOnObject ( $inputData, "isStatic" );
-                $statement = $dbh->prepare("INSERT INTO entries (participantId, timestamp_local, timestamp_utcoffset, title, content, entryToken, entryType, action, imageSaved, folderEntryId, folderToken, frequency, templateId, folderSetId, isStatic)
-                                    VALUES (:participantId, :timestampLocal, :timestampUTCOffset, :title, :content, :entryToken, :entryType, :action, :imageSaved, :folderEntryId, :folderToken, :frequency, :templateId, :folderSetId, :isStatic)");
+                $statement = $dbh->prepare("INSERT INTO entries (participantId, timestamp_local, timestamp_utcoffset, title, content, entryToken, entryType, action, imageSaved, folderToken, frequency, templateId, folderSetId, isStatic)
+                                    VALUES (:participantId, :timestampLocal, :timestampUTCOffset, :title, :content, :entryToken, :entryType, :action, :imageSaved, :folderToken, :frequency, :templateId, :folderSetId, :isStatic)");
                 $statement->bindParam(":participantId", $participantId, PDO::PARAM_INT);
                 $statement->bindParam(":timestampLocal", $timestampLocal, PDO::PARAM_STR);
                 $statement->bindParam(":timestampUTCOffset", $timestampUTCOffset, PDO::PARAM_STR);
@@ -559,7 +558,6 @@ class APIController extends AbstractController
                 $statement->bindParam(":entryType", $entryType, PDO::PARAM_STR);
                 $statement->bindParam(":action", $action, PDO::PARAM_STR);
                 $statement->bindParam(":imageSaved", $imageSaved, PDO::PARAM_INT);
-				$statement->bindParam(":folderEntryId", $folderEntryId, PDO::PARAM_INT);
 				$statement->bindParam(":folderToken", $folderToken, PDO::PARAM_STR);
                 $statement->bindParam(":frequency", $frequency, PDO::PARAM_INT);
                 $statement->bindParam(":templateId", $templateId, PDO::PARAM_INT);
