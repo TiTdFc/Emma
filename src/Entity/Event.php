@@ -2,6 +2,7 @@
 
 namespace App\Entity;
 
+use App\Traits\LocalTimestampableTrait;
 use App\Utility\BloodPressure;
 use App\Utility\CategoryValue;
 use App\Utility\CognitiveTestResult;
@@ -23,6 +24,8 @@ use LogicException;
  */
 class Event
 {
+    use LocalTimestampableTrait;
+
     const TRACK_TYPE_PHYSICAL = 'phex';
     const TRACK_TYPE_MENTAL = 'meex';
     const TRACK_TYPE_WELLBEING = 'wellx';
@@ -537,6 +540,11 @@ class Event
 	{
 		return $this->eventToken;
 	}
+
+    public function getToken(): string
+    {
+        return $this->eventToken;
+    }
 	
 	public function setEventToken(string $val): self
 	{
@@ -577,27 +585,6 @@ class Event
 		$this->timestampUtcOffset = $val;
 		return $this;
 	}
-
-    public function getTimestampWithTimezone(): ?DateTime
-    {
-        if (null === $this->timestampLocal) {
-            return null;
-        }
-
-        $when = clone $this->timestampLocal;
-
-        if ($this->getTimestampUtcOffset() !== 'UTCo') {
-            $offset = $this->getTimestampUtcOffset();
-            if ($offset[0] === '+') {
-                $offset[0] = '-';
-            } else {
-                $offset[0] = '+';
-            }
-            $when->setTimezone(new DateTimeZone($offset));
-        }
-
-        return $when;
-    }
 
 	public function getEventType(): string
 	{
@@ -993,32 +980,6 @@ class Event
 		$this->isHealthTrack = $val;
 		return $this;
 	}
-
-    public function isAfter(Event $event): bool
-    {
-        if (null === $this->getTimestampLocal()) {
-            return false;
-        }
-
-        if (null === $event->getTimestampLocal()) {
-            return true;
-        }
-
-        return DateUtil::compareDateTimeTimeZone($this->getTimestampWithTimezone(), $event->getTimestampWithTimezone()) > 0;
-    }
-
-    public function isBefore(Event $event): bool
-    {
-        if (null === $this->getTimestampLocal()) {
-            return false;
-        }
-
-        if (null === $event->getTimestampLocal()) {
-            return false;
-        }
-
-        return DateUtil::compareDateTimeTimeZone($this->getTimestampWithTimezone(), $event->getTimestampWithTimezone()) < 0;
-    }
 
     /**
      * Creates a copy of this event.

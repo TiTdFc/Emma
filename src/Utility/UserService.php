@@ -52,6 +52,18 @@ class UserService
         }
 
         $data = json_decode($content, true);
+        if (null === $data) {
+            return null;
+        }
+
+        if (!array_key_exists('username', $data)) {
+            return null;
+        }
+
+        if (!array_key_exists('password', $data)) {
+            return null;
+        }
+
         $username = $data['username'];
         $password = $data['password'];
 
@@ -66,5 +78,10 @@ class UserService
         }
 
         return $user;
+    }
+
+    public function getUserByToken(string $token): ?User
+    {
+        return $this->userRepository->findOneBy(['token' => $token]);
     }
 }
