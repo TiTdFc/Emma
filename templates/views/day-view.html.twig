@@ -510,6 +510,7 @@
 
          $('.js-show-time').on('click', () => {
             $('.js-content-time').removeClass('d-none');
+            $('.js-content-todo').removeClass('d-inline-flex');
             $('.js-content-todo').addClass('d-none');
             $('.js-show-todo').removeClass('disabled');
             $('.js-show-time').addClass('disabled');
@@ -522,6 +523,7 @@
 
          $('.js-show-todo').on('click', () => {
             $('.js-content-time').addClass('d-none');
+            $('.js-content-todo').addClass('d-inline-flex');
             $('.js-content-todo').removeClass('d-none');
             $('.js-show-todo').addClass('disabled');
             $('.js-show-time').removeClass('disabled');
