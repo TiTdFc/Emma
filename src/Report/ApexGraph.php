@@ -6,6 +6,7 @@ namespace App\Report;
 
 class ApexGraph
 {
+    /** @var ApexSeries[] */
     private $data;
 
     /** @var float */
@@ -23,7 +24,21 @@ class ApexGraph
     /** @var GraphMiscData|null */
     private $misc;
 
+    /** @var string */
+    private $title;
+
+    /** @var string|null */
+    private $yAxisTitle;
+
     private $goal;
+
+    /** @var string */
+    private $xAxisType;
+
+    /** @var bool */
+    private $goalMet;
+
+    private $progress;
 
     public function __construct(...$seriesData)
     {
@@ -33,6 +48,11 @@ class ApexGraph
         $this->data = [];
         $this->showXAxisLabels = true;
         $this->misc = null;
+        $this->goalMet = false;
+        $this->progress = null;
+        $this->xAxisType = 'datetime';
+        $this->title = '';
+        $this->yAxisTitle = null;
 
         foreach($seriesData as $series) {
             $this->addData($series);
@@ -41,15 +61,7 @@ class ApexGraph
 
     public function addData(ApexSeries $series): self
     {
-        $this->data[] = [
-            'name' => $series->getName(),
-            'data' => $series->getData(),
-            'dash' => $series->getDash(),
-            'width' => $series->getWidth(),
-            'markerSize' => $series->getMarkerSize(),
-            'color' => $series->getColor(),
-            'type' => $series->getType()
-        ];
+        $this->data[] = $series;
 
         foreach($series->getData() as $datum) {
             $y = $datum['y'];
@@ -84,6 +96,15 @@ class ApexGraph
         return $this;
     }
 
+    public function considerMax(float $max): self
+    {
+        if ($this->max < $max) {
+            $this->max = $max;
+        }
+
+        return $this;
+    }
+
     public function addMax(float $delta): self
     {
         $this->max += $delta;
@@ -99,22 +120,6 @@ class ApexGraph
     public function getData()
     {
         return $this->data;
-    }
-
-    // TODO remove?
-    public function getYDataValue(string $seriesName, int $dataIndex, $defaultValue  = '')
-    {
-        if ( !array_key_exists($seriesName, $this->data) ) {
-            return $defaultValue;
-        }
-
-        $items = $this->data[$seriesName]['data'];
-
-        if ( count($items) <= $dataIndex ) {
-            return $defaultValue;
-        }
-
-        return $items[$dataIndex]['y'];
     }
 
     public function setTicks(int $value): self
@@ -142,6 +147,11 @@ class ApexGraph
 
     public function roundY(float $value): self
     {
+        if ($this->max <= $value) {
+            $this->max = $value;
+            return $this;
+        }
+
         // Comments below provide a sample situation to help illustrate the logic
         // $value = 10
         // $max = 300
@@ -204,5 +214,169 @@ class ApexGraph
     public function getMiscData(): ?GraphMiscData
     {
         return $this->misc;
+    }
+
+    public function setGoalMet(bool $goalMet): self
+    {
+        $this->goalMet = $goalMet;
+        return $this;
+    }
+
+    public function getGoalMet(): bool
+    {
+        return $this->goalMet;
+    }
+
+    public function getProgress()
+    {
+        return $this->progress;
+    }
+
+    public function setProgress($progress): self
+    {
+        $this->progress = $progress;
+        return $this;
+    }
+
+    public function getXAxisType(): string
+    {
+        return $this->xAxisType;
+    }
+
+    public function setXAxisType(string $xAxisType): self
+    {
+        $this->xAxisType = $xAxisType;
+        return $this;
+    }
+
+    public function getTitle(): ?string
+    {
+        return $this->title;
+    }
+
+    public function setTitle(string $title): self
+    {
+        $this->title = $title;
+        return $this;
+    }
+
+    public function getYAxisTitle(): ?string
+    {
+        return $this->yAxisTitle;
+    }
+
+    public function setYAxisTitle(?string $yAxisTitle): self
+    {
+        $this->yAxisTitle = $yAxisTitle;
+        return $this;
+    }
+
+    public function toArray(): array {
+        $options = [
+            'chart' => [
+                'height' => 360,
+                'toolbar' => [
+                    'show' => false,
+                ]
+            ],
+            'title' => [
+                'text' => $this->title,
+                'align' => 'center',
+                'style' => [
+                    'fontSize' => '22px'
+                ]
+            ],
+            'dataLabels' => [
+                'enabledOnSeries' => [0]
+            ],
+            'tooltip' => [
+                'enabledOnSeries' => [0]
+            ],
+            'legend' => [
+                'show' => false,
+            ],
+            'xaxis' => [
+                'type' => $this->xAxisType,
+                'labels' => [
+                    'show' => $this->showXAxisLabels
+                ],
+                'axisTicks' => [
+                    'show' => false
+                ],
+            ],
+            'yaxis' => [
+                'show' => true,
+                'min' => $this->min,
+                'max' => $this->max,
+                'decimalsInFloat' => 0,
+                'tickAmount' => $this->ticks,
+                'title' => [
+                    'style' => [
+                        'fontSize' => 18,
+                        'fontWeight' => 400,
+                    ]
+                ],
+                'labels' => [
+                    'style' => [
+                        'fontSize' => 18
+                    ]
+                ]
+            ]
+        ];
+
+        if (null !== $this->yAxisTitle) {
+            $options['yaxis']['title']['text'] = $this->yAxisTitle;
+        }
+
+        $series = [];
+        $strokeWidth = [];
+        $markers = [];
+        $dashes = [];
+        $colors = [];
+
+        $containsBar = false;
+        foreach($this->data as $apexSeries) {
+            $series[] = [
+                'type' => $apexSeries->getType(),
+                'name' => $apexSeries->getName(),
+                'data' => $apexSeries->getData(),
+            ];
+
+            if ($apexSeries->getType() === 'bar') {
+                $containsBar = true;
+            }
+
+            $strokeWidth[] = $apexSeries->getWidth();
+            $markers[] = $apexSeries->getMarkerSize();
+            $dashes[] = $apexSeries->getDash();
+            $colors[] = $apexSeries->getColor();
+        }
+
+        $options['series'] = $series;
+
+        $options['stroke'] = [
+            'width' => $strokeWidth,
+            'curve' => 'straight',
+            'dashArray' => $dashes,
+        ];
+
+        $options['markers'] = [
+            'size' => $markers,
+        ];
+
+        $options['colors'] = $colors;
+
+        if ($containsBar) {
+            $options['plotOptions'] = [
+                'bar' => [
+                    'columnWidth' => '33%'
+                ]
+
+            ];
+
+            $options['xaxis']['tickPlacement'] = 'between';
+        }
+
+        return $options;
     }
 }

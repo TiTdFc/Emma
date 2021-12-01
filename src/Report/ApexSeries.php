@@ -142,4 +142,26 @@ class ApexSeries
 
         return null;
     }
+
+    public function getXValues(): array
+    {
+        $values = [];
+
+        foreach($this->data as $xy) {
+            $values[] = $xy['x'];
+        }
+
+        return $values;
+    }
+
+    public function getYValues(): array
+    {
+        $values = [];
+
+        foreach($this->data as $xy) {
+            $values[] = $xy['y'];
+        }
+
+        return $values;
+    }
 }

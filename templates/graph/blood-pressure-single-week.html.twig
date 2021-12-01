@@ -23,14 +23,8 @@
         </div>
         <div>
             <div
-                data-controller="apex-graph"
-                data-xaxis-labels-show="{{ report.showXAxisLabels }}"
-                data-yaxis-min="{{ report.min }}"
-                data-yaxis-max="{{ report.max }}"
-                data-yaxis-tick-amount="{{ report.ticks }}"
-                data-yaxis-title="Weight (lbs)"
-                data-series="{{ report.data|json_encode|e('html_attr') }}"
-            >
+                    data-controller="apex-graph"
+                    data-options="{{ report.toArray|json_encode|e('html_attr') }}">
             </div>
 
             {% if report.miscData %}
@@ -43,7 +37,21 @@
                         {% set rowClasses = 'border-bottom-0' %}
                     {% endif %}
                     <div class="graph-box-row">
-                        <div class="graph-box-sizing graph-border-right"></div>
+                        {% if loop.index == 1 %}
+                            <div class="graph-box-sizing graph-border-right"></div>
+                        {% endif %}
+                        {% if loop.index == 2 %}
+                            <div class="graph-box graph-border-left border-bottom-0 d-flex align-items-center">
+                                <div class="small-box bg-blue ml-1 mr-1"></div>
+                                Systolic
+                            </div>
+                        {% endif %}
+                        {% if loop.index == 3 %}
+                            <div class="graph-box graph-border-left d-flex align-items-center">
+                                <div class="small-box bg-orange ml-1 mr-1"></div>
+                                Diastolic
+                            </div>
+                        {% endif %}
                         {% for rowItem in row %}
                             <div class="graph-box {{ rowClasses }}">{{ rowItem }}</div>
                         {% endfor %}

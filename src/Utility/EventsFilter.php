@@ -160,4 +160,22 @@ class EventsFilter
 
         return array_values($result);
     }
+
+    /**
+     * @param iterable|Event[] $entities
+     * @return array
+     */
+    public static function leaveCompleted(iterable $entities): array
+    {
+        $result = [];
+
+        foreach($entities as $entity)
+        {
+            if ($entity->getAction() === Event::ACTION_COMPLETE) {
+                $result[] = $entity;
+            }
+        }
+
+        return $result;
+    }
 }

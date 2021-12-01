@@ -36,7 +36,7 @@
             }
 
             $('[data-controller=apex-graph]').each((index, element) => {
-                const graph = CategoryValueGraphFromElementAndDataset(element);
+                const graph = new CategoryValueGraph(element);
                 graph.render();
             });
         });

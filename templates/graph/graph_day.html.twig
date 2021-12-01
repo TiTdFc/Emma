@@ -6,20 +6,14 @@
     <script src="{{ absolute_url(asset('js/graph/goal-graph.js')) }}"></script>
     <script src="{{ absolute_url(asset('js/graph/day-graph.js')) }}"></script>
     <script src="{{ absolute_url(asset('js/fireworks.js')) }}"></script>
+    <script src="{{ absolute_url(asset('js/graph/category-value-graph.js')) }}"></script>
 
     <script>
         $(document).ready( () => {
-            const element = document.querySelector('.js-goal-graph');
-            if (element) {
-                const exerciseGraph = GoalGraphFromElementAndDataset(element);
-                exerciseGraph.render();
-            }
-
-            const dayBreakdownElement = document.querySelector('.js-day-breakdown-graph');
-            if (dayBreakdownElement) {
-                const dayGraph = DayGraphFromElementAndDataset(dayBreakdownElement);
-                dayGraph.render();
-            }
+            $('[data-controller=apex-graph]').each((index, element) => {
+                const graph = new CategoryValueGraph(element);
+                graph.render();
+            });
 
             showFireworksForReport();
         });

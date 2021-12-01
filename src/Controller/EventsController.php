@@ -915,6 +915,14 @@ class EventsController extends BaseController
         }
 
         $healthTrackData = $request->request->get('healthTrackData');
+        if (is_array($healthTrackData)) {
+            if ($event->getHealthTrackType() === Event::TRACK_TYPE_BLOOD_PRESSURE) {
+                $healthTrackData = json_encode([
+                    's' => $healthTrackData['systolic'],
+                    'd' => $healthTrackData['diastolic']
+                ]);
+            }
+        }
 
         $copy = $event->complete($healthTrackData);
 

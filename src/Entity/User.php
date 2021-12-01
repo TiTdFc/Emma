@@ -814,6 +814,19 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
 		return $this->golCOGT;
 	}
 
+    public function getCognitiveTestingGoal(): ?float
+    {
+        if (null === $this->golCOGT) {
+            return null;
+        }
+
+        if ('' === $this->golCOGT) {
+            return null;
+        }
+
+        return floatval($this->golCOGT);
+    }
+
 	public function setGolCOGT(string $value): self
 	{
 		$this->golCOGT = $value;

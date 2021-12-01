@@ -109,6 +109,12 @@
     display: none;
 }
 
+.gigantic-text {
+    font: normal 48px Arial, Helvetica, sans-serif;
+    color: black;
+    font-weight: bold;
+}
+
 .big-text {
     font: normal 27px Arial, Helvetica, sans-serif;
     color: black;

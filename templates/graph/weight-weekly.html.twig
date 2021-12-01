@@ -18,28 +18,14 @@
         {% endif %}
 
         <div class="goal-title goal-box text-center mt-4">Weight Goal: {{ report.goal }} lbs</div>
-        <div class="graph-header mt-3">
-            <div class="graph-title">Weight</div>
-            <div class="graph-subtitle">{{ start|date('M j, Y') }} - {{ end|date('M j, Y') }}</div>
-        </div>
-{#        <div#}
-{#                class="js-weekly-graph"#}
-{#                data-goal="{{ report.apexGoal|json_encode|e('html_attr') }}"#}
-{#                data-yaxis-title="Weight (lbs)"#}
-{#                data-yaxis-min="{{ report.graphMin }}"#}
-{#                data-yaxis-tick-amount="{{ report.ticks }}"#}
-{#                data-yaxis-max="{{ report.graphMax }}"#}
-{#                data-series="{{ report.apexSeries|json_encode|e('html_attr') }}">#}
-{#        </div>#}
-        <div
+            <div class="graph-header mt-3">
+                <div class="graph-title">Weight</div>
+                <div class="graph-subtitle">{{ start|date('M j, Y') }} - {{ end|date('M j, Y') }}</div>
+            </div>
+            <div
                 data-controller="apex-graph"
-                data-xaxis-labels-show="{{ report.showXAxisLabels }}"
-                data-yaxis-min="{{ report.min }}"
-                data-yaxis-max="{{ report.max }}"
-                data-yaxis-tick-amount="{{ report.ticks }}"
-                data-yaxis-title="Weight (lbs)"
-                data-series="{{ report.data|json_encode|e('html_attr') }}"
-        >
+                data-options="{{ report.toArray|json_encode|e('html_attr') }}">
+            </div>
         </div>
     </div>
 {% endblock %}
