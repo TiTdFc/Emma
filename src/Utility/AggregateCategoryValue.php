@@ -40,7 +40,7 @@ class AggregateCategoryValue
 
     public function add(CategoryValue $categoryValue): self
     {
-        $this->value += $categoryValue->getRating();
+        $this->value += $categoryValue->getRating() + 1;
         $this->count++;
 
         return $this;

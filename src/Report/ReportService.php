@@ -485,6 +485,10 @@ class ReportService
             ->getQuery()
             ->getResult()
         ;
+        
+        $events = EventsFilter::leaveNewest($events);
+        $events = EventsFilter::leaveCompleted($events);
+        $events = EventsFilter::leaveNewestForHealthEmotion($events);
 
         foreach($events as $event) {
             $report->addEvent($event);
@@ -506,6 +510,10 @@ class ReportService
             ->getQuery()
             ->getResult()
         ;
+
+        $events = EventsFilter::leaveNewest($events);
+        $events = EventsFilter::leaveCompleted($events);
+        $events = EventsFilter::leaveNewestForHealthEmotion($events);
 
         foreach($events as $event) {
             $report->addEvent($event);
@@ -531,6 +539,10 @@ class ReportService
             ->getResult()
         ;
 
+        $events = EventsFilter::leaveNewest($events);
+        $events = EventsFilter::leaveCompleted($events);
+        $events = EventsFilter::leaveNewestForHealthEmotion($events);
+
         foreach($events as $event) {
             $report->addEvent($event);
         }
@@ -551,6 +563,10 @@ class ReportService
             ->getQuery()
             ->getResult()
         ;
+
+        $events = EventsFilter::leaveNewest($events);
+        $events = EventsFilter::leaveCompleted($events);
+        $events = EventsFilter::leaveNewestForHealthEmotion($events);
 
         foreach($events as $event) {
             $report->addEvent($event);
