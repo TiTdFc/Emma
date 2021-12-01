@@ -414,7 +414,7 @@
             this.saveAndCancelButton.startLoading();
             const eventId = this.data.eventId;
 
-            const healthTrackData = $('#goalInput').data('value');
+            const healthTrackData = this.getData();
             const graphUrl = this.data.graphUrl;
 
             $.post(`/events/json/${eventId}/complete`, {
