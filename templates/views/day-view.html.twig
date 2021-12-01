@@ -221,6 +221,72 @@
    </div>
 
    <div
+           id="health-tracking-complete-blood-pressure"
+           class="modal fade show"
+           tabindex="-1"
+           aria-labelledby="health-tracking-complete-blood-pressure"
+           aria-hidden="true">
+      <div class="modal-dialog modal-dialog-centered app-bs-modal app-bs-modal-fullscreen p-3">
+         <div class="modal-content">
+            <div class="modal-header">
+               <h5 class="modal-title font-medium w-100 text-center font-weight-bold">
+                  Health Tracking: Blood Pressure
+               </h5>
+            </div>
+            <div class="modal-body d-flex flex-wrap flex-column align-items-center justify-content-center">
+               <div class="keypad-input-label js-keypad-input-label p-2">Enter Current Blood Pressure</div>
+               <div class="d-flex w-100 align-items-center">
+                  <div class="d-flex flex-column flex-grow-1 align-items-center">
+                     <div class="font-medium font-weight-bold">Systolic</div>
+                     <div
+                             id="input-blood-pressure-systolic"
+                             class="mt-2 keypad-input-control black-gray-text flex-grow-1 w-100 js-input js-input-container"
+                             data-value-key="systolic"
+                             data-value="0">
+                        0
+                     </div>
+                  </div>
+                  <div class="d-flex flex-column ml-2 mr-2">
+                     <div>&nbsp;</div>
+                     <div class="gigantic-text mt-2">/</div>
+                  </div>
+                  <div class="d-flex flex-column flex-grow-1 align-items-center">
+                     <div class="font-medium font-weight-bold">Diastolic</div>
+                     <div
+                          id="input-blood-pressure-systolic"
+                          class="mt-2 keypad-input-control black-gray-text flex-grow-1 w-100 js-input js-input-container"
+                          data-value-key="diastolic"
+                          data-value="0">
+                        0
+                     </div>
+                  </div>
+               </div>
+            </div>
+            <div class="modal-footer d-flex flex-column align-items-stretch align-items-md-baseline flex-md-row  pt-1">
+               <button
+                       type="button"
+                       class="btn btn-primary app-bs-btn app-bs-btn-primary font-weight-bold"
+                       data-dismiss="modal">
+                  Cancel
+               </button>
+               <button
+                       type="button"
+                       class="btn btn-primary app-bs-btn app-bs-btn-primary flex-grow-1 font-weight-bold js-save-and-view-graph">
+                  <span class="spinner-border spinner-border-sm js-loader d-none" role="status" aria-hidden="true"></span>
+                  Save and View Graph
+               </button>
+               <button
+                       type="button"
+                       class="btn btn-primary app-bs-btn app-bs-btn-primary font-weight-bold js-save">
+                  <span class="spinner-border spinner-border-sm js-loader d-none" role="status" aria-hidden="true"></span>
+                  Save
+               </button>
+            </div>
+         </div>
+      </div>
+   </div>
+
+   <div
         id="health-tracking-complete-value"
         class="modal fade show"
         tabindex="-1"
@@ -301,20 +367,11 @@
       }
 
       class HealthTrackingModal {
-         constructor(element) {
+         constructor(element, inputModal) {
             this.element = element;
             this.healthTrackType = null;
             this.data = null;
-            this.healthTrackingInputModal = new HealthTrackingInputModal(document.getElementById('health-tracking-complete-value'));
-
-            this.healthTrackingInputModal.closeCallback = (event, value) => {
-               if (event === 'cancel') {
-                  this.setValue('');
-               } else {
-                  this.setValue(value);
-               }
-            }
-
+            this.healthTrackingInputModal = inputModal;
             this.$healthTrackingComplete = $(element);
 
             const $saveButtonElement = this.$healthTrackingComplete.find('.js-save');
@@ -334,10 +391,14 @@
             });
          }
 
+         getData() {
+            return $('#goalInput').data('value');
+         }
+
          save() {
             this.saveButton.startLoading();
             const eventId = this.data.eventId;
-            const healthTrackData = $('#goalInput').data('value');
+            const healthTrackData = this.getData();
 
             // TODO replace url
             $.post(`/events/json/${eventId}/complete`, {
@@ -441,7 +502,116 @@
          }
       }
 
+      class BloodPressureHealthTrackingModal extends HealthTrackingModal{
+         constructor(element, inputModal) {
+            super(element, inputModal);
+         }
+
+         areBothValuesSet()
+         {
+            const values = this.getValue();
+            return values['systolic'] !== '' && values['diastolic'] !== '';
+         }
+
+         setValueSystolic(value) {
+            const systolic = value;
+
+            const $inputSystolic = $(this.element).find('.js-input[data-value-key=systolic]');
+
+            if(systolic === '') {
+               $inputSystolic.text('Tap Here');
+               $inputSystolic.addClass('text-light-gray');
+            } else {
+               $inputSystolic.text(systolic);
+               $inputSystolic.removeClass('text-light-gray');
+            }
+
+            $inputSystolic[0].dataset.value = systolic;
+
+
+            this.setSaveEnabled(this.areBothValuesSet());
+         }
+
+         setValueDiastolic(value) {
+            const diastolic = value;
+            const $inputDiastolic = $(this.element).find('.js-input[data-value-key=diastolic]');
+
+            if(diastolic === '') {
+               $inputDiastolic.text('Tap Here');
+               $inputDiastolic.addClass('text-light-gray');
+            } else {
+               $inputDiastolic.text(diastolic);
+               $inputDiastolic.removeClass('text-light-gray');
+            }
+
+            $inputDiastolic[0].dataset.value = diastolic;
+
+            this.setSaveEnabled(this.areBothValuesSet());
+         }
+
+         setValue(value) {
+            this.setValueSystolic(value.systolic);
+            this.setValueDiastolic(value.diastolic);
+         }
+
+         getValue() {
+            const values = {};
+
+            $(this.element).find('.js-input').each((index, element) => {
+               const key = element.dataset.valueKey;
+
+               values[key] = element.dataset.value;
+            });
+
+            return values;
+         }
+
+         onInputSelected(event) {
+            const key = event.currentTarget.dataset.valueKey;
+
+            this.healthTrackingInputModal.closeCallback = (event, value) => {
+               if (!value) {
+                  return;
+               }
+
+               if (key === 'systolic') {
+                  this.setValueSystolic(value);
+               } else {
+                  this.setValueDiastolic(value);
+               }
+            };
+
+            if (key === 'systolic') {
+               this.healthTrackingInputModal.open({
+                  value: this.getValue().systolic,
+                  healthTrackTypeDisplay: this.data.healthTrackTypeDisplay
+               });
+            } else {
+               this.healthTrackingInputModal.open({
+                  value: this.getValue().diastolic,
+                  healthTrackTypeDisplay: this.data.healthTrackTypeDisplay
+               });
+            }
+         }
+
+         getData() {
+            return this.getValue();
+         }
+
+         open(data) {
+            this.data = data;
+            this.element.dataset.eventId = data.id;
+            this.setValue({
+               systolic: '',
+               diastolic: '',
+            });
+
+            $(this.element).modal('show');
+         }
+      }
+
       let healthTrackingCompleteModal = null;
+      let healthTrackingCompleteBloodPressureModal = null;
 
       function openEventViewPopup(event)
       {
@@ -468,6 +638,15 @@
          $('#deleteEventId').val(event.eventId);
       }
 
+      function openEventCompletePopup(data)
+      {
+         if (data.healthTrackType === 'bp') {
+            healthTrackingCompleteBloodPressureModal.open(data);
+         } else {
+            healthTrackingCompleteModal.open(data);
+         }
+      }
+
       function reloadTodo() {
          const todoContainer = document.getElementById('todo-container');
          const todoUrl = todoContainer.dataset.url;
@@ -479,7 +658,9 @@
       }
 
       $(document).ready(() => {
-         healthTrackingCompleteModal = new HealthTrackingModal(document.getElementById('health-tracking-complete'));
+         const healthTrackingInputModal = new HealthTrackingInputModal(document.getElementById('health-tracking-complete-value'));
+         healthTrackingCompleteModal = new HealthTrackingModal(document.getElementById('health-tracking-complete'), healthTrackingInputModal);
+         healthTrackingCompleteBloodPressureModal = new BloodPressureHealthTrackingModal(document.getElementById('health-tracking-complete-blood-pressure'), healthTrackingInputModal);
 
          const timelineContainer = document.getElementById('timeline-container');
          const timeline = new Timeline(
@@ -508,7 +689,7 @@
                        openEventViewPopup(event.currentTarget.dataset);
                     } else {
                        if (!event.currentTarget.dataset.completed) {
-                          healthTrackingCompleteModal.open(event.currentTarget.dataset);
+                          openEventCompletePopup(event.currentTarget.dataset);
                        }
                     }
                  });
