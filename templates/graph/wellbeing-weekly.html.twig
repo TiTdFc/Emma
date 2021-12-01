@@ -23,14 +23,8 @@
             <div class="graph-subtitle">{{ start|date('M j, Y') }} - {{ end|date('M j, Y') }}</div>
         </div>
         <div
-                class="js-weekly-graph"
-                data-goal="{{ report.apexGoal|json_encode|e('html_attr') }}"
-                data-xaxis-title="Time (Weeks)"
-                data-yaxis-title="Activities (#)"
-                data-yaxis-min="{{ report.graphMin }}"
-                data-yaxis-tick-amount="{{ report.ticks }}"
-                data-yaxis-max="{{ report.graphMax }}"
-                data-series="{{ report.apexSeries|json_encode|e('html_attr') }}">
+            data-controller="apex-graph"
+            data-options="{{ report.toArray|json_encode|e('html_attr') }}">
         </div>
     </div>
 {% endblock %}

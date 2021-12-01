@@ -19,15 +19,6 @@
                 Cancel
             </a>
 
-            <button
-                    data-controller="back-link"
-                    data-key="health-blood-pressure-graph-report"
-                    data-back-url="{{ app.request.headers.get('referer') }}"
-                    data-back-query="show_modal=true"
-                    class="btn btn-primary font-weight-bold app-bs-btn app-bs-btn-primary">
-                Close
-            </button>
-
             <a href="{{ path('app_health_blood_pressure_progress_report') }}"
                class="btn btn-primary font-weight-bold app-bs-btn app-bs-btn-primary">
                 View Progress

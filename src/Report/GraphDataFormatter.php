@@ -7,6 +7,7 @@ namespace App\Report;
 use App\Entity\Event;
 use App\Utility\DateRange;
 use App\Utility\DateUtil;
+use App\Utility\DayOfWeek;
 use DateInterval;
 use DateTime;
 
@@ -15,6 +16,69 @@ class GraphDataFormatter
     public static function key(DateTime $when): string
     {
         return $when->format('n/j/Y');
+    }
+
+    public static function dateRangeToValue(DateTime $start, DateTime $end, $value): array
+    {
+        $result = [];
+
+        $oneDay = new DateInterval('P1D');
+        foreach(DateRange::stepThrough($start, $end, $oneDay) as $when)
+        {
+            $result[] = [
+                'x' => self::key($when),
+                'y' => $value
+            ];
+        }
+
+        return $result;
+    }
+
+    public static function mergeByX(array $source, array $override): array
+    {
+        $overrideMap = [];
+        foreach($override as $value) {
+            $overrideMap[$value['x']] = $value['y'];
+        }
+
+        $result = [];
+        foreach($source as $value)
+        {
+            $x = $value['x'];
+            $y = $value['y'];
+
+            if (array_key_exists($x, $overrideMap)) {
+                $y = $overrideMap[$x];
+            }
+
+            $result[] = [
+                'x' => $x,
+                'y' => $y
+            ];
+        }
+
+        return $result;
+    }
+
+    /**
+     * @param Event[] $events
+     * @return array
+     */
+    public static function aggregateEventsByDate($events): array
+    {
+        $results = [];
+
+        foreach($events as $event) {
+            $key = self::key($event->getEventDate());
+
+            if (!array_key_exists($key, $results)) {
+                $results[$key] = new AggregateEvent($event);
+            } else {
+                $results[$key]->addEvent($event);
+            }
+        }
+
+        return $results;
     }
 
     // TODO rename
@@ -66,6 +130,75 @@ class GraphDataFormatter
             $results[] = [
                 'x' => $key,
                 'y' => $data['total'] / $data['count']
+            ];
+        }
+
+        return $results;
+    }
+
+    /**
+     * @param Event[] $events
+     * @return array
+     */
+    public static function processSumPerDay($events)
+    {
+        $results = [];
+
+        $stats = [];
+        foreach($events as $event) {
+            $key = self::key($event->getEventDate());
+
+            if (!array_key_exists($key, $stats)) {
+                $stats[$key] = 0;
+            }
+
+            $stats[$key] += $event->getHealthTrackDataFloat();
+        }
+
+        foreach($stats as $key => $data) {
+            $results[] = [
+                'x' => $key,
+                'y' => $data
+            ];
+        }
+
+        return $results;
+    }
+
+    /**
+     * @param Event[] $events
+     * @return array
+     */
+    public static function processSumPerDayOfWeek($events, $default = null, $includeTotal = false)
+    {
+        $results = [];
+
+        $stats = [];
+        foreach(DayOfWeek::keys as $key) {
+            $stats[$key] = 0;
+        }
+
+        $total = 0;
+        foreach($events as $event) {
+            $dayOfWeekValue = intval($event->getEventDate()->format('w'));
+            $key = DayOfWeek::getShortName($dayOfWeekValue);
+
+            $value = $event->getHealthTrackDataFloat();
+            $total += $value;
+            $stats[$key] += $value;
+        }
+
+        foreach($stats as $key => $data) {
+            $results[] = [
+                'x' => $key,
+                'y' => $data === 0 ? $default : $data
+            ];
+        }
+
+        if ($includeTotal) {
+            $results[] = [
+                'x' => 'Total',
+                'y' => $total
             ];
         }
 
@@ -130,6 +263,93 @@ class GraphDataFormatter
         return [
             ['x' => self::key($before), 'y' => $value],
             ['x' => self::key($after), 'y' => $value],
+        ];
+    }
+
+    /**
+     * @param Event[] $events
+     * @return array
+     */
+    public static function processCognitiveTestingWeek($events, $default = null)
+    {
+        $results = [];
+
+        $stats = [];
+        foreach(DayOfWeek::keys as $key) {
+            $stats[$key] = 0;
+        }
+
+        $max = 0;
+        $sum = 0;
+        $count = 0;
+
+        foreach($events as $event) {
+            $dayOfWeekValue = intval($event->getEventDate()->format('w'));
+            $key = DayOfWeek::getShortName($dayOfWeekValue);
+
+            $cognitiveTest = $event->getHealthTrackDataCognitiveTest();
+            $value = $cognitiveTest->getCountCorrect();
+
+            if ($cognitiveTest->getCountShapes() > $max) {
+                $max = $cognitiveTest->getCountShapes();
+            }
+
+            $stats[$key] = $value;
+            $sum += $value;
+            $count++;
+        }
+
+        foreach($stats as $key => $data) {
+            $results[] = [
+                'x' => $key,
+                'y' => $data === 0 ? $default : $data
+            ];
+        }
+
+        $average = null;
+        if ($count !== 0) {
+            $average = $sum / $count;
+        }
+
+        $results[] = [
+            'x' => 'Average',
+            'y' => $average
+        ];
+
+        return [
+            'data' => $results,
+            'max' => $max,
+        ];
+    }
+
+    /**
+     * @param Event[] $events
+     * @return array
+     */
+    public static function processCognitiveTestingPerDay($events)
+    {
+        $results = [];
+
+        $max = 0;
+
+        foreach($events as $event)
+        {
+            $cognitiveTest = $event->getHealthTrackDataCognitiveTest();
+            $value = $cognitiveTest->getCountCorrect();
+
+            if ($cognitiveTest->getCountShapes() > $max) {
+                $max = $cognitiveTest->getCountShapes();
+            }
+
+            $results[] = [
+                'x' => self::key($event->getEventDate()),
+                'y' => $value
+            ];
+        }
+
+        return [
+            'data' => $results,
+            'max' => $max,
         ];
     }
 }

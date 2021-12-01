@@ -23,14 +23,8 @@
         </div>
         <div>
             <div
-                    data-controller="apex-graph"
-                    data-xaxis-labels-show="{{ report.showXAxisLabels }}"
-                    data-yaxis-min="{{ report.min }}"
-                    data-yaxis-max="{{ report.max }}"
-                    data-yaxis-tick-amount="{{ report.ticks }}"
-                    data-yaxis-title="Weight (lbs)"
-                    data-series="{{ report.data|json_encode|e('html_attr') }}"
-            >
+                data-controller="apex-graph"
+                data-options="{{ report.toArray|json_encode|e('html_attr') }}">
             </div>
 
             {% if report.miscData %}

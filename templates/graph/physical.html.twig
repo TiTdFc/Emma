@@ -31,36 +31,33 @@
         {% endif %}
 
         <div class="goal-title goal-box text-center mt-4">Weekly Physical Exercise Goal: {{ report.goal }} minutes</div>
-        <div class="graph-wrapper mt-3">
+        <div class="graph-wrapper border border-dark mt-3">
             {{ goal_progress_bar(report.progress) }}
         </div>
 
         <div
             class="border border-dark mt-3">
             <div
-                class="js-day-breakdown-graph"
-                data-title="This Week's Physical Exercise (minutes)"
-                data-categories="{{ report.apexCategories|json_encode|e('html_attr') }}"
-                data-series="{{ report.apexSeries|json_encode|e('html_attr') }}"
-                data-y-min="0"
-                data-y-max="30">
+                data-controller="apex-graph"
+                data-options="{{ report.toArray|json_encode|e('html_attr') }}">
             </div>
-            <div class="physical-exercise-categories">
-                <div class="d-flex">
-                    {% for data in report.apexSeries %}
-                        <div class="d-inline-flex flex-column border flex-grow-1">
-                            <div class="text-center border-bottom">{{ data.x }}</div>
-                            <div class="text-center">
-                                {% if not loop.last %}
-                                    {{ data.y }}
-                                {% else %}
-                                    {{ report.total }}
-                                {% endif %}
-                            </div>
+            {% if report.miscData %}
+                <div
+                    style="position: relative; left: 55px; width: calc(100vw - 56px - 42px); top: -21px"
+                    class="graph-box-grid">
+                    {% for row in report.miscData.rows %}
+                        {% set rowClasses = '' %}
+                        {% if not loop.last %}
+                            {% set rowClasses = 'border-bottom-0' %}
+                        {% endif %}
+                        <div class="graph-box-row graph-border-left">
+                            {% for rowItem in row %}
+                                <div class="graph-box {{ rowClasses }}">{{ rowItem }}</div>
+                            {% endfor %}
                         </div>
                     {% endfor %}
                 </div>
-            </div>
+            {% endif %}
         </div>
     </div>
 {% endblock %}
