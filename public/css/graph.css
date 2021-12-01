@@ -164,14 +164,6 @@
     flex-grow: 1;
 }
 
-.border-top {
-    border-top: 1px solid black;
-}
-
-.border-right {
-    border-right: 1px solid black;
-}
-
 .flex-grid-item {
     width: 100%;
     flex-grow: 1;
@@ -180,8 +172,6 @@
 }
 
 .medication-single-week-graph {
-    border-left: 1px solid black;
-    border-bottom: 1px solid black;
 }
 
 .medication-single-week-graph .segment-row {

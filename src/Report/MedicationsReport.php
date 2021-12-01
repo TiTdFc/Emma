@@ -110,10 +110,10 @@ class MedicationsReport
     public function getSegmentsOfDay(): array
     {
         return [
-            '8:00 AM' => 0,
-            '12:00 PM' => 1,
-            '5:00 PM' => 2,
-            '8:00 PM' => 3
+            'Time 1' => 0,
+            'Time 2' => 1,
+            'Time 3' => 2,
+            'Time 4' => 3
         ];
     }
 
