@@ -1335,7 +1335,7 @@ class GraphController extends BaseController
         $start = $dateRange->getStart();
         $end = $dateRange->getEnd();
 
-        $report = $reportService->healthWeeklyReport($user, $start, $end);
+        $report = $reportService->emotionWeeklyReport($user, $start, $end);
 
         $this->interactionTracker->trackGraphVisit($user, Event::TRACK_TYPE_EMOTION);
 
