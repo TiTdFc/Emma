@@ -165,6 +165,42 @@ class EventsFilter
      * @param iterable|Event[] $entities
      * @return array
      */
+    public static function leaveNewestForMeds(iterable $entities): array
+    {
+        $result = [];
+
+        foreach($entities as $entity)
+        {
+            $key = $entity->getToken() . '_' .
+                   $entity->getTaskTitle() . '_' .
+                   $entity->getEventDate()->format('n-j-Y')
+            ;
+
+            if (!array_key_exists($key, $result)) {
+                $result[$key] = $entity;
+            } else {
+                // Event is already in the list, leave only the most recent one.
+                $currentEntity = $result[$key];
+                if ($currentEntity->isBefore($entity)) {
+                    $result[$key] = $entity;
+                }
+            }
+        }
+
+        $final = [];
+        foreach($result as $key => $entity) {
+            if ($entity->getAction() !== Event::ACTION_DELETE) {
+                $final[] = $entity;
+            }
+        }
+
+        return $final;
+    }
+
+    /**
+     * @param iterable|Event[] $entities
+     * @return array
+     */
     public static function leaveCompleted(iterable $entities): array
     {
         $result = [];

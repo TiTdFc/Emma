@@ -62,17 +62,17 @@ class MedicationsReport
     public function addEvent(Event $event)
     {
         $day = intval($event->getEventDate()->format('w'));
-        $hour = $event->getStartTime()->format('G');
+        $title = $event->getTaskTitle();
 
         $hourValue = 0;
 
-        if ($hour === '8') {
+        if ($title === 'Morning') {
             $hourValue = 0;
-        } elseif($hour === '12') {
+        } elseif($title === 'Noon') {
             $hourValue = 1;
-        } elseif($hour === '17') {
+        } elseif($title === 'Evening') {
             $hourValue = 2;
-        } elseif($hour === '20') {
+        } elseif($title === 'Night') {
             $hourValue = 3;
         }
 

@@ -358,11 +358,11 @@ class ReportService
         $report = new MedicationsReport($start, $end);
 
         $events = $this->eventRepository->getMedicationsQueryBuilder($user, $start, $end)
-                        ->andWhere('event.action IN (:actions)')
-                        ->setParameter('actions', [EVENT::ACTION_COMPLETE])
-                        ->getQuery()
-                        ->getResult()
+                                        ->getQuery()
+                                        ->getResult()
         ;
+
+        $events = EventsFilter::leaveNewestForMeds($events);
 
         foreach($events as $event) {
             $report->addEvent($event);
