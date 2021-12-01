@@ -47,8 +47,8 @@
                pastDates: true,
                availableWeekDays: [],
                availableDates: [],
-               date: new Date({% if isDateSpecified %}{{ specifiedDate.y }}, {{ specifiedDate.m }}, {{ specifiedDate.d }}{% endif %}),
-               todaysDate: new Date({% if isDateSpecified %}{{ specifiedDate.y }}, {{ specifiedDate.m }}, {{ specifiedDate.d }}{% endif %}),
+               date: new Date({% if isDateSpecified %}{{ specifiedDate.y }}, {{ specifiedDate.m - 1 }}, {{ specifiedDate.d }}{% endif %}),
+               todaysDate: new Date({% if isDateSpecified %}{{ specifiedDate.y }}, {{ specifiedDate.m - 1 }}, {{ specifiedDate.d }}{% endif %}),
                button_prev: null,
                button_next: null,
                month: null,
@@ -112,7 +112,7 @@
                   {
                      newDayElem.classList.add('vanilla-calendar-date--active');
                      newDayElem.setAttribute('data-calendar-status', 'active');
-                     dateLink.setAttribute('href', '/?y=' + date.getFullYear() + '&m=' + date.getMonth() + '&d=' + date.getDate())
+                     dateLink.setAttribute('href', '/?y=' + date.getFullYear() + '&m=' + (date.getMonth() + 1) + '&d=' + date.getDate())
                   }
                }
 
