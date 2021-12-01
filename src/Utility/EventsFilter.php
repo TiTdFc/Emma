@@ -243,4 +243,28 @@ class EventsFilter
 
         return $result;
     }
+
+    /**
+     * @param Event[] $events
+     * @return Event[]
+     */
+    public static function getDailyMedicationEvents($events)
+    {
+        $result = [];
+
+        usort($events, function(Event $a, Event $b) {
+            return $a->getId() - $b->getId();
+        });
+
+        foreach($events as $event) {
+            $key = $event->getToken();
+            if ($event->getAction() !== Event::ACTION_DELETE && !array_key_exists($key, $result)) {
+                $result[$key] = $event;
+            } elseif ($event->getAction() === Event::ACTION_DELETE) {
+                unset($result[$key]);
+            }
+        }
+
+        return $result;
+    }
 }

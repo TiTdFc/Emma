@@ -391,9 +391,27 @@ class ReportService
     }
 
     public function medicationMonthReport(User $user, DateTime $start): MedicationsMonthReport {
-        $range = DateRange::monthFromDateTime($start);
+        $medications = $this->eventRepository->createDefaultQueryBuilder()
+            ->andWhere('event.user = :user')
+            ->andWhere('event.healthTrackType = :healthTrackType')
+            ->andWhere('event.recurringHide = :recurringHide')
+            ->andWhere('event.recurring = :recurring')
+            ->setParameters([
+                                'user' => $user,
+                                'healthTrackType' => Event::TRACK_TYPE_MEDICATION,
+                                'recurringHide' => true,
+                                'recurring' => true
+                            ])
+            ->getQuery()
+            ->getResult()
+        ;
 
-        $report = new MedicationsMonthReport($range->getStart(), $range->getEnd());
+        $medications = EventsFilter::getDailyMedicationEvents($medications);
+
+
+        $range = DateRange::monthFromDateTime($start);
+        $report = new MedicationsMonthReport($range->getStart(), $range->getEnd(), count($medications), new DateTime());
+
 
         // Need to get events that have action 'delete'
         // To get # of medications needed per day, it is

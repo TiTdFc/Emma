@@ -30,15 +30,21 @@ class MedicationDay
     private $when;
 
     /**
+     * @var DateTime
+     */
+    private $now;
+
+    /**
      * @var bool
      */
     private $dataSet;
 
-    public function __construct(DateTime $when) {
-        $this->goal = 2;
+    public function __construct(DateTime $when, int $goal, DateTime $now) {
+        $this->goal = $goal;
         $this->taken = 0;
         $this->when = clone $when;
         $this->dataSet = false;
+        $this->now = $now;
     }
 
     public function addEvent(Event $event): self
@@ -91,7 +97,8 @@ class MedicationDay
 
     public function getState(): string
     {
-        if (!$this->dataSet) {
+        $nowPastDay = ($this->now->getTimestamp() - $this->when->getTimestamp()) > 0;
+        if (!$this->dataSet && !$nowPastDay) {
             return self::BLANK;
         }
 
