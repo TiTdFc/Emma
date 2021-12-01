@@ -6,7 +6,6 @@ class CategoryValueGraph {
      */
     constructor(container) {
         const options = JSON.parse(container.dataset.options);
-        console.log(options);
         this.chart = new ApexCharts(container, options);
     }
 

@@ -24,12 +24,7 @@
         </div>
         <div
                 data-controller="apex-graph"
-                data-xaxis-labels-show="{{ report.showXAxisLabels }}"
-                data-yaxis-min="{{ report.min }}"
-                data-yaxis-max="{{ report.max }}"
-                data-yaxis-tick-amount="{{ report.ticks }}"
-                data-yaxis-title="Blood pressure mmHg"
-                data-series="{{ report.data|json_encode|e('html_attr') }}">
+                data-options="{{ report.toArray|json_encode|e('html_attr') }}">
         </div>
         <div class="d-flex align-items-center justify-content-center">
             <div class="small-box bg-blue m-1"></div>
