@@ -7,6 +7,7 @@ namespace App\Repository;
 use App\Entity\Entry;
 use App\Entity\User;
 use App\Traits\FindOrExceptionTrait;
+use App\Utility\EntityFilter;
 use DateTimeInterface;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
 use Doctrine\ORM\QueryBuilder;
@@ -194,5 +195,12 @@ class EntryRepository extends ServiceEntityRepository
         return $queryBuilder->andWhere('entry.folderToken = :folderToken')
                             ->setParameter('folderToken', $folderToken)
         ;
+    }
+
+    public function findLatestEventForToken(string $token): ?Entry
+    {
+        $entries = $this->findBy(['entryToken' => $token]);
+
+        return EntityFilter::leaveNewestOneById($token, $entries);
     }
 }
