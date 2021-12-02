@@ -1,0 +1,91 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Controller;
+
+use Symfony\Component\HttpFoundation\Response;
+use Symfony\Component\Routing\Annotation\Route;
+
+class HelpController extends BaseController
+{
+    /**
+     * @Route("/help", name="help-view")
+     */
+    public function helpView(): Response
+    {
+        return $this->render('help/index.html.twig');
+    }
+
+    /**
+     * @Route("/help/create-event", name="help-create-event")
+     */
+    public function createEvent(): Response
+    {
+        return $this->render('help/create-event.html.twig');
+    }
+
+    /**
+     * @Route("/help/setting-reminders", name="help-setting-reminders")
+     */
+    public function settingReminders(): Response
+    {
+        return $this->render('help/setting-reminders.html.twig');
+    }
+
+    /**
+     * @Route("/help/adding-and-tracking-health-activities", name="help-adding-and-tracking-health-activities")
+     */
+    public function addingAndTrackingHealthActivities(): Response
+    {
+        return $this->render('help/adding-and-tracking-health-activities.html.twig');
+    }
+
+    /**
+     * @Route("/help/repeating-events", name="help-repeating-events")
+     */
+    public function repeatingEvents(): Response
+    {
+        return $this->render('help/repeating-events.html.twig');
+    }
+
+    /**
+     * @Route("/help/calendar-page", name="help-calendar-page")
+     */
+    public function calendarPage(): Response
+    {
+        return $this->render('help/calendar-page.html.twig');
+    }
+
+    /**
+     * @Route("/help/viewing-health-activity-graphs", name="help-viewing-health-activity-graphs")
+     */
+    public function viewingHealthActivityGraphs(): Response
+    {
+        return $this->render('help/viewing-health-activity-graphs.html.twig');
+    }
+
+    /**
+     * @Route("/help/editing-event", name="help-editing-event")
+     */
+    public function editingEvent(): Response
+    {
+        return $this->render('help/editing-event.html.twig');
+    }
+
+    /**
+     * @Route("/help/notes", name="help-notes")
+     */
+    public function notes(): Response
+    {
+        return $this->render('help/notes.html.twig');
+    }
+
+    /**
+     * @Route("/help/wellbeing-journal", name="help-wellbeing-journal")
+     */
+    public function wellbeingJournal(): Response
+    {
+        return $this->render('help/wellbeing-journal.html.twig');
+    }
+}

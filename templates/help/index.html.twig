@@ -1,0 +1,35 @@
+{% extends 'mobileframe_base_bootstrap.html.twig' %}
+
+{% block title %}Help{% endblock %}
+
+{% block body %}
+    <div class="p-1 d-flex flex-column vh-100">
+        {% set button_classes = 'flex-grow-1 btn app-bs-btn w-100 m-1 p-1 center-child text-center text-black bg-orange font-medium no-underline' %}
+        <div class="d-flex w-100">
+            <button
+                    data-controller="back-link"
+                    data-key="health-medication-progress-report"
+                    data-back-url="{{ app.request.headers.get('referer') }}"
+                    class="btn app-bs-btn btn-primary app-bs-btn-primary flex-grow-1 w-100 m-1 p-1 font-weight-bold">
+                Back
+            </button>
+            <div class="big-text font-weight-bold flex-grow-1 w-100 m-1 p-1 text-center">Help</div>
+            <div class="flex-grow-1 w-100 m-1 p-1">&nbsp</div>
+        </div>
+        <div class="d-flex w-100 h-100">
+            <a href="{{ path('help-create-event') }}" role="button" class="{{ button_classes }}">Creating an Event</a>
+            <a href="{{ path('help-setting-reminders') }}" role="button" class="{{ button_classes }}">Setting Reminders</a>
+            <a href="{{ path('help-adding-and-tracking-health-activities') }}" role="button" class="{{ button_classes }}">Adding and Tracking Health Activities</a>
+        </div>
+        <div class="d-flex w-100 h-100">
+            <a href="{{ path('help-repeating-events') }}" role="button" class="{{ button_classes }}">Repeating Events</a>
+            <a href="{{ path('help-calendar-page') }}" role="button" class="{{ button_classes }}">Calendar Page</a>
+            <a href="{{ path('help-viewing-health-activity-graphs') }}" role="button" class="{{ button_classes }}">Viewing Health Activity Graphs</a>
+        </div>
+        <div class="d-flex w-100 h-100">
+            <a href="{{ path('help-editing-event') }}" role="button" class="{{ button_classes }}">Editing an Event</a>
+            <a href="{{ path('help-notes') }}" role="button" class="{{ button_classes }}">Notes Page</a>
+            <a href="{{ path('help-wellbeing-journal') }}" role="button" class="{{ button_classes }}">Well-being Journal</a>
+        </div>
+    </div>
+{% endblock %}
