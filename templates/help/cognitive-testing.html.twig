@@ -1,0 +1,35 @@
+{% extends 'help/help-page-base.html.twig' %}
+
+{% block title %}Cognitive Testing{% endblock %}
+{% block body_title %}Cognitive Testing{% endblock %}
+
+{% block body_content %}
+    <p>For this task, <strong>you will press YES if the shape is the same as the previous one and NO if it is not. Please respond quickly and accurately to as many shapes as you can.</strong> You will have 45 seconds to complete the task.</p>
+
+    <p>Prior to the task starting, a picture of a shape (circle, diamond, or triangle) will appear with a number counting down from 3. This will be your first shape. After the first shape disappears a new shape will appear on the screen with a green YES button and a red NO button below it. A timer will count down from 45 at the top of the screen.</p>
+
+    <p>In the example below, the first shape is a circle. Because the following shape, a diamond, is not the same as the previous circle, you would press the NO button. Next, because the diamond is followed by another diamond, you would press YES. Lastly, because the triangle is not the same as the previous shape, a diamond, you would press NO.</p>
+
+    <div class="d-flex">
+        <div class="flex-grow-1 w-100 text-center">
+            <img class="w-100" src="{{ asset('img/help/cognitive_test_1.png') }}">
+            <div>&nbsp</div>
+        </div>
+        <div class="flex-grow-1 w-100 text-center">
+            <img class="w-100" src="{{ asset('img/help/cognitive_test_2.png') }}">
+            <div>NO</div>
+        </div>
+        <div class="flex-grow-1 w-100 text-center">
+            <img class="w-100" src="{{ asset('img/help/cognitive_test_3.png') }}">
+            <div>YES</div>
+        </div>
+        <div class="flex-grow-1 w-100 text-center">
+            <img class="w-100" src="{{ asset('img/help/cognitive_test_4.png') }}">
+            <div>NO</div>
+        </div>
+    </div>
+
+    <p class="mt-2">You can take a picture of these instructions with your phone to view while using your EMMA app. </p>
+
+    <p>Press the "BACK" buttons to return to the previous page.</p>
+{% endblock %}

@@ -26,11 +26,11 @@ class HelpController extends BaseController
     }
 
     /**
-     * @Route("/help/setting-reminders", name="help-setting-reminders")
+     * @Route("/help/cognitive-testing", name="help-cognitive-testing")
      */
-    public function settingReminders(): Response
+    public function cognitiveTesting(): Response
     {
-        return $this->render('help/setting-reminders.html.twig');
+        return $this->render('help/cognitive-testing.html.twig');
     }
 
     /**
@@ -82,10 +82,10 @@ class HelpController extends BaseController
     }
 
     /**
-     * @Route("/help/wellbeing-journal", name="help-wellbeing-journal")
+     * @Route("/help/medical-information", name="help-medical-information")
      */
-    public function wellbeingJournal(): Response
+    public function medicalInformation(): Response
     {
-        return $this->render('help/wellbeing-journal.html.twig');
+        return $this->render('help/medical-information.html.twig');
     }
 }

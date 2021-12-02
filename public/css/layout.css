@@ -543,3 +543,7 @@
 .todo-item {
     min-height: 73px;
 }
+
+.underline {
+    text-decoration: underline;
+}
