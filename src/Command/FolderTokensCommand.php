@@ -33,7 +33,8 @@ class FolderTokensCommand extends Command
 
     protected function configure(): void
     {
-        // Do nothing
+        // should be able to run like 'php bin/console app:folder-tokens 1'
+        $this->addArgument('user_id', InputArgument::REQUIRED, 'Enter user to test script on');
     }
 
     protected function execute(InputInterface $input, OutputInterface $output): int
@@ -43,7 +44,9 @@ class FolderTokensCommand extends Command
 		$usersRepo = $this->entityManager->getRepository(User::class);
 		$staticEntriesRepo = $this->entityManager->getRepository(StaticEntries::class);
 		$entriesRepo = $this->entityManager->getRepository(Entry::class);
-    	
+
+        $userId = $input->getArgument('user_id');
+
     	/*
 		steps:
 		{
