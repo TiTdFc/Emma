@@ -199,7 +199,13 @@ class EntryRepository extends ServiceEntityRepository
 
     public function findLatestEventForToken(string $token): ?Entry
     {
-        $entries = $this->findBy(['entryToken' => $token]);
+        $entries = $this->createDefaultQueryBuilder()
+                        ->andWhere('entry.entryToken = :token')
+                        ->setParameter('token', $token)
+                        ->orderBy('entry.entryId', 'ASC')
+                        ->getQuery()
+                        ->getResult()
+        ;
 
         return EntityFilter::leaveNewestOneById($token, $entries);
     }
