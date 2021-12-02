@@ -86,7 +86,7 @@ class FolderTokensCommand extends Command
 		 }
     	*/
 	
-		$patient = $usersRepo->findOneBy(array('participantId' => $userId));
+		$patient = $usersRepo->findOneBy(array('id' => $userId));
 	
 		//foreach ($patients as $patient)
 		if ($patient != NULL)
@@ -95,7 +95,7 @@ class FolderTokensCommand extends Command
 			$participantId = $userId;
 
 			// iterate through folder sets 0 to 4:
-			for ($folderSetId = 0; $folderSetId > 5; $folderSetId++)
+			for ($folderSetId = 0; $folderSetId < 5; $folderSetId++)
 			{
 				// assoc array of [(virtual)index] = token
 				$indices = array();
@@ -136,7 +136,7 @@ class FolderTokensCommand extends Command
 				// assign virtual id and append each to $indices array:
 				foreach ($filteredFolders as $filteredFolder)
 				{
-					$indices[$folderId] = $staticFolder->getEntryToken();
+					$indices[$folderId] = $filteredFolder->getEntryToken();
 					
 					$folderId++;
 				}
