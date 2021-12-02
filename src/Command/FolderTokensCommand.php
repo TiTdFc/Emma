@@ -72,7 +72,7 @@ class FolderTokensCommand extends Command
 		$entriesRepo = $this->entryRepository;
 
         // Sample use of finding latest. Result may be null (if deleted or non-existant) or the entry
-        // $test = $entriesRepo->findLatestEventForToken('FFF2CFA6-9A7B-45CE-ADF3-7C5AA13B0735');
+        // $test = $entriesRepo->findLatestEntryForToken('FFF2CFA6-9A7B-45CE-ADF3-7C5AA13B0735');
 
         $userId = $input->getArgument('user_id');
 

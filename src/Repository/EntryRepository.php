@@ -197,7 +197,7 @@ class EntryRepository extends ServiceEntityRepository
         ;
     }
 
-    public function findLatestEventForToken(string $token): ?Entry
+    public function findLatestEntryForToken(string $token): ?Entry
     {
         $entries = $this->createDefaultQueryBuilder()
                         ->andWhere('entry.entryToken = :token')
