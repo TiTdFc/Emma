@@ -6,7 +6,11 @@ use App\Entity\Entry;
 use App\Entity\StaticEntries;
 use App\Entity\User;
 
+use App\Repository\EntryRepository;
+use App\Repository\StaticEntryRepository;
+use App\Repository\UserRepository;
 use Doctrine\ORM\EntityManagerInterface;
+use Doctrine\ORM\EntityRepository;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Input\InputArgument;
 use Symfony\Component\Console\Input\InputInterface;
@@ -24,11 +28,33 @@ class FolderTokensCommand extends Command
      */
     private $entityManager;
 
-    public function __construct(EntityManagerInterface $entityManager)
+    /**
+     * @var EntryRepository
+     */
+    private $entryRepository;
+
+    /**
+     * @var StaticEntryRepository
+     */
+    private $staticEntryRepository;
+
+    /**
+     * @var UserRepository
+     */
+    private $userRepository;
+
+    public function __construct(
+        EntityManagerInterface $entityManager,
+        EntryRepository $entryRepository,
+        StaticEntryRepository $staticEntryRepository,
+        UserRepository $userRepository)
     {
         parent::__construct();
 
         $this->entityManager = $entityManager;
+        $this->entryRepository = $entryRepository;
+        $this->staticEntryRepository = $staticEntryRepository;
+        $this->userRepository = $userRepository;
     }
 
     protected function configure(): void
@@ -40,10 +66,13 @@ class FolderTokensCommand extends Command
     protected function execute(InputInterface $input, OutputInterface $output): int
     {
 		$io = new SymfonyStyle($input, $output);
-		
-		$usersRepo = $this->entityManager->getRepository(User::class);
-		$staticEntriesRepo = $this->entityManager->getRepository(StaticEntries::class);
-		$entriesRepo = $this->entityManager->getRepository(Entry::class);
+
+		$usersRepo = $this->userRepository;
+		$staticEntriesRepo = $this->staticEntryRepository;
+		$entriesRepo = $this->entryRepository;
+
+        // Sample use of finding latest. Result may be null (if deleted or non-existant) or the entry
+//        $test = $entriesRepo->findLatestEventForToken('FFF2CFA6-9A7B-45CE-ADF3-7C5AA13B0735');
 
         $userId = $input->getArgument('user_id');
 
@@ -51,7 +80,7 @@ class FolderTokensCommand extends Command
 		steps:
 		{
 			Load all Users
-	
+
 			For Each User:
 			{
 				For Each int $folderSetId (1,2,3,4)
@@ -59,20 +88,20 @@ class FolderTokensCommand extends Command
 					Array (assoc by int $folderId = 1), containing:
 					{
 						All Static Entries, where 'folderSetId' = $folderSetId, $folderId++, ordered by 'frequency' DESC
-	
+
 						All User's 'folder' Entries, where 'folderSetId' = $folderSetId, $folderId++, ordered by 'entryId' ASC
 					}
-					
+
 					For Each Array Element:
 					{
 						Load all User's 'note' Entries, where 'folderEntryId' matches $folderId of array element
-	
+
 						For Each Note Entry:
 						{
     						if 'folderToken' field is empty:
     						{
 								Set 'folderToken' field to value of 'entryId' in above array element
-		
+
 								update entry in database
 							}
 						}
@@ -81,21 +110,21 @@ class FolderTokensCommand extends Command
 			 }
 		 }
     	*/
-	
+
 		$patients = $this->$usersRepo->findAll();
-	
+
 		foreach ($patients as $patient)
 		{
 			$participantId = $patient->getParticipantId();
-			
-			
+
+
 			for ($folderSetId = 0; $folderSetId > 5; $folderSetId++)
 			{
 				// assoc array of [token] = index
 				$indices = array();
 
 				$folderId = 1;
-				
+
 				$staticFolders =
 					$staticEntriesRepo->createQueryBuilder('s')
 						->andWhere('s.folderSetId = :fs_id')
@@ -103,15 +132,15 @@ class FolderTokensCommand extends Command
 						->orderBy('s.frequency', 'DESC')
 						->getQuery()
 						->getResult();
-				
+
 				foreach ($staticFolders as $staticFolder)
 				{
 					$indices[$staticFolder->getEntryToken()];
-					
+
 					// TODO: indices will contain only unique entry tokens, numbering to happen later, when itereating through indices.
 				}
-					
-					
+
+
 					$userFolders =
 					$entriesRepo->createQueryBuilder('e')
 						->andWhere('e.folderSetId = :fs_id')
@@ -119,14 +148,14 @@ class FolderTokensCommand extends Command
 						->orderBy('e.entryId', 'ASC')
 						->getQuery()
 						->getResult();
-				
-				
-				
+
+
+
 				// let assoc array hash out the repeats, last token sampled will 'win':
-				
+
 			}
 		}
-    	
+
 		/*
         $filepath = __DIR__ . '/../Data/static_entries.json';
 
@@ -175,7 +204,7 @@ class FolderTokensCommand extends Command
             }
         }
         */
-		
+
         $this->entityManager->flush();
 
         $io->success("Success. Folder Tokens Added.");

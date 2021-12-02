@@ -165,6 +165,11 @@ class Entry
         $this->isStatic = false;
     }
 
+    public function getId(): ?int
+    {
+        return $this->entryId;
+    }
+
     public function getEntryId(): ?int
 	{
 		return $this->entryId;
