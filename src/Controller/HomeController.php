@@ -190,19 +190,7 @@ class HomeController extends BaseController
 			'views/folders-list.html.twig',
 			array('notes' => $notes));
 	}
-	
-	/**
-	 * @Route("/help", name="help-view")
-	 *
-	 * @return Response
-	 */
-	public function helpView()
-	{
-		return $this->render(
-			'views/help-view.html.twig',
-			array());
-	}
-	
+
 	/**
 	 * @Route("/day/{year}/{month}/{day}", name="day_view")
 	 * @return Response

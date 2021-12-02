@@ -1125,17 +1125,11 @@ class GraphController extends BaseController
      */
     public function apiHealthGraph(
         Request $request,
-        ReportService $reportService,
-        EventRepository $eventRepository): Response
+        ReportService $reportService): Response
     {
         $user = $this->getUserFromPostOrCurrentUser($request);
         $form = $this->createAndSubmitDateRangeForm($request, 'app_api_graph_health_graph');
-        $dateRange = $this->getDateRangeFromForm($form);
-        if (null === $dateRange) {
-            $newStart = $eventRepository->getFirstActivity($user, Event::TRACK_TYPE_HEALTH);
-            $dateRange = DateRange::fromInterval($newStart, 'P1W');
-        }
-
+        $dateRange = $this->getDateRangeFromForm($form, 'week');
         $start = $dateRange->getStart();
         $end = $dateRange->getEnd();
 
@@ -1255,16 +1249,11 @@ class GraphController extends BaseController
      */
     public function apiEmotionGraph(
         Request $request,
-        ReportService $reportService,
-        EventRepository $eventRepository): Response
+        ReportService $reportService): Response
     {
         $user = $this->getUserFromPostOrCurrentUser($request);
         $form = $this->createAndSubmitDateRangeForm($request, 'app_api_graph_emotion_graph');
-        $dateRange = $this->getDateRangeFromForm($form);
-        if (null === $dateRange) {
-            $newStart = $eventRepository->getFirstActivity($user, Event::TRACK_TYPE_EMOTION);
-            $dateRange = DateRange::fromInterval($newStart, 'P1W');
-        }
+        $dateRange = $this->getDateRangeFromForm($form, 'week');
 
         $start = $dateRange->getStart();
         $end = $dateRange->getEnd();
@@ -1335,7 +1324,7 @@ class GraphController extends BaseController
         $start = $dateRange->getStart();
         $end = $dateRange->getEnd();
 
-        $report = $reportService->healthWeeklyReport($user, $start, $end);
+        $report = $reportService->emotionWeeklyReport($user, $start, $end);
 
         $this->interactionTracker->trackGraphVisit($user, Event::TRACK_TYPE_EMOTION);
 

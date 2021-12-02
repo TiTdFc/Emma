@@ -26,7 +26,7 @@ class MedicationsMonthReport
      */
     private $end;
 
-    public function __construct(DateTime $start, DateTime $end)
+    public function __construct(DateTime $start, DateTime $end, int $goal, DateTime $now)
     {
         $this->start = $start;
         $this->end = $end;
@@ -37,7 +37,7 @@ class MedicationsMonthReport
 
         $when = clone $start;
         for($i = 1; $i <= $this->getDaysInMonth(); $i++) {
-            $this->data[$i] = new MedicationDay($when);
+            $this->data[$i] = new MedicationDay($when, $goal, $now);
             $when->add($oneDay);
         }
     }
@@ -74,11 +74,11 @@ class MedicationsMonthReport
         $when = clone $this->start;
         $startDay = intval($this->start->format('w'));
         if ($startDay !== 0) {
-            // Add 1 to account for day 0.
-//            $startDay = -$startDay + 1;
             $when->sub(new DateInterval("P{$startDay}D"));
-        }
 
+            // Add 1 to account for day 0.
+            $startDay = -$startDay + 1;
+        }
 
         $daysTillEndOfMonth = $this->getDaysInMonth() - 1;
         $endDay = clone $this->start;

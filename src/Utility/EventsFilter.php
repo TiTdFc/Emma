@@ -165,6 +165,71 @@ class EventsFilter
      * @param iterable|Event[] $entities
      * @return array
      */
+    public static function leaveNewestForMeds(iterable $entities): array
+    {
+        $result = [];
+
+        foreach($entities as $entity)
+        {
+            $key = $entity->getToken() . '_' .
+                   $entity->getTaskTitle() . '_' .
+                   $entity->getEventDate()->format('n-j-Y')
+            ;
+
+            if (!array_key_exists($key, $result)) {
+                $result[$key] = $entity;
+            } else {
+                // Event is already in the list, leave only the most recent one.
+                $currentEntity = $result[$key];
+                if ($currentEntity->isBefore($entity)) {
+                    $result[$key] = $entity;
+                }
+            }
+        }
+
+        $final = [];
+        foreach($result as $key => $entity) {
+            if ($entity->getAction() !== Event::ACTION_DELETE) {
+                $final[] = $entity;
+            }
+        }
+
+        return $final;
+    }
+
+    /**
+     * @param iterable|Event[] $entities
+     * @return array
+     */
+    public static function leaveNewestForHealthEmotion(iterable $entities): array
+    {
+        $result = [];
+
+        foreach($entities as $entity)
+        {
+            $categoryValue = $entity->getHealthTrackCategoryValue();
+            $target = $categoryValue->getTarget();
+
+            $key = $target . '_' . $entity->getEventDate()->format('n-j-Y');
+
+            if (!array_key_exists($key, $result)) {
+                $result[$key] = $entity;
+            } else {
+                // Event is already in the list, leave only the most recent one.
+                $currentEntity = $result[$key];
+                if ($currentEntity->isBefore($entity)) {
+                    $result[$key] = $entity;
+                }
+            }
+        }
+
+        return array_values($result);
+    }
+
+    /**
+     * @param iterable|Event[] $entities
+     * @return array
+     */
     public static function leaveCompleted(iterable $entities): array
     {
         $result = [];
@@ -173,6 +238,30 @@ class EventsFilter
         {
             if ($entity->getAction() === Event::ACTION_COMPLETE) {
                 $result[] = $entity;
+            }
+        }
+
+        return $result;
+    }
+
+    /**
+     * @param Event[] $events
+     * @return Event[]
+     */
+    public static function getDailyMedicationEvents($events)
+    {
+        $result = [];
+
+        usort($events, function(Event $a, Event $b) {
+            return $a->getId() - $b->getId();
+        });
+
+        foreach($events as $event) {
+            $key = $event->getToken();
+            if ($event->getAction() !== Event::ACTION_DELETE && !array_key_exists($key, $result)) {
+                $result[$key] = $event;
+            } elseif ($event->getAction() === Event::ACTION_DELETE) {
+                unset($result[$key]);
             }
         }
 

@@ -138,10 +138,10 @@ class ApiEvent
     /** @var string */
     public $healthTrackTypeDisplay;
 
-    /** @var int|null */
+    /** @var string */
     public $startMinutesFromMidnight;
 
-    /** @var int|null */
+    /** @var string */
     public $endMinutesFromMidnight;
 
     /** @var string|null */
@@ -192,11 +192,11 @@ class ApiEvent
         $apiEvent->healthTrackTypeDisplay = ApiUtil::nullableStringToString($event->getHealthTrackTypeDisplay());
 
         if ($event->hasStartTime()) {
-            $apiEvent->startMinutesFromMidnight = $event->getStartMinutesFromMidnight();
+            $apiEvent->startMinutesFromMidnight = strval($event->getStartMinutesFromMidnight());
         }
 
         if ($event->hasEndTime()) {
-            $apiEvent->endMinutesFromMidnight = $event->getEndMinutesFromMidnight();
+            $apiEvent->endMinutesFromMidnight = strval($event->getEndMinutesFromMidnight());
         }
 
         if ($event->getId()) {

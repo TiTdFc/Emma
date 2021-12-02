@@ -358,11 +358,11 @@ class ReportService
         $report = new MedicationsReport($start, $end);
 
         $events = $this->eventRepository->getMedicationsQueryBuilder($user, $start, $end)
-                        ->andWhere('event.action IN (:actions)')
-                        ->setParameter('actions', [EVENT::ACTION_COMPLETE])
-                        ->getQuery()
-                        ->getResult()
+                                        ->getQuery()
+                                        ->getResult()
         ;
+
+        $events = EventsFilter::leaveNewestForMeds($events);
 
         foreach($events as $event) {
             $report->addEvent($event);
@@ -391,9 +391,27 @@ class ReportService
     }
 
     public function medicationMonthReport(User $user, DateTime $start): MedicationsMonthReport {
-        $range = DateRange::monthFromDateTime($start);
+        $medications = $this->eventRepository->createDefaultQueryBuilder()
+            ->andWhere('event.user = :user')
+            ->andWhere('event.healthTrackType = :healthTrackType')
+            ->andWhere('event.recurringHide = :recurringHide')
+            ->andWhere('event.recurring = :recurring')
+            ->setParameters([
+                                'user' => $user,
+                                'healthTrackType' => Event::TRACK_TYPE_MEDICATION,
+                                'recurringHide' => true,
+                                'recurring' => true
+                            ])
+            ->getQuery()
+            ->getResult()
+        ;
 
-        $report = new MedicationsMonthReport($range->getStart(), $range->getEnd());
+        $medications = EventsFilter::getDailyMedicationEvents($medications);
+
+
+        $range = DateRange::monthFromDateTime($start);
+        $report = new MedicationsMonthReport($range->getStart(), $range->getEnd(), count($medications), new DateTime());
+
 
         // Need to get events that have action 'delete'
         // To get # of medications needed per day, it is
@@ -485,6 +503,10 @@ class ReportService
             ->getQuery()
             ->getResult()
         ;
+        
+        $events = EventsFilter::leaveNewest($events);
+        $events = EventsFilter::leaveCompleted($events);
+        $events = EventsFilter::leaveNewestForHealthEmotion($events);
 
         foreach($events as $event) {
             $report->addEvent($event);
@@ -506,6 +528,10 @@ class ReportService
             ->getQuery()
             ->getResult()
         ;
+
+        $events = EventsFilter::leaveNewest($events);
+        $events = EventsFilter::leaveCompleted($events);
+        $events = EventsFilter::leaveNewestForHealthEmotion($events);
 
         foreach($events as $event) {
             $report->addEvent($event);
@@ -531,6 +557,10 @@ class ReportService
             ->getResult()
         ;
 
+        $events = EventsFilter::leaveNewest($events);
+        $events = EventsFilter::leaveCompleted($events);
+        $events = EventsFilter::leaveNewestForHealthEmotion($events);
+
         foreach($events as $event) {
             $report->addEvent($event);
         }
@@ -551,6 +581,10 @@ class ReportService
             ->getQuery()
             ->getResult()
         ;
+
+        $events = EventsFilter::leaveNewest($events);
+        $events = EventsFilter::leaveCompleted($events);
+        $events = EventsFilter::leaveNewestForHealthEmotion($events);
 
         foreach($events as $event) {
             $report->addEvent($event);
