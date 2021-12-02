@@ -9,6 +9,7 @@ use App\Entity\User;
 use App\Traits\FindOrExceptionTrait;
 use App\Utility\DateRange;
 use App\Utility\DateUtil;
+use App\Utility\EventsFilter;
 use DateInterval;
 use DateTime;
 use DateTimeInterface;
@@ -337,5 +338,12 @@ class EventRepository extends ServiceEntityRepository
         ;
 
         return $queryBuilder;
+    }
+
+    public function getLatestEventForToken(string $token): ?Event
+    {
+        $events = $this->findBy(['eventToken' => $token]);
+
+        return EventsFilter::leaveNewestOne($token, $events);
     }
 }

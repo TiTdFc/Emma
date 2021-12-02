@@ -8,6 +8,10 @@
     {% set graphUrl = path('app_health_weight_graph_report') %}
 {% elseif event.healthTrackType == 'bp' %}
     {% set graphUrl = path('app_health_blood_pressure_graph_report') %}
+{% elseif event.healthTrackType == 'hrt' %}
+    {% set graphUrl = path('app_health_health_graph_report') %}
+{% elseif event.healthTrackType == 'ert' %}
+    {% set graphUrl = path('app_health_emotion_graph_report') %}
 {% else %}
     {% set graphUrl = '#' %}
 {% endif %}
