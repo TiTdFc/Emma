@@ -876,7 +876,6 @@ class APIController extends AbstractController
             } else {
                 throw new Exception("Participant not found.", 400);
             }
-            }
         } catch ( Exception $e ) {
             $this->returnError ($e->getCode (), $e->getMessage () );
         }
