@@ -541,8 +541,8 @@ class APIController extends AbstractController
                 $entryType = $this->checkForPropertyOnObject ( $inputData, "entryType" );
                 $action = $this->checkForPropertyOnObject ( $inputData, "action" );
                 $imageSaved = $this->checkForPropertyOnObject ( $inputData, "imageSaved" ); // Boolean as int: 0 or 1
-				$folderEntryId = $this->checkForPropertyOnObject ( $inputData, "folderEntryId" );
-				$folderToken = $this->checkForPropertyOnObject ( $inputData, "folderToken" );
+				$folderEntryId = $this->getOptionalPropertyOnObject ( $inputData, "folderEntryId", 424242 );
+				$folderToken = $this->getOptionalPropertyOnObject ( $inputData, "folderToken", "" );
                 $frequency = $this->checkForPropertyOnObject ( $inputData, "frequency" );
                 $templateId = $this->checkForPropertyOnObject ( $inputData, "templateId" );
                 $folderSetId = $this->checkForPropertyOnObject ( $inputData, "folderSetId" );
@@ -876,6 +876,7 @@ class APIController extends AbstractController
             } else {
                 throw new Exception("Participant not found.", 400);
             }
+            }
         } catch ( Exception $e ) {
             $this->returnError ($e->getCode (), $e->getMessage () );
         }
@@ -1043,23 +1044,41 @@ class APIController extends AbstractController
         }
         return $inputData;
     }
+	
+	/**
+	 * @param $object
+	 * @param $property
+	 * @param null $failureMessage
+	 * @return mixed
+	 * @throws Exception
+	 */
+	function checkForPropertyOnObject($object, $property, $failureMessage = null) {
+		if (property_exists($object, $property)) {
+			return $object->$property;
+		} else {
+			throw new Exception($failureMessage != null ? $failureMessage : "The JSON object property $property is required, but was not provided.", 400);
+		}
+	}
 
-    /**
-     * @param $object
-     * @param $property
-     * @param null $failureMessage
-     * @return mixed
-     * @throws Exception
-     */
-    function checkForPropertyOnObject($object, $property, $failureMessage = null) {
-        if (property_exists($object, $property)) {
-            return $object->$property;
-        } else {
-            throw new Exception($failureMessage != null ? $failureMessage : "The JSON object property $property is required, but was not provided.", 400);
-        }
-    }
-
-    /**
+	/**
+	 * @param $object
+	 * @param $property
+	 * @param $default
+	 * @return mixed
+	 */
+	function getOptionalPropertyOnObject($object, $property, $default)
+	{
+		if (property_exists($object, $property))
+		{
+			return $object->$property;
+		}
+		else
+		{
+			return $default;
+		}
+	}
+	
+	/**
      * @param $dbhost
      * @param $dbname
      * @param $dbuser
