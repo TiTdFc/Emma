@@ -110,7 +110,10 @@ class FolderTokensCommand extends Command
 						->orderBy('s.frequency', 'DESC')
 						->getQuery()
 						->getResult();
-				
+
+				//adding in some testing counts @todo - remove
+				var_dump("Static Folders Count: " . count($staticFolders));
+
 				// assign virtual id and append each to $indices array:
 				foreach ($staticFolders as $staticFolder)
 				{
@@ -132,7 +135,9 @@ class FolderTokensCommand extends Command
 						->getResult();
 				
 				$filteredFolders = EntityFilter::leaveNewestByTokenUsingId($userFolders);
-				
+
+				var_dump("Filtered Folders Count: " . count($filteredFolders));
+
 				// assign virtual id and append each to $indices array:
 				foreach ($filteredFolders as $filteredFolder)
 				{
@@ -167,6 +172,7 @@ class FolderTokensCommand extends Command
 						
 						$count++;
 					}
+					var_dump("User Notes Count: " . count($userNotes));
 				}
 			}
 		}
