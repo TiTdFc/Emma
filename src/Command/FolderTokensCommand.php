@@ -147,7 +147,10 @@ class FolderTokensCommand extends Command
 				}
 				
 				// now all tokens of folders are present here: $indices[] Associate all notes with them:
-				
+				if ($folderSetId === 4) {
+					var_dump("Indices: " . $indices);
+				}
+
 				// find each note contained in 'folderEntryId' and set its 'folderToken' column:
 				foreach ($indices as $index => $token)
 				{
