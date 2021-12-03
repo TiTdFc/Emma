@@ -11,6 +11,7 @@ use App\Utility\RadioGrid;
 use App\Utility\RadioGroup;
 use App\Utility\TimeSpec;
 use Doctrine\ORM\EntityManagerInterface;
+use http\Exception\InvalidArgumentException;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
@@ -915,15 +916,6 @@ class EventsController extends BaseController
         }
 
         $healthTrackData = $request->request->get('healthTrackData');
-        if (is_array($healthTrackData)) {
-            if ($event->getHealthTrackType() === Event::TRACK_TYPE_BLOOD_PRESSURE) {
-                $healthTrackData = json_encode([
-                    's' => $healthTrackData['systolic'],
-                    'd' => $healthTrackData['diastolic']
-                ]);
-            }
-        }
-
         $copy = $event->complete($healthTrackData);
 
         $entityManager->persist($copy);

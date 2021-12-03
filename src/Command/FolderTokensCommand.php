@@ -86,7 +86,7 @@ class FolderTokensCommand extends Command
 		 }
     	*/
 	
-		$patient = $this->$usersRepo->findOneBy(array('participantId' => $userId));
+		$patient = $usersRepo->findOneBy(array('id' => $userId));
 	
 		//foreach ($patients as $patient)
 		if ($patient != NULL)
@@ -95,7 +95,7 @@ class FolderTokensCommand extends Command
 			$participantId = $userId;
 
 			// iterate through folder sets 0 to 4:
-			for ($folderSetId = 0; $folderSetId > 5; $folderSetId++)
+			for ($folderSetId = 0; $folderSetId < 5; $folderSetId++)
 			{
 				// assoc array of [(virtual)index] = token
 				$indices = array();
@@ -125,8 +125,8 @@ class FolderTokensCommand extends Command
 						->andWhere("e.entryType = 'folder'")
 						->andWhere('e.folderSetId = :fs_id')
 						->setParameter('fs_id', $folderSetId)
-						->andWhere('e.participantId = :p_id')
-						->setParameter('p_id', $participantId)
+                        ->andWhere('e.user = :participant')
+                        ->setParameter('participant', $patient)
 						->orderBy('e.entryId', 'ASC')
 						->getQuery()
 						->getResult();
@@ -136,7 +136,7 @@ class FolderTokensCommand extends Command
 				// assign virtual id and append each to $indices array:
 				foreach ($filteredFolders as $filteredFolder)
 				{
-					$indices[$folderId] = $staticFolder->getEntryToken();
+					$indices[$folderId] = $filteredFolder->getEntryToken();
 					
 					$folderId++;
 				}
@@ -151,8 +151,8 @@ class FolderTokensCommand extends Command
 						$entriesRepo->createQueryBuilder('e')
 							->andWhere("e.entryType = 'note'")
 							//->andWhere("e.folderToken = ''") // NOTE: leaving this out will cause this script to update to latest folder containment
-							->andWhere('e.participantId = :p_id')
-							->setParameter('p_id', $participantId)
+                            ->andWhere('e.user = :participant')
+                            ->setParameter('participant', $patient)
 							->andWhere('e.folderEntryId = :fe_id')
 							->setParameter('fe_id', $index)
 							->orderBy('e.entryId', 'ASC')

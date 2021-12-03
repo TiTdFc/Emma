@@ -122,6 +122,25 @@ class EventsFilter
     }
 
     /**
+     * Get the latest Event for a given token from a list of events.
+     * List of events can have events of other tokens.
+     *
+     * @param string $token
+     * @param iterable $events
+     * @return Event|null
+     */
+    public static function leaveNewestOne(string $token, iterable $events): ?Event
+    {
+        $filtered = EventsFilter::leaveNewest($events);
+
+        if (!array_key_exists($token, $filtered)) {
+            return null;
+        }
+
+        return $filtered[$token];
+    }
+
+    /**
      * @param iterable|Event[] $events
      */
     public static function leaveHasStartAndEnd(iterable $events) {

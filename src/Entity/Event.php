@@ -441,6 +441,10 @@ class Event
                 return 'Blood Pressure';
             case Event::TRACK_TYPE_MEDICATION:
                 return 'Medications';
+            case Event::TRACK_TYPE_HEALTH:
+                return 'Health Rating';
+            case Event::TRACK_TYPE_EMOTION:
+                return 'Emotion Rating';
         }
 
         return null;
@@ -779,12 +783,38 @@ class Event
 		return $this;
 	}
 
-    public function complete(string $healthTrackData): Event
+    public function complete($healthTrackData): Event
     {
         $copy = $this->copy();
-
         $copy->completed = true;
         $copy->action = self::ACTION_COMPLETE;
+
+        // Some health track types store the data differently, so we check each and format accordingly.
+        if ($this->getHealthTrackType() === Event::TRACK_TYPE_BLOOD_PRESSURE) {
+            if (!is_array($healthTrackData)) {
+                throw new LogicException('incorrect format for blood pressure data');
+            }
+
+            $healthTrackData = json_encode([
+               's' => $healthTrackData['systolic'],
+               'd' => $healthTrackData['diastolic']
+           ]);
+        } elseif($this->getHealthTrackType() === Event::TRACK_TYPE_HEALTH) {
+            $targetNumber = intval($this->getUser()->getGoalHealth());
+
+            $healthTrackData = json_encode([
+                'target' => HealthRating::valueFromInt($targetNumber),
+                'rating' => strval($healthTrackData)
+            ]);
+        } elseif($this->getHealthTrackType() === Event::TRACK_TYPE_EMOTION) {
+            $targetNumber = intval($this->getUser()->getGoalEmotion());
+
+            $healthTrackData = json_encode([
+               'target' => EmotionRating::valueFromInt($targetNumber),
+               'rating' => strval($healthTrackData)
+           ]);
+        }
+
         $copy->healthTrackData = $healthTrackData;
 
         return $copy;

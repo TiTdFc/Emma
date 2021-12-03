@@ -15,6 +15,22 @@
          height: calc(100vh - 1.0rem - 128px) !important;
       }
 
+      .rating-control {
+         border: solid black 2px;
+         border-radius: 0.25em;
+         min-height: 35px;
+         line-height: 35px;
+      }
+
+      .rating-control .br {
+         border-right: solid black 2px;
+      }
+
+      .rating-control .active {
+         background-color: black;
+         color: white;
+      }
+
       @media (max-width: 576px) {
          .content-height {
             height: calc(100vh - 1.0rem - 128px - 54px) !important;
@@ -25,7 +41,11 @@
 {% endblock %}
 
 {% block body %}
-   <div class="p-1 d-flex flex-column vh-100">
+   <div
+        id="day-view"
+        class="p-1 d-flex flex-column vh-100"
+        data-health-goal="{{ app.user.goalHealth }}"
+        data-emotion-goal="{{ app.user.goalEmotion }}">
       {{ include('components/header.html.twig', {active: 'home', calendar: clientDate}) }}
 
       <div class="pt-2 d-flex">
@@ -287,6 +307,55 @@
    </div>
 
    <div
+           id="health-tracking-complete-rating"
+           class="modal fade show"
+           tabindex="-1"
+           aria-labelledby="health-tracking-complete-rating"
+           aria-hidden="true">
+      <div class="modal-dialog modal-dialog-centered app-bs-modal app-bs-modal-fullscreen p-3">
+         <div class="modal-content">
+            <div class="modal-header">
+               <h5 class="modal-title font-medium w-100 text-center font-weight-bold"></h5>
+            </div>
+            <div class="modal-body d-flex flex-wrap flex-column align-items-center justify-content-center">
+               <div class="keypad-input-label js-keypad-input-label p-2"></div>
+               <div class="d-flex justify-content-between w-100">
+                  <div>Low</div>
+                  <div>High</div>
+               </div>
+               <div class="d-flex w-100 rating-control mt-1">
+                  <div class="flex-grow-1 rating-item br w-100 text-center" data-value="0">1</div>
+                  <div class="flex-grow-1 rating-item br w-100 text-center" data-value="1">2</div>
+                  <div class="flex-grow-1 rating-item br w-100 text-center" data-value="2">3</div>
+                  <div class="flex-grow-1 rating-item br w-100 text-center" data-value="3">4</div>
+                  <div class="flex-grow-1 rating-item w-100 text-center" data-value="4">5</div>
+               </div>
+            </div>
+            <div class="modal-footer d-flex flex-column align-items-stretch align-items-md-baseline flex-md-row  pt-1">
+               <button
+                       type="button"
+                       class="btn btn-primary app-bs-btn app-bs-btn-primary font-weight-bold"
+                       data-dismiss="modal">
+                  Cancel
+               </button>
+               <button
+                       type="button"
+                       class="btn btn-primary app-bs-btn app-bs-btn-primary flex-grow-1 font-weight-bold js-save-and-view-graph">
+                  <span class="spinner-border spinner-border-sm js-loader d-none" role="status" aria-hidden="true"></span>
+                  Save and View Graph
+               </button>
+               <button
+                       type="button"
+                       class="btn btn-primary app-bs-btn app-bs-btn-primary font-weight-bold js-save">
+                  <span class="spinner-border spinner-border-sm js-loader d-none" role="status" aria-hidden="true"></span>
+                  Save
+               </button>
+            </div>
+         </div>
+      </div>
+   </div>
+
+   <div
         id="health-tracking-complete-value"
         class="modal fade show"
         tabindex="-1"
@@ -320,6 +389,8 @@
          </div>
       </div>
    </div>
+
+
 {% endblock %}
 
 {% block javascripts %}
@@ -495,7 +566,6 @@
                   break;
             }
 
-
             $element.find('[health-tracking-type]').val(data.healthTrackType);
 
             $(this.element).modal('show');
@@ -610,8 +680,170 @@
          }
       }
 
+      class HealthRatingTrackingModal {
+         constructor(element) {
+            const dayView = document.getElementById('day-view');
+            try {
+               this.userHealthGoal = parseInt(dayView.dataset.healthGoal);
+               this.userEmotionGoal = parseInt(dayView.dataset.emotionGoal);
+            } catch (e) {
+               this.userHealthGoal = 0;
+               this.userEmotionGoal = 0;
+            }
+
+            this.element = element;
+            this.healthTrackType = null;
+            this.$healthTrackingComplete = $(element);
+            this.value = '';
+
+            $(element).find('.rating-item').on('click', (event) => {
+               this.onRatingItemSelected(event);
+            })
+
+            const $saveButtonElement = this.$healthTrackingComplete.find('.js-save');
+            this.saveButton = new LoadingButton($saveButtonElement[0]);
+            this.saveButton.on('click', (event) => {
+               this.save();
+            })
+
+            const $saveAndCancelButtonElement = this.$healthTrackingComplete.find('.js-save-and-view-graph');
+            this.saveAndCancelButton = new LoadingButton($saveAndCancelButtonElement[0]);
+            this.saveAndCancelButton.on('click', (event) => {
+               this.saveAndViewGraph();
+            })
+
+            this.$healthTrackingComplete.find('.js-input-container').on('click', (event) => {
+               this.onInputSelected(event);
+            });
+         }
+
+         onRatingItemSelected(event) {
+            $(this.element).find('.rating-item').removeClass('active');
+            $(event.currentTarget).addClass('active');
+
+            this.setValue(event.currentTarget.dataset.value);
+         }
+
+         save() {
+            this.saveButton.startLoading();
+            const eventId = this.data.eventId;
+            const healthTrackData = this.getData();
+
+            // TODO replace url
+            $.post(`/events/json/${eventId}/complete`, {
+               healthTrackData
+            }, (data, status) => {
+               $(this.element).modal('hide');
+               reloadTodo();
+               this.saveButton.stopLoading();
+            }, 'json');
+         }
+
+         saveAndViewGraph() {
+            this.saveAndCancelButton.startLoading();
+            const eventId = this.data.eventId;
+
+            const healthTrackData = this.getData();
+            const graphUrl = this.data.graphUrl;
+
+            $.post(`/events/json/${eventId}/complete`, {
+               healthTrackData
+            }, (data, status) => {
+               this.saveAndCancelButton.stopLoading();
+               window.location.href = graphUrl;
+            }, 'json');
+         }
+
+         setSaveEnabled(enabled) {
+            const $healthTrackingComplete = $(this.element);
+
+            if (enabled) {
+               $healthTrackingComplete.find('.js-save-and-view-graph').removeAttr('disabled');
+               $healthTrackingComplete.find('.js-save').removeAttr('disabled');
+            } else {
+               $healthTrackingComplete.find('.js-save-and-view-graph').attr('disabled', true);
+               $healthTrackingComplete.find('.js-save').attr('disabled', true);
+            }
+         }
+
+         setValue(value) {
+            console.log('setValue', value);
+
+            this.setSaveEnabled(value !== '');
+            this.value = value;
+         }
+
+         getValue() {
+            return this.value;
+         }
+
+         getData() {
+            return this.value;
+         }
+
+         open(data) {
+            this.data = data;
+            this.element.dataset.eventId = data.id;
+            this.setValue('');
+            $(this.element).find('.rating-item').removeClass('active');
+
+            const $element = $(this.element);
+            $element.find('.js-health-tracking-exercise-type').text(data.healthTrackTypeDisplay);
+
+            const $exerciseTypeMessage = $element.find('.js-keypad-input-label');
+
+            let message = '';
+
+            switch(data.healthTrackType) {
+               case 'hrt':
+                  message = this.getHealthGoalMessage(this.userHealthGoal);
+                  $exerciseTypeMessage.text('Rate your level of ' + message + ':');
+                  break;
+               case 'ert':
+                  message = this.getEmotionGoalMessage(this.userEmotionGoal);
+                  $exerciseTypeMessage.text('Rate your level of ' + message + ':');
+                  break;
+            }
+
+            $element.find('[health-tracking-type]').val(data.healthTrackType);
+
+            $(this.element).modal('show');
+         }
+
+         getHealthGoalMessage(value) {
+            switch (value) {
+               case 0:
+                  return 'mental alertness';
+               case 1:
+                  return 'healthy eating';
+               case 2:
+                  return 'fatigue';
+               case 3:
+                  return 'pain';
+               case 4:
+                  return 'other';
+            }
+         }
+
+         getEmotionGoalMessage(value) {
+            switch (value) {
+               case 0:
+                  return 'motivation';
+               case 1:
+                  return 'optimism';
+               case 2:
+                  return 'distress';
+               case 3:
+                  return 'loneliness';
+               case 4:
+                  return 'other';
+            }
+         }
+      }
+
       let healthTrackingCompleteModal = null;
       let healthTrackingCompleteBloodPressureModal = null;
+      let healthTrackingCompleteRatingModal = null;
 
       function openEventViewPopup(event)
       {
@@ -642,6 +874,8 @@
       {
          if (data.healthTrackType === 'bp') {
             healthTrackingCompleteBloodPressureModal.open(data);
+         } else if(data.healthTrackType === 'ert' || data.healthTrackType === 'hrt') {
+            healthTrackingCompleteRatingModal.open(data);
          } else {
             healthTrackingCompleteModal.open(data);
          }
@@ -661,6 +895,7 @@
          const healthTrackingInputModal = new HealthTrackingInputModal(document.getElementById('health-tracking-complete-value'));
          healthTrackingCompleteModal = new HealthTrackingModal(document.getElementById('health-tracking-complete'), healthTrackingInputModal);
          healthTrackingCompleteBloodPressureModal = new BloodPressureHealthTrackingModal(document.getElementById('health-tracking-complete-blood-pressure'), healthTrackingInputModal);
+         healthTrackingCompleteRatingModal = new HealthRatingTrackingModal(document.getElementById('health-tracking-complete-rating'));
 
          const timelineContainer = document.getElementById('timeline-container');
          const timeline = new Timeline(
