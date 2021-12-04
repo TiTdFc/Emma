@@ -93,11 +93,11 @@ class FolderTokensCommand extends Command
 		{
 			//$participantId = $patient->getParticipantId();
 			$participantId = $userId;
-/*
+
 			// iterate through folder sets 0 to 4:
 			for ($folderSetId = 0; $folderSetId < 5; $folderSetId++)
 			{
-*/
+
 				// assoc array of [(virtual)index] = token
 				$indices = array();
 				
@@ -128,8 +128,8 @@ class FolderTokensCommand extends Command
 				$userFolders =
 					$entriesRepo->createQueryBuilder('e')
 						->andWhere("e.entryType = 'folder'")
-						//->andWhere('e.folderSetId = :fs_id')
-						//->setParameter('fs_id', $folderSetId)
+						->andWhere('e.folderSetId = :fs_id')
+						->setParameter('fs_id', $folderSetId)
                         ->andWhere('e.user = :participant')
                         ->setParameter('participant', $patient)
 						->orderBy('e.entryId', 'ASC')
@@ -147,12 +147,12 @@ class FolderTokensCommand extends Command
 					
 					$folderId++;
 				}
-/*
+
 				// now all tokens of folders are present here: $indices[] Associate all notes with them:
 				if ($folderSetId === 4) {
 					var_dump($indices);
 				}
-*/
+
 				// find each note contained in 'folderEntryId' and set its 'folderToken' column:
 				foreach ($indices as $index => $token)
 				{
@@ -180,9 +180,9 @@ class FolderTokensCommand extends Command
 					var_dump("User Notes Count: " . count($userNotes));
 				
 				}
-/*
+
 			}
-*/
+
 		}
 		
         $this->entityManager->flush();
