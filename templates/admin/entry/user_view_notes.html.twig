@@ -1,0 +1,35 @@
+{% extends 'portal_base.html.twig' %}
+
+{% block title %}{{ entry.title }} notes{% endblock %}
+
+{% block body %}
+    <nav aria-label="breadcrumb">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="{{ path('admin_home') }}">Home</a></li>
+            <li class="breadcrumb-item"><a href="{{ path('admin_user_edit', {id: user.id}) }}">{{ user.userIdentifier }}</a></li>
+            <li class="breadcrumb-item active" aria-current="page">Entries</li>
+        </ol>
+    </nav>
+
+    <ul class="nav nav-tabs">
+        <li class="nav-item">
+            <a class="nav-link" href="{{ path('app_admin_user_entry_edit', { userId: user.id, entryId: entry.id}) }}">Entry</a>
+        </li>
+        <li class="nav-item">
+            <a class="nav-link active" href="#">Notes</a>
+        </li>
+        <li class="nav-item">
+            <a class="nav-link" href="{{ path('app_admin_entry_history', {entryId: entry.id}) }}">History</a>
+        </li>
+    </ul>
+
+    {{ include('admin/entry/_entry_index.html.twig', { hide: { user: true }}) }}
+
+    <div class="navigation d-flex justify-content-center">
+        {{ knp_pagination_render(pagination) }}
+    </div>
+{% endblock %}
+
+
+
+

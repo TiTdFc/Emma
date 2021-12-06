@@ -1,0 +1,43 @@
+{% extends 'portal_base.html.twig' %}
+
+{% block title %}Edit Entry{% endblock %}
+
+{% block body %}
+    <nav aria-label="breadcrumb">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="{{ path('admin_home') }}">Home</a></li>
+            <li class="breadcrumb-item"><a href="{{ path('app_admin_entry_index') }}">Entries</a></li>
+            <li class="breadcrumb-item active" aria-current="page">{{ entry.title }}</li>
+        </ol>
+    </nav>
+
+    <h1 class="h3 mb-4">
+        <a href="{{ path('app_admin_user_entry_edit', {entryId: entry.id,  userId: entry.user.id}) }}">
+            {{ entry.user.userIdentifier }}'s
+        </a> entry
+    </h1>
+
+    <ul class="nav nav-tabs">
+        <li class="nav-item">
+            <a class="nav-link" href="{{ path('app_admin_entry_edit', { entryId: entry.id}) }}">Entry</a>
+        </li>
+        {% if entry.folder %}
+        <li class="nav-item">
+            <a class="nav-link active" href="{{ path('app_admin_entry_notes', {entryId: entry.id}) }}">Notes</a>
+        </li>
+        {% endif %}
+        <li class="nav-item">
+            <a class="nav-link" href="{{ path('app_admin_entry_history', {entryId: entry.id}) }}">History</a>
+        </li>
+    </ul>
+
+    {{ include('admin/entry/_entry_index.html.twig', { hide: { user: true }}) }}
+
+    <div class="navigation d-flex justify-content-center">
+        {{ knp_pagination_render(pagination) }}
+    </div>
+{% endblock %}
+
+
+
+

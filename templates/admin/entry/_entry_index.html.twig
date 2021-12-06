@@ -1,0 +1,68 @@
+{% if hide is not defined %}
+    {% set hide = {
+        user: false
+    } %}
+{% endif %}
+
+{% if mode is not defined %}
+    {% set mode = 'index' %}
+{% endif %}
+
+<table class="table table-striped">
+    <thead>
+    <tr>
+        <th {% if pagination.isSorted('entry.entryId') %} class="sorted"{% endif %}>
+            {{ knp_pagination_sortable(pagination, 'Id', 'entry.entryId') }}
+        </th>
+        {% if not hide.user %}
+            <th>User</th>
+        {% endif %}
+        <th {% if pagination.isSorted('entry.timestampLocal') %} class="sorted"{% endif %}>
+            {{ knp_pagination_sortable(pagination, 'Timestamp', 'entry.timestampLocal') }}
+        </th>
+        <th {% if pagination.isSorted('entry.entryToken') %} class="sorted"{% endif %}>
+            {{ knp_pagination_sortable(pagination, 'Token', 'entry.entryToken') }}
+        </th>
+        <th>Type</th>
+        <th>Action</th>
+        <th {% if pagination.isSorted('entry.title') %} class="sorted"{% endif %}>
+            {{ knp_pagination_sortable(pagination, 'Title', 'entry.title') }}
+        </th>
+        <th>Content</th>
+        <th>Folder Id</th>
+        <th>Folder Token</th>
+        <th></th>
+    </tr>
+    </thead>
+    <tbody>
+    {% for entry in pagination %}
+        <tr>
+            <td>{{ entry.id }}</td>
+            {% if not hide.user %}
+                <td>
+                    <a href="{{ path('admin_user_edit', {id: entry.user.id}) }}">{{ entry.user.username }}</a>
+                </td>
+            {% endif %}
+            <td>{{ entry.timestampLocal|date('n/j/Y') }}</td>
+            <td>{{ entry.entryToken }}</td>
+            <td>{{ entry.entryType }}</td>
+            <td>{{ entry.action }}</td>
+            <td>{{ entry.title }}</td>
+            <td>{{ entry.content }}</td>
+            <th>{{ entry.folderEntryId }}</th>
+            <th>{{ entry.folderToken }}</th>
+            <td>
+                {% if mode == 'index' %}
+                    <a href="{{ path('app_admin_entry_edit', {entryId: entry.id}) }}" role="button" class="btn btn-primary">
+                        Edit
+                    </a>
+                {% elseif mode == 'user' %}
+                    <a href="{{ path('app_admin_user_entry_edit', {userId: entry.user.id, entryId: entry.id}) }}" role="button" class="btn btn-primary">
+                        Edit
+                    </a>
+                {% endif %}
+            </td>
+        </tr>
+    {% endfor %}
+    </tbody>
+</table>
