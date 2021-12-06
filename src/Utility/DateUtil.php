@@ -66,6 +66,11 @@ class DateUtil {
         ;
     }
 
+    public static function isSameYearMonthDay(DateTime $left, DateTime $right): bool
+    {
+        return $left->format('n/j/Y') === $right->format('n/j/Y');
+    }
+
     /**
      * Returns a DateTime that is the previous Sunday from the input $dateTime.
      *

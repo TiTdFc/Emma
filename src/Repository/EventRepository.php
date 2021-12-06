@@ -273,6 +273,7 @@ class EventRepository extends ServiceEntityRepository
                                 'end' => $range->getEnd(),
                                 'recurring' => true,
                             ])
+            ->orderBy('event.eventId', 'ASC')
         ;
 
         return $queryBuilder->getQuery()->getResult();

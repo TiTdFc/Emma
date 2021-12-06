@@ -122,6 +122,39 @@ class EventsFilter
     }
 
     /**
+     * Goes through the events, and only leaves those that have the latest id.
+     * Delete any that have the latest event of 'deleted'
+     * Entities are only compared if they have the same 'token'.
+     *
+     * @param Event[] $entities
+     * @return Event[]
+     */
+    public static function leaveNewestByTokenAndDateUsingId(iterable $entities): array
+    {
+        $result = [];
+
+        foreach($entities as $entity)
+        {
+            $key = $entity->getToken() . '_' . $entity->getEventDate()->format('n-j-Y');;
+            if (!array_key_exists($key, $result)) {
+                $result[$key] = $entity;
+            } else {
+                // Event is already in the list, leave only the most recent one.
+                $currentEntity = $result[$key];
+                if ($currentEntity->getId() < $entity->getId()) {
+                    $result[$key] = $entity;
+                }
+            }
+
+            if ($entity->getAction() === Event::ACTION_DELETE) {
+                unset($result[$key]);
+            }
+        }
+
+        return $result;
+    }
+
+    /**
      * Get the latest Event for a given token from a list of events.
      * List of events can have events of other tokens.
      *

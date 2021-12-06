@@ -15,6 +15,45 @@
          height: calc(100vh - 1.0rem - 128px) !important;
       }
 
+      .black-white-btn-group {
+         border: solid 2px black !important;
+         border-radius: 6px;
+         overflow: hidden;
+      }
+
+      .black-white-btn-group .btn {
+         padding-left: 20px;
+         padding-right: 20px;
+         border: none !important;
+         background-color: white !important;
+         color: black !important;
+         z-index: 0 !important;
+      }
+
+      .black-white-btn-group .btn:active {
+         border-radius: 0 !important;
+         border: none !important;
+         box-shadow: none !important;
+      }
+
+      .black-white-btn-group .btn.active {
+         border-radius: 0 !important;
+         box-shadow: none !important;
+      }
+
+      .black-white-btn-group .btn:hover {
+         z-index: 0 !important;
+      }
+
+      .black-white-btn-group .btn:focus {
+         box-shadow: none !important;
+      }
+
+      .black-white-btn-group .btn.active {
+         background-color: black !important;
+         color: white !important;
+      }
+
       .rating-control {
          border: solid black 2px;
          border-radius: 0.25em;
@@ -329,6 +368,54 @@
                   <div class="flex-grow-1 rating-item br w-100 text-center" data-value="2">3</div>
                   <div class="flex-grow-1 rating-item br w-100 text-center" data-value="3">4</div>
                   <div class="flex-grow-1 rating-item w-100 text-center" data-value="4">5</div>
+               </div>
+            </div>
+            <div class="modal-footer d-flex flex-column align-items-stretch align-items-md-baseline flex-md-row  pt-1">
+               <button
+                       type="button"
+                       class="btn btn-primary app-bs-btn app-bs-btn-primary font-weight-bold"
+                       data-dismiss="modal">
+                  Cancel
+               </button>
+               <button
+                       type="button"
+                       class="btn btn-primary app-bs-btn app-bs-btn-primary flex-grow-1 font-weight-bold js-save-and-view-graph">
+                  <span class="spinner-border spinner-border-sm js-loader d-none" role="status" aria-hidden="true"></span>
+                  Save and View Graph
+               </button>
+               <button
+                       type="button"
+                       class="btn btn-primary app-bs-btn app-bs-btn-primary font-weight-bold js-save">
+                  <span class="spinner-border spinner-border-sm js-loader d-none" role="status" aria-hidden="true"></span>
+                  Save
+               </button>
+            </div>
+         </div>
+      </div>
+   </div>
+
+   <div
+           id="health-tracking-complete-medication"
+           class="modal fade show"
+           tabindex="-1"
+           aria-labelledby="health-tracking-complete-rating"
+           aria-hidden="true">
+      <div class="modal-dialog modal-dialog-centered app-bs-modal app-bs-modal-fullscreen p-3">
+         <div class="modal-content">
+            <div class="modal-header">
+               <h5 class="modal-title font-medium w-100 text-center font-weight-bold"></h5>
+            </div>
+            <div class="modal-body d-flex flex-wrap flex-column align-items-center justify-content-center">
+               <div class="keypad-input-label js-keypad-input-label p-2">Did you take all of your medications?</div>
+               <div class="d-flex">
+                  <div class="btn-group btn-group-toggle black-white-btn-group" data-toggle="buttons">
+                     <label class="btn app-bs-btn btn-secondary app-bs-btn-secondary active">
+                        <input type="radio" name="health-tracking-complete-medication-option" value="false" checked>No
+                     </label>
+                     <label class="btn app-bs-btn btn-secondary app-bs-btn-secondary">
+                        <input type="radio" name="health-tracking-complete-medication-option" value="true">Yes
+                     </label>
+                  </div>
                </div>
             </div>
             <div class="modal-footer d-flex flex-column align-items-stretch align-items-md-baseline flex-md-row  pt-1">
@@ -767,8 +854,6 @@
          }
 
          setValue(value) {
-            console.log('setValue', value);
-
             this.setSaveEnabled(value !== '');
             this.value = value;
          }
@@ -841,9 +926,100 @@
          }
       }
 
+      class MedicationTrackingModal {
+         constructor(element) {
+            this.element = element;
+            this.healthTrackType = null;
+            this.$healthTrackingComplete = $(element);
+
+            const $saveButtonElement = this.$healthTrackingComplete.find('.js-save');
+            this.saveButton = new LoadingButton($saveButtonElement[0]);
+            this.saveButton.on('click', (event) => {
+               this.save();
+            })
+
+            const $saveAndCancelButtonElement = this.$healthTrackingComplete.find('.js-save-and-view-graph');
+            this.saveAndCancelButton = new LoadingButton($saveAndCancelButtonElement[0]);
+            this.saveAndCancelButton.on('click', (event) => {
+               this.saveAndViewGraph();
+            })
+         }
+
+         onRatingItemSelected(event) {
+            $(this.element).find('.rating-item').removeClass('active');
+            $(event.currentTarget).addClass('active');
+
+            this.setValue(event.currentTarget.dataset.value);
+         }
+
+         save() {
+            this.saveButton.startLoading();
+            const eventId = this.data.eventId;
+            const healthTrackData = this.getData();
+
+            // // TODO replace url
+            $.post(`/events/json/${eventId}/complete`, {
+               healthTrackData
+            }, (data, status) => {
+               $(this.element).modal('hide');
+               reloadTodo();
+               this.saveButton.stopLoading();
+            }, 'json');
+         }
+
+         saveAndViewGraph() {
+            this.saveAndCancelButton.startLoading();
+            const eventId = this.data.eventId;
+
+            const healthTrackData = this.getData();
+            const graphUrl = this.data.graphUrl;
+
+            $.post(`/events/json/${eventId}/complete`, {
+               healthTrackData
+            }, (data, status) => {
+               this.saveAndCancelButton.stopLoading();
+               window.location.href = graphUrl;
+            }, 'json');
+         }
+
+         setSaveEnabled(enabled) {
+            const $healthTrackingComplete = $(this.element);
+
+            if (enabled) {
+               $healthTrackingComplete.find('.js-save-and-view-graph').removeAttr('disabled');
+               $healthTrackingComplete.find('.js-save').removeAttr('disabled');
+            } else {
+               $healthTrackingComplete.find('.js-save-and-view-graph').attr('disabled', true);
+               $healthTrackingComplete.find('.js-save').attr('disabled', true);
+            }
+         }
+
+         setValue(value) {
+            this.setSaveEnabled(true);
+         }
+
+         getData() {
+            const value = $(this.element).find('input[name=health-tracking-complete-medication-option]:checked').val();
+            return value;
+         }
+
+         open(data) {
+            this.data = data;
+            this.element.dataset.eventId = data.id;
+
+            const $element = $(this.element);
+            $element.find('.js-health-tracking-exercise-type').text(data.healthTrackTypeDisplay);
+            $element.find('[health-tracking-type]').val(data.healthTrackType);
+            $element.find('input[name=health-tracking-complete-medication-option][value="false"]').parent().button('toggle');
+
+            $(this.element).modal('show');
+         }
+      }
+
       let healthTrackingCompleteModal = null;
       let healthTrackingCompleteBloodPressureModal = null;
       let healthTrackingCompleteRatingModal = null;
+      let healthTrackingCompleteMedicationModal = null;
 
       function openEventViewPopup(event)
       {
@@ -876,7 +1052,9 @@
             healthTrackingCompleteBloodPressureModal.open(data);
          } else if(data.healthTrackType === 'ert' || data.healthTrackType === 'hrt') {
             healthTrackingCompleteRatingModal.open(data);
-         } else {
+         } else if(data.healthTrackType === 'meds') {
+            healthTrackingCompleteMedicationModal.open(data);
+         }  else {
             healthTrackingCompleteModal.open(data);
          }
       }
@@ -896,6 +1074,7 @@
          healthTrackingCompleteModal = new HealthTrackingModal(document.getElementById('health-tracking-complete'), healthTrackingInputModal);
          healthTrackingCompleteBloodPressureModal = new BloodPressureHealthTrackingModal(document.getElementById('health-tracking-complete-blood-pressure'), healthTrackingInputModal);
          healthTrackingCompleteRatingModal = new HealthRatingTrackingModal(document.getElementById('health-tracking-complete-rating'));
+         healthTrackingCompleteMedicationModal = new MedicationTrackingModal(document.getElementById('health-tracking-complete-medication'));
 
          const timelineContainer = document.getElementById('timeline-container');
          const timeline = new Timeline(

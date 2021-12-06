@@ -268,7 +268,6 @@ class HomeController extends BaseController
         return $this->json($apiEvents);
     }
 
-    // TODO temp
     /**
      * @Route("/partial/todos", name="partial_todos")
      */

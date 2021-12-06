@@ -12,6 +12,8 @@
     {% set graphUrl = path('app_health_health_graph_report') %}
 {% elseif event.healthTrackType == 'ert' %}
     {% set graphUrl = path('app_health_emotion_graph_report') %}
+{% elseif event.healthTrackType == 'meds' %}
+    {% set graphUrl = path('app_health_medication_graph_report') %}
 {% else %}
     {% set graphUrl = '#' %}
 {% endif %}

@@ -561,7 +561,17 @@ class Event
 	{
 		return $this->action;
 	}
-	
+
+    public function isDeleteAction(): bool
+    {
+        return $this->action === self::ACTION_DELETE;
+    }
+
+    public function isCompleteAction(): bool
+    {
+        return $this->action === self::ACTION_COMPLETE;
+    }
+
 	public function setAction(string $val): self
 	{
 		$this->action = $val;
@@ -783,11 +793,15 @@ class Event
 		return $this;
 	}
 
-    public function complete($healthTrackData): Event
+    public function complete($healthTrackData, ?DateTime $when = null): Event
     {
         $copy = $this->copy();
         $copy->completed = true;
         $copy->action = self::ACTION_COMPLETE;
+
+        if (null === $when) {
+            $when = new DateTime();
+        }
 
         // Some health track types store the data differently, so we check each and format accordingly.
         if ($this->getHealthTrackType() === Event::TRACK_TYPE_BLOOD_PRESSURE) {
@@ -813,6 +827,9 @@ class Event
                'target' => EmotionRating::valueFromInt($targetNumber),
                'rating' => strval($healthTrackData)
            ]);
+        } elseif($this->getHealthTrackType() === Event::TRACK_TYPE_MEDICATION) {
+            $healthTrackData = boolval($healthTrackData);
+            $copy->setEventDate($when);
         }
 
         $copy->healthTrackData = $healthTrackData;
