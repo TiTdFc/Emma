@@ -22,6 +22,7 @@
                     <td><b>Participant Id</b></td>
                     <td><b>Name</b></td>
                     <td><b>Edit</b></td>
+                    <td></td>
                 </tr>
                 {% for user in users %}
                     {% if loop.index % 2 == 1 %}
@@ -33,6 +34,9 @@
                         <td class="">{{ user.username }}</a></td>
                         <td>
                             <a href="{{ path('admin_user_edit', {id: user.id}) }}">Edit</a>
+                        </td>
+                        <td>
+                            <a href="{{ path('app_admin_user_entry_index', {userId: user.id}) }}">Entries</a>
                         </td>
                     </tr>
                 {% else %}

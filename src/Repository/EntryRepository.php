@@ -6,6 +6,7 @@ namespace App\Repository;
 
 use App\Entity\Entry;
 use App\Entity\User;
+use App\Form\Model\FilterEntryModel;
 use App\Traits\FindOrExceptionTrait;
 use App\Utility\EntityFilter;
 use DateTimeInterface;
@@ -33,6 +34,71 @@ class EntryRepository extends ServiceEntityRepository
     public function createDefaultQueryBuilder()
     {
         return $this->createQueryBuilder('entry');
+    }
+
+    public function applyFilter(QueryBuilder $queryBuilder, FilterEntryModel $filter): QueryBuilder
+    {
+        if ($filter->getEntryType() === 'note') {
+            $queryBuilder = $this->forNotes($queryBuilder);
+        } else if ($filter->getEntryType() === 'folder') {
+            $queryBuilder = $this->forFolders($queryBuilder);
+        }
+
+        if (null !== $filter->getContent()) {
+            $content = $filter->getContent();
+            $queryBuilder = $queryBuilder->andWhere(
+                $queryBuilder->expr()->orX(
+                    $queryBuilder->expr()->like('entry.title', ':query'),
+                    $queryBuilder->expr()->like('entry.content', ':query')
+            ))->setParameter('query', "%$content%");
+        }
+
+        return $queryBuilder;
+    }
+
+    public function createSameTokenQueryBuilder(string $token): QueryBuilder
+    {
+        return $this->createDefaultQueryBuilder()
+            ->andWhere('entry.entryToken = :token')
+            ->setParameter('token', $token)
+            ->orderBy('entry.entryId', 'ASC')
+        ;
+    }
+
+    public function createNotesForFolderQueryBuilder(Entry $folder): QueryBuilder
+    {
+        return $this->createDefaultQueryBuilder()
+            ->andWhere('entry.folderToken = :folderToken')
+            ->setParameter('folderToken', $folder->getEntryToken())
+            ->orderBy('entry.entryId', 'ASC')
+        ;
+    }
+
+    public function findNotesForFolder(Entry $folder)
+    {
+        return $this->createDefaultQueryBuilder()
+                    ->andWhere('entry.folderToken = :folder')
+                    ->setParameter('folder', $folder)
+                    ->orderBy('entry.entryId', 'ASC')
+                    ->getQuery()
+                    ->getResult()
+        ;
+    }
+
+    public function withUser(QueryBuilder $queryBuilder): QueryBuilder
+    {
+        $queryBuilder = $queryBuilder->addSelect('user')
+                                     ->join('entry.user', 'user')
+        ;
+
+        return $queryBuilder;
+    }
+
+    public function forFolder(QueryBuilder $queryBuilder, string $folderToken): QueryBuilder
+    {
+        return $queryBuilder->andWhere('entry.folderToken = :folderToken')
+                            ->setParameter('folderToken', $folderToken)
+        ;
     }
 
     /**
@@ -126,8 +192,12 @@ class EntryRepository extends ServiceEntityRepository
         ;
     }
 
-    public function forUser(QueryBuilder $queryBuilder, User $user, bool $allowNoUser = true): QueryBuilder
+    public function forUser(?QueryBuilder $queryBuilder, User $user, bool $allowNoUser = true): QueryBuilder
     {
+        if (null === $queryBuilder) {
+            $queryBuilder = $this->createDefaultQueryBuilder();
+        }
+
         if (!$allowNoUser) {
             return $queryBuilder->andWhere('entry.user = :user')
                                 ->setParameter('user', $user);
@@ -188,13 +258,6 @@ class EntryRepository extends ServiceEntityRepository
                 $queryBuilder->expr()->like('entry.content', ':query')
             )
         )->setParameter('query', $query);
-    }
-
-    public function forFolder(QueryBuilder $queryBuilder, string $folderToken): QueryBuilder
-    {
-        return $queryBuilder->andWhere('entry.folderToken = :folderToken')
-                            ->setParameter('folderToken', $folderToken)
-        ;
     }
 
     public function findLatestEntryForToken(string $token): ?Entry
