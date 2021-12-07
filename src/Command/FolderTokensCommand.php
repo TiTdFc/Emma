@@ -87,102 +87,99 @@ class FolderTokensCommand extends Command
     	*/
 	
 		$patient = $usersRepo->findOneBy(array('id' => $userId));
-	
+		$patients = $usersRepo->findAll();
+
 		//foreach ($patients as $patient)
-		if ($patient != NULL)
-		{
-			//$participantId = $patient->getParticipantId();
-			$participantId = $userId;
-			/*
-			// iterate through folder sets 0 to 4:
-			for ($folderSetId = 0; $folderSetId < 5; $folderSetId++)
-			{
-            */
-				// assoc array of [(virtual)index] = token
-				$indices = array();
-				
-				$folderId = 1;
-				
-				// get all static folders for this folder set:
-				$staticFolders =
-					$staticEntriesRepo->createQueryBuilder('s')
-						//->andWhere('s.folderSetId = :fs_id')
-						//->setParameter('fs_id', $folderSetId)
-						//->orderBy('s.frequency', 'DESC')
-						->orderBy('s.entryId', 'ASC')
-						->getQuery()
-						->getResult();
+        foreach ($patients as $patient) {
 
-				//adding in some testing counts @todo - remove
-				var_dump("Static Folders Count: " . count($staticFolders));
+            if ($patient != NULL) {
+                //$participantId = $patient->getParticipantId();
+                $participantId = $userId;
+                /*
+                // iterate through folder sets 0 to 4:
+                for ($folderSetId = 0; $folderSetId < 5; $folderSetId++)
+                {
+                */
+                // assoc array of [(virtual)index] = token
+                $indices = array();
 
-				// assign virtual id and append each to $indices array:
-				foreach ($staticFolders as $staticFolder)
-				{
-					$indices[$folderId] = $staticFolder->getEntryToken();
-					
-					$folderId++;
-				}
-				
-				// get all user folders for this folder set:
-				$userFolders =
-					$entriesRepo->createQueryBuilder('e')
-						->andWhere("e.entryType = 'folder'")
-						//->andWhere('e.folderSetId = :fs_id')
-						//->setParameter('fs_id', $folderSetId)
+                $folderId = 1;
+
+                // get all static folders for this folder set:
+                $staticFolders =
+                    $staticEntriesRepo->createQueryBuilder('s')
+                        //->andWhere('s.folderSetId = :fs_id')
+                        //->setParameter('fs_id', $folderSetId)
+                        //->orderBy('s.frequency', 'DESC')
+                        ->orderBy('s.entryId', 'ASC')
+                        ->getQuery()
+                        ->getResult();
+
+                //adding in some testing counts @todo - remove
+                var_dump("Static Folders Count: " . count($staticFolders));
+
+                // assign virtual id and append each to $indices array:
+                foreach ($staticFolders as $staticFolder) {
+                    $indices[$folderId] = $staticFolder->getEntryToken();
+
+                    $folderId++;
+                }
+
+                // get all user folders for this folder set:
+                $userFolders =
+                    $entriesRepo->createQueryBuilder('e')
+                        ->andWhere("e.entryType = 'folder'")
+                        //->andWhere('e.folderSetId = :fs_id')
+                        //->setParameter('fs_id', $folderSetId)
                         ->andWhere('e.user = :participant')
                         ->setParameter('participant', $patient)
-						->orderBy('e.entryId', 'ASC')
-						->getQuery()
-						->getResult();
-				
-				$filteredFolders = EntityFilter::leaveNewestByTokenUsingId($userFolders);
+                        ->orderBy('e.entryId', 'ASC')
+                        ->getQuery()
+                        ->getResult();
 
-				var_dump("Filtered Folders Count: " . count($filteredFolders));
+                $filteredFolders = EntityFilter::leaveNewestByTokenUsingId($userFolders);
 
-				// assign virtual id and append each to $indices array:
-				foreach ($filteredFolders as $filteredFolder)
-				{
-					$indices[$filteredFolder->getEntryId()] = $filteredFolder->getEntryToken();
-				}
-			    /*
-				// now all tokens of folders are present here: $indices[] Associate all notes with them:
-				if ($folderSetId === 4) {
-					var_dump($indices);
-				}
+                var_dump("Filtered Folders Count: " . count($filteredFolders));
+
+                // assign virtual id and append each to $indices array:
+                foreach ($filteredFolders as $filteredFolder) {
+                    $indices[$filteredFolder->getEntryId()] = $filteredFolder->getEntryToken();
+                }
+                /*
+                // now all tokens of folders are present here: $indices[] Associate all notes with them:
+                if ($folderSetId === 4) {
+                    var_dump($indices);
+                }
                 */
-				// find each note contained in 'folderEntryId' and set its 'folderToken' column:
-				foreach ($indices as $index => $token)
-				{
-					// get all notes with $index in 'folderEntryId' column:
-					$userNotes =
-						$entriesRepo->createQueryBuilder('e')
-							->andWhere("e.entryType = 'note'")
-							//->andWhere("e.folderToken = ''") // NOTE: leaving this out will cause this script to update to latest folder containment
+                // find each note contained in 'folderEntryId' and set its 'folderToken' column:
+                foreach ($indices as $index => $token) {
+                    // get all notes with $index in 'folderEntryId' column:
+                    $userNotes =
+                        $entriesRepo->createQueryBuilder('e')
+                            ->andWhere("e.entryType = 'note'")
+                            //->andWhere("e.folderToken = ''") // NOTE: leaving this out will cause this script to update to latest folder containment
                             ->andWhere('e.user = :participant')
                             ->setParameter('participant', $patient)
-							->andWhere('e.folderEntryId = :fe_id')
-							->setParameter('fe_id', $index)
-							->orderBy('e.entryId', 'ASC')
-							->getQuery()
-							->getResult();
-					
-					foreach ($userNotes as $userNote)
-					{
-						$userNote->setFolderToken($token);
-						
-						$this->entityManager->persist($userNote);
-						
-						$count++;
-					}
-					var_dump("User Notes Count: " . count($userNotes));
-				
-				}
-			/*
-			}
-            */
-		}
-		
+                            ->andWhere('e.folderEntryId = :fe_id')
+                            ->setParameter('fe_id', $index)
+                            ->orderBy('e.entryId', 'ASC')
+                            ->getQuery()
+                            ->getResult();
+
+                    foreach ($userNotes as $userNote) {
+                        $userNote->setFolderToken($token);
+
+                        $this->entityManager->persist($userNote);
+
+                        $count++;
+                    }
+                    var_dump("User Notes Count: " . count($userNotes));
+
+                }
+
+            }
+        }
+
         $this->entityManager->flush();
 
         $io->success("Success. $count folderToken fields updated.");
