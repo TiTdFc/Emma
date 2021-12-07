@@ -23,7 +23,9 @@
                     <td><b>Participant Id</b></td>
                     <td><b>Name</b></td>
                     <td><b>Edit</b></td>
+                    {% if is_granted('ROLE_SUPER_ADMIN') %}
                     <td></td>
+                    {% endif %}
                 </tr>
                 {% for user in users %}
                     {% if loop.index % 2 == 1 %}
@@ -36,9 +38,11 @@
                         <td>
                             <a href="{{ path('admin_user_edit', {id: user.id}) }}">Edit</a>
                         </td>
+                        {% if is_granted('ROLE_SUPER_ADMIN') %}
                         <td>
                             <a href="{{ path('app_admin_user_entry_index', {userId: user.id}) }}">Entries</a>
                         </td>
+                        {% endif %}
                     </tr>
                 {% else %}
                     <tr><td colspan="3">No Results Currently Found</td></tr>
