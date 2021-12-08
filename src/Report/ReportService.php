@@ -439,23 +439,34 @@ class ReportService
 
         $results = GraphDataFormatter::processCognitiveTestingWeek($events, null);
         $data = $results['data'];
-
-        $series = new ApexSeries('Cognitive Testing', $data);
         $max = $results['max'];
 
+        $series = new ApexSeries('Cognitive Testing', $data);
         $series->setType(ApexGraphType::TYPE_BAR);
+
+        $goal = $user->getCognitiveTestingGoal();
+        $goalData = [];
+        foreach($data as $value) {
+            $goalData[] = [
+                'x' => $value['x'],
+                'y' => $goal
+            ];
+        }
+        $goalSeries = ApexSeries::goal('goal', $goalData);
 
         $miscData = new GraphMiscData();
         $miscData->addRow($series->getXValues());
         $miscData->addRow($series->getYValues());
 
         $goal = $user->getCognitiveTestingGoal();
-        $graph = new ApexGraph($series);
+        $graph = new ApexGraph($series, $goalSeries);
         $graph->considerMax($max);
         $graph->setXAxisType('category');
         $graph->setTitle("This Week's Cognitive Testing");
+        $graph->setYAxisTitle('Number Correct');
         $graph->setMiscData($miscData);
         $graph->setGoal($goal);
+        $graph->addMax(10);
         $graph->roundY(10);
         $graph->setMin(0);
         $graph->setShowXAxisLabels(false);
