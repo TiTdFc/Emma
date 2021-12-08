@@ -1,0 +1,35 @@
+{% extends 'portal_base.html.twig' %}
+
+{% block title %}Edit Entry{% endblock %}
+
+{% block body %}
+    <nav aria-label="breadcrumb">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="{{ path('admin_home') }}">Home</a></li>
+            <li class="breadcrumb-item"><a href="{{ path('admin_user_edit', {id: user.id}) }}">{{ user.userIdentifier }}</a></li>
+            <li class="breadcrumb-item"><a href="{{ path('app_admin_user_entry_index', {userId: user.id, entryId: entry.id}) }}">Entries</a></li>
+            <li class="breadcrumb-item active" aria-current="page">{{ entry.title }}</li>
+        </ol>
+    </nav>
+
+    <ul class="nav nav-tabs">
+        <li class="nav-item">
+            <a class="nav-link" href="{{ path('app_admin_user_entry_edit', { userId: user.id, entryId: entry.id}) }}">Entry</a>
+        </li>
+        {% if entry.folder %}
+        <li class="nav-item">
+            <a class="nav-link" href="{{ path('app_admin_user_entry_edit_notes', {userId: user.id, entryId: entry.id}) }}">Notes</a>
+        </li>
+        {% endif %}
+        <li class="nav-item">
+            <a class="nav-link active" href="#">History</a>
+        </li>
+    </ul>
+
+    {{ include('admin/entry/_entry_index.html.twig', {hide: {user: true}}) }}
+
+{% endblock %}
+
+
+
+

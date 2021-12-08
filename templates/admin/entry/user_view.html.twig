@@ -1,0 +1,47 @@
+{% extends 'portal_base.html.twig' %}
+
+{% form_theme form 'bootstrap_4_layout.html.twig' %}
+
+{% block title %}Edit Entry{% endblock %}
+
+{% block body %}
+    <nav aria-label="breadcrumb">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="{{ path('admin_home') }}">Home</a></li>
+            <li class="breadcrumb-item"><a href="{{ path('admin_user_edit', {id: user.id}) }}">{{ user.userIdentifier }}</a></li>
+            <li class="breadcrumb-item"><a href="{{ path('app_admin_user_entry_index', {userId: user.id}) }}">Entries</a></li>
+            <li class="breadcrumb-item active" aria-current="page">{{ entry.title }}</li>
+        </ol>
+    </nav>
+
+
+    <ul class="nav nav-tabs">
+        <li class="nav-item">
+            <a class="nav-link active" href="#">Entry</a>
+        </li>
+        {% if entry.folder %}
+        <li class="nav-item">
+            <a class="nav-link" href="{{ path('app_admin_user_entry_edit_notes', {userId: user.id, entryId: entry.id}) }}">Notes</a>
+        </li>
+        {% endif %}
+        <li class="nav-item">
+            <a class="nav-link" href="{{ path('app_admin_user_entry_edit_notes_history', {userId: user.id, entryId: entry.id}) }}">History</a>
+        </li>
+    </ul>
+
+    {% if latest %}
+        <div class="alert alert-warning" role="alert">
+            This is not the latest version of this entry.
+            <a href="{{ path('app_admin_user_entry_edit', {userId: user.id, entryId: latest.id} ) }}" class="alert-link">Go to latest</a>
+        </div>
+    {% endif %}
+
+    {{ form_start(form) }}
+    {{ form_widget(form) }}
+    <button type="submit" class="btn btn-primary">Update</button>
+    {{ form_end(form) }}
+{% endblock %}
+
+
+
+

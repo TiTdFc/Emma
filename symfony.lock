@@ -88,6 +88,12 @@
     "friendsofphp/proxy-manager-lts": {
         "version": "v1.0.5"
     },
+    "knplabs/knp-components": {
+        "version": "v3.3.0"
+    },
+    "knplabs/knp-paginator-bundle": {
+        "version": "v5.8.0"
+    },
     "knplabs/knp-snappy": {
         "version": "v1.3.1"
     },
@@ -639,6 +645,9 @@
     },
     "twig/extra-bundle": {
         "version": "v3.3.1"
+    },
+    "twig/string-extra": {
+        "version": "v3.3.4"
     },
     "twig/twig": {
         "version": "v3.3.2"
