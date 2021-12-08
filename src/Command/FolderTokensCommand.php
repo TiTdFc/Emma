@@ -133,23 +133,25 @@ class FolderTokensCommand extends Command
                         //->setParameter('fs_id', $folderSetId)
                         ->andWhere('e.user = :participant')
                         ->setParameter('participant', $patient)
-                        ->orderBy('e.entryId', 'ASC')
-                        ->getQuery()
-                        ->getResult();
+						->orderBy('e.entryId', 'ASC')
+						->getQuery()
+						->getResult();
+				
+				//$filteredFolders = EntityFilter::leaveNewestByTokenUsingId($userFolders);
 
-                $filteredFolders = EntityFilter::leaveNewestByTokenUsingId($userFolders);
+				//var_dump("Filtered Folders Count: " . count($filteredFolders));
 
-                var_dump("Filtered Folders Count: " . count($filteredFolders));
+				// assign virtual id and append each to $indices array:
+				foreach ($userFolders as $userFolder)
+				{
+					$indices[$userFolder->getEntryId()] = $userFolder->getEntryToken();
+				}
+			    /*
+				// now all tokens of folders are present here: $indices[] Associate all notes with them:
+				if ($folderSetId === 4) {
+					var_dump($indices);
+				}
 
-                // assign virtual id and append each to $indices array:
-                foreach ($filteredFolders as $filteredFolder) {
-                    $indices[$filteredFolder->getEntryId()] = $filteredFolder->getEntryToken();
-                }
-                /*
-                // now all tokens of folders are present here: $indices[] Associate all notes with them:
-                if ($folderSetId === 4) {
-                    var_dump($indices);
-                }
                 */
                 // find each note contained in 'folderEntryId' and set its 'folderToken' column:
                 foreach ($indices as $index => $token) {
