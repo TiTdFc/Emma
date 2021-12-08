@@ -213,7 +213,7 @@ class GraphController extends BaseController
             'start' => $start,
             'end' => $end,
             'show_breadcrumbs' => false,
-            'show_form' => true
+            'show_form' => false
         ]);
     }
 
@@ -270,7 +270,7 @@ class GraphController extends BaseController
             'start' => $start,
             'end' => $end,
             'show_breadcrumbs' => false,
-            'show_form' => true,
+            'show_form' => false,
         ]);
     }
 
@@ -326,7 +326,7 @@ class GraphController extends BaseController
             'start' => $start,
             'end' => $end,
             'show_breadcrumbs' => false,
-            'show_form' => true
+            'show_form' => false
         ]);
     }
 
@@ -581,7 +581,7 @@ class GraphController extends BaseController
             'start' => $start,
             'end' => $end,
             'show_breadcrumbs' => false,
-            'show_form' => true,
+            'show_form' => false,
             'user' => $user
         ]);
     }
@@ -708,7 +708,7 @@ class GraphController extends BaseController
             'start' => $start,
             'end' => $end,
             'show_breadcrumbs' => false,
-            'show_form' => true,
+            'show_form' => false,
         ]);
     }
 
@@ -1016,7 +1016,7 @@ class GraphController extends BaseController
             'start' => $start,
             'end' => $end,
             'show_breadcrumbs' => false,
-            'show_form' => true
+            'show_form' => false
         ]);
     }
 
@@ -1143,7 +1143,7 @@ class GraphController extends BaseController
             'start' => $start,
             'end' => $end,
             'show_breadcrumbs' => false,
-            'show_form' => true
+            'show_form' => false
         ]);
     }
 
@@ -1268,7 +1268,7 @@ class GraphController extends BaseController
             'start' => $start,
             'end' => $end,
             'show_breadcrumbs' => false,
-            'show_form' => true
+            'show_form' => false
         ]);
     }
 
