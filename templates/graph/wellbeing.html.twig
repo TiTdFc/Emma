@@ -30,7 +30,7 @@
             <canvas id="canvas" class="fireworks-container js-goal-met d-none" width="0" height="0"></canvas>
         {% endif %}
 
-        <div class="goal-title goal-box text-center mt-4">Weekly Well-being Exercise Goal: {{ report.goal }} sessions</div>
+        <div class="goal-title goal-box text-center">Weekly Well-being Exercise Goal: {{ report.goal }} sessions</div>
         <div class="graph-wrapper border border-dark mt-3">
             {{ goal_progress_bar(report.progress) }}
         </div>

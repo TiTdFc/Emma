@@ -17,7 +17,7 @@
             {{ include('graph/partials/_date_range.html.twig') }}
         {% endif %}
 
-        <div class="goal-title goal-box text-center mt-4">Blood Pressure Goal: {{ report.goal.systolic }}/{{ report.goal.diastolic }}</div>
+        <div class="goal-title goal-box text-center">Blood Pressure Goal: {{ report.goal.systolic }}/{{ report.goal.diastolic }}</div>
         <div class="graph-header mt-3">
             <div class="graph-title">This Week's Blood Pressure</div>
         </div>
@@ -38,7 +38,7 @@
                     {% endif %}
                     <div class="graph-box-row">
                         {% if loop.index == 1 %}
-                            <div class="graph-box-sizing graph-border-right"></div>
+                            <div class="graph-box-sizing graph-border-right graph-border-left-fake"></div>
                         {% endif %}
                         {% if loop.index == 2 %}
                             <div class="graph-box graph-border-left border-bottom-0 d-flex align-items-center">

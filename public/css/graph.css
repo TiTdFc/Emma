@@ -134,6 +134,10 @@
     text-align: center;
 }
 
+.graph-border-left-fake {
+    border-left: solid 1px rgba(0,0,0,0);
+}
+
 .graph-border-left {
     border-left: solid 1px gray;
 }
