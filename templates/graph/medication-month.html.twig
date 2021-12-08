@@ -8,7 +8,7 @@
         <nav aria-label="breadcrumb">
             <ol class="breadcrumb">
                 <li class="breadcrumb-item"><a href="{{ path('app_graph_index') }}">Graphs</a></li>
-                <li class="breadcrumb-item active" aria-current="page">Medications Monthly</li>
+                <li class="breadcrumb-item active" aria-current="page">Medication Monthly Adherence</li>
             </ol>
         </nav>
         {% endif %}
@@ -17,7 +17,7 @@
             {{ include('graph/partials/_date_range.html.twig') }}
         {% endif %}
 
-        <div class="goal-title goal-box text-center mt-4">Medications Monthly</div>
+        <div class="goal-title goal-box text-center mt-4">Medication Monthly Adherence</div>
         <div class="graph-header mt-3">
             <div class="graph-title">{{ start|date('F Y') }}</div>
         </div>
