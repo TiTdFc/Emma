@@ -495,10 +495,10 @@ class ReportService
         $graph = new ApexGraph($series, $goalSeries);
         $graph->considerMax($max);
         $graph->setTitle('');
+        $graph->setYAxisTitle('Number Correct');
         $graph->setGoal($goal);
         $graph->roundY(10);
         $graph->setMin(0);
-        $graph->setShowXAxisLabels(false);
 
         return $graph;
     }
