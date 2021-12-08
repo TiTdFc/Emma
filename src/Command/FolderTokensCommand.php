@@ -136,14 +136,14 @@ class FolderTokensCommand extends Command
 						->getQuery()
 						->getResult();
 				
-				$filteredFolders = EntityFilter::leaveNewestByTokenUsingId($userFolders);
+				//$filteredFolders = EntityFilter::leaveNewestByTokenUsingId($userFolders);
 
-				var_dump("Filtered Folders Count: " . count($filteredFolders));
+				//var_dump("Filtered Folders Count: " . count($filteredFolders));
 
 				// assign virtual id and append each to $indices array:
-				foreach ($filteredFolders as $filteredFolder)
+				foreach ($userFolders as $userFolder)
 				{
-					$indices[$filteredFolder->getEntryId()] = $filteredFolder->getEntryToken();
+					$indices[$userFolder->getEntryId()] = $userFolder->getEntryToken();
 				}
 			    /*
 				// now all tokens of folders are present here: $indices[] Associate all notes with them:
