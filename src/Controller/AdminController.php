@@ -289,13 +289,21 @@ class AdminController extends AbstractController
         EntryRepository $entryRepository): Response
     {
         $user = $userRepository->find($id);
+
+        $queryBuilder = $entryRepository->createQueryBuilder('e');
+
         $orphans =
-            $entryRepository->createQueryBuilder('e')
+            $queryBuilder
                 ->andWhere("e.entryType = 'note'")
-//                ->andWhere('e.folderToken = :ft')
-//                ->setParameter('ft', '')
+                ->andWhere(
+                    $queryBuilder->expr()->orX(
+                        $queryBuilder->expr()->isNull('e.folderToken'),
+                        $queryBuilder->expr()->eq('e.folderToken', ':empty')
+                    )
+                )
                 ->andWhere('e.user = :participant')
                 ->setParameter('participant', $user)
+                ->setParameter('empty', '')
                 ->orderBy('e.entryId', 'ASC')
                 ->getQuery()
                 ->getResult();
