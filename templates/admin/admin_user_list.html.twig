@@ -35,7 +35,7 @@
                         <td class="padding-top-5">{{ user.id }}</a></td>
                         <td class="">{{ user.username }}</a></td>
                         <td>
-                            <a href="{{ path('admin_user_edit', {id: user.id}) }}">Edit</a>
+                            <a href="{{ path('admin_user_edit', {id: user.id}) }}">Edit</a> | <a href="{{ path('admin_user_orphan_list', {id: user.id}) }}">Notes</a>
                         </td>
                         {% if is_granted('ROLE_SUPER_ADMIN') %}
                         <td>

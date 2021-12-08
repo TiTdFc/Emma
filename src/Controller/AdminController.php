@@ -12,6 +12,7 @@ use App\Entity\AccessLog;
 use App\Entity\Event;
 use App\Entity\User;
 use App\Form\UserType;
+use App\Repository\EntryRepository;
 use App\Repository\UserRepository;
 use App\Utility\TimeSpec;
 use App\Utility\Uuid;
@@ -59,24 +60,24 @@ class AdminController extends AbstractController
      * @Route("/all-users/update", name="admin_all_user_update")
      * @param UserRepository $userRepository
      */
-    public function allUserUpdate(UserRepository $userRepository)
-    {
-        $users = $userRepository->findAll();
-        $em = $this->getDoctrine()->getManager();
-
-        foreach ($users as $user) {
-            $em->persist($user);
-
-            $user->setMtet1($this->addSpecEvent($user, '08:00:00', 'Morning'));
-            $user->setMtet2($this->addSpecEvent($user, '12:00:00', 'Noon'));
-            $user->setMtet3($this->addSpecEvent($user, '17:00:00', 'Evening'));
-            $user->setMtet4($this->addSpecEvent($user, '20:00:00', 'Night'));
-
-            $em->persist($user);
-        }
-
-        $em->flush();
-    }
+//    public function allUserUpdate(UserRepository $userRepository)
+//    {
+//        $users = $userRepository->findAll();
+//        $em = $this->getDoctrine()->getManager();
+//
+//        foreach ($users as $user) {
+//            $em->persist($user);
+//
+//            $user->setMtet1($this->addSpecEvent($user, '08:00:00', 'Morning'));
+//            $user->setMtet2($this->addSpecEvent($user, '12:00:00', 'Noon'));
+//            $user->setMtet3($this->addSpecEvent($user, '17:00:00', 'Evening'));
+//            $user->setMtet4($this->addSpecEvent($user, '20:00:00', 'Night'));
+//
+//            $em->persist($user);
+//        }
+//
+//        $em->flush();
+//    }
 
     /**
      * @Route("/users/delete/{id}", name="admin_user_delete", methods="GET|POST")
@@ -271,6 +272,37 @@ class AdminController extends AbstractController
         return $this->render('user/edit.html.twig', [
             'user' => $user,
             'form' => $form->createView(),
+        ]);
+    }
+
+    /**
+     * @Route("/user/show-orphans/{id}", name="admin_user_orphan_list", methods="GET|POST")
+     * @param Request $request
+     * @param $id
+     * @param UserRepository $userRepository
+     * @return Response
+     */
+    public function adminUserOrphanList(
+        Request $request,
+        $id,
+        UserRepository $userRepository,
+        EntryRepository $entryRepository): Response
+    {
+        $user = $userRepository->find($id);
+        $orphans =
+            $entryRepository->createQueryBuilder('e')
+                ->andWhere("e.entryType = 'note'")
+//                ->andWhere('e.folderToken = :ft')
+//                ->setParameter('ft', '')
+                ->andWhere('e.user = :participant')
+                ->setParameter('participant', $user)
+                ->orderBy('e.entryId', 'ASC')
+                ->getQuery()
+                ->getResult();
+
+        return $this->render('entry/orphaned_notes_by_user.html.twig', [
+            'user' => $user,
+            'entries' => $orphans,
         ]);
     }
 
