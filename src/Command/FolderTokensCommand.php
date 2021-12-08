@@ -87,10 +87,10 @@ class FolderTokensCommand extends Command
     	*/
 	
 		$patient = $usersRepo->findOneBy(array('id' => $userId));
-		$patients = $usersRepo->findAll();
+//		$patients = $usersRepo->findAll();
 
 		//foreach ($patients as $patient)
-        foreach ($patients as $patient) {
+//        foreach ($patients as $patient) {
 
             if ($patient != NULL) {
                 //$participantId = $patient->getParticipantId();
@@ -180,7 +180,7 @@ class FolderTokensCommand extends Command
                 }
 
             }
-        }
+//        }
 
         $this->entityManager->flush();
 
