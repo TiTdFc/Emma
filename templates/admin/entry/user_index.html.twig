@@ -1,0 +1,33 @@
+{% extends 'portal_base.html.twig' %}
+
+{% form_theme filter 'bootstrap_4_layout.html.twig' %}
+
+{% block title %}{{ user.userIdentifier}} Entries{% endblock %}
+
+{% block body %}
+    <nav aria-label="breadcrumb">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="{{ path('admin_home') }}">Home</a></li>
+            <li class="breadcrumb-item"><a href="{{ path('admin_user_edit', {id: user.id}) }}">{{ user.userIdentifier }}</a></li>
+            <li class="breadcrumb-item active" aria-current="page">Entries</li>
+        </ol>
+    </nav>
+
+    <div class="border p-1 mb-2">
+        {{ form_start(filter)}}
+        {{ form_row(filter.entryType) }}
+        {{ form_row(filter.content) }}
+        <button type="submit" class="btn btn-primary">Search</button>
+        {{ form_end(filter) }}
+    </div>
+
+    {{ include('admin/entry/_entry_index.html.twig', { hide: {user: true}, mode: 'user' }) }}
+
+    <div class="navigation d-flex justify-content-center">
+        {{ knp_pagination_render(pagination) }}
+    </div>
+{% endblock %}
+
+
+
+

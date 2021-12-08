@@ -223,13 +223,23 @@ class Entry
 		$this->timestampUtcOffset = $val;
 		return $this;
 	}
-	
-	public function getEntryType(): string
+
+    public function getEntryType(): string
 	{
 		return $this->entryType;
 	}
-	
-	public function setEntryType(string $val): self
+
+    public function isFolder(): bool
+    {
+        return $this->entryType === self::TYPE_FOLDER;
+    }
+
+    public function isNote(): bool
+    {
+        return $this->entryType === self::TYPE_NOTE;
+    }
+
+    public function setEntryType(string $val): self
 	{
 		$this->entryType = $val;
 		
@@ -247,24 +257,24 @@ class Entry
 		return $this;
 	}
 	
-	public function getContent(): string
+	public function getContent(): ?string
 	{
 		return $this->content;
 	}
 	
-	public function setContent(string $val): self
+	public function setContent(?string $val): self
 	{
 		$this->content = $val;
 		
 		return $this;
 	}
 	
-	public function getImageSaved(): int
+	public function getImageSaved(): bool
 	{
 		return $this->imageSaved;
 	}
 	
-	public function setImageSaved(int $val): self
+	public function setImageSaved(bool $val): self
 	{
 		$this->imageSaved = $val;
 		
