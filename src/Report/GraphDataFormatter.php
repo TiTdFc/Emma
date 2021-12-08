@@ -140,6 +140,41 @@ class GraphDataFormatter
      * @param Event[] $events
      * @return array
      */
+    public static function processSumStartOfWeek($events)
+    {
+        $results = [];
+
+        $stats = [];
+        foreach($events as $event) {
+            $startOfWeek = DateUtil::getStartOfWeek($event->getEventDate());
+            $key = self::key($startOfWeek);
+
+            if (!array_key_exists($key, $stats)) {
+                $stats[$key] = [
+                    'key' => $key,
+                    'total' => 0,
+                    'count' => 0
+                ];
+            }
+
+            $stats[$key]['total'] += $event->getHealthTrackDataFloat();
+            $stats[$key]['count']++;
+        }
+
+        foreach($stats as $key => $data) {
+            $results[] = [
+                'x' => $key,
+                'y' => $data['total']
+            ];
+        }
+
+        return $results;
+    }
+
+    /**
+     * @param Event[] $events
+     * @return array
+     */
     public static function processSumPerDay($events)
     {
         $results = [];

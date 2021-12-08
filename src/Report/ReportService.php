@@ -93,7 +93,7 @@ class ReportService
         $events = GraphDataFormatter::aggregateEventsByDate($events);
 
         $goal = $user->getPhysicalExerciseGoal();
-        $series = new ApexSeries('Physical Exercise', GraphDataFormatter::processAverageStartOfWeek($events));
+        $series = new ApexSeries('Physical Exercise', GraphDataFormatter::processSumStartOfWeek($events));
         $goalSeries = ApexSeries::goal('goal', GraphDataFormatter::goal($start, $end, $goal));
 
         $graph = new ApexGraph($series, $goalSeries);
@@ -148,7 +148,7 @@ class ReportService
         $events = GraphDataFormatter::aggregateEventsByDate($events);
 
         $goal = $user->getCognitiveExerciseGoal();
-        $series = new ApexSeries('Cognitive Exercise', GraphDataFormatter::processAverageStartOfWeek($events));
+        $series = new ApexSeries('Cognitive Exercise', GraphDataFormatter::processSumStartOfWeek($events));
         $goalSeries = ApexSeries::goal('goal', GraphDataFormatter::goal($start, $end, $goal));
 
         $graph = new ApexGraph($series, $goalSeries);
@@ -202,7 +202,7 @@ class ReportService
         $events = GraphDataFormatter::aggregateEventsByDate($events);
 
         $goal = $user->getWellbeingExerciseGoal();
-        $series = new ApexSeries('Well-being Exercise', GraphDataFormatter::processAverageStartOfWeek($events));
+        $series = new ApexSeries('Well-being Exercise', GraphDataFormatter::processSumStartOfWeek($events));
         $goalSeries = ApexSeries::goal('goal', GraphDataFormatter::goal($start, $end, $goal));
 
         $graph = new ApexGraph($series, $goalSeries);
