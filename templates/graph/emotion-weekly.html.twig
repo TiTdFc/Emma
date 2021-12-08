@@ -22,24 +22,30 @@
             <div class="graph-subtitle">{{ start|date('M j, Y') }} - {{ end|date('M j, Y') }}</div>
         </div>
         <div
-                class="js-blood-pressure-graph"
-                {% for category, data in report.apexSeries %}
-                data-series-{{report.displayCategory(category, '-')}}="{{ data|json_encode|e('html_attr') }}"
-                {% endfor %}
-                data-colors="#2d7af6FF,#e08247FF,#FF0000FF,#00b507FF,#9C27B0FF"
-                data-yaxis-title="Rating (average)"
-                data-yaxis-min="{{ report.graphMin }}"
-                data-yaxis-tick-amount="{{ report.ticks }}"
-                data-yaxis-max="{{ report.graphMax }}">
+            data-controller="apex-graph"
+            data-options="{{ report.toArray|json_encode|e('html_attr') }}">
         </div>
-        {% set colors = ['bg-blue','bg-orange','bg-red', 'bg-green', 'bg-purple'] %}
         <div class="d-flex">
-            {% for category, values in report.records %}
-                <div class="d-flex align-items-center justify-content-center mr-2">
-                    <div class="small-box {{colors[loop.index0]}} m-1"></div>
-                    <div>{{report.displayCategory(category, ' ')|title}}</div>
-                </div>
-            {% endfor %}
+            <div class="d-flex align-items-center mr-2">
+                <div class="small-box bg-blue m-1"></div>
+                <div>Motivation</div>
+            </div>
+            <div class="d-flex align-items-center mr-2">
+                <div class="small-box bg-orange m-1"></div>
+                <div>Optimism</div>
+            </div>
+            <div class="d-flex align-items-center mr-2">
+                <div class="small-box bg-red m-1"></div>
+                <div>Distress</div>
+            </div>
+            <div class="d-flex align-items-center mr-2">
+                <div class="small-box bg-green m-1"></div>
+                <div>Loneliness</div>
+            </div>
+            <div class="d-flex align-items-center mr-2">
+                <div class="small-box bg-purple m-1"></div>
+                <div>Other</div>
+            </div>
         </div>
     </div>
 {% endblock %}

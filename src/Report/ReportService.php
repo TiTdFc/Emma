@@ -528,10 +528,8 @@ class ReportService
         return $report;
     }
 
-    public function healthWeeklyReport(User $user, DateTime $start, DateTime $end): HealthWeeklyReport
+    public function healthWeeklyReport(User $user, DateTime $start, DateTime $end): ApexGraph
     {
-        $report = new HealthWeeklyReport($start, $end);
-
         $events = $this->eventRepository->getGenericQueryBuilder($user, $start, $end)
             ->andWhere('event.healthTrackType = :healthTrackType')
             ->setParameter('healthTrackType', Event::TRACK_TYPE_HEALTH)
@@ -544,16 +542,26 @@ class ReportService
         $events = EventsFilter::leaveCompleted($events);
         $events = EventsFilter::leaveNewestForHealthEmotion($events);
 
-        foreach($events as $event) {
-            $report->addEvent($event);
+        $graph = new ApexGraph();
+
+        $splitData = GraphDataFormatter::splitForHealthCategoryValue($events);
+        foreach($splitData as $category => $data) {
+            $color = HealthRating::colorFromString($category);
+            $series = new ApexSeries($category, GraphDataFormatter::processAverageStartOfWeek($data));
+            $series->setColor($color);
+            $graph->addData($series);
         }
 
-        $report->process();
+        $fakeSeries = new ApexSeries('', GraphDataFormatter::fakeData($start, $end, null));
+        $fakeSeries->makeInvisible();
+        $graph->addData($fakeSeries);
 
-        $report->setGraphMax(5);
-        $report->setYAxisIncrement(1);
+        $graph->setTicks(5);
+        $graph->setMin(0);
+        $graph->setYAxisTitle('Rating (average)');
+        $graph->setShowXAxisLabels(true);
 
-        return $report;
+        return $graph;
     }
 
     public function emotionSingleWeekReport(User $user, DateTime $start, DateTime $end): WeekCategoryReport
@@ -581,10 +589,8 @@ class ReportService
         return $report;
     }
 
-    public function emotionWeeklyReport(User $user, DateTime $start, DateTime $end): EmotionWeeklyReport
+    public function emotionWeeklyReport(User $user, DateTime $start, DateTime $end): ApexGraph
     {
-        $report = new EmotionWeeklyReport($start, $end);
-
         $events = $this->eventRepository->getGenericQueryBuilder($user, $start, $end)
             ->andWhere('event.healthTrackType = :healthTrackType')
             ->setParameter('healthTrackType', Event::TRACK_TYPE_EMOTION)
@@ -597,15 +603,25 @@ class ReportService
         $events = EventsFilter::leaveCompleted($events);
         $events = EventsFilter::leaveNewestForHealthEmotion($events);
 
-        foreach($events as $event) {
-            $report->addEvent($event);
+        $graph = new ApexGraph();
+
+        $splitData = GraphDataFormatter::splitForEmotionCategoryValue($events);
+        foreach($splitData as $category => $data) {
+            $color = EmotionRating::colorFromString($category);
+            $series = new ApexSeries($category, GraphDataFormatter::processAverageStartOfWeek($data));
+            $series->setColor($color);
+            $graph->addData($series);
         }
 
-        $report->process();
+        $fakeSeries = new ApexSeries('', GraphDataFormatter::fakeData($start, $end, null));
+        $fakeSeries->makeInvisible();
+        $graph->addData($fakeSeries);
 
-        $report->setGraphMax(5);
-        $report->setYAxisIncrement(1);
+        $graph->setTicks(5);
+        $graph->setMin(0);
+        $graph->setYAxisTitle('Rating (average)');
+        $graph->setShowXAxisLabels(true);
 
-        return $report;
+        return $graph;
     }
 }

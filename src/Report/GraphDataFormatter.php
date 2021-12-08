@@ -8,6 +8,8 @@ use App\Entity\Event;
 use App\Utility\DateRange;
 use App\Utility\DateUtil;
 use App\Utility\DayOfWeek;
+use App\Utility\EmotionRating;
+use App\Utility\HealthRating;
 use DateInterval;
 use DateTime;
 
@@ -287,6 +289,14 @@ class GraphDataFormatter
         ];
     }
 
+    public static function fakeData(DateTime $start, DateTime $end, $value)
+    {
+        return [
+            ['x' => self::key($start), 'y' => $value],
+            ['x' => self::key($end), 'y' => $value],
+        ];
+    }
+
     public static function fakeExpandData(DateTime $start, DateTime $end, $value, $interval = 'P1D')
     {
         $before = clone $start;
@@ -386,5 +396,63 @@ class GraphDataFormatter
             'data' => $results,
             'max' => $max,
         ];
+    }
+
+    /**
+     * @param Event[] $events
+     * @return array where each key is a category target and each value an EventWrapper
+     */
+    public static function splitForHealthCategoryValue($events): array
+    {
+        $result = [];
+        foreach(HealthRating::categories as $category) {
+            $result[$category] = [];
+        }
+
+        foreach($events as $event) {
+            $value = $event->getHealthTrackCategoryValue();
+            if (null === $value) {
+                continue;
+            }
+            $category = HealthRating::valueFromInt(intval($value->getTarget()));
+            $rating = $value->getRating() + 1;
+
+            if (!array_key_exists($category, $result)) {
+                continue;
+            }
+
+            $result[$category][] = new EventWrapper($event->getEventDate(), $rating);
+        }
+
+        return $result;
+    }
+
+    /**
+     * @param Event[] $events
+     * @return array where each key is a category target and each value an EventWrapper
+     */
+    public static function splitForEmotionCategoryValue($events): array
+    {
+        $result = [];
+        foreach(EmotionRating::categories as $category) {
+            $result[$category] = [];
+        }
+
+        foreach($events as $event) {
+            $value = $event->getHealthTrackCategoryValue();
+            if (null === $value) {
+                continue;
+            }
+            $category = EmotionRating::valueFromInt(intval($value->getTarget()));
+            $rating = $value->getRating() + 1;
+
+            if (!array_key_exists($category, $result)) {
+                continue;
+            }
+
+            $result[$category][] = new EventWrapper($event->getEventDate(), $rating);
+        }
+
+        return $result;
     }
 }
