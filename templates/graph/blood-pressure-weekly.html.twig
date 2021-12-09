@@ -14,27 +14,7 @@
         {% endif %}
 
         {% if show_form %}
-        {{ form_start(form) }}
-        <div class="d-flex mb-3">
-            <div class="mr-3">
-                {{ form_row(form.start, {
-                    attr: {
-                        value: start|date('Y-m-d'),
-                        class: 'form-control'
-                    }
-                }) }}
-            </div>
-            <div>
-                {{ form_row(form.end, {
-                    attr: {
-                        value: end|date('Y-m-d'),
-                        class: 'form-control'
-                    }
-                }) }}
-            </div>
-        </div>
-        <button type="submit" class="btn btn-primary">Submit</button>
-        {{ form_end(form) }}
+            {{ include('graph/partials/_date_range.html.twig') }}
         {% endif %}
 
         <div class="goal-title goal-box text-center mt-4">Blood Pressure Goal:  {{ report.goal.systolic }}/{{ report.goal.diastolic }}</div>
@@ -43,21 +23,14 @@
             <div class="graph-subtitle">{{ start|date('M j, Y') }} - {{ end|date('M j, Y') }}</div>
         </div>
         <div
-                class="js-blood-pressure-graph"
-                data-goal-systolic="{{ report.apexGoalSystolic|json_encode|e('html_attr') }}"
-                data-goal-diastolic="{{ report.apexGoalDiastolic|json_encode|e('html_attr') }}"
-                data-yaxis-title="Blood pressure mmHg"
-                data-yaxis-min="{{ report.graphMin }}"
-                data-yaxis-tick-amount="{{ report.ticks }}"
-                data-yaxis-max="{{ report.graphMax }}"
-                data-series-systolic="{{ report.apexSeriesSystolic|json_encode|e('html_attr') }}"
-                data-series-diastolic="{{ report.apexSeriesDiastolic|json_encode|e('html_attr') }}">
+                data-controller="apex-graph"
+                data-options="{{ report.toArray|json_encode|e('html_attr') }}">
         </div>
-        <div class="d-flex align-center">
+        <div class="d-flex align-items-center justify-content-center">
             <div class="small-box bg-blue m-1"></div>
             <div>Systolic</div>
         </div>
-        <div class="d-flex align-center">
+        <div class="d-flex align-items-center justify-content-center">
             <div class="small-box bg-orange m-1"></div>
             <div>Diastolic</div>
         </div>

@@ -1,0 +1,44 @@
+{% block body %}
+    <canvas id="cal-canvas">
+    </canvas>
+{% endblock %}
+
+{% block javascripts %}
+    {{ parent() }}
+
+    <script type="text/javascript">
+
+
+
+        jQuery(document).ready(function ()
+        {
+            // start timeline display:
+            display_ct();
+
+            // scroll to timeline:
+            let topMargin = 12;
+            let x = new Date();
+            let hours = x.getHours();
+            let minutes = x.getMinutes();
+            var timeline = 0;
+            timeline += hours * 60;
+            timeline += minutes;
+            timeline += topMargin;
+            timeline += window.innerHeight / 2;
+            window.scrollTo(0, timeline);
+
+            jQuery("#cal-canvas").click(function(canv)
+            {
+                {% for e in events %}
+                if (isHit(canv.clientY, {{ e.startMinutesFromMidnight }}, {{ e.endMinutesFromMidnight }}))
+                {
+                    parent.openEventViewPopup("{{ e.taskTitle }}", "{{ e.taskDescription }}", {{ e.eventId }}, "{{ e.eventDate|date('F j, Y') }}");
+                    return;
+                }
+
+                {% endfor %}
+            });
+        });
+
+    </script>
+{% endblock %}

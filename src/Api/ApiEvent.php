@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Api;
 
 use App\Entity\Event;
+use Symfony\Component\Routing\RouterInterface;
 use Symfony\Component\Serializer\Annotation\SerializedName;
 
 /**
@@ -134,7 +135,19 @@ class ApiEvent
     /** @var string */
     public $healthTrackType;
 
-    public static function fromEntity(Event $event): self
+    /** @var string */
+    public $healthTrackTypeDisplay;
+
+    /** @var string */
+    public $startMinutesFromMidnight;
+
+    /** @var string */
+    public $endMinutesFromMidnight;
+
+    /** @var string|null */
+    public $editUrl;
+
+    public static function fromEntity(Event $event, RouterInterface $router): self
     {
         $apiEvent = new ApiEvent();
 
@@ -165,6 +178,7 @@ class ApiEvent
         $apiEvent->recurringFrequency = $event->getRecurringFrequency();
         $apiEvent->recurringSunday = ApiUtil::boolToString($event->getRecurringSunday());
         $apiEvent->recurringMonday = ApiUtil::boolToString($event->getRecurringMonday());
+        $apiEvent->recurringMonday = ApiUtil::boolToString($event->getRecurringMonday());
         $apiEvent->recurringTuesday = ApiUtil::boolToString($event->getRecurringTuesday());
         $apiEvent->recurringWednesday = ApiUtil::boolToString($event->getRecurringWednesday());
         $apiEvent->recurringThursday = ApiUtil::boolToString($event->getRecurringThursday());
@@ -175,6 +189,19 @@ class ApiEvent
         $apiEvent->healthTrackGoal = ApiUtil::nullableStringToString($event->getHealthTrackGoal());
         $apiEvent->healthTrackData = ApiUtil::nullableStringToString($event->getHealthTrackData());
         $apiEvent->healthTrackType = ApiUtil::nullableStringToString($event->getHealthTrackType());
+        $apiEvent->healthTrackTypeDisplay = ApiUtil::nullableStringToString($event->getHealthTrackTypeDisplay());
+
+        if ($event->hasStartTime()) {
+            $apiEvent->startMinutesFromMidnight = strval($event->getStartMinutesFromMidnight());
+        }
+
+        if ($event->hasEndTime()) {
+            $apiEvent->endMinutesFromMidnight = strval($event->getEndMinutesFromMidnight());
+        }
+
+        if ($event->getId()) {
+            $apiEvent->editUrl = $router->generate('edit_event', ['eventId' => $event->getId()]);
+        }
 
         return $apiEvent;
     }
@@ -183,12 +210,12 @@ class ApiEvent
      * @param Event[] $entities
      * @return ApiEvent[]
      */
-    public static function fromEntities($entities)
+    public static function fromEntities($entities, RouterInterface $router)
     {
         $models = [];
 
         foreach($entities as $entity) {
-            $models[] = self::fromEntity($entity);
+            $models[] = self::fromEntity($entity, $router);
         }
 
         return $models;

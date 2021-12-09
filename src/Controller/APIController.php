@@ -18,6 +18,8 @@ use App\Form\Model\ApiIndexEventModel;
 use App\Form\Model\ApiTimestampModel;
 use App\Repository\EventRepository;
 use App\Repository\UserRepository;
+use App\Utility\EventService;
+use App\Utility\EventsFilter;
 use App\Utility\TimeSpec;
 use App\Utility\TrEx;
 use App\Utility\UserOps;
@@ -32,6 +34,7 @@ use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Annotation\Route;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
+use Symfony\Component\Routing\RouterInterface;
 use Symfony\Component\Security\Core\Encoder\UserPasswordEncoderInterface;
 use Symfony\Component\Serializer\Normalizer\AbstractObjectNormalizer;
 use Symfony\Component\Validator\ConstraintViolation;
@@ -1167,7 +1170,7 @@ class APIController extends AbstractController
     /**
      * @Route("/event", name="api_index_event", methods={"POST"})
      */
-    public function getEvents(Request $request, EventRepository $eventRepository)
+    public function getEvents(Request $request, EventService $eventService, RouterInterface $router)
     {
         $user = $this->getUserFromRequestByIdAndToken($request);
 
@@ -1197,14 +1200,13 @@ class APIController extends AbstractController
         $data = $form->getData();
         $when = $data->toDateTime();
 
-        $events = $eventRepository->findForUserForEventDate($user, $when);
+        $events = $eventService->findForUserDate($user, $when);
 
         return $this->jsonNoNulls([
             'count' => count($events),
-            'data' => ApiEvent::fromEntities($events)
+            'data' => ApiEvent::fromEntities($events, $router)
         ]);
     }
-
 
     /**
      * Changes the serializer so that nulls are not output in the response, they are removed.

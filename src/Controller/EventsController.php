@@ -11,6 +11,7 @@ use App\Utility\RadioGrid;
 use App\Utility\RadioGroup;
 use App\Utility\TimeSpec;
 use Doctrine\ORM\EntityManagerInterface;
+use http\Exception\InvalidArgumentException;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
@@ -30,13 +31,16 @@ class EventsController extends BaseController
      * @Route("/create", name="create_event")
      * @return Response
      */
-	public function create(EntityManagerInterface $entityManager)
+	public function create(Request $request, EntityManagerInterface $entityManager)
 	{
-		$year = $_GET['y'];
-		$month = $_GET['m'];
-		$day = $_GET['d'];
-		$hour = $_GET['h'];
-		$minute = $_GET['i'];
+        $whenString = $request->query->get('when', 'now');
+        $when = new \DateTime($whenString);
+
+		$year = $when->format('Y');
+		$month = $when->format('n');
+		$day = $when->format('j');
+		$hour = $when->format('H');
+		$minute = $when->format('i');
 		
 		$kickoff =
 			$year . '-' .
@@ -906,13 +910,12 @@ class EventsController extends BaseController
         EntityManagerInterface $entityManager,
         EventRepository $eventRepository): Response
     {
-        $event = $eventRepository->findOneByOrException(['eventId' => $eventId]);
+        $event = $eventRepository->findOrException(['eventId' => $eventId]);
         if ($event->isCompleted()) {
             return new JsonResponse(null, Response::HTTP_BAD_REQUEST);
         }
 
         $healthTrackData = $request->request->get('healthTrackData');
-
         $copy = $event->complete($healthTrackData);
 
         $entityManager->persist($copy);

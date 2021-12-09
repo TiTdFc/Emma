@@ -2,9 +2,12 @@
 
 namespace App\Controller;
 
+use App\Api\ApiEvent;
 use App\Buttons\ButtonService;
 use App\Entity\AccessLog;
 use App\Form\DateInputFormType;
+use App\Repository\EventRepository;
+use App\Utility\DateUtil;
 use App\Utility\EventService;
 use App\Utility\EventsFilter;
 use App\Entity\EventDate;
@@ -15,6 +18,7 @@ use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Annotation\Route;
 use App\Utility\ButtonItem;
+use Symfony\Component\Routing\RouterInterface;
 
 /**
  * Created by PhpStorm.
@@ -52,7 +56,8 @@ class HomeController extends BaseController
             return $this->redirectToRoute("admin_home");
         }
 
-        $clientDate = new EventDate();
+        $now = DateUtil::dateTimeWithTimezoneOffset(new DateTime(), $this->getUser()->getRegisteredUtcOffset());
+        $clientDate = EventDate::fromDateTime($now);
         $form = $formFactory->createNamed(
             '',
             DateInputFormType::class,
@@ -67,10 +72,13 @@ class HomeController extends BaseController
             throw new BadRequestException('Bad data', 400);
         }
 
+
+        $when = DateUtil::dateTimeWithTimezoneOffset($clientDate->toDateTime(), $this->getUser()->getRegisteredUtcOffset());
         return $this->render(
             'views/day-view.html.twig',
             array(
                 'clientDate' => $clientDate,
+                'when' => $when,
             )
         );
 	}
@@ -182,19 +190,7 @@ class HomeController extends BaseController
 			'views/folders-list.html.twig',
 			array('notes' => $notes));
 	}
-	
-	/**
-	 * @Route("/help", name="help-view")
-	 *
-	 * @return Response
-	 */
-	public function helpView()
-	{
-		return $this->render(
-			'views/help-view.html.twig',
-			array());
-	}
-	
+
 	/**
 	 * @Route("/day/{year}/{month}/{day}", name="day_view")
 	 * @return Response
@@ -255,4 +251,38 @@ class HomeController extends BaseController
             )
         );
 	}
+
+    /**
+     * @Route("/json/timeline", name="json_timeline")
+     */
+    public function partialTimeline(Request $request, EventService $eventService, RouterInterface $router): Response
+    {
+        $whenString = $request->query->get('when');
+        $when = new DateTime($whenString);
+
+        $events = $eventService->findForUserDate($this->getUser(), $when);
+        $events = EventsFilter::leaveHasStartAndEnd($events);
+
+        $apiEvents = ApiEvent::fromEntities($events, $router);
+
+        return $this->json($apiEvents);
+    }
+
+    /**
+     * @Route("/partial/todos", name="partial_todos")
+     */
+    public function partialTodos(Request $request, EventService $eventService): Response
+    {
+        $whenString = $request->query->get('when');
+        $when = new DateTime($whenString);
+
+        $events = $eventService->findForUserDate($this->getUser(), $when);
+
+        return $this->render(
+            'views/_todo_item_list.html.twig',
+            [
+                'events' => $events,
+            ]
+        );
+    }
 }

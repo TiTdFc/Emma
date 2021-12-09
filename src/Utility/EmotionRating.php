@@ -16,6 +16,14 @@ class EmotionRating
         'Other' => 4
     ];
 
+    public const categories = [
+        'motivation',
+        'optimism',
+        'distress',
+        'loneliness',
+        'other'
+    ];
+
     public static function valueFromString(string $value): int
     {
         switch ($value)
@@ -30,6 +38,25 @@ class EmotionRating
                 return 3;
             case 'other':
                 return 4;
+        }
+
+        throw new LogicException("Unknown health rating '$value'");
+    }
+
+    public static function colorFromString(string $value): string
+    {
+        switch ($value)
+        {
+            case 'motivation':
+                return '#2d7af6';
+            case 'optimism':
+                return '#FF8000';
+            case 'distress':
+                return 'red';
+            case 'loneliness':
+                return '#00b507';
+            case 'other':
+                return '#9C27B0';
         }
 
         throw new LogicException("Unknown health rating '$value'");

@@ -94,4 +94,12 @@ class EventDate
     {
         return new DateTime("{$this->y}-{$this->m}-{$this->d}");
     }
+
+    public function decreaseMonthByOne(): self
+    {
+        $m = intval($this->m);
+        $m--;
+        $this->m = "$m";
+        return $this;
+    }
 }

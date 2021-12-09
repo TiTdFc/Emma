@@ -9,9 +9,13 @@
                 class="w-100 h-100 flex-grow-1 border-0">
         </iframe>
         <div class="d-flex justify-content-center m-2">
-            <a
-                href="{{ path('app_health_health_graph_report') }}"
-                class="btn btn-primary font-weight-bold app-bs-btn app-bs-btn-primary">Close</a>
+            <button
+                    data-controller="back-link"
+                    data-key="health-health-progress-report"
+                    data-back-url="{{ app.request.headers.get('referer') }}"
+                    class="btn btn-primary font-weight-bold app-bs-btn app-bs-btn-primary">
+                Close
+            </button>
         </div>
     </div>
 {% endblock %}

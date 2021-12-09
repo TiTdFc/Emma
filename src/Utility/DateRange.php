@@ -16,11 +16,23 @@ class DateRange
     {
         $when = clone $start;
 
-        while($when < $end) {
+        while($when <= $end) {
             yield $when;
 
             $when->add($interval);
         }
+    }
+
+    public static function generateDateRangeKeys(DateTime $start, DateTime $end, DateInterval $interval, string $format)
+    {
+        $result = [];
+
+        foreach(self::stepThrough($start, $end, $interval) as $when)
+        {
+            $result[] = $when->format($format);
+        }
+
+        return $result;
     }
 
     public static function dayFromDateTime(DateTime $dateTime): DateRange

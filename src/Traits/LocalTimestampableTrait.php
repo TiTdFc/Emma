@@ -35,6 +35,22 @@ trait LocalTimestampableTrait
         return $when;
     }
 
+    public function compareByTimestamp($that): int
+    {
+        if (null === $this->getTimestampLocal()) {
+            return 1;
+        }
+
+        if (null === $that->getTimestampLocal()) {
+            return 1;
+        }
+
+        return DateUtil::compareDateTimeTimeZone(
+            $this->getTimestampWithTimezone(),
+            $that->getTimestampWithTimezone()
+        );
+    }
+
     public function isBefore($that): bool
     {
         if (null === $this->getTimestampLocal()) {
