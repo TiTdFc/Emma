@@ -13,6 +13,11 @@
         </ol>
     </nav>
 
+    <div class="mb-2">
+        <h2 class="h5">Links</h2>
+        <a href="{{ path('app_admin_user_entry_index_list', {userId: user.id}) }}">List</a>
+    </div>
+
     <div class="border p-1 mb-2">
         {{ form_start(filter)}}
         {{ form_row(filter.entryType) }}

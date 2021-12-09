@@ -1,0 +1,36 @@
+{% extends 'portal_base.html.twig' %}
+
+{% form_theme filter 'bootstrap_4_layout.html.twig' %}
+
+{% block title %}{{ user.userIdentifier}} Entries{% endblock %}
+
+{% block body %}
+    <nav aria-label="breadcrumb">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="{{ path('admin_home') }}">Home</a></li>
+            <li class="breadcrumb-item"><a href="{{ path('admin_user_edit', {id: user.id}) }}">{{ user.userIdentifier }}</a></li>
+            <li class="breadcrumb-item"><a href="{{ path('app_admin_user_entry_index', {userId: user.id}) }}">Entries</a> </li>
+            <li class="breadcrumb-item active" aria-current="page">List</li>
+        </ol>
+    </nav>
+
+
+    <div class="d-flex">
+        <div class="flex-grow-1 w-100">
+            <h2 class="h4">Folders</h2>
+            <textarea rows="15">{{ folders|join('\n')|e('html_attr') }}</textarea>
+        </div>
+        <div class="flex-grow-1 w-100">
+            <h2 class="h4">Orphan Notes</h2>
+            <textarea rows="15">{{ orphanNotes|join('\n')|e('html_attr') }}</textarea>
+        </div>
+        <div class="flex-grow-1 w-100">
+            <h2 class="h4">Notes</h2>
+            <textarea rows="15">{{ notes|join('\n')|e('html_attr') }}</textarea>
+        </div>
+    </div>
+{% endblock %}
+
+
+
+

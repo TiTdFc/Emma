@@ -11,6 +11,7 @@ use App\Repository\EntryRepository;
 use App\Repository\EventRepository;
 use App\Repository\UserRepository;
 use App\Utility\EntityFilter;
+use App\Utility\EventsFilter;
 use App\Utility\MedicationDay;
 use DateTime;
 use Knp\Component\Pager\PaginatorInterface;
@@ -111,6 +112,72 @@ class AdminEntryController extends BaseController
             'filter' => $form,
             'user' => $user,
             'pagination' => $pagination
+        ]);
+    }
+
+    /**
+     * @Route("/admin/user/{userId}/entry/list", name="app_admin_user_entry_index_list")
+     */
+    public function userIndexList(
+        Request $request,
+        UserRepository $userRepository,
+        EntryRepository $entryRepository,
+        FormFactoryInterface $formFactory,
+        PaginatorInterface $paginator,
+        string $userId): Response
+    {
+        $user = $userRepository->findOrException($userId);
+
+        $queryBuilder = $entryRepository->createDefaultQueryBuilder();
+        $queryBuilder = $entryRepository->withUser($queryBuilder);
+        $queryBuilder = $entryRepository->forUser($queryBuilder, $user, false);
+
+        $filter = new FilterEntryModel();
+        $form =  $formFactory->createNamed(
+            '',
+            FilterEntryFormType::class,
+            $filter,
+            [
+                'csrf_protection' => false,
+                'method' => 'GET',
+                'allow_extra_fields' => true,
+            ]
+        );
+
+        $form->handleRequest($request);
+        if ($form->isSubmitted() && $form->isValid()) {
+            $entryRepository->applyFilter($queryBuilder, $filter);
+        }
+
+        $records = $queryBuilder->getQuery()->getResult();
+        $records = EventsFilter::leaveNewestByTokenUsingId($records);
+
+        $folders = [];
+        $notes = [];
+        $orphanNotes = [];
+
+        foreach($records as $record) {
+            if ($record->isFolder()) {
+                $folders[] = $record->getTitle();
+            } else {
+                $notes[] = $record->getTitle();
+
+                if (null === $record->getFolderToken()) {
+                    $orphanNotes[] = $record->getTitle();
+                }
+            }
+        }
+
+        sort($folders);
+        sort($notes);
+        sort($orphanNotes);
+
+        return $this->renderForm('admin/entry/user_index_list.html.twig', [
+            'filter' => $form,
+            'user' => $user,
+            'folders' => $folders,
+            'notes' => $notes,
+            'orphanNotes' => $orphanNotes
         ]);
     }
 

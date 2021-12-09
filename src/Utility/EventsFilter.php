@@ -135,4 +135,33 @@ class EventsFilter
 
         return $result;
     }
+
+    /**
+     * @param iterable $entities
+     * @return array
+     */
+    public static function leaveNewestByTokenUsingId(iterable $entities): array
+    {
+        $result = [];
+
+        foreach($entities as $entity)
+        {
+            $key = $entity->getToken();
+            if (!array_key_exists($key, $result)) {
+                $result[$key] = $entity;
+            } else {
+                if ($entity->getAction() === Event::ACTION_DELETE) {
+                    unset($result[$key]);
+                } else {
+                    // Event is already in the list, leave only the most recent one.
+                    $currentEntity = $result[$key];
+                    if ($currentEntity->getId() < $entity->getId()) {
+                        $result[$key] = $entity;
+                    }
+                }
+            }
+        }
+
+        return $result;
+    }
 }
