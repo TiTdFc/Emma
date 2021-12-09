@@ -162,7 +162,7 @@ class AdminEntryController extends BaseController
             } else {
                 $notes[] = $record->getTitle();
 
-                if (null === $record->getFolderToken()) {
+                if (null === $record->getFolderToken() || $record->getFolderToken() === '') {
                     $orphanNotes[] = $record->getTitle();
                 }
             }

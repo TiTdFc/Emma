@@ -16,17 +16,17 @@
 
 
     <div class="d-flex">
-        <div class="flex-grow-1 w-100">
+        <div class="flex-grow-1 w-100 m-1">
             <h2 class="h4">Folders</h2>
-            <textarea rows="15">{{ folders|join('\n')|e('html_attr') }}</textarea>
+            <textarea class="w-100" rows="15">{{ folders|join('\n')|e('html_attr') }}</textarea>
         </div>
-        <div class="flex-grow-1 w-100">
+        <div class="flex-grow-1 w-100 m-1">
             <h2 class="h4">Orphan Notes</h2>
-            <textarea rows="15">{{ orphanNotes|join('\n')|e('html_attr') }}</textarea>
+            <textarea class="w-100" rows="15">{{ orphanNotes|join('\n')|e('html_attr') }}</textarea>
         </div>
-        <div class="flex-grow-1 w-100">
+        <div class="flex-grow-1 w-100 m-1">
             <h2 class="h4">Notes</h2>
-            <textarea rows="15">{{ notes|join('\n')|e('html_attr') }}</textarea>
+            <textarea class="w-100" rows="15">{{ notes|join('\n')|e('html_attr') }}</textarea>
         </div>
     </div>
 {% endblock %}
