@@ -7,7 +7,6 @@ namespace App\Report;
 use App\Entity\Event;
 use App\Entity\User;
 use App\Repository\EventRepository;
-use App\Utility\BloodPressure;
 use App\Utility\DateRange;
 use App\Utility\EmotionRating;
 use App\Utility\EntityFilter;
@@ -37,10 +36,9 @@ class ReportService
      */
     private function preProcessEvents($events)
     {
-        $events = EntityFilter::leaveNewestByToken($events);
-        $events = EventsFilter::leaveNewestByTypeAndDate($events);
+        $this->sortEventsById($events);
+        $events = EventsFilter::removeEditsAndDeletes($events);
         $events = EventsFilter::leaveCompleted($events);
-
         $this->sortEventsByDate($events);
 
         return $events;
@@ -52,12 +50,16 @@ class ReportService
         });
     }
 
+    private function sortEventsById(&$events) {
+        usort($events, function($a, $b) {
+            return $a->getId() - $b->getId();
+        });
+    }
+
     public function physicalExerciseReport(User $user, DateTime $start, DateTime $end): ApexGraph
     {
         $events = $this->eventRepository->getPhysicalExercise($user, $start, $end);
-        $events = EntityFilter::leaveNewestByToken($events);
-        $events = EventsFilter::leaveCompleted($events);
-        $this->sortEventsByDate($events);
+        $events = $this->preProcessEvents($events);
 
         $data = GraphDataFormatter::processSumPerDayOfWeek($events, null,true);
 
@@ -86,9 +88,7 @@ class ReportService
 
     public function physicalExerciseWeeklyReport(User $user, DateTime $start, DateTime $end): ApexGraph {
         $events = $this->eventRepository->getPhysicalExercise($user, $start, $end);
-        $events = EntityFilter::leaveNewestByToken($events);
-        $events = EventsFilter::leaveCompleted($events);
-        $this->sortEventsByDate($events);
+        $events = $this->preProcessEvents($events);
 
         $events = GraphDataFormatter::aggregateEventsByDate($events);
 
@@ -110,9 +110,7 @@ class ReportService
     public function mentalExerciseReport(User $user, DateTime $start, DateTime $end): ApexGraph
     {
         $events = $this->eventRepository->getMentalExercise($user, $start, $end);
-        $events = EntityFilter::leaveNewestByToken($events);
-        $events = EventsFilter::leaveCompleted($events);
-        $this->sortEventsByDate($events);
+        $events = $this->preProcessEvents($events);
 
         $data = GraphDataFormatter::processSumPerDayOfWeek($events, null,true);
 
@@ -141,9 +139,7 @@ class ReportService
 
     public function mentalExerciseWeeklyReport(User $user, DateTime $start, DateTime $end): ApexGraph {
         $events = $this->eventRepository->getMentalExercise($user, $start, $end);
-        $events = EntityFilter::leaveNewestByToken($events);
-        $events = EventsFilter::leaveCompleted($events);
-        $this->sortEventsByDate($events);
+        $events = $this->preProcessEvents($events);
 
         $events = GraphDataFormatter::aggregateEventsByDate($events);
 
@@ -164,9 +160,7 @@ class ReportService
 
     public function wellbeingExerciseReport(User $user, DateTime $start, DateTime $end): ApexGraph {
         $events = $this->eventRepository->getWellbeingExercise($user, $start, $end);
-        $events = EntityFilter::leaveNewestByToken($events);
-        $events = EventsFilter::leaveCompleted($events);
-        $this->sortEventsByDate($events);
+        $events = $this->preProcessEvents($events);
 
         $data = GraphDataFormatter::processSumPerDayOfWeek($events, null,true);
 
@@ -195,9 +189,7 @@ class ReportService
 
     public function wellbeingExerciseWeeklyReport(User $user, DateTime $start, DateTime $end): ApexGraph {
         $events = $this->eventRepository->getWellbeingExercise($user, $start, $end);
-        $events = EntityFilter::leaveNewestByToken($events);
-        $events = EventsFilter::leaveCompleted($events);
-        $this->sortEventsByDate($events);
+        $events = $this->preProcessEvents($events);
 
         $events = GraphDataFormatter::aggregateEventsByDate($events);
 
@@ -355,7 +347,7 @@ class ReportService
     }
 
     public function medicationSingleWeekReport(User $user, DateTime $start, DateTime $end): MedicationsReport {
-        $report = new MedicationsReport($start, $end);
+        $report = new MedicationsReport($user->getMedicationCategories(), $start, $end);
 
         $events = $this->eventRepository->getMedicationsQueryBuilder($user, $start, $end)
                                         ->getQuery()
