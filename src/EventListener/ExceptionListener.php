@@ -31,15 +31,16 @@ class ExceptionListener
     {
         // You get the exception object from the received event
         $exception = $event->getThrowable();
+        $url = $event->getRequest()->getUri();
 
         try {
-            $this->sendSlackMessage($exception);
+            $this->sendSlackMessage($exception, $url);
         } catch (Exception $e) {
             $this->sendSlackMessage($e);
         }
     }
 
-    public function sendSlackMessage(Throwable $exception)
+    public function sendSlackMessage(Throwable $exception, ?string $url = null)
     {
         $header = "Exception";
         // HttpExceptionInterface is a special type of exception that
@@ -51,7 +52,16 @@ class ExceptionListener
         $chatMessage = new ChatMessage('Exception');
 
         $trace = $exception->getTrace()[0];
-        $args = join(',', $trace['args']);
+        $formattedArgs = [];
+        foreach($trace['args'] as $traceArg) {
+            if (is_scalar($traceArg)) {
+                $formattedArgs[] = $traceArg;
+            } else {
+                $formattedArgs[] = "";
+            }
+        }
+
+        $args = join(',', $formattedArgs);
         $stackTraceFirst = sprintf("%s(%d): %s%s%s(%s)",
                                    $trace['file'],
                                    $trace['line'],
@@ -61,8 +71,14 @@ class ExceptionListener
                                    $args);
 
         $options = (new SlackOptions())
-            ->block((new SlackHeaderBlock($header)))
-            ->block((new SlackSectionBlock())->text(
+            ->block((new SlackHeaderBlock($header)));
+
+        if (null !== $url) {
+            $urlMessage = "URL: " . $url;
+            $options = $options->block((new SlackSectionBlock())->text($urlMessage));
+        }
+
+        $options = $options->block((new SlackSectionBlock())->text(
                 "Message: " . ($exception->getMessage() === '' ? 'None' : $exception->getMessage())
             ))
             ->block(new SlackDividerBlock())
