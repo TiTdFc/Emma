@@ -13,6 +13,7 @@ use Symfony\Component\Notifier\Bridge\Slack\Block\SlackSectionBlock;
 use Symfony\Component\Notifier\Bridge\Slack\SlackOptions;
 use Symfony\Component\Notifier\ChatterInterface;
 use Symfony\Component\Notifier\Message\ChatMessage;
+use Symfony\Component\Security\Core\Security;
 use Throwable;
 
 class ExceptionListener
@@ -22,24 +23,36 @@ class ExceptionListener
      */
     private $chatter;
 
-    public function __construct(ChatterInterface $chatter)
+    /**
+     * @var Security
+     */
+    private $security;
+
+    public function __construct(Security $security, ChatterInterface $chatter)
     {
         $this->chatter = $chatter;
+        $this->security = $security;
     }
 
     public function onKernelException(ExceptionEvent $event)
     {
         // You get the exception object from the received event
         $exception = $event->getThrowable();
+        $url = $event->getRequest()->getUri();
+
+        // Ignore favicon error
+        if (str_ends_with($url, 'favicon.ico')) {
+            return;
+        }
 
         try {
-            $this->sendSlackMessage($exception);
+            $this->sendSlackMessage($exception, $url);
         } catch (Exception $e) {
             $this->sendSlackMessage($e);
         }
     }
 
-    public function sendSlackMessage(Throwable $exception)
+    public function sendSlackMessage(Throwable $exception, ?string $url = null)
     {
         $header = "Exception";
         // HttpExceptionInterface is a special type of exception that
@@ -51,7 +64,16 @@ class ExceptionListener
         $chatMessage = new ChatMessage('Exception');
 
         $trace = $exception->getTrace()[0];
-        $args = join(',', $trace['args']);
+        $formattedArgs = [];
+        foreach($trace['args'] as $traceArg) {
+            if (is_scalar($traceArg)) {
+                $formattedArgs[] = $traceArg;
+            } else {
+                $formattedArgs[] = "";
+            }
+        }
+
+        $args = join(',', $formattedArgs);
         $stackTraceFirst = sprintf("%s(%d): %s%s%s(%s)",
                                    $trace['file'],
                                    $trace['line'],
@@ -61,8 +83,23 @@ class ExceptionListener
                                    $args);
 
         $options = (new SlackOptions())
-            ->block((new SlackHeaderBlock($header)))
-            ->block((new SlackSectionBlock())->text(
+            ->block((new SlackHeaderBlock($header)));
+
+        if (null !== $url) {
+            $urlMessage = "URL: " . $url;
+            $options = $options->block((new SlackSectionBlock())->text($urlMessage));
+        }
+
+        $userId = "none";
+        $user = $this->security->getUser();
+        if (null !== $user) {
+            $userId = $user->getId();
+        }
+
+        $userMessage = "User ID: " . $userId;
+        $options = $options->block((new SlackSectionBlock())->text($userMessage));
+
+        $options = $options->block((new SlackSectionBlock())->text(
                 "Message: " . ($exception->getMessage() === '' ? 'None' : $exception->getMessage())
             ))
             ->block(new SlackDividerBlock())
