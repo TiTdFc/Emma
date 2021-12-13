@@ -33,3 +33,7 @@ services:
             $timeToLiveSeconds: 600
         tags:
             - { name: kernel.event_listener, event: kernel.request }
+
+    App\EventListener\ExceptionListener:
+        tags:
+            - { name: kernel.event_listener, event: kernel.exception }
