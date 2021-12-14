@@ -74,10 +74,17 @@ class ExceptionListener
         $fullPath = $event->getRequest()->getUri();
 
         $message = "Path: " . $fullPath . "\nSource IP: " . $event->getRequest()->getClientIp();
+        $this->logger->warning($message);
+
+        // If it's not a known symfony route, skip it.
+        $route = $event->getRequest()->attributes->get('_route');
+        if (null === $route) {
+            return true;
+        }
+
         // Exact Matches
         $pathWithoutLeadingSlash = strtolower(substr($path, 1));
         if (array_key_exists($pathWithoutLeadingSlash, self::$skipList)) {
-            $this->logger->warning($message);
             return true;
         }
 
@@ -85,7 +92,6 @@ class ExceptionListener
         $parts = explode('/', $pathWithoutLeadingSlash);
         if (count($parts) !== 0) {
             if (array_key_exists($parts[0], self::$prefixSkips)) {
-                $this->logger->warning($message);
                 return true;
             }
         }
