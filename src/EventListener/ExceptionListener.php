@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\EventListener;
 
 use Exception;
+use Psr\Log\LoggerInterface;
 use Symfony\Component\HttpKernel\Event\ExceptionEvent;
 use Symfony\Component\HttpKernel\Exception\HttpExceptionInterface;
 use Symfony\Component\Notifier\Bridge\Slack\Block\SlackDividerBlock;
@@ -28,22 +29,79 @@ class ExceptionListener
      */
     private $security;
 
-    public function __construct(Security $security, ChatterInterface $chatter)
+    /**
+     * @var LoggerInterface
+     */
+    private $logger;
+
+    /** @var array key => bool where key is a path to skip */
+    private static $skipList = [
+        '.env' => true,
+        'favicon.ico' => true,
+        'apple-touch-icon.png' => true,
+        'apple-touch-icon-precomposed.png' => true,
+    ];
+
+    private static $prefixSkips = [
+        'console' => true,
+        'config' => true,
+        'myadmin' => true,
+        'solr' => true,
+        'vtech' => true,
+        'vendor' => true,
+    ];
+
+    public function __construct(Security $security, ChatterInterface $chatter, LoggerInterface $logger)
     {
         $this->chatter = $chatter;
         $this->security = $security;
+        $this->logger = $logger;
+    }
+
+    private function shouldSkip(ExceptionEvent $event): bool
+    {
+        $exception = $event->getThrowable();
+        if (!($exception instanceof HttpExceptionInterface)) {
+            return false;
+        }
+
+        $statusCode = $exception->getStatusCode();
+        if ($statusCode !== 404) {
+            return false;
+        }
+
+        $path = $event->getRequest()->getPathInfo();
+        $fullPath = $event->getRequest()->getUri();
+
+        $message = "Path: " . $fullPath . "\nSource IP: " . $event->getRequest()->getClientIp();
+        // Exact Matches
+        $pathWithoutLeadingSlash = strtolower(substr($path, 1));
+        if (array_key_exists($pathWithoutLeadingSlash, self::$skipList)) {
+            $this->logger->warning($message);
+            return true;
+        }
+
+        // Prefix Matches
+        $parts = explode('/', $pathWithoutLeadingSlash);
+        if (count($parts) !== 0) {
+            if (array_key_exists($parts[0], self::$prefixSkips)) {
+                $this->logger->warning($message);
+                return true;
+            }
+        }
+
+        return false;
     }
 
     public function onKernelException(ExceptionEvent $event)
     {
+        if ($this->shouldSkip($event)) {
+            return;
+        }
+
         // You get the exception object from the received event
         $exception = $event->getThrowable();
         $url = $event->getRequest()->getUri();
-
-        // Ignore favicon error
-        if (str_ends_with($url, 'favicon.ico')) {
-            return;
-        }
 
         try {
             $this->sendSlackMessage($exception, $url);
