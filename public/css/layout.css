@@ -55,10 +55,19 @@
 }
 
 .nav-link .label {
-    font: normal 27px Arial, Helvetica, sans-serif;
+    font: normal 20px Arial, Helvetica, sans-serif;
     color: black;
     font-weight: bold;
     padding-left: 2px;
+}
+
+@media (min-width: 800px) {
+    .nav-link .label {
+        font: normal 27px Arial, Helvetica, sans-serif;
+        color: black;
+        font-weight: bold;
+        padding-left: 2px;
+    }
 }
 
 .underline-on-hover {
