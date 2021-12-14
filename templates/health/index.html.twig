@@ -31,7 +31,7 @@
                <h5 class="modal-title w-100 text-center font-weight-bold">Tracked Health Activities</h5>
             </div>
             <div class="modal-body d-flex flex-wrap">
-               {% set button_classes = 'flex-grow-1 btn app-bs-btn w-100 m-1 p-1 center-child text-center text-white bg-orange font-medium no-underline' %}
+               {% set button_classes = 'flex-grow-1 btn app-bs-btn w-100 m-1 p-1 center-child text-center text-white bg-orange font-sm-small font-md-medium no-underline' %}
                   <div class="d-flex w-100">
                      <a href="{{ path('app_health_weight_graph_report') }}" role="button" class="{{ button_classes }}">Weight</a>
                      <a href="{{ path('app_health_blood_pressure_graph_report') }}" role="button" class="{{ button_classes }}">Blood Pressure</a>
