@@ -129,6 +129,18 @@
     font: normal 24px Arial, Helvetica, sans-serif;
 }
 
+@media (min-width: 768px) {
+    .font-md-medium {
+        font: normal 24px Arial, Helvetica, sans-serif;
+    }
+}
+
+@media (max-width: 576px) {
+    .font-sm-small {
+        font: normal 18px Arial, Helvetica, sans-serif;
+    }
+}
+
 .text-white {
     color: white;
 }
@@ -546,4 +558,8 @@
 
 .underline {
     text-decoration: underline;
+}
+
+.word-break-all {
+    word-break: break-all;
 }

@@ -195,6 +195,10 @@
          border-radius: 6px;
          background-color: rgb(255, 165, 0);
       }
+
+      .davis-button-height {
+         min-height: 150px;
+      }
    </style>
 {% endblock %}
 
@@ -325,9 +329,9 @@
          </div>
 
          <div class="d-flex p-1 mt-3">
-            <button class="btn btn-large font-bold color-cyan flex-grow-1 w-100 js-btn-loading" type="button" onclick="window.location.href='{{ path('home') }}';">Cancel</button>
+            <button class="btn btn-large font-bold bg-cyan flex-grow-1 w-100 js-btn-loading" type="button" onclick="window.location.href='{{ path('home') }}';">Cancel</button>
             <button
-                    class="btn btn-large btn-loading font-bold color-cyan flex-grow-1 w-100 ml-2"
+                    class="btn btn-large btn-loading font-bold bg-cyan flex-grow-1 w-100 align-items-center ml-2"
                     type="submit">
                <span class="spinner spinner-small d-none mr-2"></span>
                Save
@@ -946,8 +950,10 @@
          <div class="app-modal-header text-center">Tracked Health Activities</div>
          <div class="mt-2 app-modal-header-2">To track a health activity, select an orange button.</div>
          <div class="app-modal-body flex-grow-1 flex-column d-flex h-100 mt-2">
-            {% set button_classes = 'flex-grow-1 w-100 h-100 m-1 p-1 center-child text-center text-white bg-orange font-medium no-underline' %}
+            {% set button_classes = 'flex-grow-1 w-100 m-1 p-1 text-center text-white bg-orange font-sm-small font-md-medium no-underline ' %}
+
             {% if app.user.emmaProgram %}
+               {% set button_classes = button_classes ~ ' h-100' %}
             <div class="d-flex flex-grow-1 h-100 w-100">
                <button type="button" data-modal-close="true" data-value="weight" class="{{ button_classes }}">Weight</button>
                <button type="button" data-modal-close="true" data-value="bp" class="{{ button_classes }}">Blood Pressure</button>
@@ -964,7 +970,8 @@
                <button type="button" data-modal-close="true" data-value="ert" class="{{ button_classes }}">Emotion Rating</button>
             </div>
             {% else %}
-            <div class="d-flex flex-grow-1 h-100 w-100 mt-1">
+               {% set button_classes = button_classes ~ ' davis-button-height' %}
+            <div class="d-flex flex-grow-1 h-100 w-100 align-items-center mt-1">
                <button type="button" data-modal-close="true" data-value="phex" class="{{ button_classes }}">Physical Exercise</button>
                <button type="button" data-modal-close="true" data-value="meex" class="{{ button_classes }}">Cognitive Exercise</button>
                <button type="button" data-modal-close="true" data-value="wellx" class="{{ button_classes }}">Well-being Exercise</button>
