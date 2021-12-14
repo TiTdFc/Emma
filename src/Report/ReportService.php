@@ -73,6 +73,7 @@ class ReportService
 
         $goal = $user->getPhysicalExerciseGoal();
         $graph = new ApexGraph($series);
+        $graph->setTotal($sum);
         $graph->setXAxisType('category');
         $graph->setTitle("This Week's Physical Exercise (minutes)");
         $graph->setGoalMet($sum >= $goal && $goal != 0 );
@@ -124,6 +125,7 @@ class ReportService
 
         $goal = $user->getCognitiveExerciseGoal();
         $graph = new ApexGraph($series);
+        $graph->setTotal($sum);
         $graph->setXAxisType('category');
         $graph->setTitle("This Week's Cognitive Exercise (sessions)");
         $graph->setGoalMet($sum >= $goal && $goal != 0 );
@@ -174,6 +176,7 @@ class ReportService
 
         $goal = $user->getWellbeingExerciseGoal();
         $graph = new ApexGraph($series);
+        $graph->setTotal($sum);
         $graph->setXAxisType('category');
         $graph->setTitle("This Week's Well-being Exercise (sessions)");
         $graph->setGoalMet($sum >= $goal && $goal != 0 );
