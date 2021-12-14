@@ -155,6 +155,45 @@ class EventsFilter
     }
 
     /**
+     * @param iterable|Event[] $entities
+     * @return array
+     */
+    public static function removeEditsAndDeletes(iterable $entities): array
+    {
+        $result = [];
+
+        foreach($entities as $entity)
+        {
+            if ($entity->getAction() !== Event::ACTION_DELETE && $entity->getAction() !== Event::ACTION_COMPLETE) {
+                continue;
+            }
+
+            $key = $entity->getToken() . '_' . $entity->getEventDate()->format('n-j-Y');;
+            if (!array_key_exists($key, $result)) {
+                $result[$key] = [];
+            }
+
+            if ($entity->getAction() === Event::ACTION_COMPLETE) {
+                $result[$key][] = $entity;
+            }
+
+            if ($entity->getAction() === Event::ACTION_DELETE) {
+                unset($result[$key]);
+            }
+        }
+
+        $flat = [];
+
+        foreach($result as $key => $data) {
+            foreach($data as $datum) {
+                $flat[] = $datum;
+            }
+        }
+
+        return $flat;
+    }
+
+    /**
      * Get the latest Event for a given token from a list of events.
      * List of events can have events of other tokens.
      *

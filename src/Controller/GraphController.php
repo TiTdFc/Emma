@@ -417,6 +417,8 @@ class GraphController extends BaseController
         $this->interactionTracker->trackGraphVisit($user, Event::TRACK_TYPE_MENTAL);
 
         return $this->renderForm('graph/mental-weekly.html.twig', [
+            'show_breadcrumbs' => true,
+            'show_form' => true,
             'report' => $report,
             'form' => $form,
             'start' => $start,

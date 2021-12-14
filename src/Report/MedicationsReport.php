@@ -14,6 +14,8 @@ class MedicationsReport
     const CROSS = 'x';
     const EMPTY = '';
 
+    private $categories;
+
     /**
      * @var array
      */
@@ -29,8 +31,9 @@ class MedicationsReport
      */
     private $end;
 
-    public function __construct(DateTime $start, DateTime $end)
+    public function __construct($categories, DateTime $start, DateTime $end)
     {
+        $this->categories = $categories;
         $this->start = $start;
         $this->end = $end;
 
@@ -62,19 +65,7 @@ class MedicationsReport
     public function addEvent(Event $event)
     {
         $day = intval($event->getEventDate()->format('w'));
-        $title = $event->getTaskTitle();
-
-        $hourValue = 0;
-
-        if ($title === 'Morning') {
-            $hourValue = 0;
-        } elseif($title === 'Noon') {
-            $hourValue = 1;
-        } elseif($title === 'Evening') {
-            $hourValue = 2;
-        } elseif($title === 'Night') {
-            $hourValue = 3;
-        }
+        $hourValue = $this->categories[$event->getToken()];
 
         $value = $event->getHealthTrackData();
         if (null === $value) {
