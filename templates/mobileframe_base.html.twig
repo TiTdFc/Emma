@@ -12,6 +12,7 @@
 			<link href="{{ asset('css/popup.css') }}" rel="stylesheet" />
 			<link href="{{ asset('css/mobileframe.css') }}" rel="stylesheet" />
 			<link href="{{ asset('css/kim-recording.css') }}" rel="stylesheet" />
+			<link href="{{ asset('css/fake-bootstrap.css') }}" rel="stylesheet" />
 		{% endblock %}
 	 </head>
 	 <body>
@@ -29,8 +30,8 @@
 				 if ($spinner.length !== 0) {
 					 $spinner.removeClass('d-none');
 					 $button.addClass('d-flex');
-					 $button.addClass('align-center');
-					 $button.addClass('justify-center');
+					 $button.addClass('align-items-center');
+					 $button.addClass('justify-content-center');
 				 } else if ( $(document).width()  < 576 ) {
 					 $button.addClass('center-child');
 					 $button.html('<div class="spinner"></div>');

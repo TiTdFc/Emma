@@ -1,11 +1,11 @@
 {% extends 'mobileframe_base_bootstrap.html.twig' %}
 
-{% block title %}Physical Exercise{% endblock %}
+{% block title %}Medications Report{% endblock %}
 
 {% block body %}
     <div class="d-flex flex-column vh-100">
         <div id="frame-container" class="w-100 flex-grow-1 js-content-time">
-            <div id="time-frame-spinner" class="w-100 h-100 d-flex align-center justify-center js-loading-indicator">
+            <div id="time-frame-spinner" class="w-100 h-100 d-flex align-items-center justify-content-center js-loading-indicator">
                 <span class="spinner-border" role="status" aria-hidden="true"></span>
             </div>
             <iframe
@@ -14,10 +14,14 @@
             </iframe>
         </div>
         <div class="d-flex justify-content-between m-2">
-            <a href="{{ path('health', {'show_modal': 'true'}) }}"
-               class="btn btn-primary font-weight-bold app-bs-btn app-bs-btn-primary">
-                Cancel
-            </a>
+            <button
+                    data-controller="back-link"
+                    data-key="health-medication-graph-report"
+                    data-back-url="{{ app.request.headers.get('referer') }}"
+                    data-back-query="show_modal=true"
+                    class="btn btn-primary font-weight-bold app-bs-btn app-bs-btn-primary">
+                Close
+            </button>
 
             <a href="{{ path('app_health_medication_progress_report') }}"
                class="btn btn-primary font-weight-bold app-bs-btn app-bs-btn-primary">

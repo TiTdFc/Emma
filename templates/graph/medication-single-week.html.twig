@@ -14,38 +14,18 @@
         {% endif %}
 
         {% if show_form %}
-        {{ form_start(form) }}
-        <div class="d-flex mb-3">
-            <div class="mr-3">
-                {{ form_row(form.start, {
-                    attr: {
-                        value: start|date('Y-m-d'),
-                        class: 'form-control'
-                    }
-                }) }}
-            </div>
-            <div>
-                {{ form_row(form.end, {
-                    attr: {
-                        value: end|date('Y-m-d'),
-                        class: 'form-control'
-                    }
-                }) }}
-            </div>
-        </div>
-        <button type="submit" class="btn btn-primary">Submit</button>
-        {{ form_end(form) }}
+            {{ include('graph/partials/_date_range.html.twig') }}
         {% endif %}
 
-        <div class="goal-title goal-box text-center mt-4">Medications</div>
+        <div class="goal-title goal-box text-center">Medications</div>
         <div class="graph-header mt-3">
             <div class="graph-title">{{ start|date('M j, Y') }} - {{ end|date('M j, Y') }}</div>
         </div>
-        <div class="d-flex justify-center w-100 mt-3">
-            <div class="medication-single-week-graph">
+        <div class="d-flex justify-content-center w-100 mt-3">
+            <div class="medication-single-week-graph border-left border-bottom border-dark">
                 {% for segment, segmentValue in report.segmentsOfDay %}
                     <div class="segment-row">
-                        <div class="segment-title border-top border-right">{{ segment }}</div>
+                        <div class="segment-title border-top border-right border-dark">{{ segment }}</div>
                         {% for day, dayValue in report.daysOfWeek %}
                             {% set mark = report.data(dayValue,segmentValue) %}
                             {% if mark == 'check' %}
@@ -63,7 +43,7 @@
                             {% endif %}
 
                             <div
-                                class="segment-value border-top border-right">
+                                class="segment-value border-top border-right border-dark">
                                 <div class="segment-mark circle {{ mark_class }} {{ mark_color }}">
                                 {{ mark_symbol }}
                                 </div>
@@ -73,9 +53,9 @@
                 {% endfor %}
 
                 <div class="day-row d-flex">
-                    <div class="day-blank border-top border-right"></div>
+                    <div class="day-blank border-top border-right border-dark"></div>
                     {% for day, dayValue in report.daysOfWeek %}
-                    <div class="day-value border-top border-right text-center">{{ day }}</div>
+                    <div class="day-value border-top border-right border-dark text-center">{{ day }}</div>
                     {% endfor %}
                 </div>
             </div>

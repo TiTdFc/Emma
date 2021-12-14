@@ -9,6 +9,7 @@ use App\Entity\User;
 use App\Traits\FindOrExceptionTrait;
 use App\Utility\DateRange;
 use App\Utility\DateUtil;
+use App\Utility\EventsFilter;
 use DateInterval;
 use DateTime;
 use DateTimeInterface;
@@ -40,12 +41,10 @@ class EventRepository extends ServiceEntityRepository
     public function getActivityQueryBuilder(User $user, DateTime $start, DateTime $end, string $healthTrackType): QueryBuilder {
         $queryBuilder = $this->createDefaultQueryBuilder()
             ->andWhere('event.user = :user')
-            ->andWhere('event.action = :action')
             ->andWhere('event.healthTrackType = :healthTrackType')
             ->andWhere('event.eventDate >= :start')
             ->andWhere('event.eventDate <= :end')
             ->setParameter('user', $user)
-            ->setParameter('action', 'complete')
             ->setParameter('healthTrackType', $healthTrackType)
             ->setParameter('start', $start)
             ->setParameter('end', $end)
@@ -108,6 +107,7 @@ class EventRepository extends ServiceEntityRepository
             ->getQuery()
             ->getResult()
         ;
+
     }
 
     /**
@@ -273,6 +273,7 @@ class EventRepository extends ServiceEntityRepository
                                 'end' => $range->getEnd(),
                                 'recurring' => true,
                             ])
+            ->orderBy('event.eventId', 'ASC')
         ;
 
         return $queryBuilder->getQuery()->getResult();
@@ -338,5 +339,12 @@ class EventRepository extends ServiceEntityRepository
         ;
 
         return $queryBuilder;
+    }
+
+    public function getLatestEventForToken(string $token): ?Event
+    {
+        $events = $this->findBy(['eventToken' => $token]);
+
+        return EventsFilter::leaveNewestOne($token, $events);
     }
 }

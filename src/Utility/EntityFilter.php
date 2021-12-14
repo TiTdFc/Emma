@@ -16,7 +16,7 @@ class EntityFilter
      * @param iterable $entities
      * @return array
      */
-    public static function leaveNewest(iterable $entities): array
+    public static function leaveNewestByToken(iterable $entities): array
     {
         $result = [];
 

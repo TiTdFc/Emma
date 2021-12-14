@@ -1,0 +1,48 @@
+{% extends 'portal_base.html.twig' %}
+
+{% block title %}List Notes{% endblock %}
+
+{% block body %}
+
+    <div class="">
+        <h1 class="text-center">List Notes</h1>
+
+        <a href="{{ path('admin_home') }}" class="btn btn-success pull-right">User List</a>
+        <a href="{{ path('app_logout') }}" class="btn btn-info pull-left">Logout</a><br/><br/>
+
+        <hr />
+        <div>
+            <h2 class="text-center">Notes:</h2>
+            <br />
+            <table class="centered triplewide" cellspacing="0" cellpadding="10">
+                <tr>
+                    <td><b>Participant Id</b></td>
+                    <td><b>Title</b></td>
+                    <td><b>Content</b></td>
+                </tr>
+                {% for entry in entries %}
+                    {% if loop.index % 2 == 1 %}
+                        <tr class="lightblue-bg">
+                    {% else %}
+                        <tr>
+                    {% endif %}
+                        <td class="padding-top-5">{{ entry.user.id }}</a></td>
+                        <td class="">{{ entry.title }}</a></td>
+                        <td>{{ entry.content }}</td>
+                    </tr>
+                {% else %}
+                    <tr><td colspan="3">No Results Currently Found</td></tr>
+                {% endfor %}
+            </table>
+        </div>
+
+        <br />
+        <br />
+        <br />
+        <br />
+    </div>
+{% endblock %}
+
+
+
+

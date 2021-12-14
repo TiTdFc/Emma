@@ -28,26 +28,6 @@ class Modal {
     }
 }
 
-class FrameWrapper {
-    constructor(element) {
-        this.element = element;
-        this.frame = element.querySelector('iframe');
-        this.loadingIndicator = element.querySelector('.js-loading-indicator');
-
-        this.frame.addEventListener('load',  () => {
-            this.loadingIndicator.classList.add('d-none');
-            this.frame.classList.remove('d-none');
-        });
-    }
-
-    reload() {
-        this.loadingIndicator.classList.remove('d-none');
-        this.frame.classList.add('d-none');
-
-        this.frame.contentWindow.location.reload(true);
-    }
-}
-
 class GoalValue {
     constructor(element) {
         this.element = element;
@@ -75,6 +55,28 @@ class GoalValue {
 
     on(event, callback) {
         $(this.element).on(event, callback);
+    }
+}
+
+class FrameWrapper {
+    constructor(element) {
+        this.element = element;
+        this.frame = element.querySelector('iframe');
+        this.loadingIndicator = element.querySelector('.js-loading-indicator');
+
+        this.frame.addEventListener('load',  () => {
+            this.loadingIndicator.classList.remove('d-flex');
+            this.loadingIndicator.classList.add('d-none');
+            this.frame.classList.remove('d-none');
+        });
+    }
+
+    reload() {
+        this.loadingIndicator.classList.remove('d-none');
+        this.loadingIndicator.classList.add('d-flex');
+        this.frame.classList.add('d-none');
+
+        this.frame.contentWindow.location.reload(true);
     }
 }
 
@@ -266,5 +268,282 @@ class HealthReportUpdater {
             $("#healthTrackingGoalModal").addClass('d-none');
             keypadModal.open({value});
         });
+    }
+}
+
+class Timeline {
+    constructor(element, width) {
+        this.width = width;
+        this.element = element;
+        this.repeatHandle = 0;
+
+        $(element).on('click', (event) => {
+            this.onCanvasClick(event);
+        });
+
+        // values of each item on the graph
+        this.labels = [
+            "12:00 AM",
+            "1:00 AM",
+            "2:00 AM",
+            "3:00 AM",
+            "4:00 AM",
+            "5:00 AM",
+            "6:00 AM",
+            "7:00 AM",
+            "8:00 AM",
+            "9:00 AM",
+            "10:00 AM",
+            "11:00 AM",
+            "12:00 PM",
+            "1:00 PM",
+            "2:00 PM",
+            "3:00 PM",
+            "4:00 PM",
+            "5:00 PM",
+            "6:00 PM",
+            "7:00 PM",
+            "8:00 PM",
+            "9:00 PM",
+            "10:00 PM",
+            "11:00 PM"
+        ];
+
+        this.months = [
+            "January",
+            "February",
+            "March",
+            "April",
+            "May",
+            "June",
+            "July",
+            "August",
+            "September",
+            "October",
+            "November",
+            "December"
+        ];
+
+        this.days = [
+            "Sunday",
+            "Monday",
+            "Tuesday",
+            "Wednesday",
+            "Thursday",
+            "Friday",
+            "Saturday"
+        ];
+
+        this.events = [];
+    }
+
+    renderTimeline(context, secondsX, topMargin,  timeline, canvas)
+    {
+        context.fillStyle = "#00FF00FF"; // green time line
+        context.fillRect(0, timeline + topMargin - 2, canvas.width, 1.5);
+    }
+
+    renderEvent(c, t, x, y, z, w, r)
+    {
+        let h = z - y;
+        c.beginPath();
+        c.strokeStyle = "#000000FF";
+        c.fillStyle = "#FF8000";
+        c.lineWidth = 3;
+        c.moveTo(x + r, y);
+        c.lineTo(x + w - r, y);
+        c.quadraticCurveTo(x + w, y, x + w, y + r);
+        c.lineTo( x + w, y + h - r);
+        c.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+        c.lineTo( x + r, y + h);
+        c.quadraticCurveTo(x, y + h, x, y + h - r);
+        c.lineTo(x, y + r);
+        c.quadraticCurveTo(x, y, x + r, y);
+        c.fill();
+        c.stroke();
+        c.closePath();
+
+        c.beginPath();
+        c.font = "bolder 24px Helvetica";
+        c.textBaseline = "middle";
+        c.fillStyle = "#000000FF"; // black text
+        c.fillText(t, x + r, y + r + 3);
+        c.fill();
+        c.closePath();
+    }
+
+    renderClock(timeline, seconds)
+    {
+        const canvas = this.element;
+        const context = canvas.getContext("2d");
+        var xScale;
+        var yScale;
+        var y;
+
+        // sections = itemValue.length;
+        let slots = this.labels.length;
+        var rowSize = 60;
+        var topMargin = 12;
+
+        canvas.height = (rowSize * slots) + topMargin;
+        // canvas.width = (window.innerWidth);
+        canvas.width = this.width;
+        context.fillStyle = "#000000";
+
+        yScale = 1; //(canvas.height - topMargin) / (slots);
+        xScale = 1; //(canvas.width) / 60;
+
+        var secondsX = seconds * xScale;
+
+        context.font = "bolder 24px Helvetica";
+        context.textBaseline = "middle";
+        context.fillStyle = "#000000FF"; // black text
+
+        // draw lines in the background
+        for (let count = 0; count < slots; count++)
+        {
+            context.beginPath();
+            context.strokeStyle = "#000000FF"; // background black lines
+
+            y = topMargin + (rowSize * count);
+
+            // "adjusted y" - move y to nearest 0.5 boundary to keep lines crisp:
+            let ty = ((y * 10) - 10);
+            var ay = (ty - (ty % 10) + 5) / 10;
+            let labelText = this.labels[count];
+            let labelWidth = context.measureText(labelText).width + 1;
+
+            context.fillText(labelText, 0, y);
+            context.moveTo(labelWidth, ay);
+            context.lineTo(canvas.width, ay);
+
+            context.stroke();
+            context.closePath();
+
+            // draw quarter hour lines:
+            context.beginPath();
+            context.strokeStyle = "#DFDFDFFF"; // background light gray lines
+            for (var quarter = 0; quarter < 3; quarter++)
+            {
+                ay += 15;
+
+                context.moveTo(0, ay);
+                context.lineTo(canvas.width, ay);
+            }
+            context.stroke();
+            context.closePath();
+        }
+
+        let largestLabelText = "12:00 PM";
+        let largestLabelWidth = context.measureText(largestLabelText).width + 1;
+
+        // render events:
+        for(let event of this.events){
+            this.renderEvent(
+                context,
+                event.taskTitle,
+                largestLabelWidth + 3,
+                topMargin + event.startMinutesFromMidnight,
+                topMargin + event.endMinutesFromMidnight,
+                (canvas.width - largestLabelWidth - 6),
+                12
+            );
+        }
+
+        this.renderTimeline(context, secondsX, topMargin,  timeline, canvas);
+    }
+
+    isHit(y, start, end) {
+        return (y >= start) && (y <= end);
+    }
+
+    display_ct()
+    {
+        let timeline = 0;
+
+        let x = new Date();
+
+        let hours = x.getHours();
+
+        timeline += hours * 60;
+
+        let minutes = x.getMinutes();
+
+        timeline += minutes;
+
+        let seconds = x.getSeconds();
+
+        // draw the clock area:
+        this.renderClock(timeline, seconds);
+    }
+
+    onCanvasClick(event) {
+        for(const e of this.events) {
+            // offsetY is used because that is relative to the canvas node
+            // so the top of the canvas node will be 0
+            if (this.isHit(event.offsetY,  e.startMinutesFromMidnight, e.endMinutesFromMidnight))
+            {
+                if (this.onEventClick) {
+                    this.onEventClick(e);
+                }
+
+                return;
+            }
+        }
+    }
+
+    start() {
+        this.display_ct();
+
+        this.repeatHandle = window.setInterval(() => {
+            this.display_ct();
+        }, 10000)
+
+        // scroll to timeline:
+        let topMargin = 12;
+        let x = new Date();
+        let hours = x.getHours();
+        let minutes = x.getMinutes();
+        let timeline = 0;
+        timeline += hours * 60;
+        timeline += minutes;
+        timeline += topMargin;
+        timeline += window.innerHeight / 2;
+        window.scrollTo(0, timeline);
+    }
+}
+
+class BackLinkStorage {
+    constructor(element) {
+        this.element = element;
+        this.key = element.dataset.key;
+        this.backUrl = element.dataset.backUrl;
+        this.queryParams = element.dataset.backQuery;
+
+        this.backUrl = element.dataset.backUrl;
+        if (this.queryParams) {
+            this.backUrl += '?' + this.queryParams;
+        }
+
+        const value = localStorage.getItem(this.key);
+        if (!value) {
+            localStorage.setItem(this.key, this.backUrl);
+        }
+
+        $(element).on('click', (event) => {
+            this.goBack();
+        });
+    }
+
+    goBack() {
+        const value = localStorage.getItem(this.key);
+        if (value) {
+            localStorage.removeItem(this.key);
+
+            window.location.href = value;
+            return;
+        }
+
+        window.location.back();
     }
 }

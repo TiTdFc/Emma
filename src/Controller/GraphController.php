@@ -213,7 +213,7 @@ class GraphController extends BaseController
             'start' => $start,
             'end' => $end,
             'show_breadcrumbs' => false,
-            'show_form' => true
+            'show_form' => false
         ]);
     }
 
@@ -270,7 +270,7 @@ class GraphController extends BaseController
             'start' => $start,
             'end' => $end,
             'show_breadcrumbs' => false,
-            'show_form' => true,
+            'show_form' => false,
         ]);
     }
 
@@ -326,7 +326,7 @@ class GraphController extends BaseController
             'start' => $start,
             'end' => $end,
             'show_breadcrumbs' => false,
-            'show_form' => true
+            'show_form' => false
         ]);
     }
 
@@ -556,6 +556,7 @@ class GraphController extends BaseController
         ]);
     }
 
+
     /**
      * @Route("/api/graph/weight/graph", name="app_api_graph_weight_graph", methods={"GET", "POST"})
      * @Route("/api/graph/weight/single_week", name="app_api_graph_weight_single_week", methods={"GET", "POST"})
@@ -580,7 +581,7 @@ class GraphController extends BaseController
             'start' => $start,
             'end' => $end,
             'show_breadcrumbs' => false,
-            'show_form' => true,
+            'show_form' => false,
             'user' => $user
         ]);
     }
@@ -707,7 +708,7 @@ class GraphController extends BaseController
             'start' => $start,
             'end' => $end,
             'show_breadcrumbs' => false,
-            'show_form' => true,
+            'show_form' => false,
         ]);
     }
 
@@ -1015,7 +1016,7 @@ class GraphController extends BaseController
             'start' => $start,
             'end' => $end,
             'show_breadcrumbs' => false,
-            'show_form' => true
+            'show_form' => false
         ]);
     }
 
@@ -1124,17 +1125,11 @@ class GraphController extends BaseController
      */
     public function apiHealthGraph(
         Request $request,
-        ReportService $reportService,
-        EventRepository $eventRepository): Response
+        ReportService $reportService): Response
     {
         $user = $this->getUserFromPostOrCurrentUser($request);
         $form = $this->createAndSubmitDateRangeForm($request, 'app_api_graph_health_graph');
-        $dateRange = $this->getDateRangeFromForm($form);
-        if (null === $dateRange) {
-            $newStart = $eventRepository->getFirstActivity($user, Event::TRACK_TYPE_HEALTH);
-            $dateRange = DateRange::fromInterval($newStart, 'P1W');
-        }
-
+        $dateRange = $this->getDateRangeFromForm($form, 'week');
         $start = $dateRange->getStart();
         $end = $dateRange->getEnd();
 
@@ -1148,7 +1143,7 @@ class GraphController extends BaseController
             'start' => $start,
             'end' => $end,
             'show_breadcrumbs' => false,
-            'show_form' => true
+            'show_form' => false
         ]);
     }
 
@@ -1254,16 +1249,11 @@ class GraphController extends BaseController
      */
     public function apiEmotionGraph(
         Request $request,
-        ReportService $reportService,
-        EventRepository $eventRepository): Response
+        ReportService $reportService): Response
     {
         $user = $this->getUserFromPostOrCurrentUser($request);
         $form = $this->createAndSubmitDateRangeForm($request, 'app_api_graph_emotion_graph');
-        $dateRange = $this->getDateRangeFromForm($form);
-        if (null === $dateRange) {
-            $newStart = $eventRepository->getFirstActivity($user, Event::TRACK_TYPE_EMOTION);
-            $dateRange = DateRange::fromInterval($newStart, 'P1W');
-        }
+        $dateRange = $this->getDateRangeFromForm($form, 'week');
 
         $start = $dateRange->getStart();
         $end = $dateRange->getEnd();
@@ -1278,7 +1268,7 @@ class GraphController extends BaseController
             'start' => $start,
             'end' => $end,
             'show_breadcrumbs' => false,
-            'show_form' => true
+            'show_form' => false
         ]);
     }
 
@@ -1334,7 +1324,7 @@ class GraphController extends BaseController
         $start = $dateRange->getStart();
         $end = $dateRange->getEnd();
 
-        $report = $reportService->healthWeeklyReport($user, $start, $end);
+        $report = $reportService->emotionWeeklyReport($user, $start, $end);
 
         $this->interactionTracker->trackGraphVisit($user, Event::TRACK_TYPE_EMOTION);
 

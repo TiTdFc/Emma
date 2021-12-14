@@ -2,6 +2,7 @@
 
 namespace App\Entity;
 
+use App\Traits\LocalTimestampableTrait;
 use App\Utility\BloodPressure;
 use App\Utility\CategoryValue;
 use App\Utility\CognitiveTestResult;
@@ -23,6 +24,8 @@ use LogicException;
  */
 class Event
 {
+    use LocalTimestampableTrait;
+
     const TRACK_TYPE_PHYSICAL = 'phex';
     const TRACK_TYPE_MENTAL = 'meex';
     const TRACK_TYPE_WELLBEING = 'wellx';
@@ -438,6 +441,10 @@ class Event
                 return 'Blood Pressure';
             case Event::TRACK_TYPE_MEDICATION:
                 return 'Medications';
+            case Event::TRACK_TYPE_HEALTH:
+                return 'Health Rating';
+            case Event::TRACK_TYPE_EMOTION:
+                return 'Emotion Rating';
         }
 
         return null;
@@ -537,6 +544,11 @@ class Event
 	{
 		return $this->eventToken;
 	}
+
+    public function getToken(): string
+    {
+        return $this->eventToken;
+    }
 	
 	public function setEventToken(string $val): self
 	{
@@ -549,7 +561,17 @@ class Event
 	{
 		return $this->action;
 	}
-	
+
+    public function isDeleteAction(): bool
+    {
+        return $this->action === self::ACTION_DELETE;
+    }
+
+    public function isCompleteAction(): bool
+    {
+        return $this->action === self::ACTION_COMPLETE;
+    }
+
 	public function setAction(string $val): self
 	{
 		$this->action = $val;
@@ -577,27 +599,6 @@ class Event
 		$this->timestampUtcOffset = $val;
 		return $this;
 	}
-
-    public function getTimestampWithTimezone(): ?DateTime
-    {
-        if (null === $this->timestampLocal) {
-            return null;
-        }
-
-        $when = clone $this->timestampLocal;
-
-        if ($this->getTimestampUtcOffset() !== 'UTCo') {
-            $offset = $this->getTimestampUtcOffset();
-            if ($offset[0] === '+') {
-                $offset[0] = '-';
-            } else {
-                $offset[0] = '+';
-            }
-            $when->setTimezone(new DateTimeZone($offset));
-        }
-
-        return $when;
-    }
 
 	public function getEventType(): string
 	{
@@ -792,12 +793,45 @@ class Event
 		return $this;
 	}
 
-    public function complete(string $healthTrackData): Event
+    public function complete($healthTrackData, ?DateTime $when = null): Event
     {
         $copy = $this->copy();
-
         $copy->completed = true;
         $copy->action = self::ACTION_COMPLETE;
+
+        if (null === $when) {
+            $when = new DateTime();
+        }
+
+        // Some health track types store the data differently, so we check each and format accordingly.
+        if ($this->getHealthTrackType() === Event::TRACK_TYPE_BLOOD_PRESSURE) {
+            if (!is_array($healthTrackData)) {
+                throw new LogicException('incorrect format for blood pressure data');
+            }
+
+            $healthTrackData = json_encode([
+               's' => $healthTrackData['systolic'],
+               'd' => $healthTrackData['diastolic']
+           ]);
+        } elseif($this->getHealthTrackType() === Event::TRACK_TYPE_HEALTH) {
+            $targetNumber = intval($this->getUser()->getGoalHealth());
+
+            $healthTrackData = json_encode([
+                'target' => HealthRating::valueFromInt($targetNumber),
+                'rating' => strval($healthTrackData)
+            ]);
+        } elseif($this->getHealthTrackType() === Event::TRACK_TYPE_EMOTION) {
+            $targetNumber = intval($this->getUser()->getGoalEmotion());
+
+            $healthTrackData = json_encode([
+               'target' => EmotionRating::valueFromInt($targetNumber),
+               'rating' => strval($healthTrackData)
+           ]);
+        } elseif($this->getHealthTrackType() === Event::TRACK_TYPE_MEDICATION) {
+            $healthTrackData = boolval($healthTrackData);
+            $copy->setEventDate($when);
+        }
+
         $copy->healthTrackData = $healthTrackData;
 
         return $copy;
@@ -993,32 +1027,6 @@ class Event
 		$this->isHealthTrack = $val;
 		return $this;
 	}
-
-    public function isAfter(Event $event): bool
-    {
-        if (null === $this->getTimestampLocal()) {
-            return false;
-        }
-
-        if (null === $event->getTimestampLocal()) {
-            return true;
-        }
-
-        return DateUtil::compareDateTimeTimeZone($this->getTimestampWithTimezone(), $event->getTimestampWithTimezone()) > 0;
-    }
-
-    public function isBefore(Event $event): bool
-    {
-        if (null === $this->getTimestampLocal()) {
-            return false;
-        }
-
-        if (null === $event->getTimestampLocal()) {
-            return false;
-        }
-
-        return DateUtil::compareDateTimeTimeZone($this->getTimestampWithTimezone(), $event->getTimestampWithTimezone()) < 0;
-    }
 
     /**
      * Creates a copy of this event.

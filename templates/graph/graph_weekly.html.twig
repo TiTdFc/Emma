@@ -7,6 +7,7 @@
     <script src="{{ absolute_url(asset('js/graph/weekly-graph.js')) }}"></script>
     <script src="{{ absolute_url(asset('js/graph/single-week-graph.js')) }}"></script>
     <script src="{{ absolute_url(asset('js/graph/blood-pressure.js')) }}"></script>
+    <script src="{{ absolute_url(asset('js/graph/category-value-graph.js')) }}"></script>
 
     <script>
         $(document).ready( () => {
@@ -33,6 +34,11 @@
                 const singleWeekGraph = SingleWeekGraphFromElementAndDataset(singleWeekElement);
                 singleWeekGraph.render();
             }
+
+            $('[data-controller=apex-graph]').each((index, element) => {
+                const graph = new CategoryValueGraph(element);
+                graph.render();
+            });
         });
     </script>
 {% endblock %}

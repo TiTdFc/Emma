@@ -1,0 +1,22 @@
+{{ form_start(form) }}
+<div class="d-flex align-items-end mb-3">
+    <div class="mr-3">
+        {{ form_row(form.start, {
+            attr: {
+                value: start|date('Y-m-d'),
+                class: 'form-control'
+            }
+        }) }}
+    </div>
+    <div class="mr-3">
+        {{ form_row(form.end, {
+            attr: {
+                value: end|date('Y-m-d'),
+                class: 'form-control'
+            }
+        }) }}
+    </div>
+
+    <button type="submit" class="btn app-bs-btn btn-primary app-bs-btn-primary font-weight-bold">Submit</button>
+</div>
+{{ form_end(form) }}
