@@ -40,6 +40,9 @@ class ApexGraph
 
     private $progress;
 
+    /** @var float */
+    private $total;
+
     public function __construct(...$seriesData)
     {
         $this->min = 100000000;
@@ -53,6 +56,7 @@ class ApexGraph
         $this->xAxisType = 'datetime';
         $this->title = '';
         $this->yAxisTitle = null;
+        $this->total = 0;
 
         foreach($seriesData as $series) {
             $this->addData($series);
@@ -268,6 +272,17 @@ class ApexGraph
     public function setYAxisTitle(?string $yAxisTitle): self
     {
         $this->yAxisTitle = $yAxisTitle;
+        return $this;
+    }
+
+    public function getTotal(): float
+    {
+        return $this->total;
+    }
+
+    public function setTotal(float $total): self
+    {
+        $this->total = $total;
         return $this;
     }
 
