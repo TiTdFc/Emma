@@ -55,10 +55,19 @@
 }
 
 .nav-link .label {
-    font: normal 27px Arial, Helvetica, sans-serif;
+    font: normal 20px Arial, Helvetica, sans-serif;
     color: black;
     font-weight: bold;
     padding-left: 2px;
+}
+
+@media (min-width: 800px) {
+    .nav-link .label {
+        font: normal 27px Arial, Helvetica, sans-serif;
+        color: black;
+        font-weight: bold;
+        padding-left: 2px;
+    }
 }
 
 .underline-on-hover {
@@ -127,6 +136,18 @@
 
 .font-medium {
     font: normal 24px Arial, Helvetica, sans-serif;
+}
+
+@media (min-width: 768px) {
+    .font-md-medium {
+        font: normal 24px Arial, Helvetica, sans-serif;
+    }
+}
+
+@media (max-width: 576px) {
+    .font-sm-small {
+        font: normal 16px Arial, Helvetica, sans-serif;
+    }
 }
 
 .text-white {
@@ -546,4 +567,8 @@
 
 .underline {
     text-decoration: underline;
+}
+
+.word-break-all {
+    word-break: break-all;
 }

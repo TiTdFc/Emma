@@ -212,6 +212,19 @@ class Entry
 	{
 		$this->timestampLocal = $val;
 	}
+
+    /**
+     * Changes the timestampLocal date to strip out the seconds.
+     *
+     * @return $this
+     */
+    public function removeSecondsFromTimestampLocal(): self
+    {
+        $timestampLocalFormatted = $this->timestampLocal->format('Y-m-d H:i');
+        $this->timestampLocal = DateTime::createFromFormat('Y-m-d H:i', $timestampLocalFormatted);
+
+        return $this;
+    }
 	
 	public function getTimestampUtcOffset(): string
 	{
