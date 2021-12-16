@@ -264,11 +264,14 @@ class EventsController extends BaseController
 						}
 					case 'repeat-frequency':
 						{
-							$repNone = ($val == '');
-							
+                            $recurring = true;
+                            if ($val === '') {
+                                $recurring = false;
+                                $val = Event::RECURRING_NONE;
+                            }
+
 							$event->setRecurringFrequency($val);
-							
-							$event->setRecurring($repNone);
+							$event->setRecurring($recurring);
 							
 							break;
 						}
@@ -676,12 +679,14 @@ class EventsController extends BaseController
 						}
 					case 'repeat-frequency':
 						{
-							$repNone = ($val == '');
-							
-							$event->setRecurringFrequency($val);
-							
-							$event->setRecurring(
-								$repNone ? 0 : 1);
+                            $recurring = true;
+                            if ($val === '') {
+                                $recurring = false;
+                                $val = Event::RECURRING_NONE;
+                            }
+
+                            $event->setRecurringFrequency($val);
+							$event->setRecurring($recurring);
 							
 							break;
 						}

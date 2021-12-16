@@ -45,7 +45,6 @@ class Event
     const TYPE_SCHEDULED = 'scheduled';
     const TYPE_TODO = 'todo';
 
-    const RECURRING_BLANK = '';
     const RECURRING_NONE = 'none';
     const RECURRING_DAILY = 'daily';
     const RECURRING_DAY = 'day';
@@ -365,7 +364,7 @@ class Event
         $this->setRecurring(false);
         $this->setRecurringStartDate(null);
         $this->setRecurringEndDate(null);
-        $this->setRecurringFrequency('');
+        $this->setRecurringFrequency(self::RECURRING_NONE);
         $this->setRecurringSunday(false);
         $this->setRecurringMonday(false);
         $this->setRecurringTuesday(false);
@@ -875,6 +874,10 @@ class Event
 	
 	public function setRecurringFrequency(string $val): self
 	{
+        if (!in_array($val, [self::RECURRING_NONE, self::RECURRING_DAILY, self::RECURRING_DAY, self::RECURRING_WEEKLY, self::RECURRING_MONTHLY, self::RECURRING_YEARLY])) {
+            throw new LogicException("Unknown Event Recurring Frequency: '$val'");
+        }
+
 		$this->recurringFrequency = $val;
 		return $this;
 	}
