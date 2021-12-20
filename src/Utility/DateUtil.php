@@ -38,6 +38,7 @@ class DateUtil {
         $seconds = abs($seconds);
 
         $hours = floor($seconds / 3600);
+        $seconds = $seconds / 3600;
         $minutes = floor($seconds / 60);
 
         $hoursString = strval($hours);
