@@ -108,15 +108,16 @@ class ExceptionListener
         // You get the exception object from the received event
         $exception = $event->getThrowable();
         $url = $event->getRequest()->getUri();
+        $userAgent = $event->getRequest()->headers->get('user-agent');
 
         try {
-            $this->sendSlackMessage($exception, $url);
+            $this->sendSlackMessage($exception, $url, $userAgent);
         } catch (Exception $e) {
-            $this->sendSlackMessage($e);
+            $this->sendSlackMessage($e, null, "PHP");
         }
     }
 
-    public function sendSlackMessage(Throwable $exception, ?string $url = null)
+    public function sendSlackMessage(Throwable $exception, ?string $url = null, ?string $userAgent = null)
     {
         $header = "Exception";
         // HttpExceptionInterface is a special type of exception that
@@ -162,6 +163,11 @@ class ExceptionListener
 
         $userMessage = "User ID: " . $userId;
         $options = $options->block((new SlackSectionBlock())->text($userMessage));
+
+        if (null !== $userAgent) {
+            $deviceMessage = "User Agent: " . $userAgent;
+            $options = $options->block((new SlackSectionBlock())->text($deviceMessage));
+        }
 
         $options = $options->block((new SlackSectionBlock())->text(
                 "Message: " . ($exception->getMessage() === '' ? 'None' : $exception->getMessage())
