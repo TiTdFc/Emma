@@ -443,8 +443,8 @@ class Timeline {
                 context,
                 event.taskTitle,
                 largestLabelWidth + 3,
-                topMargin + event.startMinutesFromMidnight,
-                topMargin + event.endMinutesFromMidnight,
+                topMargin + parseFloat(event.startMinutesFromMidnight),
+                topMargin + parseFloat(event.endMinutesFromMidnight),
                 (canvas.width - largestLabelWidth - 6),
                 12
             );
