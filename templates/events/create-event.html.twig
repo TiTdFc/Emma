@@ -116,6 +116,10 @@
          background-color: black;
       }
 
+      .davis-button-height {
+         height: 100%;
+      }
+
       @media (max-width: 576px) {
          .hide-mobile {
             display: none !important;
@@ -148,6 +152,11 @@
 
          .segmented-list-item {
             font: bold 20px Arial, Helvetica, sans-serif;
+         }
+
+         .davis-button-height {
+            height: auto;
+            min-height: 150px;
          }
       }
 
@@ -194,10 +203,6 @@
          border: 4px solid black;
          border-radius: 6px;
          background-color: rgb(255, 165, 0);
-      }
-
-      .davis-button-height {
-         min-height: 150px;
       }
    </style>
 {% endblock %}

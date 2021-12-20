@@ -2,6 +2,22 @@
 
 {% block title %}Health{% endblock %}
 
+{% block stylesheets %}
+   {{ parent() }}
+   <style>
+      .davis-button-height {
+         height: 100%;
+      }
+
+      @media (max-width: 576px) {
+         .davis-button-height {
+            height: auto;
+            min-height: 150px;
+         }
+      }
+   </style>
+{% endblock %}
+
 {% block body %}
    <div class="p-1 border-box d-flex flex-column vh-100">
       {{ include('components/header.html.twig', {active: 'health'}) }}
@@ -32,12 +48,12 @@
             </div>
             <div class="modal-body d-flex flex-wrap">
                {% set button_classes = 'flex-grow-1 btn app-bs-btn w-100 m-1 p-1 center-child text-center text-white bg-orange font-sm-small font-md-medium no-underline' %}
+               {% if app.user.emmaProgram %}
                   <div class="d-flex w-100">
                      <a href="{{ path('app_health_weight_graph_report') }}" role="button" class="{{ button_classes }}">Weight</a>
                      <a href="{{ path('app_health_blood_pressure_graph_report') }}" role="button" class="{{ button_classes }}">Blood Pressure</a>
                      <a href="{{ path('app_health_medication_graph_report') }}" role="button" class="{{ button_classes }}">Medications</a>
                   </div>
-               {% if app.user.emmaProgram %}
                   <div class="d-flex w-100">
                      <a href="{{ path('app_health_physical_exercise_graph_report') }}" role="button" class="{{ button_classes }}">Physical Exercise</a>
                      <a href="{{ path('app_health_cognitive_exercise_graph_report') }}" role="button" class="{{ button_classes }}">Cognitive Exercise</a>
@@ -47,6 +63,13 @@
                      <a href="{{ path('app_health_cognitive_testing_graph_report') }}" role="button" class="{{ button_classes }}">Cognitive Testing</a>
                      <a href="{{ path('app_health_health_graph_report') }}" role="button" class="{{ button_classes }}">Health Rating</a>
                      <a href="{{ path('app_health_emotion_graph_report') }}" role="button" class="{{ button_classes }}">Emotion Rating</a>
+                  </div>
+               {% else %}
+                  {% set button_classes = button_classes ~ ' davis-button-height' %}
+                  <div class="d-flex w-100 align-items-center">
+                     <a href="{{ path('app_health_physical_exercise_graph_report') }}" role="button" class="{{ button_classes }}">Physical Exercise</a>
+                     <a href="{{ path('app_health_cognitive_exercise_graph_report') }}" role="button" class="{{ button_classes }}">Cognitive Exercise</a>
+                     <a href="{{ path('app_health_wellbeing_exercise_graph_report') }}" role="button" class="{{ button_classes }}">Well-being Exercise</a>
                   </div>
                {% endif %}
             </div>
