@@ -88,4 +88,12 @@ class HelpController extends BaseController
     {
         return $this->render('help/medical-information.html.twig');
     }
+
+    /**
+     * @Route("/help/well-being-journal", name="help-well-being-journal")
+     */
+    public function wellbeingJournal(): Response
+    {
+        return $this->render('help/well-being-journal.html.twig');
+    }
 }

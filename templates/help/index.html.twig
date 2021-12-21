@@ -29,7 +29,11 @@
         <div class="d-flex w-100 h-100">
             <a href="{{ path('help-editing-event') }}" role="button" class="{{ button_classes }}">Editing an Event</a>
             <a href="{{ path('help-notes') }}" role="button" class="{{ button_classes }}">Notes Page</a>
+            {% if app.user.emmaProgram %}
             <a href="{{ path('help-medical-information') }}" role="button" class="{{ button_classes }}">Medical Information</a>
+            {% else %}
+            <a href="{{ path('help-well-being-journal') }}" role="button" class="{{ button_classes }}">Well-being Journal</a>
+            {% endif %}
         </div>
     </div>
 {% endblock %}
