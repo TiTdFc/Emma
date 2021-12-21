@@ -55,18 +55,18 @@ class EventsController extends BaseController
 		$endTime = $startTime->getNextHour();
 		
 		$repeatTypeItems = array(
-			new GroupItem('repeatTypeNone', 'None', 'none', true),
-			new GroupItem('repeatTypeDay', 'Daily', 'day', false),
-			new GroupItem('repeatTypeWeek', 'Weekly', 'week', false),
-			new GroupItem('repeatTypeMonth', 'Monthly', 'month', false),
-			new GroupItem('repeatTypeYear', 'Yearly', 'year', false));
+			new GroupItem('repeatTypeNone', 'None', Event::RECURRING_NONE, true),
+			new GroupItem('repeatTypeDay', 'Daily', Event::RECURRING_DAILY, false),
+			new GroupItem('repeatTypeWeek', 'Weekly', Event::RECURRING_WEEKLY, false),
+			new GroupItem('repeatTypeMonth', 'Monthly', Event::RECURRING_MONTHLY, false),
+			new GroupItem('repeatTypeYear', 'Yearly', Event::RECURRING_YEARLY, false));
 		$repeatTypeGroup = new RadioGroup('repeatType', $repeatTypeItems);
 		
 		$repeatTypePopupItems = array(
-			new GroupItem('repeatTypePopupDay', 'Daily', 'day', false),
-			new GroupItem('repeatTypePopupWeek', 'Weekly', 'week', false),
-			new GroupItem('repeatTypePopupMonth', 'Monthly', 'month', false),
-			new GroupItem('repeatTypePopupYear', 'Yearly', 'year', false));
+			new GroupItem('repeatTypePopupDay', 'Daily', Event::RECURRING_DAILY, false),
+			new GroupItem('repeatTypePopupWeek', 'Weekly', Event::RECURRING_WEEKLY, false),
+			new GroupItem('repeatTypePopupMonth', 'Monthly', Event::RECURRING_MONTHLY, false),
+			new GroupItem('repeatTypePopupYear', 'Yearly', Event::RECURRING_YEARLY, false));
 		$repeatTypePopupGroup = new RadioGroup('repeatTypePopup', $repeatTypePopupItems);
 		
 		$repeatPopUpCalendarHideItems = array(
@@ -505,18 +505,20 @@ class EventsController extends BaseController
 
 		$repeatType = $event->getRecurringFrequency();
 		$repeatTypeItems = array(
-			new GroupItem('repeatTypeNone', 'None', 'none', ($repeatType == 'none')),
-			new GroupItem('repeatTypeDay', 'Daily', 'day', ($repeatType == 'day')),
-			new GroupItem('repeatTypeWeek', 'Weekly', 'week', ($repeatType == 'week')),
-			new GroupItem('repeatTypeMonth', 'Monthly', 'month', ($repeatType == 'month')),
-			new GroupItem('repeatTypeYear', 'Yearly', 'year', ($repeatType == 'year')));
+			new GroupItem('repeatTypeNone', 'None', Event::RECURRING_NONE, $repeatType == Event::RECURRING_NONE),
+			new GroupItem('repeatTypeDay', 'Daily', Event::RECURRING_DAILY, $repeatType == Event::RECURRING_DAILY),
+			new GroupItem('repeatTypeWeek', 'Weekly', Event::RECURRING_WEEKLY, $repeatType == Event::RECURRING_WEEKLY),
+			new GroupItem('repeatTypeMonth', 'Monthly', Event::RECURRING_MONTHLY, $repeatType == Event::RECURRING_MONTHLY),
+			new GroupItem('repeatTypeYear', 'Yearly', Event::RECURRING_YEARLY, $repeatType == Event::RECURRING_YEARLY)
+        );
 		$repeatTypeGroup = new RadioGroup('repeatType', $repeatTypeItems);
 		
 		$repeatTypePopupItems = array(
-			new GroupItem('repeatTypePopupDay', 'Daily', 'day', ($repeatType == 'day')),
-			new GroupItem('repeatTypePopupWeek', 'Weekly', 'week', ($repeatType == 'week')),
-			new GroupItem('repeatTypePopupMonth', 'Monthly', 'month', ($repeatType == 'month')),
-			new GroupItem('repeatTypePopupYear', 'Yearly', 'year', ($repeatType == 'year')));
+			new GroupItem('repeatTypePopupDay', 'Daily', Event::RECURRING_DAILY, $repeatType == Event::RECURRING_DAILY),
+			new GroupItem('repeatTypePopupWeek', 'Weekly', Event::RECURRING_WEEKLY, $repeatType == Event::RECURRING_WEEKLY),
+			new GroupItem('repeatTypePopupMonth', 'Monthly', Event::RECURRING_MONTHLY, $repeatType == Event::RECURRING_MONTHLY),
+			new GroupItem('repeatTypePopupYear', 'Yearly', Event::RECURRING_YEARLY, $repeatType == Event::RECURRING_YEARLY)
+        );
 		$repeatTypePopupGroup = new RadioGroup('repeatTypePopup', $repeatTypePopupItems);
 		
 		$calendarHide = $event->getRecurringHide();

@@ -1128,7 +1128,7 @@
       function onPopupRepeatSelected(event) {
          const list = $('.button-list[data-name=repeat-edit-popup-weekdays]');
 
-         if (event.value === 'week') {
+         if (event.value === 'weekly') {
             list.removeClass('disabled');
          } else {
             list.addClass('disabled');
@@ -1616,19 +1616,19 @@
 
             if (selected('#repeatTypePopupDay'))
             {
-               $('#repeat-frequency-field').val('day');
+               $('#repeat-frequency-field').val('daily');
             }
             else if (selected('#repeatTypePopupWeek'))
             {
-               $('#repeat-frequency-field').val('week');
+               $('#repeat-frequency-field').val('weekly');
             }
             else if (selected('#repeatTypePopupMonth'))
             {
-               $('#repeat-frequency-field').val('month');
+               $('#repeat-frequency-field').val('monthly');
             }
             else if (selected('#repeatTypePopupYear'))
             {
-               $('#repeat-frequency-field').val('year');
+               $('#repeat-frequency-field').val('yearly');
             }
             else
             {
