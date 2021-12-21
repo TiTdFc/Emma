@@ -433,11 +433,22 @@ class EventsController extends BaseController
                         break;
 				}
 			}
-			
-			$entityManager->persist($event);
-			$entityManager->flush();
-			
-			return $this->redirectToRoute('home');
+
+            $error = false;
+            if ($event->getTaskTitle() === '') {
+                $this->addFlash('danger', "Please enter a Title");
+                $error = true;
+            }
+            if ($event->getTaskDescription() === '') {
+                $this->addFlash('danger', "Please enter a Description");
+                $error = true;
+            }
+
+            if (!$error) {
+                $entityManager->persist($event);
+                $entityManager->flush();
+			    return $this->redirectToRoute('home');
+            }
 		}
 		
 		return $this->render(
@@ -529,13 +540,13 @@ class EventsController extends BaseController
 		
 		$hiPri = $event->getPriority();
 		$hiPriItems = array(
-			new GroupItem('hiPriNo', 'NO', 'NO', $hiPri),
+			new GroupItem('hiPriNo', 'NO', 'NO', !$hiPri),
 			new GroupItem('hiPriYes', 'YES', 'YES', $hiPri));
 		$hiPriGroup = new RadioGroup('hiPri', $hiPriItems);
 		
 		$healthTrack = $event->getIsHealthTrack();
 		$healthTrackItems = array(
-			new GroupItem('healthTrackNo', 'NO', 'NO', $healthTrack),
+			new GroupItem('healthTrackNo', 'NO', 'NO', !$healthTrack),
 			new GroupItem('healthTrackYes', 'YES', 'YES', $healthTrack));
 		$healthTrackGroup = new RadioGroup('healthTrack', $healthTrackItems);
 		

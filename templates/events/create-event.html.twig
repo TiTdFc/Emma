@@ -208,7 +208,7 @@
 {% endblock %}
 
 {% block body %}
-   <form name="form" method="post" class="p-1 mobile-only-border-box" {# action="" #}>
+   <form name="form" method="post" class="p-1 mobile-only-border-box">
       <h1 class="adjust-mobile">{% if action == 'create' %}Add Entry/Event for {{ nowDate }}{% else %}Edit Event{% endif %}</h1>
       <h4 class="adjust-mobile">Tap inside any of the boxes to make changes</h4>
 
@@ -384,7 +384,11 @@
                <input type="hidden" id="start-hour"      value="{% if startTime is not null %}{{ startTime.getHour12() }}{% endif %}">
                <input type="hidden" id="start-minute"    value="{% if startTime is not null %}{{ startTime.getMinuteString() }}{% endif %}">
                <input type="hidden" id="start-meridian"  value="{% if startTime is not null %}{% if startTime.getIsPm() %}P{% else %}A{% endif %}{% else %}A{% endif %}">
+               {% if action == 'create' or startTime is null %}
                <input type="hidden" id="start-time-field" name="start-time" value="">
+               {% else %}
+               <input type="hidden" id="start-time-field" name="start-time" value="{{ startTime.simpleTimeString }}">
+               {% endif %}
             </td>
             <td>
                <label for="end-time" class="fielder">End Time</label>
@@ -394,7 +398,11 @@
                <input type="hidden" id="end-hour"     value="{% if endTime is not null %}{{ endTime.getHour12() }}{% endif %}">
                <input type="hidden" id="end-minute"   value="{% if endTime is not null %}{{ endTime.getMinuteString() }}{% endif %}">
                <input type="hidden" id="end-meridian" value="{% if endTime is not null %}{% if endTime.getIsPm() %}P{% else %}A{% endif %}{% endif %}">
+               {% if action == 'create' or endTime is null %}
                <input type="hidden" id="end-time-field" name="end-time" value="">
+               {% else %}
+               <input type="hidden" id="end-time-field" name="end-time" value="{{ endTime.simpleTimeString }}">
+               {% endif %}
             </td>
             <td>
                <label for="nos-time" class="container">No Specific Time
@@ -416,7 +424,12 @@
                <label for="event-title" class="fielder">Title</label>
             </td>
             <td>
-               <input type="text" id="event-title" name="event-title" class="box-car" placeholder="Tap Here" {% if title is defined %}value="{{ title }}"{% endif %}>
+               <input
+                       type="text"
+                       id="event-title"
+                       name="event-title"
+                       class="box-car"
+                       placeholder="Tap Here" {% if title is defined %}value="{{ title }}"{% endif %}>
             </td>
             <td>
                <div id="green-check-title" class="green-check hidden"></div>
@@ -1188,6 +1201,21 @@
          })
 
          $('form').on('submit', (event) => {
+            const title = $('#event-title').val();
+            const description = $('#event-description').val();
+
+            if (title === '') {
+               alert("Enter a title");
+               event.preventDefault();
+               return;
+            }
+
+            if (description === '') {
+               alert("Enter a description");
+               event.preventDefault();
+               return;
+            }
+
             const $button = $(event.currentTarget).find('.btn-loading');
             $button.prop('disabled', true);
             $button.find('.spinner').removeClass('d-none');
