@@ -34,6 +34,14 @@ class HelpController extends BaseController
     }
 
     /**
+     * @Route("/help/setting-reminders", name="help-setting-reminders")
+     */
+    public function settingReminders(): Response
+    {
+        return $this->render('help/setting-reminders.html.twig');
+    }
+
+    /**
      * @Route("/help/adding-and-tracking-health-activities", name="help-adding-and-tracking-health-activities")
      */
     public function addingAndTrackingHealthActivities(): Response

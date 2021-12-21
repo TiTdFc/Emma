@@ -18,11 +18,19 @@
         </div>
         <div class="d-flex w-100 h-100">
             <a href="{{ path('help-create-event') }}" role="button" class="{{ button_classes }}">Creating an Event</a>
+            {% if app.user.emmaProgram %}
             <a href="{{ path('help-cognitive-testing') }}" role="button" class="{{ button_classes }}">Cognitive Testing</a>
+            {% else %}
+            <a href="{{ path('help-setting-reminders') }}" role="button" class="{{ button_classes }}">Setting Reminders</a>
+            {% endif %}
             <a href="{{ path('help-adding-and-tracking-health-activities') }}" role="button" class="{{ button_classes }}">Adding and Tracking Health Activities</a>
         </div>
         <div class="d-flex w-100 h-100">
+            {% if app.user.emmaProgram %}
             <a href="{{ path('help-repeating-events') }}" role="button" class="{{ button_classes }}">High Priority, Reminders, and Repeating Events</a>
+            {% else %}
+            <a href="{{ path('help-repeating-events') }}" role="button" class="{{ button_classes }}">High Priority and Repeating Events</a>
+            {% endif %}
             <a href="{{ path('help-calendar-page') }}" role="button" class="{{ button_classes }}">Calendar Page</a>
             <a href="{{ path('help-viewing-health-activity-graphs') }}" role="button" class="{{ button_classes }}">Viewing Health Activities Graphs</a>
         </div>
