@@ -792,11 +792,17 @@ class Event
 		return $this;
 	}
 
-    public function complete($healthTrackData, ?DateTime $when = null): Event
+    public function complete($healthTrackData = null, ?DateTime $when = null): Event
     {
         $copy = $this->copy();
-        $copy->completed = true;
         $copy->action = self::ACTION_COMPLETE;
+
+        if ($copy->isHealthTrack) {
+            $copy->completed = true;
+        } else {
+            $copy->completed = !$this->completed;
+            return $copy;
+        }
 
         if (null === $when) {
             $when = new DateTime();

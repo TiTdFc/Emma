@@ -70,8 +70,8 @@ class EventsController extends BaseController
 		$repeatTypePopupGroup = new RadioGroup('repeatTypePopup', $repeatTypePopupItems);
 		
 		$repeatPopUpCalendarHideItems = array(
-			new GroupItem('calendarHideNo', 'NO', 'NO', true),
-			new GroupItem('calendarHideYes', 'YES', 'YES', false));
+			new GroupItem('calendarHideNo', 'NO', 'false', false),
+			new GroupItem('calendarHideYes', 'YES', 'true', true));
 		$repeatPopUpCalendarHideGroup = new RadioGroup('calendarHide', $repeatPopUpCalendarHideItems);
 		
 		$hiPriItems = array(
@@ -277,7 +277,7 @@ class EventsController extends BaseController
 						}
 					case 'repeat-hide':
 						{
-							$hideIt = ($val == '1');
+							$hideIt = strtolower($val) === "true";
 							
 							$event->setRecurringHide($hideIt);
 							
@@ -534,8 +534,8 @@ class EventsController extends BaseController
 		
 		$calendarHide = $event->getRecurringHide();
 		$repeatPopUpCalendarHideItems = array(
-			new GroupItem('calendarHideNo', 'NO', 'NO', ($calendarHide == 0)),
-			new GroupItem('calendarHideYes', 'YES', 'YES', ($calendarHide == 1)));
+			new GroupItem('calendarHideNo', 'NO', 'false', !$calendarHide),
+			new GroupItem('calendarHideYes', 'YES', 'true', $calendarHide));
 		$repeatPopUpCalendarHideGroup = new RadioGroup('calendarHide', $repeatPopUpCalendarHideItems);
 		
 		$hiPri = $event->getPriority();
@@ -929,7 +929,7 @@ class EventsController extends BaseController
         EventRepository $eventRepository): Response
     {
         $event = $eventRepository->findOrException(['eventId' => $eventId]);
-        if ($event->isCompleted()) {
+        if ($event->getIsHealthTrack() && $event->isCompleted()) {
             return new JsonResponse(null, Response::HTTP_BAD_REQUEST);
         }
 

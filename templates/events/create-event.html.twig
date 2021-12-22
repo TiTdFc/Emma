@@ -355,7 +355,7 @@
                <input type="hidden" id="event-date-field" name="event-date" value="{{ initDate }}">
                <input type="hidden" id="end-repeat-date-field" name="end-repeat-date" value="">
                <input type="hidden" id="repeat-frequency-field" name="repeat-frequency" value="">
-               <input type="hidden" id="repeat-hide-field" name="repeat-hide" value="">
+               <input type="hidden" id="repeat-hide-field" name="repeat-hide" value="true">
                <input type="hidden" id="day-sun-field" name="day-sun" value="">
                <input type="hidden" id="day-mon-field" name="day-mon" value="">
                <input type="hidden" id="day-tue-field" name="day-tue" value="">
@@ -807,8 +807,8 @@
          </div>
          <div class="segmented-list" data-name="hide-repeated-events-from-calendar">
             {% for i in repCalHidePop.options %}
-               <div class="segmented-list-item {% if i.default == true %}active{% endif %}"
-                    id="{{ i.uid }}"
+               <div id="{{ i.uid }}"
+                    class="segmented-list-item {% if i.default %}active{% endif %}"
                     data-uid="{{ i.uid }}"
                     data-name="{{ repCalHidePop.uname }}"
                     data-value="{{ i.value }}">
@@ -841,7 +841,7 @@
                               <td class="stripped">
                                  <input
                                          {% if i.default == true %}
-                                            checked="true"
+                                         checked="true"
                                          {% endif %}
                                          type="radio"
                                          {# radio items group-named: #}
@@ -914,26 +914,16 @@
                      <label class="fielder">Hide Repeated Event from Calendar?</label>
                   </td>
                   <td>
-                     <table class="segmented pair" cellpadding="0" cellspacing="0">
-                        <tr>
+                     <div class="segmented-list" data-name="{{ repCalHidePop.uname }}">
                            {% for i in repCalHidePop.options %}
-                              <td class="stripped">
-                                 <input
-                                         {% if i.default == true %}
-                                            checked="true"
-                                         {% endif %}
-                                         type="radio"
-                                         {# radio items group-named: #}
-                                         name="{{ repCalHidePop.uname }}"
-                                         id="{{ i.uid }}"
-                                         value="{{ i.value }}">
-                                 <label for="{{ i.uid }}">
-                                    <p>{{ i.content }}</p>
-                                 </label>
-                              </td>
+                              <div
+                                   class="segmented-list-item {% if i.default %}active{% endif %}"
+                                   data-uid="{{ i.uid }}"
+                                   data-value="{{ i.value }}">
+                                 {{ i.content }}
+                              </div>
                            {% endfor %}
-                        </tr>
-                     </table>
+                     </div>
                   </td>
                </tr>
                </tbody>
@@ -1182,6 +1172,10 @@
                newControl.callback = onEventPrioritySelected;
             } else if (name === 'popup-repeat-event-options') {
                newControl.callback = onPopupRepeatSelected;
+            } else if (name === 'calendarHide') {
+               newControl.callback = (event) => {
+                  $('#repeat-hide-field').val(event.value);
+               }
             }
          });
 
@@ -1661,15 +1655,6 @@
             else
             {
                $('#repeat-frequency-field').val('');
-            }
-
-            if (selected('#calendarHideYes'))
-            {
-               $('#repeat-hide-field').val('1');
-            }
-            else
-            {
-               $('#repeat-hide-field').val('');
             }
          }
 
