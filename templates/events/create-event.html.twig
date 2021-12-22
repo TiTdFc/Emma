@@ -800,7 +800,17 @@
             <label>Stop Repeat</label>
          </div>
          <div>
-            <button id="repeat-end-date" class="btn btn-large font-bold w-100 bg-white" type="button">{% if endDate is defined %}{% if endDate is null %}Repeat Forever (tap to change){% else %}{{ endDate.getLongDateString() }}{% endif %}{% else %}Repeat Forever (tap to change){% endif %}</button>
+            <button id="repeat-end-date-mobile" class="btn btn-large font-bold w-100 bg-white" type="button">
+               {% if endDate is defined %}
+                  {% if endDate is null %}
+                     Repeat Forever (tap to change)
+                  {% else %}
+                     {{ endDate.getLongDateString() }}
+                  {% endif %}
+               {% else %}
+                  Repeat Forever (tap to change)
+               {% endif %}
+            </button>
          </div>
          <div class="form-label mt-2">
             <label>Hide Repeated Event from Calendar?</label>
@@ -900,8 +910,23 @@
                      <label for="repeat-end-date" class="fielder">Stop Repeat</label>
                   </td>
                   <td>
-                     <button id="repeat-end-date" class="time-box" type="button">{% if endDate is defined %}{% if endDate is null %}Repeat Forever (tap to change){% else %}{{ endDate.getLongDateString() }}{% endif %}{% else %}Repeat Forever (tap to change){% endif %}</button>
-                     <input type="hidden" id="repeat-end-date-field" name="repeat-end-date" value="{% if endDate is defined %}{% if endDate is not null %}{{ endDate.getDateString() }}{% endif %}{% endif %}">
+                     <button id="repeat-end-date" class="time-box" type="button">
+                        {% if endDate is defined %}
+                           {% if endDate is null %}
+                              Repeat Forever (tap to change)
+                           {% else %}
+                              {{ endDate.getLongDateString() }}
+                           {% endif %}
+                        {% else %}
+                           Repeat Forever (tap to change)
+                        {% endif %}
+                     </button>
+                     <input
+                             type="hidden"
+                             id="repeat-end-date-field"
+                             name="repeat-end-date"
+                             value="{% if endDate is defined %}{% if endDate is not null %}{{ endDate.getDateString() }}{% endif %}{% endif %}"
+                     >
                   </td>
                </tr>
                </tbody>
@@ -948,8 +973,8 @@
       <div class="content modal">
          Please choose a Date to Stop Repeating
          <div id="endCalendar" class="vanilla-calendar"></div>
-         <a href="#" id="end-calendar-cancel" class="btn float-left">Cancel</a>
-         <a href="#" id="end-calendar-ok" class="btn float-right">OK</a>
+         <a href="#" id="end-calendar-cancel" class="btn bg-cyan float-left">Cancel</a>
+         <a href="#" id="end-calendar-ok" class="btn bg-cyan float-right">OK</a>
       </div>
    </div>
 
@@ -1807,7 +1832,12 @@
             document.getElementById("repeat-end-container").style.display = "block";
          });
 
-         jQuery('#calendar-cancel').click(function ()
+         jQuery('#repeat-end-date-mobile').click(function ()
+         {
+            document.getElementById("repeat-end-container").style.display = "block";
+         });
+
+         jQuery('#end-calendar-cancel').click(function ()
          {
             document.getElementById("repeat-end-container").style.display = "none";
          });
@@ -1819,6 +1849,7 @@
             let dateText = input[0].getAttribute("data-calendar-date");
             let dateValue = input[0].getAttribute("data-calendar-date-field");
             document.getElementById("repeat-end-date").innerHTML = dateText;
+            document.getElementById("repeat-end-date-mobile").innerHTML = dateText;
             $('#end-repeat-date-field').val(dateValue);
 
             document.getElementById("repeat-end-container").style.display = "none";
