@@ -221,7 +221,7 @@
             <div class="form-label">
                <label>Date</label>
             </div>
-            <input id="event-date" class="form-control event-date" type="text" value="{{ nowDate }}">
+            <input id="event-date-mobile" class="form-control event-date" type="text" value="{{ nowDate }}">
          </div>
          <fieldset class="mt-3">
             <legend>Times</legend>
@@ -968,8 +968,8 @@
       <div class="content modal">
          Please choose a Date for the Task
          <div id="myCalendar" class="vanilla-calendar"></div>
-         <a href="#" id="calendar-cancel" class="btn float-left">Cancel</a>
-         <a href="#" id="calendar-ok" class="btn float-right">OK</a>
+         <a href="#" id="calendar-cancel" class="btn bg-cyan float-left">Cancel</a>
+         <a href="#" id="calendar-ok" class="btn bg-cyan float-right">OK</a>
       </div>
    </div>
 
@@ -1807,8 +1807,11 @@
             closeTimeForm(false);
          });
 
-         jQuery('#event-date').click(function ()
-         {
+         $('#event-date-mobile').on('click', () => {
+            document.getElementById("calendar-container").style.display = "block";
+         });
+
+         $('#event-date').on('click', () => {
             document.getElementById("calendar-container").style.display = "block";
          });
 
@@ -1824,6 +1827,7 @@
             let dateText = input[0].getAttribute("data-calendar-date");
             let dateValue = input[0].getAttribute("data-calendar-date-field");
             document.getElementById("event-date").innerHTML = dateText;
+            document.getElementById("event-date-mobile").innerHTML = dateText;
             $('#event-date-field').val(dateValue);
             $('.event-date').val(dateText);
 

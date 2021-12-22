@@ -10,6 +10,7 @@ use App\Utility\GroupItem;
 use App\Utility\RadioGrid;
 use App\Utility\RadioGroup;
 use App\Utility\TimeSpec;
+use DateInterval;
 use Doctrine\ORM\EntityManagerInterface;
 use http\Exception\InvalidArgumentException;
 use Symfony\Component\HttpFoundation\JsonResponse;
@@ -488,8 +489,8 @@ class EventsController extends BaseController
         EventRepository $eventRepository,
         EntityManagerInterface $entityManager): Response
 	{
-		$event = $eventRepository->findOrException($eventId);
-        $event = $event->edit();
+		$eventSource = $eventRepository->findOrException($eventId);
+        $event = $eventSource->edit();
 		
 		$startTime = NULL;
 		$endTime = NULL;
@@ -655,7 +656,9 @@ class EventsController extends BaseController
 			$timeless = ($nosTime || $remNone);
             
 			$event->setNoSpecifiedTime($nosTime);
-			
+
+            $dateChanged = false;
+
 			foreach ($_POST as $key => $val)
 			{
 				// echo "<p>$key: $val</p>";
@@ -667,7 +670,12 @@ class EventsController extends BaseController
 							if (strlen($val) > 0)
 							{
 								$tsd = new TimeSpec($val, TimeSpec::dateFormat);
-								
+                                $dateChanged = true;
+
+                                // UI currently has month 0-based, so we add a month to convert it to the proper one
+                                $newDate = $tsd->dateTime;
+                                $newDate->add(new DateInterval("P1M"));
+
 								$event->setEventDate($tsd->dateTime);
 							}
 							
@@ -858,6 +866,12 @@ class EventsController extends BaseController
 						}
 				}
 			}
+
+            if ($dateChanged) {
+                $deleteEvent = $eventSource->copy();
+                $deleteEvent->setAction(Event::ACTION_DELETE);
+                $entityManager->persist($deleteEvent);
+            }
 			
 			$entityManager->persist($event);
 			$entityManager->flush();
