@@ -150,8 +150,8 @@ class AdminController extends AbstractController
 
             $em->persist($user);
 
-			$user->setMtet1($this->addSpecEvent($user, '08:00:00', 'Morning', 	'1');
-			$user->setMtet2($this->addSpecEvent($user, '12:00:00', 'Noon', 		'2');
+			$user->setMtet1($this->addSpecEvent($user, '08:00:00', 'Morning', 	'1'));
+			$user->setMtet2($this->addSpecEvent($user, '12:00:00', 'Noon', 		'2'));
 			$user->setMtet3($this->addSpecEvent($user, '17:00:00', 'Evening', 	'3'));
 			$user->setMtet4($this->addSpecEvent($user, '20:00:00', 'Night', 		'4'));
 
