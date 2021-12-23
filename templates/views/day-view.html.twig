@@ -1099,11 +1099,26 @@
                  'click',
                  '.js-todo-item',
                  (event) => {
+                    const dataset = event.currentTarget.dataset;
+
                     if ($(event.target).hasClass('js-view')) {
-                       openEventViewPopup(event.currentTarget.dataset);
+                       openEventViewPopup(dataset);
                     } else {
-                       if (!event.currentTarget.dataset.completed) {
-                          openEventCompletePopup(event.currentTarget.dataset);
+                       if (!dataset.isHealthTrack) {
+                          event.currentTarget.style.opacity = '0.5';
+                          const $spinner = $(`
+                            <div class="spinner-border" role="status">
+                                <span class="sr-only">Loading...</span>
+                            </div>`);
+                          $(event.currentTarget).find('.big-checkbox').remove();
+                          $(event.currentTarget).prepend($spinner);
+
+                          $.post(`/events/json/${dataset.eventId}/complete`, {
+                          }, (data, status) => {
+                             reloadTodo();
+                          }, 'json');
+                       } else if (dataset.isHealthTrack && !dataset.completed) {
+                          openEventCompletePopup(dataset);
                        }
                     }
                  });

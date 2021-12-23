@@ -11,13 +11,16 @@ namespace App\Controller;
 use App\Api\ApiEvent;
 use App\Api\ApiFormError;
 use App\Entity\Event;
+use App\Entity\Interaction;
 use App\Entity\User;
 use App\Form\ApiIndexEventFormType;
 use App\Form\ApiTimestampFormType;
 use App\Form\Model\ApiIndexEventModel;
 use App\Form\Model\ApiTimestampModel;
+use App\Repository\ElementRepository;
 use App\Repository\EventRepository;
 use App\Repository\UserRepository;
+use App\Utility\Collections;
 use App\Utility\EventService;
 use App\Utility\EventsFilter;
 use App\Utility\TimeSpec;
@@ -26,6 +29,7 @@ use App\Utility\UserOps;
 use DateTime;
 use Exception;
 use HttpException;
+use \Symfony\Component\HttpKernel\Exception\HttpException as SymfonyHttpException;
 use PDO;
 use stdClass;
 use Symfony\Component\Form\FormErrorIterator;
@@ -1046,7 +1050,7 @@ class APIController extends AbstractController
         }
         return $inputData;
     }
-	
+
 	/**
 	 * @param $object
 	 * @param $property

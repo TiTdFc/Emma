@@ -7,7 +7,6 @@ namespace App\Report;
 use App\Entity\Event;
 use App\Entity\User;
 use App\Repository\EventRepository;
-use App\Utility\BloodPressure;
 use App\Utility\DateRange;
 use App\Utility\EmotionRating;
 use App\Utility\EntityFilter;
@@ -37,10 +36,9 @@ class ReportService
      */
     private function preProcessEvents($events)
     {
-        $events = EntityFilter::leaveNewestByToken($events);
-        $events = EventsFilter::leaveNewestByTypeAndDate($events);
+        $this->sortEventsById($events);
+        $events = EventsFilter::removeEditsAndDeletes($events);
         $events = EventsFilter::leaveCompleted($events);
-
         $this->sortEventsByDate($events);
 
         return $events;
@@ -52,12 +50,16 @@ class ReportService
         });
     }
 
+    private function sortEventsById(&$events) {
+        usort($events, function($a, $b) {
+            return $a->getId() - $b->getId();
+        });
+    }
+
     public function physicalExerciseReport(User $user, DateTime $start, DateTime $end): ApexGraph
     {
         $events = $this->eventRepository->getPhysicalExercise($user, $start, $end);
-        $events = EntityFilter::leaveNewestByToken($events);
-        $events = EventsFilter::leaveCompleted($events);
-        $this->sortEventsByDate($events);
+        $events = $this->preProcessEvents($events);
 
         $data = GraphDataFormatter::processSumPerDayOfWeek($events, null,true);
 
@@ -71,6 +73,7 @@ class ReportService
 
         $goal = $user->getPhysicalExerciseGoal();
         $graph = new ApexGraph($series);
+        $graph->setTotal($sum);
         $graph->setXAxisType('category');
         $graph->setTitle("This Week's Physical Exercise (minutes)");
         $graph->setGoalMet($sum >= $goal && $goal != 0 );
@@ -86,14 +89,16 @@ class ReportService
 
     public function physicalExerciseWeeklyReport(User $user, DateTime $start, DateTime $end): ApexGraph {
         $events = $this->eventRepository->getPhysicalExercise($user, $start, $end);
-        $events = EntityFilter::leaveNewestByToken($events);
-        $events = EventsFilter::leaveCompleted($events);
-        $this->sortEventsByDate($events);
+        $events = $this->preProcessEvents($events);
 
         $events = GraphDataFormatter::aggregateEventsByDate($events);
 
         $goal = $user->getPhysicalExerciseGoal();
         $series = new ApexSeries('Physical Exercise', GraphDataFormatter::processSumStartOfWeek($events));
+        if ($series->isEmpty()) {
+            $series->setData(GraphDataFormatter::goal($start, $end, 0));
+        }
+
         $goalSeries = ApexSeries::goal('goal', GraphDataFormatter::goal($start, $end, $goal));
 
         $graph = new ApexGraph($series, $goalSeries);
@@ -110,9 +115,7 @@ class ReportService
     public function mentalExerciseReport(User $user, DateTime $start, DateTime $end): ApexGraph
     {
         $events = $this->eventRepository->getMentalExercise($user, $start, $end);
-        $events = EntityFilter::leaveNewestByToken($events);
-        $events = EventsFilter::leaveCompleted($events);
-        $this->sortEventsByDate($events);
+        $events = $this->preProcessEvents($events);
 
         $data = GraphDataFormatter::processSumPerDayOfWeek($events, null,true);
 
@@ -126,6 +129,7 @@ class ReportService
 
         $goal = $user->getCognitiveExerciseGoal();
         $graph = new ApexGraph($series);
+        $graph->setTotal($sum);
         $graph->setXAxisType('category');
         $graph->setTitle("This Week's Cognitive Exercise (sessions)");
         $graph->setGoalMet($sum >= $goal && $goal != 0 );
@@ -141,14 +145,16 @@ class ReportService
 
     public function mentalExerciseWeeklyReport(User $user, DateTime $start, DateTime $end): ApexGraph {
         $events = $this->eventRepository->getMentalExercise($user, $start, $end);
-        $events = EntityFilter::leaveNewestByToken($events);
-        $events = EventsFilter::leaveCompleted($events);
-        $this->sortEventsByDate($events);
+        $events = $this->preProcessEvents($events);
 
         $events = GraphDataFormatter::aggregateEventsByDate($events);
 
         $goal = $user->getCognitiveExerciseGoal();
         $series = new ApexSeries('Cognitive Exercise', GraphDataFormatter::processSumStartOfWeek($events));
+        if ($series->isEmpty()) {
+            $series->setData(GraphDataFormatter::goal($start, $end, 0));
+        }
+
         $goalSeries = ApexSeries::goal('goal', GraphDataFormatter::goal($start, $end, $goal));
 
         $graph = new ApexGraph($series, $goalSeries);
@@ -164,9 +170,7 @@ class ReportService
 
     public function wellbeingExerciseReport(User $user, DateTime $start, DateTime $end): ApexGraph {
         $events = $this->eventRepository->getWellbeingExercise($user, $start, $end);
-        $events = EntityFilter::leaveNewestByToken($events);
-        $events = EventsFilter::leaveCompleted($events);
-        $this->sortEventsByDate($events);
+        $events = $this->preProcessEvents($events);
 
         $data = GraphDataFormatter::processSumPerDayOfWeek($events, null,true);
 
@@ -180,6 +184,7 @@ class ReportService
 
         $goal = $user->getWellbeingExerciseGoal();
         $graph = new ApexGraph($series);
+        $graph->setTotal($sum);
         $graph->setXAxisType('category');
         $graph->setTitle("This Week's Well-being Exercise (sessions)");
         $graph->setGoalMet($sum >= $goal && $goal != 0 );
@@ -195,14 +200,16 @@ class ReportService
 
     public function wellbeingExerciseWeeklyReport(User $user, DateTime $start, DateTime $end): ApexGraph {
         $events = $this->eventRepository->getWellbeingExercise($user, $start, $end);
-        $events = EntityFilter::leaveNewestByToken($events);
-        $events = EventsFilter::leaveCompleted($events);
-        $this->sortEventsByDate($events);
+        $events = $this->preProcessEvents($events);
 
         $events = GraphDataFormatter::aggregateEventsByDate($events);
 
         $goal = $user->getWellbeingExerciseGoal();
         $series = new ApexSeries('Well-being Exercise', GraphDataFormatter::processSumStartOfWeek($events));
+        if ($series->isEmpty()) {
+            $series->setData(GraphDataFormatter::goal($start, $end, 0));
+        }
+
         $goalSeries = ApexSeries::goal('goal', GraphDataFormatter::goal($start, $end, $goal));
 
         $graph = new ApexGraph($series, $goalSeries);
@@ -258,6 +265,10 @@ class ReportService
         $events = $this->preProcessEvents($events);
 
         $weightSeries = new ApexSeries('weight', GraphDataFormatter::processAverageStartOfWeek($events));
+        if ($weightSeries->isEmpty()) {
+            $weightSeries->setData(GraphDataFormatter::goal($start, $end, 0));
+        }
+
         $goalSeries = ApexSeries::goal('goal', GraphDataFormatter::goal($start, $end, $user->getWeightGoal()));
 
         $graph = new ApexGraph($weightSeries, $goalSeries);
@@ -282,9 +293,15 @@ class ReportService
         $events = $this->preProcessEvents($events);
 
         $systolic = new ApexSeries('systolic', GraphDataFormatter::processBloodPressureSystolicWeek($events));
+        if ($systolic->isEmpty()) {
+            $systolic->setData(GraphDataFormatter::goal($start, $end, 0));
+        }
         $systolic->setColor(ApexSeries::COLOR_BLUE);
 
         $diastolic = new ApexSeries('diastolic', GraphDataFormatter::processBloodPressureDiastolicWeek($events));
+        if ($diastolic->isEmpty()) {
+            $diastolic->setData(GraphDataFormatter::goal($start, $end, 0));
+        }
         $diastolic->setColor(ApexSeries::COLOR_ORANGE);
 
         $goalSystolic = ApexSeries::goal('goal-systolic', GraphDataFormatter::goal($start, $end, $user->getBloodPressureGoal()->getSystolic()));
@@ -331,9 +348,15 @@ class ReportService
         $events = $this->preProcessEvents($events);
 
         $systolic = new ApexSeries('systolic', GraphDataFormatter::processBloodPressureSystolicWeek($events));
+        if ($systolic->isEmpty()) {
+            $systolic->setData(GraphDataFormatter::goal($start, $end, 0));
+        }
         $systolic->setColor(ApexSeries::COLOR_BLUE);
 
         $diastolic = new ApexSeries('diastolic', GraphDataFormatter::processBloodPressureDiastolicWeek($events));
+        if ($diastolic->isEmpty()) {
+            $diastolic->setData(GraphDataFormatter::goal($start, $end, 0));
+        }
         $diastolic->setColor(ApexSeries::COLOR_ORANGE);
 
         $goalSystolic = ApexSeries::goal('goal-systolic', GraphDataFormatter::goal($start, $end, $user->getBloodPressureGoal()->getSystolic()));
@@ -355,7 +378,7 @@ class ReportService
     }
 
     public function medicationSingleWeekReport(User $user, DateTime $start, DateTime $end): MedicationsReport {
-        $report = new MedicationsReport($start, $end);
+        $report = new MedicationsReport($user->getMedicationCategories(), $start, $end);
 
         $events = $this->eventRepository->getMedicationsQueryBuilder($user, $start, $end)
                                         ->getQuery()
@@ -485,6 +508,9 @@ class ReportService
         $data = $results['data'];
 
         $series = new ApexSeries('Cognitive Testing', $data);
+        if ($series->isEmpty()) {
+            $series->setData(GraphDataFormatter::goal($start, $end, 0));
+        }
         $max = $results['max'];
 
         $goal = $user->getCognitiveTestingGoal();
@@ -548,6 +574,10 @@ class ReportService
         foreach($splitData as $category => $data) {
             $color = HealthRating::colorFromString($category);
             $series = new ApexSeries($category, GraphDataFormatter::processAverageStartOfWeek($data));
+            if ($series->isEmpty()) {
+                $series->setData(GraphDataFormatter::goal($start, $end, 0));
+            }
+
             $series->setColor($color);
             $graph->addData($series);
         }
@@ -558,6 +588,9 @@ class ReportService
 
         $graph->setTicks(5);
         $graph->setMin(0);
+        if ($graph->getMax() < 1) {
+            $graph->setMax(1);
+        }
         $graph->setYAxisTitle('Rating (average)');
         $graph->setShowXAxisLabels(true);
 
@@ -609,6 +642,9 @@ class ReportService
         foreach($splitData as $category => $data) {
             $color = EmotionRating::colorFromString($category);
             $series = new ApexSeries($category, GraphDataFormatter::processAverageStartOfWeek($data));
+            if ($series->isEmpty()) {
+                $series->setData(GraphDataFormatter::goal($start, $end, 0));
+            }
             $series->setColor($color);
             $graph->addData($series);
         }
@@ -616,9 +652,11 @@ class ReportService
         $fakeSeries = new ApexSeries('', GraphDataFormatter::fakeData($start, $end, null));
         $fakeSeries->makeInvisible();
         $graph->addData($fakeSeries);
-
         $graph->setTicks(5);
         $graph->setMin(0);
+        if ($graph->getMax() < 1) {
+            $graph->setMax(1);
+        }
         $graph->setYAxisTitle('Rating (average)');
         $graph->setShowXAxisLabels(true);
 

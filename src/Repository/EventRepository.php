@@ -310,7 +310,7 @@ class EventRepository extends ServiceEntityRepository
     public function getFirstActivity($user, string $healthTrackType): ?DateTime
     {
         $queryBuilder = $this->createDefaultQueryBuilder()
-            ->select('MIN(event.timestampLocal)')
+            ->select('MIN(event.eventDate)')
             ->andWhere('event.healthTrackType = :healthTrackType')
             ->andWhere('event.user = :user')
             ->setParameters([

@@ -4,6 +4,7 @@
 {% block body_title %}Notes Page{% endblock %}
 
 {% block body_content %}
+    {% if app.user.emmaProgram %}
     <p>To create, view, or edit a note, tap the blue “NOTES” button at the top of the screen. Next, tap on the folder you want to view on the left side of the screen. To sort the folders or notes, tap the box next to “Sort by” and select one of the sorting options. To search for a note, tap the box next to “Search” and input your search word(s).</p>
 
     <h2 class="h4">Folders</h2>
@@ -22,4 +23,25 @@
     <p>You can take a picture of these instructions with your phone to view while using your EMMA app.</p>
 
     <p>Press the "BACK" buttons to return to the previous page.</p>
+    {% else %}
+    <p>To create, view, or edit a note, tap the blue “NOTES” button at the top of the screen. Next, tap on the folder you want to view on the left side of the screen. To sort the folders or notes, tap the box next to “Sort by” and select one of the sorting options. To search for a folder or note, tap the box next to “Search” and input your search word(s).</p>
+
+    <h2 class="h4">Folders</h2>
+    <p>To create a folder, tap the orange “Add New Folder” button. Next, tap the box under “Title” to input a title and then tap the blue “SAVE” button followed by the blue “CLOSE” button. To edit the title of an added folder, tap the blue “Edit” button next to the folder title. Next, tap the blue “EDIT” button. Tap the box under “Title” to make the change. Next, tap the blue “SAVE” button, and then tap the blue “CLOSE” button.</p>
+
+    <h2 class="h4">Notes</h2>
+    <p>To <span class="underline">create</span> a new note, select the correct folder for the note and tap the orange “Add New Note” button on the right side of the screen. Next, tap the box under “Title” to input a title. To input note content, tap the box under “Content.” Next, tap the blue “SAVE” button, and then tap the blue “CLOSE” button.</p>
+
+    <p>To <span class="underline">view</span> the content of a note, tap the blue “View” button next to the note title.</p>
+
+    <p>To <span class="underline">edit</span> a note, tap the blue “View” button next to the note title. Tap the blue “EDIT” button to edit the note. After editing, tap the blue “SAVE” button, and then tap the blue “CLOSE” button.</p>
+
+    <p>To <span class="underline">move</span> a note from one folder to another folder, tap the blue “View” button next to the note title and then tap the “MOVE NOTE” button. On the right side of the screen, select which folder to move the note to. Once the folder is selected, tap the “Move” button and then the “CLOSE” button. Notes within pre-set folders cannot be moved.</p>
+
+    <p>To <span class="underline">delete</span> a note, tap the blue “View” button next to the note title. Tap the blue “EDIT” button and then choose the red “DELETE” button. Press the blue “Confirm” button to confirm the deletion and then select the “Delete” button again to permanently remove the note.</p>
+
+    <p>For additional help, please refer to the EMMA workbook. You can take a picture of these instructions with your phone to view while using your EMMA app.</p>
+
+    <p>Press the “BACK” buttons to return to the previous page.</p>
+    {% endif %}
 {% endblock %}

@@ -1085,6 +1085,16 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
 		return $this;
 	}
 
+    public function getMedicationCategories(): array
+    {
+        return [
+            $this->mtet1 => 0,
+            $this->mtet2 => 1,
+            $this->mtet3 => 2,
+            $this->mtet4 => 3
+        ];
+    }
+
     /**
      * @return int|null
      */

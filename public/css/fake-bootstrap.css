@@ -39,6 +39,10 @@
     align-items: center !important;
 }
 
+.align-items-center {
+    align-items: center !important;
+}
+
 .align-baseline {
     align-items: baseline !important;
 }
@@ -234,7 +238,7 @@
     }
 
     .mobile-block {
-        display: block;
+        display: block !important;
     }
 
     .flex-column-mobile {
@@ -243,7 +247,7 @@
 }
 
 .bg-white {
-    background-color: white;
+    background-color: white !important;
 }
 
 body.app-modal-open {

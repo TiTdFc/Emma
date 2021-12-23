@@ -4,9 +4,17 @@
 {% block body_title %}Calendar Page{% endblock %}
 
 {% block body_content %}
+    {% if app.user.emmaProgram %}
     <p>To use the calendar, tap the blue “CALENDAR” button at the top of the screen.  To change the month, tap the right or left black arrow at the top of the calendar. A red circle will appear on the current date. The orange dots on the calendar mean that at least one event is scheduled for that date. Red flags will appear next to dates with an event marked as high priority. To view the events for a specific date, tap the date.</p>
 
     <p>You can take a picture of these instructions with your phone to view while using your EMMA app.</p>
 
     <p>Press the "BACK" buttons to return to the previous page.</p>
+    {% else %}
+    <p>To use the calendar, tap the blue “CALENDAR” button at the top of the screen.  To change the month, tap the right or left black arrow at the top of the calendar. A red circle will appear on the current date. The orange dots on the calendar mean that at least one event is scheduled for that date. Red flags will appear next to dates with an event marked as high priority. To view the events for a specific date, tap the date.</p>
+
+    <p>For additional help, please refer to the EMMA workbook. You can also take a picture of these instructions with your phone to view while using your EMMA app.</p>
+
+    <p>Press the “BACK” buttons to return to the previous page.</p>
+    {% endif %}
 {% endblock %}

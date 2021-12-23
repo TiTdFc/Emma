@@ -164,4 +164,15 @@ class ApexSeries
 
         return $values;
     }
+
+    public function isEmpty(): bool
+    {
+        return count($this->data) === 0;
+    }
+
+    public function setData(array $data): self
+    {
+        $this->data = $data;
+        return $this;
+    }
 }

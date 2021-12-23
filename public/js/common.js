@@ -443,8 +443,8 @@ class Timeline {
                 context,
                 event.taskTitle,
                 largestLabelWidth + 3,
-                topMargin + event.startMinutesFromMidnight,
-                topMargin + event.endMinutesFromMidnight,
+                topMargin + parseFloat(event.startMinutesFromMidnight),
+                topMargin + parseFloat(event.endMinutesFromMidnight),
                 (canvas.width - largestLabelWidth - 6),
                 12
             );
@@ -521,8 +521,26 @@ class BackLinkStorage {
         this.queryParams = element.dataset.backQuery;
 
         this.backUrl = element.dataset.backUrl;
+
         if (this.queryParams) {
-            this.backUrl += '?' + this.queryParams;
+            let backUrl = this.backUrl;
+            let params = new URLSearchParams();
+
+            // Check if we already have any existing query parameters, and overwrite those with the
+            // same name
+            const qIndex = this.backUrl.indexOf('?');
+            if (qIndex > -1) {
+                params = new URLSearchParams(this.backUrl.substr(qIndex));
+                backUrl = this.backUrl.substr(0, qIndex);
+            }
+
+            const keyValue = this.queryParams.split('=');
+            if (keyValue.length === 2) {
+                params.set(keyValue[0], keyValue[1]);
+            }
+
+            // Construct a new back url to avoid repeating query params
+            this.backUrl = backUrl + '?' + params.toString();
         }
 
         const value = localStorage.getItem(this.key);

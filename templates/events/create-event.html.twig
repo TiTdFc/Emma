@@ -116,6 +116,10 @@
          background-color: black;
       }
 
+      .davis-button-height {
+         height: 100%;
+      }
+
       @media (max-width: 576px) {
          .hide-mobile {
             display: none !important;
@@ -147,7 +151,16 @@
          }
 
          .segmented-list-item {
-            font: bold 20px Arial, Helvetica, sans-serif;
+            font: bold 18px Arial, Helvetica, sans-serif;
+         }
+
+         .davis-button-height {
+            height: auto;
+            min-height: 150px;
+         }
+
+         .btn-large {
+            font-size: 22px;
          }
       }
 
@@ -199,7 +212,7 @@
 {% endblock %}
 
 {% block body %}
-   <form name="form" method="post" class="p-1 mobile-only-border-box" {# action="" #}>
+   <form name="form" method="post" class="p-1 mobile-only-border-box">
       <h1 class="adjust-mobile">{% if action == 'create' %}Add Entry/Event for {{ nowDate }}{% else %}Edit Event{% endif %}</h1>
       <h4 class="adjust-mobile">Tap inside any of the boxes to make changes</h4>
 
@@ -208,7 +221,7 @@
             <div class="form-label">
                <label>Date</label>
             </div>
-            <input id="event-date" class="form-control event-date" type="text" value="{{ nowDate }}">
+            <input id="event-date-mobile" class="form-control event-date" type="text" value="{{ nowDate }}">
          </div>
          <fieldset class="mt-3">
             <legend>Times</legend>
@@ -325,9 +338,9 @@
          </div>
 
          <div class="d-flex p-1 mt-3">
-            <button class="btn btn-large font-bold color-cyan flex-grow-1 w-100 js-btn-loading" type="button" onclick="window.location.href='{{ path('home') }}';">Cancel</button>
+            <button class="btn btn-large font-bold bg-cyan flex-grow-1 w-100 js-btn-loading" type="button" onclick="window.location.href='{{ path('home') }}';">Cancel</button>
             <button
-                    class="btn btn-large btn-loading font-bold color-cyan flex-grow-1 w-100 ml-2"
+                    class="btn btn-large btn-loading font-bold bg-cyan flex-grow-1 w-100 align-items-center ml-2"
                     type="submit">
                <span class="spinner spinner-small d-none mr-2"></span>
                Save
@@ -346,7 +359,7 @@
                <input type="hidden" id="event-date-field" name="event-date" value="{{ initDate }}">
                <input type="hidden" id="end-repeat-date-field" name="end-repeat-date" value="">
                <input type="hidden" id="repeat-frequency-field" name="repeat-frequency" value="">
-               <input type="hidden" id="repeat-hide-field" name="repeat-hide" value="">
+               <input type="hidden" id="repeat-hide-field" name="repeat-hide" value="true">
                <input type="hidden" id="day-sun-field" name="day-sun" value="">
                <input type="hidden" id="day-mon-field" name="day-mon" value="">
                <input type="hidden" id="day-tue-field" name="day-tue" value="">
@@ -375,7 +388,11 @@
                <input type="hidden" id="start-hour"      value="{% if startTime is not null %}{{ startTime.getHour12() }}{% endif %}">
                <input type="hidden" id="start-minute"    value="{% if startTime is not null %}{{ startTime.getMinuteString() }}{% endif %}">
                <input type="hidden" id="start-meridian"  value="{% if startTime is not null %}{% if startTime.getIsPm() %}P{% else %}A{% endif %}{% else %}A{% endif %}">
+               {% if action == 'create' or startTime is null %}
                <input type="hidden" id="start-time-field" name="start-time" value="">
+               {% else %}
+               <input type="hidden" id="start-time-field" name="start-time" value="{{ startTime.simpleTimeString }}">
+               {% endif %}
             </td>
             <td>
                <label for="end-time" class="fielder">End Time</label>
@@ -385,7 +402,11 @@
                <input type="hidden" id="end-hour"     value="{% if endTime is not null %}{{ endTime.getHour12() }}{% endif %}">
                <input type="hidden" id="end-minute"   value="{% if endTime is not null %}{{ endTime.getMinuteString() }}{% endif %}">
                <input type="hidden" id="end-meridian" value="{% if endTime is not null %}{% if endTime.getIsPm() %}P{% else %}A{% endif %}{% endif %}">
+               {% if action == 'create' or endTime is null %}
                <input type="hidden" id="end-time-field" name="end-time" value="">
+               {% else %}
+               <input type="hidden" id="end-time-field" name="end-time" value="{{ endTime.simpleTimeString }}">
+               {% endif %}
             </td>
             <td>
                <label for="nos-time" class="container">No Specific Time
@@ -407,7 +428,12 @@
                <label for="event-title" class="fielder">Title</label>
             </td>
             <td>
-               <input type="text" id="event-title" name="event-title" class="box-car" placeholder="Tap Here" {% if title is defined %}value="{{ title }}"{% endif %}>
+               <input
+                       type="text"
+                       id="event-title"
+                       name="event-title"
+                       class="box-car"
+                       placeholder="Tap Here" {% if title is defined %}value="{{ title }}"{% endif %}>
             </td>
             <td>
                <div id="green-check-title" class="green-check hidden"></div>
@@ -654,8 +680,8 @@
          </div>
 
          <div class="d-flex p-1 mt-3">
-            <button id="timeEditCancelMobile" class="btn btn-large font-bold color-cyan flex-grow-1 w-100" type="button">Cancel</button>
-            <button id="timeEditSaveMobile" class="btn btn-large font-bold color-cyan flex-grow-1 w-100 ml-2" type="button">Save</button>
+            <button id="timeEditCancelMobile" class="btn btn-large font-bold bg-cyan flex-grow-1 w-100" type="button">Cancel</button>
+            <button id="timeEditSaveMobile" class="btn btn-large font-bold bg-cyan flex-grow-1 w-100 ml-2" type="button">Save</button>
          </div>
       </div>
 
@@ -736,8 +762,8 @@
                </td>
             </tr>
          </table>
-         <button class="pos-southwest six-cyan" type="button" id="timeEditCancel">Cancel</button>
-         <button class="pos-southeast six-cyan" type="button" id="timeEditSave">Save</button>
+         <button class="pos-southwest bg-cyan" type="button" id="timeEditCancel">Cancel</button>
+         <button class="pos-southeast bg-cyan" type="button" id="timeEditSave">Save</button>
       </div>
    </form>
 
@@ -778,15 +804,25 @@
             <label>Stop Repeat</label>
          </div>
          <div>
-            <button id="repeat-end-date" class="btn btn-large font-bold w-100 bg-white" type="button">{% if endDate is defined %}{% if endDate is null %}Repeat Forever (tap to change){% else %}{{ endDate.getLongDateString() }}{% endif %}{% else %}Repeat Forever (tap to change){% endif %}</button>
+            <button id="repeat-end-date-mobile" class="btn btn-large font-bold w-100 bg-white" type="button">
+               {% if endDate is defined %}
+                  {% if endDate is null %}
+                     Repeat Forever (tap to change)
+                  {% else %}
+                     {{ endDate.getLongDateString() }}
+                  {% endif %}
+               {% else %}
+                  Repeat Forever (tap to change)
+               {% endif %}
+            </button>
          </div>
          <div class="form-label mt-2">
             <label>Hide Repeated Event from Calendar?</label>
          </div>
          <div class="segmented-list" data-name="hide-repeated-events-from-calendar">
             {% for i in repCalHidePop.options %}
-               <div class="segmented-list-item {% if i.default == true %}active{% endif %}"
-                    id="{{ i.uid }}"
+               <div id="{{ i.uid }}"
+                    class="segmented-list-item {% if i.default %}active{% endif %}"
                     data-uid="{{ i.uid }}"
                     data-name="{{ repCalHidePop.uname }}"
                     data-value="{{ i.value }}">
@@ -796,8 +832,8 @@
          </div>
 
          <div class="d-flex p-1 mt-3">
-            <button class="btn btn-large font-bold color-cyan flex-grow-1 w-100" type="button" onclick="closeRepeatForm(false)">Cancel</button>
-            <button class="btn btn-large font-bold color-cyan flex-grow-1 w-100 ml-2" type="button" onclick="closeRepeatForm(true)">Save</button>
+            <button class="btn btn-large font-bold bg-cyan flex-grow-1 w-100" type="button" onclick="closeRepeatForm(false)">Cancel</button>
+            <button class="btn btn-large font-bold bg-cyan flex-grow-1 w-100 ml-2" type="button" onclick="closeRepeatForm(true)">Save</button>
          </div>
       </form>
 
@@ -819,7 +855,7 @@
                               <td class="stripped">
                                  <input
                                          {% if i.default == true %}
-                                            checked="true"
+                                         checked="true"
                                          {% endif %}
                                          type="radio"
                                          {# radio items group-named: #}
@@ -878,8 +914,23 @@
                      <label for="repeat-end-date" class="fielder">Stop Repeat</label>
                   </td>
                   <td>
-                     <button id="repeat-end-date" class="time-box" type="button">{% if endDate is defined %}{% if endDate is null %}Repeat Forever (tap to change){% else %}{{ endDate.getLongDateString() }}{% endif %}{% else %}Repeat Forever (tap to change){% endif %}</button>
-                     <input type="hidden" id="repeat-end-date-field" name="repeat-end-date" value="{% if endDate is defined %}{% if endDate is not null %}{{ endDate.getDateString() }}{% endif %}{% endif %}">
+                     <button id="repeat-end-date" class="time-box" type="button">
+                        {% if endDate is defined %}
+                           {% if endDate is null %}
+                              Repeat Forever (tap to change)
+                           {% else %}
+                              {{ endDate.getLongDateString() }}
+                           {% endif %}
+                        {% else %}
+                           Repeat Forever (tap to change)
+                        {% endif %}
+                     </button>
+                     <input
+                             type="hidden"
+                             id="repeat-end-date-field"
+                             name="repeat-end-date"
+                             value="{% if endDate is defined %}{% if endDate is not null %}{{ endDate.getDateString() }}{% endif %}{% endif %}"
+                     >
                   </td>
                </tr>
                </tbody>
@@ -892,33 +943,23 @@
                      <label class="fielder">Hide Repeated Event from Calendar?</label>
                   </td>
                   <td>
-                     <table class="segmented pair" cellpadding="0" cellspacing="0">
-                        <tr>
+                     <div class="segmented-list" data-name="{{ repCalHidePop.uname }}">
                            {% for i in repCalHidePop.options %}
-                              <td class="stripped">
-                                 <input
-                                         {% if i.default == true %}
-                                            checked="true"
-                                         {% endif %}
-                                         type="radio"
-                                         {# radio items group-named: #}
-                                         name="{{ repCalHidePop.uname }}"
-                                         id="{{ i.uid }}"
-                                         value="{{ i.value }}">
-                                 <label for="{{ i.uid }}">
-                                    <p>{{ i.content }}</p>
-                                 </label>
-                              </td>
+                              <div
+                                   class="segmented-list-item {% if i.default %}active{% endif %}"
+                                   data-uid="{{ i.uid }}"
+                                   data-value="{{ i.value }}">
+                                 {{ i.content }}
+                              </div>
                            {% endfor %}
-                        </tr>
-                     </table>
+                     </div>
                   </td>
                </tr>
                </tbody>
             </table>
 
-            <button class="pos-southwest six-cyan" type="button" onclick="closeRepeatForm(false)">Cancel</button>
-            <button class="pos-southeast six-cyan" type="button" onclick="closeRepeatForm(true)">Save</button>
+            <button class="pos-southwest bg-cyan" type="button" onclick="closeRepeatForm(false)">Cancel</button>
+            <button class="pos-southeast bg-cyan" type="button" onclick="closeRepeatForm(true)">Save</button>
          </div>
       </form>
    </div>
@@ -927,8 +968,8 @@
       <div class="content modal">
          Please choose a Date for the Task
          <div id="myCalendar" class="vanilla-calendar"></div>
-         <a href="#" id="calendar-cancel" class="btn float-left">Cancel</a>
-         <a href="#" id="calendar-ok" class="btn float-right">OK</a>
+         <a href="#" id="calendar-cancel" class="btn bg-cyan float-left">Cancel</a>
+         <a href="#" id="calendar-ok" class="btn bg-cyan float-right">OK</a>
       </div>
    </div>
 
@@ -936,8 +977,8 @@
       <div class="content modal">
          Please choose a Date to Stop Repeating
          <div id="endCalendar" class="vanilla-calendar"></div>
-         <a href="#" id="end-calendar-cancel" class="btn float-left">Cancel</a>
-         <a href="#" id="end-calendar-ok" class="btn float-right">OK</a>
+         <a href="#" id="end-calendar-cancel" class="btn bg-cyan float-left">Cancel</a>
+         <a href="#" id="end-calendar-ok" class="btn bg-cyan float-right">OK</a>
       </div>
    </div>
 
@@ -946,8 +987,10 @@
          <div class="app-modal-header text-center">Tracked Health Activities</div>
          <div class="mt-2 app-modal-header-2">To track a health activity, select an orange button.</div>
          <div class="app-modal-body flex-grow-1 flex-column d-flex h-100 mt-2">
-            {% set button_classes = 'flex-grow-1 w-100 h-100 m-1 p-1 center-child text-center text-white bg-orange font-medium no-underline' %}
+            {% set button_classes = 'flex-grow-1 w-100 m-1 p-1 text-center text-white bg-orange font-sm-small font-md-medium no-underline ' %}
+
             {% if app.user.emmaProgram %}
+               {% set button_classes = button_classes ~ ' h-100' %}
             <div class="d-flex flex-grow-1 h-100 w-100">
                <button type="button" data-modal-close="true" data-value="weight" class="{{ button_classes }}">Weight</button>
                <button type="button" data-modal-close="true" data-value="bp" class="{{ button_classes }}">Blood Pressure</button>
@@ -964,7 +1007,8 @@
                <button type="button" data-modal-close="true" data-value="ert" class="{{ button_classes }}">Emotion Rating</button>
             </div>
             {% else %}
-            <div class="d-flex flex-grow-1 h-100 w-100 mt-1">
+               {% set button_classes = button_classes ~ ' davis-button-height' %}
+            <div class="d-flex flex-grow-1 h-100 w-100 align-items-center mt-1">
                <button type="button" data-modal-close="true" data-value="phex" class="{{ button_classes }}">Physical Exercise</button>
                <button type="button" data-modal-close="true" data-value="meex" class="{{ button_classes }}">Cognitive Exercise</button>
                <button type="button" data-modal-close="true" data-value="wellx" class="{{ button_classes }}">Well-being Exercise</button>
@@ -1116,7 +1160,7 @@
       function onPopupRepeatSelected(event) {
          const list = $('.button-list[data-name=repeat-edit-popup-weekdays]');
 
-         if (event.value === 'week') {
+         if (event.value === 'weekly') {
             list.removeClass('disabled');
          } else {
             list.addClass('disabled');
@@ -1157,6 +1201,10 @@
                newControl.callback = onEventPrioritySelected;
             } else if (name === 'popup-repeat-event-options') {
                newControl.callback = onPopupRepeatSelected;
+            } else if (name === 'calendarHide') {
+               newControl.callback = (event) => {
+                  $('#repeat-hide-field').val(event.value);
+               }
             }
          });
 
@@ -1176,6 +1224,21 @@
          })
 
          $('form').on('submit', (event) => {
+            const title = $('#event-title').val();
+            const description = $('#event-description').val();
+
+            if (title === '') {
+               alert("Enter a title");
+               event.preventDefault();
+               return;
+            }
+
+            if (description === '') {
+               alert("Enter a description");
+               event.preventDefault();
+               return;
+            }
+
             const $button = $(event.currentTarget).find('.btn-loading');
             $button.prop('disabled', true);
             $button.find('.spinner').removeClass('d-none');
@@ -1555,7 +1618,7 @@
                   nextMeridian = "P";
                }
 
-               if (is12 && (!isAM))
+               if (is12)
                {
                   nextHour = 1;
                }
@@ -1604,32 +1667,23 @@
 
             if (selected('#repeatTypePopupDay'))
             {
-               $('#repeat-frequency-field').val('day');
+               $('#repeat-frequency-field').val('daily');
             }
             else if (selected('#repeatTypePopupWeek'))
             {
-               $('#repeat-frequency-field').val('week');
+               $('#repeat-frequency-field').val('weekly');
             }
             else if (selected('#repeatTypePopupMonth'))
             {
-               $('#repeat-frequency-field').val('month');
+               $('#repeat-frequency-field').val('monthly');
             }
             else if (selected('#repeatTypePopupYear'))
             {
-               $('#repeat-frequency-field').val('year');
+               $('#repeat-frequency-field').val('yearly');
             }
             else
             {
                $('#repeat-frequency-field').val('');
-            }
-
-            if (selected('#calendarHideYes'))
-            {
-               $('#repeat-hide-field').val('1');
-            }
-            else
-            {
-               $('#repeat-hide-field').val('');
             }
          }
 
@@ -1753,8 +1807,11 @@
             closeTimeForm(false);
          });
 
-         jQuery('#event-date').click(function ()
-         {
+         $('#event-date-mobile').on('click', () => {
+            document.getElementById("calendar-container").style.display = "block";
+         });
+
+         $('#event-date').on('click', () => {
             document.getElementById("calendar-container").style.display = "block";
          });
 
@@ -1770,6 +1827,7 @@
             let dateText = input[0].getAttribute("data-calendar-date");
             let dateValue = input[0].getAttribute("data-calendar-date-field");
             document.getElementById("event-date").innerHTML = dateText;
+            document.getElementById("event-date-mobile").innerHTML = dateText;
             $('#event-date-field').val(dateValue);
             $('.event-date').val(dateText);
 
@@ -1782,7 +1840,12 @@
             document.getElementById("repeat-end-container").style.display = "block";
          });
 
-         jQuery('#calendar-cancel').click(function ()
+         jQuery('#repeat-end-date-mobile').click(function ()
+         {
+            document.getElementById("repeat-end-container").style.display = "block";
+         });
+
+         jQuery('#end-calendar-cancel').click(function ()
          {
             document.getElementById("repeat-end-container").style.display = "none";
          });
@@ -1794,6 +1857,7 @@
             let dateText = input[0].getAttribute("data-calendar-date");
             let dateValue = input[0].getAttribute("data-calendar-date-field");
             document.getElementById("repeat-end-date").innerHTML = dateText;
+            document.getElementById("repeat-end-date-mobile").innerHTML = dateText;
             $('#end-repeat-date-field').val(dateValue);
 
             document.getElementById("repeat-end-container").style.display = "none";

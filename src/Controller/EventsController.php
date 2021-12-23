@@ -10,6 +10,7 @@ use App\Utility\GroupItem;
 use App\Utility\RadioGrid;
 use App\Utility\RadioGroup;
 use App\Utility\TimeSpec;
+use DateInterval;
 use Doctrine\ORM\EntityManagerInterface;
 use http\Exception\InvalidArgumentException;
 use Symfony\Component\HttpFoundation\JsonResponse;
@@ -55,23 +56,23 @@ class EventsController extends BaseController
 		$endTime = $startTime->getNextHour();
 		
 		$repeatTypeItems = array(
-			new GroupItem('repeatTypeNone', 'None', 'none', true),
-			new GroupItem('repeatTypeDay', 'Daily', 'day', false),
-			new GroupItem('repeatTypeWeek', 'Weekly', 'week', false),
-			new GroupItem('repeatTypeMonth', 'Monthly', 'month', false),
-			new GroupItem('repeatTypeYear', 'Yearly', 'year', false));
+			new GroupItem('repeatTypeNone', 'None', Event::RECURRING_NONE, true),
+			new GroupItem('repeatTypeDay', 'Daily', Event::RECURRING_DAILY, false),
+			new GroupItem('repeatTypeWeek', 'Weekly', Event::RECURRING_WEEKLY, false),
+			new GroupItem('repeatTypeMonth', 'Monthly', Event::RECURRING_MONTHLY, false),
+			new GroupItem('repeatTypeYear', 'Yearly', Event::RECURRING_YEARLY, false));
 		$repeatTypeGroup = new RadioGroup('repeatType', $repeatTypeItems);
 		
 		$repeatTypePopupItems = array(
-			new GroupItem('repeatTypePopupDay', 'Daily', 'day', false),
-			new GroupItem('repeatTypePopupWeek', 'Weekly', 'week', false),
-			new GroupItem('repeatTypePopupMonth', 'Monthly', 'month', false),
-			new GroupItem('repeatTypePopupYear', 'Yearly', 'year', false));
+			new GroupItem('repeatTypePopupDay', 'Daily', Event::RECURRING_DAILY, false),
+			new GroupItem('repeatTypePopupWeek', 'Weekly', Event::RECURRING_WEEKLY, false),
+			new GroupItem('repeatTypePopupMonth', 'Monthly', Event::RECURRING_MONTHLY, false),
+			new GroupItem('repeatTypePopupYear', 'Yearly', Event::RECURRING_YEARLY, false));
 		$repeatTypePopupGroup = new RadioGroup('repeatTypePopup', $repeatTypePopupItems);
 		
 		$repeatPopUpCalendarHideItems = array(
-			new GroupItem('calendarHideNo', 'NO', 'NO', true),
-			new GroupItem('calendarHideYes', 'YES', 'YES', false));
+			new GroupItem('calendarHideNo', 'NO', 'false', false),
+			new GroupItem('calendarHideYes', 'YES', 'true', true));
 		$repeatPopUpCalendarHideGroup = new RadioGroup('calendarHide', $repeatPopUpCalendarHideItems);
 		
 		$hiPriItems = array(
@@ -264,17 +265,20 @@ class EventsController extends BaseController
 						}
 					case 'repeat-frequency':
 						{
-							$repNone = ($val == '');
-							
+                            $recurring = true;
+                            if ($val === '') {
+                                $recurring = false;
+                                $val = Event::RECURRING_NONE;
+                            }
+
 							$event->setRecurringFrequency($val);
-							
-							$event->setRecurring($repNone);
+							$event->setRecurring($recurring);
 							
 							break;
 						}
 					case 'repeat-hide':
 						{
-							$hideIt = ($val == '1');
+							$hideIt = strtolower($val) === "true";
 							
 							$event->setRecurringHide($hideIt);
 							
@@ -430,11 +434,22 @@ class EventsController extends BaseController
                         break;
 				}
 			}
-			
-			$entityManager->persist($event);
-			$entityManager->flush();
-			
-			return $this->redirectToRoute('home');
+
+            $error = false;
+            if ($event->getTaskTitle() === '') {
+                $this->addFlash('danger', "Please enter a Title");
+                $error = true;
+            }
+            if ($event->getTaskDescription() === '') {
+                $this->addFlash('danger', "Please enter a Description");
+                $error = true;
+            }
+
+            if (!$error) {
+                $entityManager->persist($event);
+                $entityManager->flush();
+			    return $this->redirectToRoute('home');
+            }
 		}
 		
 		return $this->render(
@@ -474,8 +489,8 @@ class EventsController extends BaseController
         EventRepository $eventRepository,
         EntityManagerInterface $entityManager): Response
 	{
-		$event = $eventRepository->findOrException($eventId);
-        $event = $event->edit();
+		$eventSource = $eventRepository->findOrException($eventId);
+        $event = $eventSource->edit();
 		
 		$startTime = NULL;
 		$endTime = NULL;
@@ -502,35 +517,37 @@ class EventsController extends BaseController
 
 		$repeatType = $event->getRecurringFrequency();
 		$repeatTypeItems = array(
-			new GroupItem('repeatTypeNone', 'None', 'none', ($repeatType == 'none')),
-			new GroupItem('repeatTypeDay', 'Daily', 'day', ($repeatType == 'day')),
-			new GroupItem('repeatTypeWeek', 'Weekly', 'week', ($repeatType == 'week')),
-			new GroupItem('repeatTypeMonth', 'Monthly', 'month', ($repeatType == 'month')),
-			new GroupItem('repeatTypeYear', 'Yearly', 'year', ($repeatType == 'year')));
+			new GroupItem('repeatTypeNone', 'None', Event::RECURRING_NONE, $repeatType == Event::RECURRING_NONE),
+			new GroupItem('repeatTypeDay', 'Daily', Event::RECURRING_DAILY, $repeatType == Event::RECURRING_DAILY),
+			new GroupItem('repeatTypeWeek', 'Weekly', Event::RECURRING_WEEKLY, $repeatType == Event::RECURRING_WEEKLY),
+			new GroupItem('repeatTypeMonth', 'Monthly', Event::RECURRING_MONTHLY, $repeatType == Event::RECURRING_MONTHLY),
+			new GroupItem('repeatTypeYear', 'Yearly', Event::RECURRING_YEARLY, $repeatType == Event::RECURRING_YEARLY)
+        );
 		$repeatTypeGroup = new RadioGroup('repeatType', $repeatTypeItems);
 		
 		$repeatTypePopupItems = array(
-			new GroupItem('repeatTypePopupDay', 'Daily', 'day', ($repeatType == 'day')),
-			new GroupItem('repeatTypePopupWeek', 'Weekly', 'week', ($repeatType == 'week')),
-			new GroupItem('repeatTypePopupMonth', 'Monthly', 'month', ($repeatType == 'month')),
-			new GroupItem('repeatTypePopupYear', 'Yearly', 'year', ($repeatType == 'year')));
+			new GroupItem('repeatTypePopupDay', 'Daily', Event::RECURRING_DAILY, $repeatType == Event::RECURRING_DAILY),
+			new GroupItem('repeatTypePopupWeek', 'Weekly', Event::RECURRING_WEEKLY, $repeatType == Event::RECURRING_WEEKLY),
+			new GroupItem('repeatTypePopupMonth', 'Monthly', Event::RECURRING_MONTHLY, $repeatType == Event::RECURRING_MONTHLY),
+			new GroupItem('repeatTypePopupYear', 'Yearly', Event::RECURRING_YEARLY, $repeatType == Event::RECURRING_YEARLY)
+        );
 		$repeatTypePopupGroup = new RadioGroup('repeatTypePopup', $repeatTypePopupItems);
 		
 		$calendarHide = $event->getRecurringHide();
 		$repeatPopUpCalendarHideItems = array(
-			new GroupItem('calendarHideNo', 'NO', 'NO', ($calendarHide == 0)),
-			new GroupItem('calendarHideYes', 'YES', 'YES', ($calendarHide == 1)));
+			new GroupItem('calendarHideNo', 'NO', 'false', !$calendarHide),
+			new GroupItem('calendarHideYes', 'YES', 'true', $calendarHide));
 		$repeatPopUpCalendarHideGroup = new RadioGroup('calendarHide', $repeatPopUpCalendarHideItems);
 		
 		$hiPri = $event->getPriority();
 		$hiPriItems = array(
-			new GroupItem('hiPriNo', 'NO', 'NO', $hiPri),
+			new GroupItem('hiPriNo', 'NO', 'NO', !$hiPri),
 			new GroupItem('hiPriYes', 'YES', 'YES', $hiPri));
 		$hiPriGroup = new RadioGroup('hiPri', $hiPriItems);
 		
 		$healthTrack = $event->getIsHealthTrack();
 		$healthTrackItems = array(
-			new GroupItem('healthTrackNo', 'NO', 'NO', $healthTrack),
+			new GroupItem('healthTrackNo', 'NO', 'NO', !$healthTrack),
 			new GroupItem('healthTrackYes', 'YES', 'YES', $healthTrack));
 		$healthTrackGroup = new RadioGroup('healthTrack', $healthTrackItems);
 		
@@ -639,7 +656,9 @@ class EventsController extends BaseController
 			$timeless = ($nosTime || $remNone);
             
 			$event->setNoSpecifiedTime($nosTime);
-			
+
+            $dateChanged = false;
+
 			foreach ($_POST as $key => $val)
 			{
 				// echo "<p>$key: $val</p>";
@@ -651,7 +670,12 @@ class EventsController extends BaseController
 							if (strlen($val) > 0)
 							{
 								$tsd = new TimeSpec($val, TimeSpec::dateFormat);
-								
+                                $dateChanged = true;
+
+                                // UI currently has month 0-based, so we add a month to convert it to the proper one
+                                $newDate = $tsd->dateTime;
+                                $newDate->add(new DateInterval("P1M"));
+
 								$event->setEventDate($tsd->dateTime);
 							}
 							
@@ -676,12 +700,14 @@ class EventsController extends BaseController
 						}
 					case 'repeat-frequency':
 						{
-							$repNone = ($val == '');
-							
-							$event->setRecurringFrequency($val);
-							
-							$event->setRecurring(
-								$repNone ? 0 : 1);
+                            $recurring = true;
+                            if ($val === '') {
+                                $recurring = false;
+                                $val = Event::RECURRING_NONE;
+                            }
+
+                            $event->setRecurringFrequency($val);
+							$event->setRecurring($recurring);
 							
 							break;
 						}
@@ -840,6 +866,12 @@ class EventsController extends BaseController
 						}
 				}
 			}
+
+            if ($dateChanged) {
+                $deleteEvent = $eventSource->copy();
+                $deleteEvent->setAction(Event::ACTION_DELETE);
+                $entityManager->persist($deleteEvent);
+            }
 			
 			$entityManager->persist($event);
 			$entityManager->flush();
@@ -911,7 +943,7 @@ class EventsController extends BaseController
         EventRepository $eventRepository): Response
     {
         $event = $eventRepository->findOrException(['eventId' => $eventId]);
-        if ($event->isCompleted()) {
+        if ($event->getIsHealthTrack() && $event->isCompleted()) {
             return new JsonResponse(null, Response::HTTP_BAD_REQUEST);
         }
 

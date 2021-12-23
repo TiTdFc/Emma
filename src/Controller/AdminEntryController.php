@@ -185,6 +185,14 @@ class AdminEntryController extends BaseController
             $latest = $sameEntries[0];
         }
 
+        // The TimestampLocal is rendered as a DateTimeType, which is a datetime-local input type
+        // There's a bug in Safari where, if the field has seconds in the value, it is considered invalid.
+        // We can strip out the seconds, and it will work.
+        // If a more generic/UI friendly approach is desired, consider Bootstraps DatePicker. Instructions are here
+        // https://symfony.com/doc/current/reference/forms/types/date.html#rendering-a-single-html5-text-box
+        // https://github.com/uxsolutions/bootstrap-datepicker
+        $entry->removeSecondsFromTimestampLocal();
+
         $form = $this->createForm(EntryFormType::class, $entry, ['user' => $entry->getUser()]);
         $form->handleRequest($request);
         if ($form->isSubmitted() && $form->isValid()) {

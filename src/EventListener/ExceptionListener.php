@@ -1,0 +1,182 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\EventListener;
+
+use Exception;
+use Psr\Log\LoggerInterface;
+use Symfony\Component\HttpKernel\Event\ExceptionEvent;
+use Symfony\Component\HttpKernel\Exception\HttpExceptionInterface;
+use Symfony\Component\Notifier\Bridge\Slack\Block\SlackDividerBlock;
+use Symfony\Component\Notifier\Bridge\Slack\Block\SlackHeaderBlock;
+use Symfony\Component\Notifier\Bridge\Slack\Block\SlackSectionBlock;
+use Symfony\Component\Notifier\Bridge\Slack\SlackOptions;
+use Symfony\Component\Notifier\ChatterInterface;
+use Symfony\Component\Notifier\Message\ChatMessage;
+use Symfony\Component\Security\Core\Security;
+use Throwable;
+
+class ExceptionListener
+{
+    /**
+     * @var ChatterInterface
+     */
+    private $chatter;
+
+    /**
+     * @var Security
+     */
+    private $security;
+
+    /**
+     * @var LoggerInterface
+     */
+    private $logger;
+
+    /** @var array key => bool where key is a path to skip */
+    private static $skipList = [
+        '.env' => true,
+        'favicon.ico' => true,
+        'apple-touch-icon.png' => true,
+        'apple-touch-icon-precomposed.png' => true,
+    ];
+
+    private static $prefixSkips = [
+        'console' => true,
+        'config' => true,
+        'myadmin' => true,
+        'solr' => true,
+        'vtech' => true,
+        'vendor' => true,
+    ];
+
+    public function __construct(Security $security, ChatterInterface $chatter, LoggerInterface $logger)
+    {
+        $this->chatter = $chatter;
+        $this->security = $security;
+        $this->logger = $logger;
+    }
+
+    private function shouldSkip(ExceptionEvent $event): bool
+    {
+        $exception = $event->getThrowable();
+        if (!($exception instanceof HttpExceptionInterface)) {
+            return false;
+        }
+
+        $statusCode = $exception->getStatusCode();
+        if ($statusCode !== 404) {
+            return false;
+        }
+
+        $path = $event->getRequest()->getPathInfo();
+        $fullPath = $event->getRequest()->getUri();
+
+        $message = "Path: " . $fullPath . "\nSource IP: " . $event->getRequest()->getClientIp();
+        $this->logger->warning($message);
+
+        // If it's not a known symfony route, skip it.
+        $route = $event->getRequest()->attributes->get('_route');
+        if (null === $route) {
+            return true;
+        }
+
+        // Exact Matches
+        $pathWithoutLeadingSlash = strtolower(substr($path, 1));
+        if (array_key_exists($pathWithoutLeadingSlash, self::$skipList)) {
+            return true;
+        }
+
+        // Prefix Matches
+        $parts = explode('/', $pathWithoutLeadingSlash);
+        if (count($parts) !== 0) {
+            if (array_key_exists($parts[0], self::$prefixSkips)) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    public function onKernelException(ExceptionEvent $event)
+    {
+        if ($this->shouldSkip($event)) {
+            return;
+        }
+
+        // You get the exception object from the received event
+        $exception = $event->getThrowable();
+        $url = $event->getRequest()->getUri();
+        $userAgent = $event->getRequest()->headers->get('user-agent');
+
+        try {
+            $this->sendSlackMessage($exception, $url, $userAgent);
+        } catch (Exception $e) {
+            $this->sendSlackMessage($e, null, "PHP");
+        }
+    }
+
+    public function sendSlackMessage(Throwable $exception, ?string $url = null, ?string $userAgent = null)
+    {
+        $header = "Exception";
+        // HttpExceptionInterface is a special type of exception that
+        // holds status code and header details
+        if ($exception instanceof HttpExceptionInterface) {
+            $header .= " - " . $exception->getStatusCode();
+        }
+
+        $chatMessage = new ChatMessage('Exception');
+
+        $trace = $exception->getTrace()[0];
+        $formattedArgs = [];
+        foreach($trace['args'] as $traceArg) {
+            if (is_scalar($traceArg)) {
+                $formattedArgs[] = $traceArg;
+            } else {
+                $formattedArgs[] = "";
+            }
+        }
+
+        $args = join(',', $formattedArgs);
+        $stackTraceFirst = sprintf("%s(%d): %s%s%s(%s)",
+                                   $trace['file'],
+                                   $trace['line'],
+                                   $trace['class'],
+                                   $trace['type'],
+                                   $trace['function'],
+                                   $args);
+
+        $options = (new SlackOptions())
+            ->block((new SlackHeaderBlock($header)));
+
+        if (null !== $url) {
+            $urlMessage = "URL: " . $url;
+            $options = $options->block((new SlackSectionBlock())->text($urlMessage));
+        }
+
+        $userId = "none";
+        $user = $this->security->getUser();
+        if (null !== $user) {
+            $userId = $user->getId();
+        }
+
+        $userMessage = "User ID: " . $userId;
+        $options = $options->block((new SlackSectionBlock())->text($userMessage));
+
+        if (null !== $userAgent) {
+            $deviceMessage = "User Agent: " . $userAgent;
+            $options = $options->block((new SlackSectionBlock())->text($deviceMessage));
+        }
+
+        $options = $options->block((new SlackSectionBlock())->text(
+                "Message: " . ($exception->getMessage() === '' ? 'None' : $exception->getMessage())
+            ))
+            ->block(new SlackDividerBlock())
+            ->block((new SlackSectionBlock())->text($stackTraceFirst));
+
+        $chatMessage->options($options);
+
+        $this->chatter->send($chatMessage);
+    }
+}
