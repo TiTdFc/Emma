@@ -150,10 +150,10 @@ class AdminController extends AbstractController
 
             $em->persist($user);
 
-			$user->setMtet1($this->addSpecEvent($user, '08:00:00', 'Morning'));
-			$user->setMtet2($this->addSpecEvent($user, '12:00:00', 'Noon'));
-			$user->setMtet3($this->addSpecEvent($user, '17:00:00', 'Evening'));
-			$user->setMtet4($this->addSpecEvent($user, '20:00:00', 'Night'));
+			$user->setMtet1($this->addSpecEvent($user, '08:00:00', 'Morning', 	'1');
+			$user->setMtet2($this->addSpecEvent($user, '12:00:00', 'Noon', 		'2');
+			$user->setMtet3($this->addSpecEvent($user, '17:00:00', 'Evening', 	'3'));
+			$user->setMtet4($this->addSpecEvent($user, '20:00:00', 'Night', 		'4'));
 
             $accessLog = new AccessLog();
             $accessLog->setUserId($this->getUser()->getId());
@@ -171,20 +171,20 @@ class AdminController extends AbstractController
         ]);
     }
 	
-	public function addSpecEvent($user, $startTime, $title)
+	public function addSpecEvent($user, $startTime, $title, $slot)
 	{
 		$token =  Uuid::guidv4();
 		
 		// add the event:
-		self::addSpecEventGuts($token, $user, $startTime, $title, "create");
+		self::addSpecEventGuts($token, $user, $startTime, $title, "create", $slot);
 		
 		// delete the event to effectively disable it:
-		self::addSpecEventGuts($token, $user, $startTime, $title, "delete");
+		self::addSpecEventGuts($token, $user, $startTime, $title, "delete", $slot);
 		
 		return $token;
 	}
 	
-	public function addSpecEventGuts($token, $user, $startTime, $title, $action)
+	public function addSpecEventGuts($token, $user, $startTime, $title, $action, $slot)
 	{
 		$doctrine = $this->getDoctrine();
 		
@@ -218,6 +218,7 @@ class AdminController extends AbstractController
 		$event->setEventType(Event::EVENT_TYPE_SCHEDULED);
 		$event->setTimestampUtcOffset('-0700');
 		$event->setHealthTrackType(Event::TRACK_TYPE_MEDICATION);
+		$event->setHealthTrackGoal($slot);
 		$event->setIsHealthTrack(true);
 		$event->setRecurringHide(true);
 		
