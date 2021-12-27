@@ -190,8 +190,11 @@ class AdminController extends AbstractController
 		
 		$em = $doctrine->getManager();
 
-		// set the special events to start at some special early date:
-		$timeSpecDate = new TimeSpec('2019-06-03 00:00:00');
+		$todayDate = new DateTime();
+		
+		$todayDateString = $todayDate->format(TimeSpec::dateAtMidnightFormat);
+		
+		$timeSpecDate = new TimeSpec($todayDateString);
 		
 		$startTimeSpec = new TimeSpec($startTime, TimeSpec::timeFormat);
 		
