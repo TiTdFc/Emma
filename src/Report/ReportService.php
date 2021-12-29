@@ -385,8 +385,6 @@ class ReportService
                                         ->getResult()
         ;
 
-        $events = EventsFilter::leaveNewestForMeds($events);
-
         foreach($events as $event) {
             $report->addEvent($event);
         }
