@@ -72,7 +72,6 @@ class HomeController extends BaseController
             throw new BadRequestException('Bad data', 400);
         }
 
-
         $when = DateUtil::dateTimeWithTimezoneOffset($clientDate->toDateTime(), $this->getUser()->getRegisteredUtcOffset());
         return $this->render(
             'views/day-view.html.twig',
