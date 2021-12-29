@@ -26,6 +26,7 @@ class Event
 {
     use LocalTimestampableTrait;
 
+    const TRACK_TYPE_NONE = '';
     const TRACK_TYPE_PHYSICAL = 'phex';
     const TRACK_TYPE_MENTAL = 'meex';
     const TRACK_TYPE_WELLBEING = 'wellx';
@@ -376,6 +377,7 @@ class Event
         $this->setIsHealthTrack(false);
         $this->setHealthTrackGoal('');;
         $this->setHealthTrackData('');
+        $this->setHealthTrackType(self::TRACK_TYPE_NONE);
     }
 
     public function getEventId(): int
