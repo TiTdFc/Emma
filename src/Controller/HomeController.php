@@ -56,7 +56,13 @@ class HomeController extends BaseController
             return $this->redirectToRoute("admin_home");
         }
 
-        $now = DateUtil::dateTimeWithTimezoneOffset(new DateTime(), $this->getUser()->getRegisteredUtcOffset());
+        $whenString = $request->query->get('when');
+        if (null !== $whenString) {
+            $now = new DateTime($whenString);
+        } else {
+            $now = DateUtil::dateTimeWithTimezoneOffset(new DateTime(), $this->getUser()->getRegisteredUtcOffset());
+        }
+
         $clientDate = EventDate::fromDateTime($now);
         $form = $formFactory->createNamed(
             '',

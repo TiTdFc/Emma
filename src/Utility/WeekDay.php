@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Entity;
+namespace App\Utility;
 
 use http\Exception\InvalidArgumentException;
 

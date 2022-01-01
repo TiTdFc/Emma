@@ -113,7 +113,6 @@
     border: solid black 3px;
 }
 
-
 .mobile-block {
     display: none;
 }
@@ -196,6 +195,10 @@
 
 .bg-manilla {
     background-color: #fcebc2;
+}
+
+.bg-light-gray {
+    background-color: #e4e4e4;
 }
 
 .app-bs-modal .modal-header {
@@ -428,6 +431,36 @@
     padding-left: 6px;
 }
 
+.app-input {
+    border: 2px solid black;
+    border-radius: 0;
+    color: black;
+    background-color: white;
+    font-size: 24px;
+    min-height: 30px;
+    -webkit-user-select: none !important;
+    -moz-user-select: none !important;
+    -ms-user-select: none !important;
+    user-select: none !important;
+    padding-left: 6px;
+}
+
+/* Remove bootstrap highlight and select styling */
+.no-bs-select:focus {
+    color: black;
+    border-color: black !important;
+    outline: 0;
+    box-shadow: none !important;
+}
+
+/* Remove bootstrap highlight and select styling */
+.no-bs-select.focus.active {
+    color: black;
+    border-color: black !important;
+    outline: 0;
+    box-shadow: none !important;
+}
+
 .black-gray-text {
     color: black;
     transition: color 150ms;
@@ -571,4 +604,82 @@
 
 .word-break-all {
     word-break: break-all;
+}
+
+.icon-25 {
+    width: 25px;
+    height: 25px;
+}
+
+.btn-group-black-white .btn {
+    background-color: white;
+    color: black;
+    border-color: black;
+    border-width: 2px;
+    /*
+     * Careful, this styling depends on bootstrap and btn-group, which zeros out the top-right, bottom right
+     * styling on the first item, and similarly on the last item.
+    */
+    border-radius: 0.4rem;
+}
+
+.btn-group-black-white .btn.active {
+    background-color: black;
+    color: white;
+}
+
+.btn-group-blue-white .btn {
+    background-color: white;
+    color: black;
+    border-color: black;
+    border-width: 2px;
+    /*
+     * Careful, this styling depends on bootstrap and btn-group, which zeros out the top-right, bottom right
+     * styling on the first item, and similarly on the last item.
+    */
+    border-radius: 0.4rem;
+}
+
+.btn-group-blue-white .btn.active {
+    background-color: blue;
+    color: white;
+}
+
+.text-placeholder {
+    color: #6e757c;
+}
+
+.time-button {
+    width: 50px;
+    height: 50px;
+    line-height: 50px;
+}
+
+.time-button.active {
+    background: blue;
+    color: white;
+}
+
+
+.checkbox {
+    height: 30px;
+    width: 30px;
+    border: 2px solid black;
+    text-align: center;
+}
+
+.checkbox .checkmark {
+    display: none;
+}
+
+.checkbox.checked {
+    background-color: black;
+    color: white;
+    font-family: Helvetica, sans-serif;
+    font-size: 24px;
+    line-height: 30px;
+}
+
+.checkbox.checked .checkmark {
+    display: inline-block;
 }

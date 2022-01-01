@@ -1,0 +1,189 @@
+{% extends 'mobileframe_base_bootstrap.html.twig' %}
+
+{% block title %}Event{% endblock %}
+
+{% form_theme form 'bootstrap_4_layout.html.twig' %}
+
+{% block stylesheets %}
+    <link rel="stylesheet" href="{{ asset('css/vanilla-calendar.css') }}">
+    {{ parent() }}
+    <style>
+        h1, h2, label {
+            font-family: Helvetica, sans-serif;
+        }
+    </style>
+{% endblock %}
+{#TODO validation#}
+{% block body %}
+    {% set event_date = model.date|date('F j, Y') %}
+    <div class="p-2">
+        {% if app.request.hasPreviousSession %}
+            <div id="flash-messages">
+                {% for label, messages in app.flashes %}
+                    <div class="alert alert-{{ label }} alert-dismissible fade show flash" role="alert" data-turbo-cache="false">
+                        {{ message }}
+                        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close">
+                        </button>
+                    </div>
+                {% endfor %}
+            </div>
+        {% endif %}
+
+        <h1 class="h1 text-center">
+            {% if action == 'create' %}
+                Add Entry/Event for {{ event_date }}
+            {% else %}
+                Edit Event
+            {% endif %}
+        </h1>
+        <h2 class="h3 text-center">Tap inside any of the boxes to make changes</h2>
+        {{ form_start(form) }}
+            <div class="form-group row">
+                {{ form_label(form.date,  null, { label_attr: { class: 'col-sm-2 col-form-label font-medium' }} ) }}
+                <div class="col-sm-10 d-flex align-items-center">
+                    <button
+                            id="date-input-button"
+                            type="button"
+                            data-controller="calendar-input"
+                            data-calendar-input-date="{{ event_date }}"
+                            data-calendar-input-target-id="{{ form.date.vars.id }}"
+                            data-calendar-input-target-display-id="date-input-button"
+                            class="app-input w-100 text-left">
+                        {{ event_date }}
+                    </button>
+                    <img alt="valid checkmark" src="{{ asset('img/green-checkmark.png') }}" class="icon-25 ml-2" />
+                </div>
+            </div>
+            <div class="form-group row">
+                <label class="col-sm-2 col-form-label font-medium">Start Time</label>
+                <div class="col-sm-10 d-flex align-items-center">
+                    {% set startTime = form.startTime.vars.data %}
+                    <button
+                            id="start-time-input-button"
+                            type="button"
+                            class="app-input no-bs-select pl-2 pr-2 {% if startTime is null %}text-placeholder{% endif %}"
+                            data-controller="time-input"
+                            data-time-input-time="{% if startTime is not null %}{{ startTime|date('g:i A') }}{% endif %}"
+                            data-time-input-target-id="{{ form.startTime.vars.id }}"
+                            data-time-input-target-display-id="start-time-input-button"
+                    >
+                        {% if startTime %}
+                            {{ startTime|date('g:i A') }}
+                        {% else %}
+                            Tap Here
+                        {% endif %}
+                    </button>
+                    <div class="ml-2">
+                        {% set endTime = form.endTime.vars.data  %}
+                        <label class="font-medium">End Time</label>
+                        <button
+                                id="end-time-input-button"
+                                type="button"
+                                class="app-input no-bs-select pl-2 pr-2 ml-2 {% if endTime is null %}text-placeholder{% endif %}"
+                                data-controller="time-input"
+                                data-time-input-time="{% if endTime is not null %}{{ endTime|date('g:i A') }}{% endif %}"
+                                data-time-input-target-id="{{ form.endTime.vars.id }}"
+                                data-time-input-target-display-id="end-time-input-button">
+                            {% if form.endTime.vars.data %}
+                                {{ endTime|date('g:i A') }}
+                            {% else %}
+                                Tap Here
+                            {% endif %}
+                        </button>
+                        <div class="d-inline-flex align-content-center">
+                            <div data-controller="checkbox" class="checkbox user-select-none mr-2">
+                                <span class="checkmark">✓</span>
+                            </div>
+                            <span class="font-medium">No Specific Time</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="form-group row">
+                {{ form_label(form.title,  null, { label_attr: { class: 'col-sm-2 col-form-label font-medium' }} ) }}
+                <div
+                    data-controller="validate-no-blank"
+                    class="col-sm-10 d-flex align-items-center">
+                    {{ form_widget(form.title, {
+                        attr: {
+                            'data-validate-no-blank-target': 'input',
+                            class: 'app-input no-bs-select'
+                        }
+                    }) }}
+                    <img
+                        alt="valid checkmark"
+                        data-validate-no-blank-target="valid"
+                        src="{{ asset('img/green-checkmark.png') }}"
+                        class="icon-25 ml-2 invisible"
+                    />
+                </div>
+            </div>
+            <div class="form-group row">
+                {{ form_label(form.description,  null, { label_attr: { class: 'col-sm-2 col-form-label font-medium' }} ) }}
+                <div
+                    class="col-sm-10 d-flex align-items-center"
+                    data-controller="validate-no-blank">
+                    {{ form_widget(form.description, {
+                        attr: {
+                            'data-validate-no-blank-target': 'input',
+                            class: 'app-input no-bs-select'
+                        }}
+                    ) }}
+                    <img
+                        alt="valid checkmark"
+                        data-validate-no-blank-target="valid"
+                        src="{{ asset('img/green-checkmark.png') }}"
+                        class="icon-25 ml-2"
+                    />
+                </div>
+            </div>
+
+            <div class="d-flex align-items-baseline justify-content-between">
+                <label class="font-medium">{{ form.highPriority.vars.label }}</label>
+                <div class="btn-group btn-group-black-white btn-group-toggle ml-2" data-toggle="buttons">
+                    {% for choice in form.highPriority.vars.choices %}
+                        <label class="btn no-bs-select {% if form.highPriority.vars.data == choice.data %}active{% endif %}">
+                            <input
+                                    type="radio"
+                                    name="{{ form.highPriority.vars.full_name }}"
+                                    {% if form.highPriority.vars.data == choice.data %}checked{% endif %}>
+                            {{ choice.label }}
+                        </label>
+                    {% endfor %}
+                </div>
+                {# Blank for flexbox layout #}
+                <div></div>
+            </div>
+
+            <div class="d-none">
+                {{ form_rest(form) }}
+            </div>
+        {{ form_end(form) }}
+    </div>
+{% endblock %}
+
+{% block javascripts %}
+    {{ parent() }}
+
+    <script src="{{ asset('js/vanilla-calendar.js') }}"></script>
+    <script>
+
+        $(document).ready(() => {
+            $('[data-controller=calendar-input]').each((index, element) => {
+                const calendarInput = new CalendarInputControl(element);
+            });
+
+            $('[data-controller=time-input]').each((index, element) => {
+                const control = new TimeInputControl(element);
+            });
+
+            $('[data-controller=validate-no-blank]').each((index, element) => {
+                const validator = new NoBlankValidator(element);
+            });
+
+            $('[data-controller=checkbox]').each((index, element) => {
+                const control = new Checkbox(element);
+            });
+        });
+    </script>
+{% endblock %}

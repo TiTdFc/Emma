@@ -3,7 +3,10 @@
 namespace App\Controller;
 
 use App\Entity\Event;
+use App\Form\EventFormType;
+use App\Form\Model\EventModel;
 use App\Repository\EventRepository;
+use App\Utility\DateUtil;
 use App\Utility\GridCol;
 use App\Utility\GridRow;
 use App\Utility\GroupItem;
@@ -11,6 +14,7 @@ use App\Utility\RadioGrid;
 use App\Utility\RadioGroup;
 use App\Utility\TimeSpec;
 use DateInterval;
+use DateTime;
 use Doctrine\ORM\EntityManagerInterface;
 use http\Exception\InvalidArgumentException;
 use Symfony\Component\HttpFoundation\JsonResponse;
@@ -27,15 +31,42 @@ class EventsController extends BaseController
 {
 	public const dirb = 'dateIntervalRadioButtons';
 
+    /**
+     * @Route("/create2", name="create_event2")
+     */
+    public function create2(Request $request): Response
+    {
+        $whenString = $request->query->get('when', 'now');
+        $when = new DateTime($whenString);
+        $when = DateUtil::dateTimeWithTimezoneOffset($when, $this->getUser()->getRegisteredUtcOffset());
+
+        $model = new EventModel($when);
+        $form = $this->createForm(EventFormType::class, $model);
+        $form->handleRequest($request);
+
+        if ($form->isSubmitted() && $form->isValid()) {
+
+            // TODO
+
+            $dateFormatted = $model->getDate()->format('Y-n-j');
+            return $this->redirectToRoute('day_view', ['when' => $dateFormatted]);
+        }
+
+        return $this->renderForm('events/create-event-2.html.twig', [
+            'form' => $form,
+            'model' => $model,
+            'action' => 'create'
+        ]);
+    }
+
 	// format: y=yyyy m=mm d=dd h=hh i=ii
     /**
      * @Route("/create", name="create_event")
-     * @return Response
      */
-	public function create(Request $request, EntityManagerInterface $entityManager)
+	public function create(Request $request, EntityManagerInterface $entityManager): Response
 	{
         $whenString = $request->query->get('when', 'now');
-        $when = new \DateTime($whenString);
+        $when = new DateTime($whenString);
 
 		$year = $when->format('Y');
 		$month = $when->format('n');
