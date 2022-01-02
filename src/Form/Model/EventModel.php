@@ -34,6 +34,9 @@ class EventModel
     /** @var bool */
     private $highPriority;
 
+    /** @var string[]  */
+    private $reminders;
+
     public function __construct(?DateTime $when = null)
     {
         if (null === $when) {
@@ -46,7 +49,9 @@ class EventModel
         $this->highPriority = false;
         $this->startTime = null;
         $this->endTime = null;
+        $this->reminders = ['10'];
         // TODO from event method
+        // TODO - update event method,
     }
 
     public function getDate(): DateTime
@@ -112,6 +117,17 @@ class EventModel
     public function setHighPriority(bool $highPriority): self
     {
         $this->highPriority = $highPriority;
+        return $this;
+    }
+
+    public function getReminders(): array
+    {
+        return $this->reminders;
+    }
+
+    public function setReminders($reminders): self
+    {
+        $this->reminders = $reminders;
         return $this;
     }
 }

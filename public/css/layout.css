@@ -636,7 +636,7 @@
     /*
      * Careful, this styling depends on bootstrap and btn-group, which zeros out the top-right, bottom right
      * styling on the first item, and similarly on the last item.
-    */
+     */
     border-radius: 0.4rem;
 }
 
@@ -660,7 +660,6 @@
     color: white;
 }
 
-
 .checkbox {
     height: 30px;
     width: 30px;
@@ -669,7 +668,7 @@
 }
 
 .checkbox .checkmark {
-    display: none;
+    visibility: hidden;
 }
 
 .checkbox.checked {
@@ -681,5 +680,17 @@
 }
 
 .checkbox.checked .checkmark {
-    display: inline-block;
+    visibility: visible;
+}
+
+.app-multi-button-list {
+    border-style: solid;
+    border-color: black;
+    border-width: 2px;
+    border-radius: 0.5rem;
+    padding: 4px;
+}
+
+.app-multi-button-list .rounded {
+    border-radius: 0.6rem !important;
 }

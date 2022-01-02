@@ -686,9 +686,9 @@ class TimeInputControl {
             this.target = document.getElementById(targetId);
         }
 
-        const targetDisplayId = this.element.dataset.timeInputTargetDisplayId;
-        if (targetDisplayId) {
-            this.targetDisplay = document.getElementById(targetDisplayId);
+        const targetDisplaySelector = this.element.dataset.timeInputTargetDisplay;
+        if (targetDisplaySelector) {
+            this.targetDisplay = $(targetDisplaySelector);
         }
 
         this.element.addEventListener('click', () => {
@@ -706,7 +706,7 @@ class TimeInputControl {
                   </div>
                   <div class="modal-body pt-1 pb-1">
                     <div class="font-medium">Selected Time:</div>
-                    <div class="d-flex justify-content-around mt-3">
+                    <div class="d-flex flex-column align-items-center flex-lg-row justify-content-around mt-3">
                         <div class="d-flex flex-column align-items-center">
                             <div class="font-medium">Hour</div>
                             <div class="d-flex flex-column js-hour">
@@ -836,10 +836,8 @@ class TimeInputControl {
         }
 
         if (this.targetDisplay) {
-            this.targetDisplay.dataset.value = data.value;
-
             const $targetDisplay = $(this.targetDisplay);
-
+            $targetDisplay.data('value', data.value);
             $targetDisplay.text(data.display);
             $targetDisplay.removeClass('text-placeholder');
         }
@@ -958,8 +956,12 @@ class NoBlankValidator {
 }
 
 class Checkbox {
+    /**
+     * @param element {HTMLElement}
+     */
     constructor(element) {
         this.element = element;
+        this.target = element.querySelector(element.dataset.target);
         this.checked = false;
         this.setChecked(element.dataset.checked === 'true');
 
@@ -972,13 +974,100 @@ class Checkbox {
         this.checked = value;
 
         if (value) {
-            this.element.classList.add('checked');
+            this.target.classList.add('checked');
         } else {
-            this.element.classList.remove('checked');
+            this.target.classList.remove('checked');
         }
     }
 
     onClick() {
         this.setChecked(!this.checked);
+    }
+}
+
+/**
+ * This class is specific to TimeInputControl.
+ * It assumes that start and end are both TimeInputControl data controllers.
+ */
+class TimeRange {
+    /**
+     * @param element {HTMLElement}
+     */
+    constructor(element) {
+        this.start = element.querySelector('[data-time-range-target=start]');
+        this.startLabel = element.querySelector('[data-time-range-target=start-label]');
+        this.end = element.querySelector('[data-time-range-target=end]');
+        this.endLabel = element.querySelector('[data-time-range-target=end-label]');
+        this.none = element.querySelector('[data-time-range-target=none]');
+
+        this.none.addEventListener('click', (event) => {
+            const checkbox = event.currentTarget.querySelector('.checkbox');
+            const checked = checkbox.classList.contains('checked')
+            this.setNone(checked);
+        })
+    }
+
+    setStartValue(newValue) {
+        if (this.start.dataset.timeInputTargetId) {
+            document.getElementById(this.start.dataset.timeInputTargetId).value = newValue;
+        }
+    }
+
+    setEndValue(newValue) {
+        if (this.end.dataset.timeInputTargetId) {
+            document.getElementById(this.end.dataset.timeInputTargetId).value = newValue;
+        }
+    }
+
+    /**
+     * @param value {boolean}
+     */
+    setNone(value) {
+        if (value) {
+            // Save old values
+            this.start.dataset.timeRangePreviousValue = this.start.dataset.timeInputTime;
+            this.end.dataset.timeRangePreviousValue = this.end.dataset.timeInputTime;
+
+            this.start.textContent = 'None';
+            this.setStartValue(null);
+            this.start.classList.add('disabled');
+
+            this.end.textContent = 'None';
+            this.setEndValue(null);
+            this.end.classList.add('disabled');
+
+            this.startLabel.classList.add('disabled');
+            this.endLabel.classList.add('disabled');
+        } else {
+            // Restore old values, if any
+            const previousStart = this.start.dataset.timeRangePreviousValue;
+            this.start.textContent = previousStart || 'Tap Here';
+            this.start.classList.remove('disabled');
+            if (previousStart) {
+                this.setStartValue(previousStart);
+            }
+
+            const previousEnd = this.end.dataset.timeRangePreviousValue;
+            this.end.textContent = previousEnd || 'Tap Here';
+            this.end.classList.remove('disabled');
+            if (previousEnd) {
+                this.setEndValue(previousEnd);
+            }
+
+            this.startLabel.classList.remove('disabled');
+            this.endLabel.classList.remove('disabled');
+        }
+    }
+}
+
+class PassValueCheckbox {
+    constructor(element) {
+        this.element = element;
+        this.target = document.getElementById(element.dataset.passValueCheckboxTarget);
+
+        this.element.addEventListener('change', (event) => {
+            this.target.checked = this.element.checked;
+        })
+
     }
 }
