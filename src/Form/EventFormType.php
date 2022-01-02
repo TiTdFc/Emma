@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Form;
 
+use App\Entity\Event;
 use App\Form\Model\EventModel;
 use Symfony\Component\Form\AbstractType;
 use Symfony\Component\Form\Extension\Core\Type\CheckboxType;
@@ -64,6 +65,21 @@ class EventFormType extends AbstractType
                 ],
                 'expanded' => true,
                 'multiple' => true,
+            ])
+            ->add('healthTrackType', ChoiceType::class, [
+                'label' => 'Is this event for health tracking?',
+                'choices' => [
+                    'None' => 'none', // We don't use the Event's constant, because it is an empty string.
+                    'Physical' => Event::TRACK_TYPE_PHYSICAL,
+                    'Cognitive' => Event::TRACK_TYPE_MENTAL,
+                    'Wellbeing' => Event::TRACK_TYPE_WELLBEING,
+                    'Weight' => Event::TRACK_TYPE_WEIGHT,
+                    'Blood Pressure' => Event::TRACK_TYPE_BLOOD_PRESSURE,
+                    'Medication' => Event::TRACK_TYPE_MEDICATION,
+                    'Cognitive Testing' => Event::TRACK_TYPE_COGNITIVE,
+                    'Health' => Event::TRACK_TYPE_HEALTH,
+                    'Emotion' => Event::TRACK_TYPE_EMOTION
+                ],
             ])
         ;
     }

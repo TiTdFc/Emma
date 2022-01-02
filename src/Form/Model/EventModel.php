@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Form\Model;
 
+use App\Entity\Event;
 use App\Utility\DateUtil;
 use DateTime;
 use Symfony\Component\Validator\Constraints as Assert;
@@ -37,6 +38,9 @@ class EventModel
     /** @var string[]  */
     private $reminders;
 
+    /** @var string */
+    private $healthTrackType;
+
     public function __construct(?DateTime $when = null)
     {
         if (null === $when) {
@@ -49,7 +53,9 @@ class EventModel
         $this->highPriority = false;
         $this->startTime = null;
         $this->endTime = null;
-        $this->reminders = ['10'];
+        $this->reminders = [];
+        $this->healthTrackType = Event::TRACK_TYPE_NONE;
+
         // TODO from event method
         // TODO - update event method,
     }
@@ -128,6 +134,17 @@ class EventModel
     public function setReminders($reminders): self
     {
         $this->reminders = $reminders;
+        return $this;
+    }
+
+    public function getHealthTrackType(): string
+    {
+        return $this->healthTrackType;
+    }
+
+    public function setHealthTrackType(string $healthTrackType): self
+    {
+        $this->healthTrackType = $healthTrackType;
         return $this;
     }
 }

@@ -253,7 +253,7 @@
                 </div>
             </div>
 
-            <div class="d-flex align-items-baseline justify-content-between mt-2">
+            <div class="d-flex align-items-baseline mt-2">
                 <label class="font-medium">{{ form.highPriority.vars.label }}</label>
                 <div class="btn-group btn-group-black-white btn-group-toggle ml-2" data-toggle="buttons">
                     {% for choice in form.highPriority.vars.choices %}
@@ -271,6 +271,7 @@
                 <div></div>
             </div>
 
+{#        TODO is there a need to do pass through? Can't I just use the same form name?#}
             <div class="event-row align-items-baseline justify-content-between w-100 mt-2 js-reminders">
                 <label class="font-medium event-start">{{ form.reminders.vars.label }}</label>
                 <div class="w-100 ml-2 event-center">
@@ -290,10 +291,72 @@
                 </div>
             </div>
 
+            <div class="d-flex align-items-baseline mt-2">
+                <label class="font-medium">{{ form.healthTrackType.vars.label }}</label>
+                <div class="btn-group btn-group-black-white btn-group-toggle ml-2" data-toggle="buttons">
+                    <label data-value="no" class="btn no-bs-select js-for-health-track {% if form.healthTrackType.vars.data == '' %}active{% endif %}">
+                        <input
+                                type="radio"
+                                value="no"
+                                {% if form.healthTrackType.vars.data == '' %}checked{% endif %}>
+                        NO
+                    </label>
+                    <label data-value="yes" class="btn no-bs-select js-for-health-track {% if form.healthTrackType.vars.data != '' %}active{% endif %}">
+                        <input
+                                type="radio"
+                                value="yes"
+                                {% if form.healthTrackType.vars.data != '' %}checked{% endif %}>
+                        YES
+                    </label>
+                </div>
+                <img alt="valid checkmark" src="{{ asset('img/green-checkmark.png') }}" class="icon-25 event-end invisible ml-2" />
+            </div>
+
             <div class="d-none">
                 {{ form_rest(form) }}
             </div>
         {{ form_end(form) }}
+    </div>
+
+    <!-- Modal -->
+    <div class="modal fade show" id="healthActivitiesModal" tabindex="-1" aria-labelledby="healthActivitiesModal" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered app-bs-modal app-bs-modal-fullscreen p-3">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title w-100 text-center font-weight-bold">Tracked Health Activities</h5>
+                </div>
+                <div class="modal-body d-flex flex-wrap">
+                    {% set button_classes = 'flex-grow-1 btn app-bs-btn w-100 m-1 p-1 center-child text-center text-white bg-orange font-sm-small font-md-medium no-underline js-health-track' %}
+                    {% if app.user.emmaProgram %}
+                        <div class="d-flex w-100">
+                            <button type="button" data-value="weight" class="{{ button_classes }}">Weight</button>
+                            <button type="button" data-value="bp" class="{{ button_classes }}">Blood Pressure</button>
+                            <button type="button" data-value="meds" class="{{ button_classes }} bg-dark-gray" disabled>Medications</button>
+                        </div>
+                        <div class="d-flex w-100">
+                            <button type="button" data-value="phex" class="{{ button_classes }}">Physical Exercise</button>
+                            <button type="button" data-value="meex" class="{{ button_classes }}">Cognitive Exercise</button>
+                            <button type="button" data-value="wellx" class="{{ button_classes }}">Well-being Exercise</button>
+                        </div>
+                        <div class="d-flex w-100">
+                            <button type="button" data-value="cogt" class="{{ button_classes }} bg-dark-gray" disabled>Cognitive Testing</button>
+                            <button type="button" data-value="hrt" class="{{ button_classes }}">Health Rating</button>
+                            <button type="button" data-value="ert" class="{{ button_classes }}">Emotion Rating</button>
+                        </div>
+                    {% else %}
+                        {% set button_classes = button_classes ~ ' davis-button-height' %}
+                        <div class="d-flex w-100 align-items-center">
+                            <button type="button" data-value="phex" class="{{ button_classes }}">Physical Exercise</button>
+                            <button type="button" data-value="meex" class="{{ button_classes }}">Cognitive Exercise</button>
+                            <button type="button" data-value="wellx" class="{{ button_classes }}">Well-being Exercise</button>
+                        </div>
+                    {% endif %}
+                </div>
+                <div class="modal-footer flex-row-reverse">
+                    <button type="button" class="btn btn-primary app-bs-btn app-bs-btn-primary js-cancel font-weight-bold" data-dismiss="modal">Close</button>
+                </div>
+            </div>
+        </div>
     </div>
 {% endblock %}
 
@@ -303,6 +366,7 @@
     <script src="{{ asset('js/vanilla-calendar.js') }}"></script>
     <script>
         $(document).ready(() => {
+            // Disable reminders when no specific time is checked
             $('.js-no-specific-time').on('click', (event) => {
                 const checked = $(event.currentTarget).find('.checkbox').hasClass('checked');
 
@@ -313,6 +377,40 @@
                     $('.js-reminder-button').removeAttr('disabled');
                     $('.js-reminders').css('opacity', 1.0);
                 }
+            })
+
+            let healthTrackValue = null;
+            $('.js-for-health-track').on('click', (event) => {
+                const value = event.currentTarget.dataset.value;
+
+                if (value === healthTrackValue) {
+                    return;
+                }
+
+                healthTrackValue = value;
+                if (value === 'yes') {
+                    $('#healthActivitiesModal').modal('show');
+                } else {
+                    $('#event_form_healthTrackType').val('none');
+                }
+            })
+
+            $('#healthActivitiesModal .js-cancel').on('click', (event) => {
+                $('.js-for-health-track').removeClass('active');
+                $('.js-for-health-track[data-value=no]').addClass('active');
+                $('#event_form_healthTrackType').val('none');
+                healthTrackValue = 'no';
+            })
+
+            $('.js-health-track').on('click', (event) => {
+                const value = event.currentTarget.dataset.value;
+
+                $('.js-for-health-track').removeClass('active');
+                $('.js-for-health-track[data-value=yes]').addClass('active');
+
+                $('#event_form_healthTrackType').val(value);
+
+                $('#healthActivitiesModal').modal('hide');
             })
         });
     </script>
