@@ -117,4 +117,18 @@ class Collections
 
         return $missingKeys;
     }
+
+    public static function removeWhere(array& $ara, callable $remove) {
+        $toRemove = [];
+
+        foreach($ara as $key => $value) {
+            if($remove($value)) {
+                $toRemove[] = $key;
+            }
+        }
+
+        foreach($toRemove as $key) {
+            unset($ara[$key]);
+        }
+    }
 }

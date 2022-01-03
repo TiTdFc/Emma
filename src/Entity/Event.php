@@ -6,6 +6,7 @@ use App\Traits\LocalTimestampableTrait;
 use App\Utility\BloodPressure;
 use App\Utility\CategoryValue;
 use App\Utility\CognitiveTestResult;
+use App\Utility\DateRange;
 use App\Utility\DateUtil;
 use App\Utility\EmotionRating;
 use App\Utility\HealthRating;
@@ -255,7 +256,7 @@ class Event
     private $recurringStartDate;
 
     /**
-     * @var DateTime
+     * @var DateTime|null
      *
      * @ORM\Column(name="recurringEndDate", type="date", nullable=true)
      */
@@ -1187,5 +1188,85 @@ class Event
         $copy->action = self::ACTION_EDIT;
 
         return $copy;
+    }
+
+
+    /**
+     * Returns true if this event covers the given date, which means:
+     * If event is non-recurring or completion, then event.eventDate = date (ignoring time)
+     * If event is recurring, then date must be between event.eventDate and event.stopRepeatDate (if non-nil), and
+     * if event.repeatFrequency == weekly, then date's weekday must match one of the true recurring-weekdays
+     * if event.repeatFrequency == monthly, then date's day must match eventDate's day
+     * if event.repeatFrequency == yearly, then date's month and day must match eventDate's month and day
+     *
+     * @param DateTime $date
+     * @return bool
+     */
+    public function coversDate(DateTime $date): bool
+    {
+        $eventDate = $this->getEventDate();
+        if ($this->action !== self::ACTION_COMPLETE && $this->isRecurring()) {
+            $eventDate = $this->recurringStartDate;
+        }
+
+        $eventDateString = $eventDate->format('Y-m-d');
+        $dateString = $date->format('Y-m-d');
+
+        if (!$this->isRecurring() || $this->isCompleteAction()) {
+            return $eventDateString === $dateString;
+        } else {
+            // First check if it's within the time range.
+            // startRecurringDate <= date < endRecurringDate
+            if (null !== $this->recurringEndDate) {
+                $zeroStart = clone $this->recurringStartDate;
+                $zeroStart->setTime(0, 0, 0, 0);
+
+                $zeroEnd = clone $this->recurringEndDate;
+                $zeroEnd->setTime(0, 0, 0, 0);
+                $range = new DateRange($zeroStart, $zeroEnd);
+
+                if (!$range->contains($date)) {
+                    return false;
+                }
+            }
+
+            if ($this->recurringFrequency === self::RECURRING_WEEKLY) {
+                $dayOfWeek = intval($date->format('w'));
+
+                return $this->getRecurringDayOfWeek($dayOfWeek);
+            }
+
+            if ($this->recurringFrequency === self::RECURRING_MONTHLY) {
+                return $date->format('j') === $eventDate->format('j');
+            }
+
+            if ($this->recurringFrequency === self::RECURRING_YEARLY) {
+                return $date->format('m-j') === $eventDate->format('m-j');
+            }
+        }
+
+        return true;
+    }
+
+    public function isScheduled(): bool
+    {
+        return $this->eventType === self::EVENT_TYPE_SCHEDULED;
+    }
+
+    /**
+     * Gets the seconds of the hours and minutes since the startTime - ignores the seconds field.
+     *
+     * @return int
+     */
+    public function secondsSinceStart(): int
+    {
+        if (null === $this->startTime) {
+            return 0;
+        }
+
+        $hours = intval($this->startTime->format('H'));
+        $minutes = intval($this->startTime->format('i'));
+
+        return $hours * 3600 + $minutes * 60;
     }
 }
