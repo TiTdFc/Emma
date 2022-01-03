@@ -18,5 +18,8 @@ use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
  */
 class BaseController extends AbstractController
 {
-
+    public function persistAndFlush($entity) {
+        $this->getDoctrine()->getManager()->persist($entity);
+        $this->getDoctrine()->getManager()->flush();
+    }
 }

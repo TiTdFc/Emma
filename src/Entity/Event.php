@@ -354,7 +354,7 @@ class Event
         $this->setEndTime(NULL);
         $this->setTaskTitle('');
         $this->setTaskDescription('');
-        $this->setPriority(0);
+        $this->setPriority(false);
         $this->setReminderPrior(0);
         $this->setReminderPriorSixth(false);
         $this->setReminderPriorQuarter(false);
@@ -375,7 +375,7 @@ class Event
         $this->setRecurringSaturday(false);
         $this->setRecurringHide(false);
         $this->setIsHealthTrack(false);
-        $this->setHealthTrackGoal('');;
+        $this->setHealthTrackGoal(null);
         $this->setHealthTrackData('');
         $this->setHealthTrackType(self::TRACK_TYPE_NONE);
     }
@@ -417,7 +417,7 @@ class Event
         return $this->healthTrackGoal;
     }
 
-    public function setHealthTrackGoal(string $healthTrackGoal): void
+    public function setHealthTrackGoal(?string $healthTrackGoal): void
     {
         $this->healthTrackGoal = $healthTrackGoal;
     }
@@ -608,6 +608,10 @@ class Event
 	
 	public function setEventType(string $val): self
 	{
+        if (!in_array($val, [self::EVENT_TYPE_BLANK, self::EVENT_TYPE_TODO, self::EVENT_TYPE_SCHEDULED])) {
+            throw new LogicException("Unsupported Event Type '$val'");
+        }
+
 		$this->eventType = $val;
 		return $this;
 	}
@@ -709,8 +713,8 @@ class Event
 	{
 		return $this->priority;
 	}
-	
-	public function setPriority(int $val): self
+
+	public function setPriority(bool $val): self
 	{
 		$this->priority = $val;
 		
@@ -978,6 +982,126 @@ class Event
 		$this->recurringHide = $val;
 		return $this;
 	}
+
+    /**
+     * Sets the recurring value for the given day
+     * 0 -> Sunday
+     * 1 -> Monday
+     * ..
+     * 6 -> Saturday
+     *
+     * @param int $day
+     * @param bool $value
+     * @return void
+     */
+    public function setRecurringDayOfWeek(int $day, bool $value)
+    {
+        if ($day < 0 || $day > 6) {
+            throw new LogicException("Unsupported day of week '$day'. Use a value in [0,6]");
+        }
+
+        switch ($day) {
+            case 0:
+                $this->setRecurringSunday($value);
+                break;
+            case 1:
+                $this->setRecurringMonday($value);
+                break;
+            case 2:
+                $this->setRecurringTuesday($value);
+                break;
+            case 3:
+                $this->setRecurringWednesday($value);
+                break;
+            case 4:
+                $this->setRecurringThursday($value);
+                break;
+            case 5:
+                $this->setRecurringFriday($value);
+                break;
+            case 6:
+                $this->setRecurringSaturday($value);
+                break;
+        }
+    }
+
+    /**
+     * Gets the recurring value for the given day
+     * 0 -> Sunday
+     * 1 -> Monday
+     * ..
+     * 6 -> Saturday
+     *
+     * @param int $day
+     * @return bool
+     */
+    public function getRecurringDayOfWeek(int $day): bool
+    {
+        if ($day < 0 || $day > 6) {
+            throw new LogicException("Unsupported day of week '$day'. Use a value in [0,6]");
+        }
+
+        switch ($day) {
+            case 0:
+                return $this->getRecurringSunday();
+            case 1:
+                return $this->getRecurringMonday();
+            case 2:
+                return $this->getRecurringTuesday();
+            case 3:
+                return $this->getRecurringWednesday();
+            case 4:
+                return $this->getRecurringThursday();
+            case 5:
+                return $this->getRecurringFriday();
+            case 6:
+                return $this->getRecurringSaturday();
+        }
+
+        return false;
+    }
+
+    /**
+     * @return int[]
+     */
+    public function getRecurringDaysOfWeek(): array
+    {
+        $result = [];
+
+        for($i = 0; $i < 7; $i++) {
+            if ($this->getRecurringDayOfWeek($i)) {
+                $result[] = $i;
+            }
+        }
+
+        return $result;
+    }
+
+    /**
+     * Sets the recurring variables given a list of the days of the week
+     * 0 -> Sunday
+     * 1 -> Monday
+     * ..
+     * 6 -> Saturday
+     *
+     * If a value is in this list, it is set to true. Otherwise, false.
+     * You can set all values to false by passing in an empty array.
+     *
+     * @param int[] $days
+     * @return $this
+     */
+    public function setRecurringDaysOfWeek(array $days): self
+    {
+        for($i = 0; $i < 7; $i++) {
+            $this->setRecurringDayOfWeek($i, false);
+        }
+
+        foreach($days as $day) {
+            $this->setRecurringDayOfWeek($day, true);
+        }
+
+        return $this;
+    }
 
     public function recurringDaily(): bool
     {

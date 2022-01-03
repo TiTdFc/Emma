@@ -28,11 +28,13 @@ class EventFormType extends AbstractType
             ])
             ->add('startTime', TimeType::class, [
                 'input' => 'datetime',
-                'widget' => 'single_text'
+                'widget' => 'single_text',
+                'required' => false,
             ])
             ->add('endTime', TimeType::class, [
                 'input' => 'datetime',
-                'widget' => 'single_text'
+                'widget' => 'single_text',
+                'required' => false
             ])
             ->add('title', TextType::class, [
                 'attr' => [
@@ -81,6 +83,7 @@ class EventFormType extends AbstractType
                     'Emotion' => Event::TRACK_TYPE_EMOTION
                 ],
             ])
+            ->add('repeat', EventRepeatFormType::class)
         ;
     }
 

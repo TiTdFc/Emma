@@ -45,17 +45,48 @@ class EventsController extends BaseController
         $form->handleRequest($request);
 
         if ($form->isSubmitted() && $form->isValid()) {
+            $event = new Event($this->getUser());
+            $model->updateEvent($event);
 
-            // TODO
+            $this->persistAndFlush($event);
 
             $dateFormatted = $model->getDate()->format('Y-n-j');
-            return $this->redirectToRoute('day_view', ['when' => $dateFormatted]);
+            return $this->redirectToRoute('home', ['when' => $dateFormatted]);
         }
 
         return $this->renderForm('events/create-event-2.html.twig', [
             'form' => $form,
             'model' => $model,
             'action' => 'create'
+        ]);
+    }
+
+    /**
+     * @Route("/edit2/{id}", name="edit_event2")
+     */
+    public function edit2(Request $request, EventRepository $eventRepository, int $id): Response
+    {
+        $event = $eventRepository->findOrException($id);
+
+        $model = EventModel::fromEvent($event);
+        $form = $this->createForm(EventFormType::class, $model);
+        $form->handleRequest($request);
+
+        if ($form->isSubmitted() && $form->isValid()) {
+            $event = $event->copy();
+
+            $model->updateEvent($event);
+
+            $this->persistAndFlush($event);
+
+            $dateFormatted = $model->getDate()->format('Y-n-j');
+            return $this->redirectToRoute('home', ['when' => $dateFormatted]);
+        }
+
+        return $this->renderForm('events/create-event-2.html.twig', [
+            'form' => $form,
+            'model' => $model,
+            'action' => 'edit'
         ]);
     }
 

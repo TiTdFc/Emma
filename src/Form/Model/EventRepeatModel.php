@@ -43,12 +43,24 @@ class EventRepeatModel
      */
     private $hideOnCalendar;
 
+    public static function fromEvent(Event $event): self
+    {
+        $model = new EventRepeatModel();
+
+        $model->setRepeatInterval($event->getRecurringFrequency());
+        $model->setDaysOfWeek($event->getRecurringDaysOfWeek());
+        $model->setEndRepeat($event->getRecurringEndDate());
+        $model->setHideOnCalendar($event->getRecurringHide());
+
+        return $model;
+    }
+
     public function __construct()
     {
         $this->repeatInterval = Event::RECURRING_NONE;
         $this->daysOfWeek = [];
         $this->endRepeat = null;
-        $this->hideOnCalendar = false;
+        $this->hideOnCalendar = true;
     }
 
     public function getRepeatInterval(): string
@@ -96,5 +108,23 @@ class EventRepeatModel
     {
         $this->hideOnCalendar = $hideOnCalendar;
         return $this;
+    }
+
+    public function updateEvent(Event $event)
+    {
+        $event->setRecurringFrequency($this->repeatInterval);
+        $event->setRecurringStartDate(new DateTime());
+
+        if ($this->repeatInterval === Event::RECURRING_NONE) {
+            $event->setRecurring(false);
+            $event->setRecurringEndDate(null);
+            $event->setRecurringHide(false);
+            $event->setRecurringDaysOfWeek([]);
+            return;
+        }
+
+        $event->setRecurringDaysOfWeek($this->daysOfWeek);
+        $event->setRecurringEndDate($this->endRepeat);
+        $event->setRecurringHide($this->hideOnCalendar);
     }
 }

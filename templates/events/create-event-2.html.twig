@@ -4,6 +4,9 @@
 
 {% form_theme form 'bootstrap_4_layout.html.twig' %}
 
+{#TODO - on edit - if no times are selected, check no specified time#}
+{#TODO test other fields#}
+{#TODO green checkmarks for other conditions#}
 {% block stylesheets %}
     <link rel="stylesheet" href="{{ asset('css/vanilla-calendar.css') }}">
     {{ parent() }}
@@ -32,6 +35,11 @@
 
         .event-row .event-start {
             flex-basis: 160px;
+            flex-shrink: 0;
+        }
+
+        .event-row.modal-row .event-start {
+            flex-basis: 150px;
             flex-shrink: 0;
         }
 
@@ -71,6 +79,31 @@
             .h4 {
                 font-size: 1.25rem;
             }
+
+            .btn-group.btn-group-mobile-support {
+                flex-direction: column;
+                align-items: stretch;
+            }
+
+            .btn-group.btn-group-mobile-support .btn:not(:first-child) {
+                border-radius: 0 !important;
+                margin-left: 0 !important;
+                margin-top: -1px !important;
+            }
+
+            .btn-group.btn-group-mobile-support .btn:first-child {
+                border-top-left-radius: 0.4rem !important;
+                border-top-right-radius: 0.4rem !important;
+                border-bottom-left-radius: 0 !important;
+                border-bottom-right-radius: 0 !important;
+            }
+
+            .btn-group.btn-group-mobile-support .btn:last-child {
+                border-top-left-radius: 0 !important;
+                border-top-right-radius: 0 !important;
+                border-bottom-left-radius: 0.4rem !important;
+                border-bottom-right-radius: 0.4rem !important;
+            }
         }
     </style>
 {% endblock %}
@@ -99,6 +132,7 @@
         </h1>
         <h2 class="h4 text-center">Tap inside any of the boxes to make changes</h2>
         {{ form_start(form) }}
+            {# Date Picker #}
             <div class="event-row">
                 {{ form_label(form.date,  null, { label_attr: { class: 'font-medium event-start' }} ) }}
                 <div class="event-center">
@@ -272,9 +306,10 @@
             </div>
 
 {#        TODO is there a need to do pass through? Can't I just use the same form name?#}
+            {# Reminders Options #}
             <div class="event-row align-items-baseline justify-content-between w-100 mt-2 js-reminders">
                 <label class="font-medium event-start">{{ form.reminders.vars.label }}</label>
-                <div class="w-100 ml-2 event-center">
+                <div class="w-100 event-center">
                     <div class="btn-group btn-group-black-white app-multi-button-list btn-group-toggle w-100 flex-wrap flex-md-nowrap" data-toggle="buttons">
                         {% for choice in form.reminders.vars.choices %}
                             <label class="btn no-bs-select rounded font-medium m-1 js-reminder-button">
@@ -283,6 +318,24 @@
                                     data-pass-value-checkbox-target="{{ form.reminders.vars.id ~ '_' ~ loop.index0  }}"
                                     {% if choice.data in form.reminders.vars.value %} checked {% endif %}
                                         type="checkbox">
+                                {{ choice.label }}
+                            </label>
+                        {% endfor %}
+                    </div>
+                    <img alt="valid checkmark" src="{{ asset('img/green-checkmark.png') }}" class="icon-25 event-end invisible ml-2" />
+                </div>
+            </div>
+
+            {# Repeat Options #}
+            <div class="event-row align-items-baseline justify-content-between w-100 mt-2">
+                <label class="font-medium event-start">Repeat</label>
+                <div class="d-flex w-100">
+                    <div id="event-repeat-visual" class="btn-group btn-group-mobile-support btn-group-black-white btn-group-toggle event-center" data-toggle="buttons">
+                        {% for choice in form.repeat.children.repeatInterval.vars.choices %}
+                            <label class="btn no-bs-select font-medium js-repeat-button {% if choice.data in form.repeat.vars.value.repeatInterval %} active {% endif %}" data-value="{{ choice.data }}">
+                                <input
+                                        {% if choice.data in form.repeat.vars.value.repeatInterval %} checked {% endif %}
+                                        type="radio">
                                 {{ choice.label }}
                             </label>
                         {% endfor %}
@@ -312,13 +365,24 @@
                 <img alt="valid checkmark" src="{{ asset('img/green-checkmark.png') }}" class="icon-25 event-end invisible ml-2" />
             </div>
 
-            <div class="d-none">
+{#            <div class="d-none">#}
                 {{ form_rest(form) }}
-            </div>
+{#            </div>#}
+
+        <div class="d-flex justify-content-between mt-2">
+            <button
+                    data-controller="back-link"
+                    data-key="health-weight-progress-report"
+                    data-back-url="{{ app.request.headers.get('referer') }}"
+                    class="btn btn-primary font-weight-bold app-bs-btn app-bs-btn-primary">
+                Close
+            </button>
+            <button type="submit" class="btn btn-primary app-bs-btn app-bs-btn-primary font-weight-bold">Save</button>
+        </div>
         {{ form_end(form) }}
     </div>
 
-    <!-- Modal -->
+    {# Health Activities Modal #}
     <div class="modal fade show" id="healthActivitiesModal" tabindex="-1" aria-labelledby="healthActivitiesModal" aria-hidden="true">
         <div class="modal-dialog modal-dialog-centered app-bs-modal app-bs-modal-fullscreen p-3">
             <div class="modal-content">
@@ -358,6 +422,91 @@
             </div>
         </div>
     </div>
+
+    {# Repeat Modal #}
+    <div
+            id="repeatModal"
+            class="modal fade"
+            tabindex="-1"
+            aria-labelledby="repeatModalLabel"
+            aria-hidden="true"
+            data-repeat-visual="event-repeat-visual"
+            data-repeat-value="{{ form.repeat.children.repeatInterval.vars.id }}"
+            data-days-of-week-value="{{ form.repeat.children.daysOfWeek.vars.id }}"
+            data-end-repeat-value="{{ form.repeat.children.endRepeat.vars.id }}"
+            data-hide-on-calendar-value="{{ form.repeat.children.hideOnCalendar.vars.id }}"
+    >
+        <div class="modal-dialog modal-xl">
+            <div class="modal-content">
+                <div class="modal-header text-center border-bottom-0">
+                    <h5 class="modal-title text-center" id="repeatModalLabel">Event Repeat Details</h5>
+                </div>
+                <div class="modal-body">
+                    <div class="event-row modal-row">
+                        <label class="font-medium event-start">Repeat</label>
+                        <div class="d-flex w-100">
+                            <div class="btn-group btn-group-mobile-support btn-group-black-white btn-group-toggle event-center" data-toggle="buttons">
+                                {% for choice in form.repeat.children.repeatInterval.vars.choices %}
+                                    {% if not loop.first %}
+                                        <label class="btn no-bs-select font-medium js-repeat-button" data-value="{{ choice.value }}">
+                                            <input type="radio">
+                                            {{ choice.label }}
+                                        </label>
+                                    {% endif %}
+                                {% endfor %}
+                            </div>
+                        </div>
+                    </div>
+                    <div class="event-row modal-row align-items-baseline justify-content-between w-100 mt-3 js-weekdays">
+                        <label class="font-medium event-start">Weekdays</label>
+                        <div class="w-100 event-center">
+                            <div class="btn-group btn-group-black-white app-multi-button-list btn-group-toggle w-100 flex-wrap flex-md-nowrap" data-toggle="buttons">
+                                {% for choice in form.repeat.children.daysOfWeek.vars.choices %}
+                                    <label class="btn no-bs-select rounded font-medium m-1 js-weekday-repeat" data-value="{{ choice.data }}">
+                                        <input type="checkbox">
+                                        {{ choice.label }}
+                                    </label>
+                                {% endfor %}
+                            </div>
+                            <img alt="valid checkmark" src="{{ asset('img/green-checkmark.png') }}" class="icon-25 event-end invisible ml-2" />
+                        </div>
+                    </div>
+                    <div class="event-row modal-row mt-3">
+                        <label class="font-medium event-start">Stop Repeat</label>
+                        <button
+                                id="repeat-modal-end"
+                                type="button"
+                                class="app-input no-bs-select text-placeholder w-100 text-left"
+                                data-controller="calendar-input"
+                                data-calendar-input-date=""
+                                data-calendar-input-previous-modal-id="repeatModal"
+                                data-calendar-input-repeat-forever="true"
+                                data-calendar-input-target-id="{{ form.repeat.children.endRepeat.vars.id }}"
+                                data-calendar-input-target-display-id="repeat-modal-end">
+                            Repeat Forever (Tap to Change)
+                        </button>
+                    </div>
+                    <div class="d-flex align-items-baseline mt-3">
+                        <label class="font-medium">{{ form.repeat.children.hideOnCalendar.vars.label }}</label>
+                        <div class="btn-group btn-group-black-white btn-group-toggle ml-2" data-toggle="buttons">
+                            <label data-value="no" class="btn no-bs-select js-hide-on-calendar">
+                                <input type="radio" value="no">
+                                NO
+                            </label>
+                            <label data-value="yes" class="btn no-bs-select js-hide-on-calendar">
+                                <input type="radio" value="yes">
+                                YES
+                            </label>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer justify-content-between border-top-0">
+                    <button type="button" class="btn btn-primary app-bs-btn app-bs-btn-primary font-weight-bold js-cancel">Cancel</button>
+                    <button type="button" class="btn btn-primary app-bs-btn app-bs-btn-primary font-weight-bold js-confirm">OK</button>
+                </div>
+            </div>
+        </div>
+    </div>
 {% endblock %}
 
 {% block javascripts %}
@@ -365,6 +514,138 @@
 
     <script src="{{ asset('js/vanilla-calendar.js') }}"></script>
     <script>
+        {# EventRepeat represents the Event Repeat options modal to help with data back and forth #}
+        class EventRepeat {
+            constructor(element) {
+                this.$element = $(element);
+
+                this.$repeatVisual = $(document.getElementById(element.dataset.repeatVisual));
+                this.$repeatValue = $(document.getElementById(element.dataset.repeatValue));
+                this.$hideOnCalendar = $(document.getElementById(element.dataset.hideOnCalendarValue));
+                this.$endRepeat = $(document.getElementById(element.dataset.endRepeatValue));
+                this.$daysOfWeek = $(document.getElementById(element.dataset.daysOfWeekValue));
+
+                this.$element.find('.js-cancel').on('click', () => {
+                    this.onCancel();
+                })
+
+                this.$element.find('.js-confirm').on('click', () => {
+                    this.onConfirm();
+                })
+
+                this.$element.find('.js-repeat-button').on('click', () => {
+                    this.onRepeatChange();
+                })
+            }
+
+            setDaysOfWeekEnabled(enabled) {
+                if (enabled) {
+                    this.$element.find('.js-weekdays').css('opacity', 1.0);
+                    this.$element.find('.js-weekdays .btn-group').prop('disabled', false);
+                } else {
+                    this.$element.find('.js-weekdays').css('opacity', 0.65);
+                    this.$element.find('.js-weekdays .btn-group').prop('disabled', true);
+                }
+            }
+
+            onRepeatChange() {
+                const value = this.$element.find('.js-repeat-button.active').data('value');
+                this.setDaysOfWeekEnabled(value === 'weekly');
+            }
+
+            setModalRepeatEndValue(value) {
+                const $control = $('#repeat-modal-end');
+
+                if (value) {
+                    $control.text(value);
+                    $control.removeClass('text-placeholder');
+                } else {
+                    $control.text('Repeat Forever (Tap to Change)');
+                    $control.addClass('text-placeholder');
+                }
+            }
+
+            setFormRepeatValue(value) {
+                this.$repeatValue.val(value);
+            }
+
+            setModalRepeatValue(value) {
+                this.$element.find(`.js-repeat-button`).removeClass('active');
+                this.$element.find(`.js-repeat-button[data-value=${value}]`).addClass('active');
+            }
+
+            getRepeatValue() {
+                return this.$element.find('.js-repeat-button.active').data('value');
+            }
+
+            setRepeatValue() {
+                const repeatValue = this.getRepeatValue();
+
+                this.$repeatVisual.find(`.js-repeat-button`).removeClass('active');
+                this.$repeatVisual.find(`.js-repeat-button[data-value=${repeatValue}]`).addClass('active');
+
+                this.setFormRepeatValue(repeatValue);
+            }
+
+            setHideOnCalendarValue() {
+                const hideOnCalendar = this.$element.find('.js-hide-on-calendar.active').data('value');
+
+                this.$hideOnCalendar.prop('checked', hideOnCalendar === 'yes');
+            }
+
+            getRepeatWeekdaysValue() {
+                let weekdays = [];
+                this.$element.find('.js-weekday-repeat.active').each((index, element) => {
+                    weekdays.push(element.dataset.value);
+                });
+
+                return weekdays;
+            }
+
+            setDaysOfWeekValue(days) {
+                this.$element.find('.js-weekday-repeat').removeClass('active');
+
+                for(const day of days) {
+                    this.$element.find(`.js-weekday-repeat[data-value=${day}]`).addClass('active');
+                }
+            }
+
+            open(data) {
+                // Get the existing data and set the values
+                const { repeat } = data;
+                this.setModalRepeatValue(repeat);
+
+                const hideOnCalendar = this.$hideOnCalendar.val() === '1' ? 'yes' : 'no';
+                this.$element.find('.js-hide-on-calendar').removeClass('active');
+                this.$element.find(`.js-hide-on-calendar[data-value=${hideOnCalendar}]`).addClass('active');
+
+                this.setModalRepeatEndValue(this.$endRepeat.val());
+                this.setDaysOfWeekValue(this.$daysOfWeek.val());
+                this.onRepeatChange();
+
+                this.$element.modal('show');
+            }
+
+            // Close the modal but don't update any values
+            onCancel() {
+                this.setRepeatValue();
+
+                this.$element.modal('hide');
+            }
+
+            // Updates and values in the underlying form and closes the modal
+            onConfirm() {
+                this.setRepeatValue();
+                this.setHideOnCalendarValue();
+                // No need to set endRepeat as that is set automatically via a passthrough
+
+                const weekdays = this.getRepeatWeekdaysValue();
+                this.$daysOfWeek.val(weekdays);
+
+                this.$element.modal('hide');
+            }
+        }
+
         $(document).ready(() => {
             // Disable reminders when no specific time is checked
             $('.js-no-specific-time').on('click', (event) => {
@@ -412,6 +693,19 @@
 
                 $('#healthActivitiesModal').modal('hide');
             })
+
+            const repeatModal = new EventRepeat(document.getElementById('repeatModal'));
+            $('.js-repeat-button').on('click', (event) => {
+                const value = event.currentTarget.dataset.value;
+
+                if (value === 'none') {
+                    repeatModal.setFormRepeatValue(value);
+                } else {
+                    repeatModal.open({
+                        repeat: value
+                    });
+                }
+            });
         });
     </script>
 {% endblock %}

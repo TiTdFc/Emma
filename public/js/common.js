@@ -562,7 +562,7 @@ class BackLinkStorage {
             return;
         }
 
-        window.location.back();
+        history.back(-1);
     }
 }
 
@@ -576,6 +576,10 @@ class CalendarInputControl {
     constructor(element) {
         this.element = element;
         this.calendarInput = null;
+        this.repeatForever = element.dataset.calendarInputRepeatForever === 'true';
+        if (element.dataset.calendarInputPreviousModalId) {
+            this.$previousModal = $(`#${element.dataset.calendarInputPreviousModalId}`);
+        }
 
         const targetId = this.element.dataset.calendarInputTargetId;
         if (targetId) {
@@ -593,6 +597,23 @@ class CalendarInputControl {
     }
 
     createCalendarHtml() {
+        let buttons = `
+                  <div class="modal-footer d-flex justify-content-between pt-0">
+                    <button type="button" class="btn btn-primary app-bs-btn app-bs-btn-primary font-weight-bold" data-dismiss="modal">Cancel</button>
+                    <button type="button" class="btn btn-primary app-bs-btn app-bs-btn-primary font-weight-bold js-confirm">OK</button>
+                  </div>
+        `;
+
+        if (this.repeatForever) {
+            buttons = `
+                  <div class="modal-footer d-flex justify-content-between pt-0">
+                    <button type="button" class="btn btn-primary app-bs-btn app-bs-btn-primary font-weight-bold js-cancel">Cancel</button>
+                    <button type="button" class="btn btn-primary app-bs-btn app-bs-btn-primary font-weight-bold js-null">Repeat Forever</button>
+                    <button type="button" class="btn btn-primary app-bs-btn app-bs-btn-primary font-weight-bold js-confirm">OK</button>
+                  </div>
+        `;
+        }
+
         return `
             <div class="modal fade" id="calendar-input-control" tabindex="-1" aria-labelledby="calendar-input-control-title" aria-hidden="true">
               <div class="modal-dialog modal-lg">
@@ -603,10 +624,7 @@ class CalendarInputControl {
                   <div class="modal-body pt-1 pb-1">
                     <div id="calendar-input-control-calendar" class="vanilla-calendar"></div>
                   </div>
-                  <div class="modal-footer d-flex justify-content-between pt-0">
-                    <button type="button" class="btn btn-primary app-bs-btn app-bs-btn-primary font-weight-bold" data-dismiss="modal">Cancel</button>
-                    <button type="button" class="btn btn-primary app-bs-btn app-bs-btn-primary font-weight-bold js-confirm">OK</button>
-                  </div>
+                   ${buttons}
                 </div>
               </div>
             </div>`;
@@ -626,9 +644,37 @@ class CalendarInputControl {
         if (this.targetDisplay) {
             this.targetDisplay.dataset.value = data.value;
             $(this.targetDisplay).text(data.text);
+            $(this.targetDisplay).removeClass('text-placeholder');
         }
 
         $('#calendar-input-control').modal('hide');
+        if (this.$previousModal) {
+            this.$previousModal.modal('show');
+        }
+    }
+
+    onCancelClick() {
+        $('#calendar-input-control').modal('hide');
+        if (this.$previousModal) {
+            this.$previousModal.modal('show');
+        }
+    }
+
+    onNullClick() {
+        if (this.target) {
+            this.target.value = null;
+        }
+
+        if (this.targetDisplay) {
+            this.targetDisplay.dataset.value = null;
+            $(this.targetDisplay).text('Repeat Forever (Tap to Change)');
+            $(this.targetDisplay).addClass('text-placeholder');
+        }
+
+        $('#calendar-input-control').modal('hide');
+        if (this.$previousModal) {
+            this.$previousModal.modal('show');
+        }
     }
 
     getCalendarValue() {
@@ -643,6 +689,11 @@ class CalendarInputControl {
         // so it's 1 based.
         let month = parseInt(valueParts[1]);
         month++;
+
+        // Prepend a 0 to make sure month is mm format.
+        if (month < 10) {
+            month = `0${month}`;
+        }
 
         const day = valueParts[2];
 
@@ -665,7 +716,19 @@ class CalendarInputControl {
                 this.onCalendarConfirm();
             })
 
+            $('#calendar-input-control .js-null').on('click', () => {
+                this.onNullClick();
+            })
+
+            $('#calendar-input-control .js-cancel').on('click', () => {
+                this.onCancelClick();
+            })
+
             $existingElement = $('#calendar-input-control');
+        }
+
+        if (this.$previousModal) {
+            this.$previousModal.modal('hide');
         }
 
         $existingElement.modal('show');
