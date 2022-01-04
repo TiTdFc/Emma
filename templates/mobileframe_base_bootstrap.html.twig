@@ -68,6 +68,10 @@
         $('[data-controller=pass-value-radio]').each((index, element) => {
             const control = new PassValueRadio(element);
         });
+
+        $('[data-controller=js-loading-button]').each((index, element) => {
+            const control = new JsLoadingButton(element);
+        });
     </script>
 {% endblock %}
 </body>

@@ -384,6 +384,7 @@
             <button
                     id="event-close"
                     type="button"
+                    data-controller="js-loading-button"
                     class="btn btn-primary font-weight-bold app-bs-btn app-bs-btn-primary big-button-width">
                 Close
             </button>
@@ -526,7 +527,7 @@
                     <h5 class="modal-title w-100 text-center font-weight-bold"></h5>
                 </div>
                 <div class="modal-body d-flex flex-wrap">
-                    <div class="js-description"></div>
+                    <div class="js-description w-100 text-center"></div>
                 </div>
                 <div class="modal-footer justify-content-center border-top-0">
                     <button type="button" class="btn btn-primary app-bs-btn app-bs-btn-primary js-cancel font-weight-bold" data-dismiss="modal">OKAY</button>
@@ -746,19 +747,33 @@
 
             $('form').on('submit', (event) => {
                 const $invalidModal = $('#invalid-form');
-                const title = $('#event_form_title').val();
-                const description = $('#event_form_description').val();
 
+                const title = $('#event_form_title').val();
                 if (title === '') {
                     event.preventDefault();
                     $invalidModal.find('.modal-title').text('Title not Specified');
                     $invalidModal.find('.js-description').text('Please enter a Title');
                     $invalidModal.modal('show');
                     return;
-                } else if(description === '') {
+                }
+
+                const description = $('#event_form_description').val();
+                if(description === '') {
                     event.preventDefault();
                     $invalidModal.find('.modal-title').text('Description not Specified');
                     $invalidModal.find('.js-description').text('Please enter a Task Description');
+                    $invalidModal.modal('show');
+                    return;
+                }
+
+                const startTime = $('#event_form_startTime').val();
+                const endTime = $('#event_form_endTime').val();
+                const noSpecificTime = $('.js-no-specific-time .checkbox').hasClass('checked');
+
+                if (startTime === '' && !noSpecificTime) {
+                    event.preventDefault();
+                    $invalidModal.find('.modal-title').text('Start Time not Specified');
+                    $invalidModal.find('.js-description').text('Please enter a Start Time');
                     $invalidModal.modal('show');
                     return;
                 }

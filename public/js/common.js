@@ -119,6 +119,40 @@ class LoadingButton {
     }
 }
 
+/**
+ * JsLoadingButton sets a bootstrap spinner as the center content.
+ * The button is disabled while loading.
+ */
+class JsLoadingButton {
+    /**
+     *
+     * @param element {HTMLElement}
+     */
+    constructor(element) {
+        this.element = element;
+        this.loading = false;
+
+        this.element.addEventListener('click', () => {
+            this.startLoading();
+        })
+    }
+
+    startLoading() {
+        if (this.loading) {
+            return;
+        }
+
+        this.loading = true;
+        this.element.setAttribute('disabled', true);
+
+        // Force the width, so the button doesn't shrink when replacing the html
+        this.element.style.width = this.element.offsetWidth + 'px';
+
+        const spinnerHtml = `<span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span>`;
+        this.element.innerHTML = spinnerHtml;
+    }
+}
+
 class Keypad {
     constructor(element) {
         this.element = element;
@@ -1200,7 +1234,6 @@ class PassValueRadio {
         this.element = element;
         this.$target = $('#' + element.dataset.target);
 
-        console.log(this.$target);
         $(element).on('click', (event) => {
             let value = '0';
             if (element.dataset.value) {
