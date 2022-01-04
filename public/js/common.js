@@ -686,17 +686,40 @@ class CalendarInputControl {
             $(this.targetDisplay).removeClass('text-placeholder');
         }
 
+
+       this.hideCalendarInput();
+    }
+
+    hideCalendarInput() {
         $('#calendar-input-control').modal('hide');
+    }
+
+    showCalendarInputModal() {
+        const $existingElement = $('#calendar-input-control');
+
+        this.showCalendar = true;
         if (this.$previousModal) {
-            this.$previousModal.modal('show');
+            this.$previousModal.on('hidden.bs.modal', () => {
+                if (this.showCalendar) {
+                    $existingElement.modal('show');
+                    this.showCalendar = false;
+                }
+            });
+
+            this.$previousModal.modal('hide');
+        } else {
+            $existingElement.modal('show');
         }
+
+        $existingElement.on('hidden.bs.modal', () => {
+            if (this.$previousModal) {
+                this.$previousModal.modal('show');
+            }
+        })
     }
 
     onCancelClick() {
-        $('#calendar-input-control').modal('hide');
-        if (this.$previousModal) {
-            this.$previousModal.modal('show');
-        }
+        this.hideCalendarInput();
     }
 
     onNullClick() {
@@ -762,15 +785,9 @@ class CalendarInputControl {
             $('#calendar-input-control .js-cancel').on('click', () => {
                 this.onCancelClick();
             })
-
-            $existingElement = $('#calendar-input-control');
         }
 
-        if (this.$previousModal) {
-            this.$previousModal.modal('hide');
-        }
-
-        $existingElement.modal('show');
+        this.showCalendarInputModal();
     }
 }
 
@@ -885,10 +902,15 @@ class TimeInputControl {
     }
 
     setMeridian(value) {
+        $('#time-input-control .js-meridian-am').removeClass('active');
+        $('#time-input-control .js-meridian-pm').removeClass('active');
+
         if (value === 'am') {
             $('#time-input-control .js-meridian-am').trigger('click');
+            $('#time-input-control .js-meridian-am').addClass('active');
         } else if(value === 'pm') {
             $('#time-input-control .js-meridian-pm').trigger('click');
+            $('#time-input-control .js-meridian-pm').addClass('active');
         }
     }
 
@@ -997,6 +1019,24 @@ class TimeInputControl {
         this.setMinutes(value);
     }
 
+    /**
+     * returns a string in format h:mm, where hour is [0,23]
+     */
+    getClosestCurrentValue() {
+        const now = new Date();
+        const hour = now.getHours();
+        const minutes = now.getMinutes();
+
+        let minutesFormatted = '0';
+        const remainder = minutes % 5;
+        minutesFormatted = minutes - remainder;
+        if (minutes < 10) {
+            minutesFormatted = '0' + minutesFormatted;
+        }
+
+        return `${hour}:${minutesFormatted}`;
+    }
+
     showInput() {
         $(document.body).append(this.createInputHtml());
 
@@ -1014,7 +1054,7 @@ class TimeInputControl {
 
         let currentValue = this.element.dataset.timeInputTime;
         if (currentValue === '') {
-            currentValue = '1:00';
+            currentValue = this.getClosestCurrentValue();
         }
 
         const parts = currentValue.split(':');
