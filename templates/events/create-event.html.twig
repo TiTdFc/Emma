@@ -108,7 +108,7 @@
 {% block body %}
     {% set event_date = model.date|date('F j, Y') %}
     {% set editing = action == 'edit' %}
-    <div class="p-2">
+    <div id="event-page" class="p-2" data-home-url="{{ path('home') }}">
         {% if app.request.hasPreviousSession %}
             <div id="flash-messages">
                 {% for label, messages in app.flashes %}
@@ -382,10 +382,8 @@
 
         <div class="d-flex justify-content-between mt-2">
             <button
+                    id="event-close"
                     type="button"
-                    data-controller="back-link"
-                    data-key="health-weight-progress-report"
-                    data-back-url="{{ app.request.headers.get('referer') }}"
                     class="btn btn-primary font-weight-bold app-bs-btn app-bs-btn-primary big-button-width">
                 Close
             </button>
@@ -766,9 +764,18 @@
                 }
             });
 
-            $('.js-start-time').on('change', (event) => {
-                console.log('js start time');
-            })
+            $('#event-close').on('click', () => {
+                const homeUrl = document.getElementById('event-page').dataset.homeUrl;
+                // 2022-01-04
+                const eventDate = $('#event_form_date').val();
+                const parts = eventDate.split('-');
+                const year = parseInt(parts[0]);
+                const month = parseInt(parts[1]);
+                const day = parseInt(parts[2]);
+
+                // ?y=2022&m=1&d=7
+                window.location.href = `${homeUrl}?y=${year}&m=${month}&d=${day}`;
+            });
 
             const repeatModal = new EventRepeat(document.getElementById('repeatModal'));
             $('.js-repeat-button').on('click', (event) => {
