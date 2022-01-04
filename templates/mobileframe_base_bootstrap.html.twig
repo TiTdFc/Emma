@@ -11,7 +11,9 @@
     {% endblock %}
 </head>
 <body>
-{% block body %}{% endblock %}
+
+{% block body %}
+{% endblock %}
 
 {% block javascripts %}
     <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.3.1/jquery.min.js"></script>
@@ -38,6 +40,38 @@
         $('[data-controller=back-link]').each( (index, element) => {
             const linkButton = new BackLinkStorage(element);
         })
+
+        $('[data-controller=calendar-input]').each((index, element) => {
+            const calendarInput = new CalendarInputControl(element);
+        });
+
+        $('[data-controller=time-input]').each((index, element) => {
+            const control = new TimeInputControl(element);
+        });
+
+        $('[data-controller=validate-no-blank]').each((index, element) => {
+            const validator = new NoBlankValidator(element);
+        });
+
+        $('[data-controller=checkbox]').each((index, element) => {
+            const control = new Checkbox(element);
+        });
+
+        $('[data-controller=time-range]').each((index, element) => {
+            const control = new TimeRange(element);
+        });
+
+        $('[data-controller=pass-value-checkbox]').each((index, element) => {
+            const control = new PassValueCheckbox(element);
+        });
+
+        $('[data-controller=pass-value-radio]').each((index, element) => {
+            const control = new PassValueRadio(element);
+        });
+
+        $('[data-controller=js-loading-button]').each((index, element) => {
+            const control = new JsLoadingButton(element);
+        });
     </script>
 {% endblock %}
 </body>

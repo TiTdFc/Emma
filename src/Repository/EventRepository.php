@@ -131,10 +131,13 @@ class EventRepository extends ServiceEntityRepository
             ->andWhere('event.healthTrackType = :healthTrackType')
             ->andWhere('event.eventDate >= :start')
             ->andWhere('event.eventDate <= :end')
+            ->andWhere('event.action = :action')
             ->setParameter('user', $user)
             ->setParameter('healthTrackType', Event::TRACK_TYPE_MEDICATION)
             ->setParameter('start', $start)
             ->setParameter('end', $end)
+            ->setParameter('action', Event::ACTION_COMPLETE)
+            ->orderBy('event.eventId', 'ASC')
         ;
 
         return $queryBuilder;
@@ -262,8 +265,8 @@ class EventRepository extends ServiceEntityRepository
                         $queryBuilder->expr()->lte('event.eventDate', ':end')
                     ),
                     $queryBuilder->expr()->andX(
-                        $queryBuilder->expr()->gte('event.recurring', ':recurring'),
-                        $queryBuilder->expr()->lte('event.recurringStartDate', ':end')
+                        $queryBuilder->expr()->eq('event.recurring', ':recurring'),
+                        $queryBuilder->expr()->lte('event.recurringStartDate', ':start')
                     )
                 )
             )

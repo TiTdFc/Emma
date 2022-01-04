@@ -4,6 +4,7 @@
 {% block body_title %}High Priority, Reminders and Repeating Events{% endblock %}
 
 {% block body_content %}
+    {% if app.user.emmaProgram %}
     <h2 class="h4">High Priority</h2>
     <p>You can designate an event as high priority by selecting “YES” for the question: Is this event high priority? This will add a red flag next to the event on the “To Do List” and on the Calendar on the date(s) on which the event occurs.<p>
 
@@ -18,4 +19,23 @@
     <p>You can take a picture of these instructions with your phone to view while using your EMMA app.</p>
 
     <p>Press the "BACK" buttons to return to the previous page.</p>
+    {% else %}
+    <h2 class="h4">From the Add Entry/Event Page:</h2>
+
+    <h2 class="h4">High Priority</h2>
+    <p>You can designate an event as high priority by selecting “YES” for the question: Is this event high priority? This will add a red flag next to the event on the “To Do List” and on the Calendar on the date(s) on which the event occurs.</p>
+
+    <h2 class="h4">Repeating Events</h2>
+    <p>To repeat an event, find “Repeat” and select one of the repeat options based on how often the event will occur (e.g., daily, weekly). If the event is weekly, select “Weekly” and then select the day(s) on which the event will occur (e.g., Tuesday, Thursday). If “Daily” is selected, then the event will automatically be set to repeat every day.</p>
+
+    <p>To stop the event from repeating forever, tap the box next to “Stop Repeat” and select the date on which the event will no longer repeat.</p>
+
+    <p>If you would like the repeating event to be marked on the Calendar with an orange dot, select “NO” for the question: Hide Repeated Event from Calendar? If you do not want the Calendar to be marked on every day that the event repeats, leave the selection as “YES.” The “YES” option may be more suitable for frequent events (e.g., daily events) to avoid overcrowding the calendar.</p>
+
+    <p>To save the event repeat details, tap the blue “OK” button followed by the blue “Save” button. If you are editing a repeating event, you will be asked to choose whether the change should apply to “Only This Event” or “All Future Events”. Note: Once a repeat event is created, the repeat selection(s) aspect of the event cannot be edited and will be grayed out on the Edit Entry/Event page.  To reset the repeat selection(s), you will need to delete and re-create the event.</p>
+
+    <p>For additional help, please refer to the EMMA workbook. You can also take a picture of these instructions with your phone to view while using your EMMA app.</p>
+
+    <p>Press the “BACK” buttons to return to the previous page.</p>
+    {% endif %}
 {% endblock %}
