@@ -343,7 +343,16 @@ class Timeline {
         context.fillRect(0, timeline + topMargin - 2, canvas.width, 1.5);
     }
 
-    renderEvent(c, t, x, y, z, w, r)
+    /**
+     * @param c {CanvasRenderingContext2D}
+     * @param text {string}
+     * @param x {number}
+     * @param y {number} the y position
+     * @param z {number} the seconds y position, z - y = height of box
+     * @param w {number} width
+     * @param r {number}
+     */
+    renderEvent(c, text, x, y, z, w, r)
     {
         let h = z - y;
         c.beginPath();
@@ -367,7 +376,7 @@ class Timeline {
         c.font = "bolder 24px Helvetica";
         c.textBaseline = "middle";
         c.fillStyle = "#000000FF"; // black text
-        c.fillText(t, x + r, y + r + 3);
+        c.fillText(text, x + r, y + r + 3);
         c.fill();
         c.closePath();
     }
@@ -376,24 +385,20 @@ class Timeline {
     {
         const canvas = this.element;
         const context = canvas.getContext("2d");
-        var xScale;
-        var yScale;
-        var y;
+        let y = 0;
 
+        let xScale = 1.0; //(canvas.width) / 60;
+        let yScale = 2.0;
         // sections = itemValue.length;
         let slots = this.labels.length;
-        var rowSize = 60;
-        var topMargin = 12;
+        let rowSize = 60 * yScale;
+        let topMargin = 12;
 
         canvas.height = (rowSize * slots) + topMargin;
-        // canvas.width = (window.innerWidth);
         canvas.width = this.width;
         context.fillStyle = "#000000";
 
-        yScale = 1; //(canvas.height - topMargin) / (slots);
-        xScale = 1; //(canvas.width) / 60;
-
-        var secondsX = seconds * xScale;
+        let secondsX = seconds * xScale;
 
         context.font = "bolder 24px Helvetica";
         context.textBaseline = "middle";
@@ -409,7 +414,7 @@ class Timeline {
 
             // "adjusted y" - move y to nearest 0.5 boundary to keep lines crisp:
             let ty = ((y * 10) - 10);
-            var ay = (ty - (ty % 10) + 5) / 10;
+            let ay = (ty - (ty % 10) + 5) / 10;
             let labelText = this.labels[count];
             let labelWidth = context.measureText(labelText).width + 1;
 
@@ -423,9 +428,9 @@ class Timeline {
             // draw quarter hour lines:
             context.beginPath();
             context.strokeStyle = "#DFDFDFFF"; // background light gray lines
-            for (var quarter = 0; quarter < 3; quarter++)
+            for (let quarter = 0; quarter < 3; quarter++)
             {
-                ay += 15;
+                ay += 15 * yScale;
 
                 context.moveTo(0, ay);
                 context.lineTo(canvas.width, ay);
@@ -443,8 +448,8 @@ class Timeline {
                 context,
                 event.taskTitle,
                 largestLabelWidth + 3,
-                topMargin + parseFloat(event.startMinutesFromMidnight),
-                topMargin + parseFloat(event.endMinutesFromMidnight),
+                topMargin + parseFloat(event.startMinutesFromMidnight) * yScale,
+                topMargin + parseFloat(event.endMinutesFromMidnight) * yScale,
                 (canvas.width - largestLabelWidth - 6),
                 12
             );
