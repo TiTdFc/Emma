@@ -694,3 +694,7 @@
 .app-multi-button-list .rounded {
     border-radius: 0.6rem !important;
 }
+
+.big-button-width {
+    min-width: 160px;
+}

@@ -7,6 +7,7 @@ use App\Buttons\ButtonService;
 use App\Entity\AccessLog;
 use App\Form\DateInputFormType;
 use App\Repository\EventRepository;
+use App\Utility\Collections;
 use App\Utility\DateUtil;
 use App\Utility\EventService;
 use App\Utility\EventsFilter;
@@ -265,7 +266,8 @@ class HomeController extends BaseController
         $whenString = $request->query->get('when');
         $when = new DateTime($whenString);
 
-        $events = $eventService->findForUserDate($this->getUser(), $when);
+        $eventInternals = $eventService->findForUserDate($this->getUser(), $when);
+        $events = Collections::pluck($eventInternals, 'event');
         $events = EventsFilter::leaveHasStartAndEnd($events);
 
         $apiEvents = ApiEvent::fromEntities($events, $router);
@@ -281,12 +283,12 @@ class HomeController extends BaseController
         $whenString = $request->query->get('when');
         $when = new DateTime($whenString);
 
-        $events = $eventService->findForUserDate($this->getUser(), $when);
+        $eventInternals = $eventService->findForUserDate($this->getUser(), $when);
 
         return $this->render(
             'views/_todo_item_list.html.twig',
             [
-                'events' => $events,
+                'eventInternals' => $eventInternals,
             ]
         );
     }

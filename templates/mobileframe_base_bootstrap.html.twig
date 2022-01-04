@@ -64,6 +64,10 @@
         $('[data-controller=pass-value-checkbox]').each((index, element) => {
             const control = new PassValueCheckbox(element);
         });
+
+        $('[data-controller=pass-value-radio]').each((index, element) => {
+            const control = new PassValueRadio(element);
+        });
     </script>
 {% endblock %}
 </body>

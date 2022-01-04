@@ -797,8 +797,8 @@ class TimeInputControl {
                             <div class="font-medium">Minute</div>
                             <div class="d-flex flex-column js-minute">
                                 <div class="d-flex">
-                                    <div data-value="00" class="btn app-input time-button m-2 text-center p-0">00</div>
-                                    <div data-value="05" class="btn app-input time-button m-2 text-center p-0">05</div>
+                                    <div data-value="0" class="btn app-input time-button m-2 text-center p-0">00</div>
+                                    <div data-value="5" class="btn app-input time-button m-2 text-center p-0">05</div>
                                     <div data-value="10" class="btn app-input time-button m-2 text-center p-0">10</div>
                                     <div data-value="15" class="btn app-input time-button m-2 text-center p-0">15</div>
                                 </div>
@@ -861,19 +861,23 @@ class TimeInputControl {
      * If no data supplied, or partial data (like just hours), null is returned.
      */
     getValue() {
-        if (!this.hour) {
+        if (null === this.hour) {
             return null;
         }
 
-        if (!this.minute) {
+        if (null === this.minute) {
             return null;
         }
 
         const meridian = this.getMeridian();
 
         let hour = parseInt(this.hour);
-        if (meridian === 'pm') {
+        if (meridian === 'pm' && hour !== 12) {
             hour += 12;
+        }
+
+        if (hour === 24) {
+            hour = 0;
         }
 
         let hourFormatted = `${hour}`;
@@ -881,12 +885,17 @@ class TimeInputControl {
             hourFormatted = '0' + hourFormatted;
         }
 
-        const value = `${hourFormatted}:${this.minute}`;
+        let minuteFormatted = `${this.minute}`;
+        if (this.minute < 10) {
+            minuteFormatted = '0' + minuteFormatted;
+        }
+
+        const value = `${hourFormatted}:${minuteFormatted}`;
         const capitalMeridian = meridian.toUpperCase();
 
         return {
             value,
-            display: `${this.hour}:${this.minute} ${capitalMeridian}`
+            display: `${this.hour}:${minuteFormatted} ${capitalMeridian}`
         };
     }
 
@@ -903,6 +912,8 @@ class TimeInputControl {
             $targetDisplay.data('value', data.value);
             $targetDisplay.text(data.display);
             $targetDisplay.removeClass('text-placeholder');
+
+            $targetDisplay.trigger('change', data);
         }
 
         const $control = $('#time-input-control');
@@ -943,7 +954,7 @@ class TimeInputControl {
     }
 
     onMinuteSelected(event) {
-        const value = event.currentTarget.dataset.value;
+        let value = parseInt(event.currentTarget.dataset.value);
         this.setMinutes(value);
     }
 
@@ -962,15 +973,17 @@ class TimeInputControl {
             this.onConfirm();
         })
 
-        const currentValue = this.element.dataset.timeInputTime;
-        if (currentValue !== '') {
-            const parts = currentValue.split(':');
-            const hours = parseInt(parts[0]);
-            const minutes = parseInt(parts[1]);
-
-            this.setHour(hours);
-            this.setMinutes(minutes);
+        let currentValue = this.element.dataset.timeInputTime;
+        if (currentValue === '') {
+            currentValue = '1:00';
         }
+
+        const parts = currentValue.split(':');
+        const hours = parseInt(parts[0]);
+        const minutes = parseInt(parts[1]);
+
+        this.setHour(hours);
+        this.setMinutes(minutes);
 
         $('#time-input-control').modal('show');
     }
@@ -1061,13 +1074,47 @@ class TimeRange {
         this.startLabel = element.querySelector('[data-time-range-target=start-label]');
         this.end = element.querySelector('[data-time-range-target=end]');
         this.endLabel = element.querySelector('[data-time-range-target=end-label]');
+        this.endValue = document.getElementById(element.dataset.endId);
         this.none = element.querySelector('[data-time-range-target=none]');
+
+        $(this.start).on('change', (data, param) => {
+            let parts = param.value.split(':');
+            let rawHour = (parseInt(parts[0]) + 1) % 24;
+            let hour = rawHour;
+            let meridian = hour <= 12 ? 'AM' : 'PM';
+            if (rawHour < 10) {
+                hour = '0' + hour;
+            }
+
+            if (rawHour > 12) {
+                rawHour -= 12;
+            }
+
+            this.endValue.value = `${hour}:${parts[1]}`;
+            this.end.textContent = `${rawHour}:${parts[1]} ${meridian}`;
+            this.end.classList.remove('text-placeholder');
+            this.end.dataset.timeInputTime = `${hour}:${parts[1]}`;
+        });
 
         this.none.addEventListener('click', (event) => {
             const checkbox = event.currentTarget.querySelector('.checkbox');
             const checked = checkbox.classList.contains('checked')
             this.setNone(checked);
         })
+    }
+
+    formatTimeValue(value) {
+        const parts = value.split(':');
+
+        let hour = parseInt(parts[0]);
+        let minute = parseInt(parts[1]);
+        const meridian = hour > 11 ? 'PM' : 'AM';
+
+        if (minute < 10) {
+            minute = '0' + minute;
+        }
+
+        return `${hour}:${minute} ${meridian}`;
     }
 
     setStartValue(newValue) {
@@ -1094,31 +1141,39 @@ class TimeRange {
             this.start.textContent = 'None';
             this.setStartValue(null);
             this.start.classList.add('disabled');
+            $(this.start).attr('disabled', true);
 
             this.end.textContent = 'None';
             this.setEndValue(null);
             this.end.classList.add('disabled');
+            $(this.end).attr('disabled', true);
 
             this.startLabel.classList.add('disabled');
             this.endLabel.classList.add('disabled');
         } else {
+            this.start.textContent = 'Tap Here';
             // Restore old values, if any
             const previousStart = this.start.dataset.timeRangePreviousValue;
-            this.start.textContent = previousStart || 'Tap Here';
             this.start.classList.remove('disabled');
+            $(this.start).removeAttr('disabled')
             if (previousStart) {
+                this.start.textContent = this.formatTimeValue(previousStart);
                 this.setStartValue(previousStart);
             }
 
+            this.end.textContent = 'Tap Here';
             const previousEnd = this.end.dataset.timeRangePreviousValue;
-            this.end.textContent = previousEnd || 'Tap Here';
             this.end.classList.remove('disabled');
+            $(this.end).removeAttr('disabled')
             if (previousEnd) {
+                this.end.textContent = this.formatTimeValue(previousEnd);
                 this.setEndValue(previousEnd);
             }
 
             this.startLabel.classList.remove('disabled');
+            this.startLabel.classList.remove('text-placeholder');
             this.endLabel.classList.remove('disabled');
+            this.endLabel.classList.remove('text-placeholder');
         }
     }
 }
@@ -1132,5 +1187,23 @@ class PassValueCheckbox {
             this.target.checked = this.element.checked;
         })
 
+    }
+}
+
+class PassValueRadio {
+    constructor(element) {
+        this.element = element;
+        this.$target = $('#' + element.dataset.target);
+
+        console.log(this.$target);
+        $(element).on('click', (event) => {
+            let value = '0';
+            if (element.dataset.value) {
+                value = element.dataset.value;
+            }
+
+            this.$target.find('input[type=radio]').removeAttr('checked');
+            this.$target.find(`input[type=radio][value=${value}]`).attr('checked', true);
+        })
     }
 }

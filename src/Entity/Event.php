@@ -802,17 +802,19 @@ class Event
     public function complete($healthTrackData = null, ?DateTime $when = null): Event
     {
         $copy = $this->copy();
+        $copy->setRecurring(false);
         $copy->action = self::ACTION_COMPLETE;
+
+        if (null === $when) {
+            $when = new DateTime();
+        }
+        $copy->setEventDate($when);
 
         if ($copy->isHealthTrack) {
             $copy->completed = true;
         } else {
             $copy->completed = !$this->completed;
             return $copy;
-        }
-
-        if (null === $when) {
-            $when = new DateTime();
         }
 
         // Some health track types store the data differently, so we check each and format accordingly.
@@ -841,7 +843,6 @@ class Event
            ]);
         } elseif($this->getHealthTrackType() === Event::TRACK_TYPE_MEDICATION) {
             $healthTrackData = boolval($healthTrackData);
-            $copy->setEventDate($when);
         }
 
         $copy->healthTrackData = $healthTrackData;
