@@ -438,10 +438,6 @@
     background-color: white;
     font-size: 24px;
     min-height: 30px;
-    -webkit-user-select: none !important;
-    -moz-user-select: none !important;
-    -ms-user-select: none !important;
-    user-select: none !important;
     padding-left: 6px;
 }
 
