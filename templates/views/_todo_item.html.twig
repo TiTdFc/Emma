@@ -30,6 +30,7 @@
     data-graph-url="{{ graphUrl }}"
     data-is-health-track="{{ event.isHealthTrack }}"
     data-health-track-type="{{ event.healthTrackType }}"
+    data-health-track-data="{{ event.healthTrackData|json_encode }}"
     data-health-track-type-display="{{ event.healthTrackTypeDisplay }}"
     data-completed="{{ eventInternal.completed }}">
     {% if eventInternal.completed %}

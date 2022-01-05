@@ -116,7 +116,7 @@ class EventsController extends BaseController
         EntityManagerInterface $entityManager,
         EventRepository $eventRepository): Response
     {
-        $event = $eventRepository->findOrException(['eventId' => $eventId]);
+        $event = $eventRepository->findOrException($eventId);
         if ($event->getIsHealthTrack() && $event->isCompleted()) {
             return new JsonResponse(null, Response::HTTP_BAD_REQUEST);
         }

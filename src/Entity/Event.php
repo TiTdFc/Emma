@@ -842,7 +842,19 @@ class Event
                'rating' => strval($healthTrackData)
            ]);
         } elseif($this->getHealthTrackType() === Event::TRACK_TYPE_MEDICATION) {
-            $healthTrackData = boolval($healthTrackData);
+            $existingData = json_decode($this->getHealthTrackData(), true);
+            if (null !== $existingData && array_key_exists('slot', $existingData)) {
+                $slot = $existingData['slot'];
+
+                $newData = [
+                    'slot' => $slot,
+                    'value' => boolval($healthTrackData)
+                ];
+
+                $healthTrackData = json_encode($newData);
+            } else {
+                $healthTrackData = boolval($healthTrackData);
+            }
         }
 
         $copy->healthTrackData = $healthTrackData;
