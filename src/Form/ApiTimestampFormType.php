@@ -39,16 +39,26 @@ class ApiTimestampFormType extends AbstractType
      * @param FormEvent $formEvent
      */
     public function onPreSubmit(FormEvent $formEvent) {
-        /** @var \stdClass $data */
+        /** @var \stdClass|array $data */
         $data = $formEvent->getData();
         $finalData = [];
 
-        if (property_exists($data, 'timestamp_local')) {
-            $finalData['timestampLocal'] = $data->timestamp_local;
-        }
+        if (is_array($data)) {
+            if (array_key_exists('timestamp_local', $data)) {
+                $finalData['timestampLocal'] = $data['timestamp_local'];
+            }
 
-        if (property_exists($data, 'timestamp_utcoffset')) {
-            $finalData['timestampUtcOffset'] = $data->timestamp_utcoffset;
+            if (array_key_exists('timestamp_utcoffset', $data)) {
+                $finalData['timestampUtcOffset'] = $data['timestamp_utcoffset'];
+            }
+        } else {
+            if (property_exists($data, 'timestamp_local')) {
+                $finalData['timestampLocal'] = $data->timestamp_local;
+            }
+
+            if (property_exists($data, 'timestamp_utcoffset')) {
+                $finalData['timestampUtcOffset'] = $data->timestamp_utcoffset;
+            }
         }
 
         $formEvent->setData($finalData);

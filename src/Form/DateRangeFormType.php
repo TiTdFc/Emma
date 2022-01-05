@@ -7,6 +7,7 @@ namespace App\Form;
 use App\Form\Model\DateRangeModel;
 use Symfony\Component\Form\AbstractType;
 use Symfony\Component\Form\Extension\Core\Type\DateType;
+use Symfony\Component\Form\Extension\Core\Type\TextType;
 use Symfony\Component\Form\FormBuilderInterface;
 use Symfony\Component\OptionsResolver\OptionsResolver;
 
@@ -22,6 +23,9 @@ class DateRangeFormType extends AbstractType
             ->add('end',DateType::class, [
                 'widget' => 'single_text',
                 'required' => false,
+            ])
+            ->add('timezone', TextType::class, [
+                'required' => false
             ]);
     }
 
