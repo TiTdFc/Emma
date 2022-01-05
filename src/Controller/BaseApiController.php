@@ -9,8 +9,10 @@ use App\Entity\User;
 use App\Repository\UserRepository;
 use App\Utility\Collections;
 use Symfony\Component\Form\FormInterface;
+use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
+use Symfony\Component\Serializer\Normalizer\AbstractObjectNormalizer;
 
 class BaseApiController extends BaseController
 {
@@ -89,6 +91,20 @@ class BaseApiController extends BaseController
             $message = "Missing Keys: [" . join(',', $missingKeys) ."]";
             throw new ApiException(Response::HTTP_BAD_REQUEST, $message);
         }
+    }
+
+    /**
+     * Changes the serializer so that nulls are not output in the response, they are removed.
+     *
+     * @param $data
+     * @param int $status
+     * @param array $headers
+     * @param array $context
+     * @return JsonResponse
+     */
+    public function jsonNoNulls($data, int $status = 200, array $headers = [], array $context = []): JsonResponse
+    {
+        return $this->json($data, $status, $headers, array_merge([AbstractObjectNormalizer::SKIP_NULL_VALUES => true, $context]));
     }
 
     public function getFormData(FormInterface $form, array $data)
