@@ -642,8 +642,7 @@
                 // Get the existing data and set the values
                 const { repeat } = data;
                 this.setModalRepeatValue(repeat);
-
-                const hideOnCalendar = this.$hideOnCalendar.val() === '1' ? 'yes' : 'no';
+                const hideOnCalendar = this.$hideOnCalendar.prop('checked') ? 'yes' : 'no';
                 this.$element.find('.js-hide-on-calendar').removeClass('active');
                 this.$element.find(`.js-hide-on-calendar[data-value=${hideOnCalendar}]`).addClass('active');
 

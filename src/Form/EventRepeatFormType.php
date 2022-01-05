@@ -48,7 +48,8 @@ class EventRepeatFormType extends AbstractType
                 'required' => false,
             ])
             ->add('hideOnCalendar', CheckboxType::class, [
-                'label' => 'Hide Repeated Event From Calendar?'
+                'label' => 'Hide Repeated Event From Calendar?',
+                'required' => false
             ])
         ;
     }

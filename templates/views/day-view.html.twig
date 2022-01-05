@@ -1056,7 +1056,8 @@
          $("#eventDesc").html(event.description);
          $("#eventDate").html(event.eventDate);
 
-         const editUrl = editUrlBase.replace('_EVENT_ID_', event.eventId);
+         const dateString = $('#day-view').data('date');
+         const editUrl = editUrlBase.replace('_EVENT_ID_', event.eventId) + '?when=' + dateString;
          $("#eventViewEdit").attr('href', editUrl);
 
          $eventViewPopup.modal('show');

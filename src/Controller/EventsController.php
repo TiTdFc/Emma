@@ -1,19 +1,19 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Controller;
 
 use App\Entity\Event;
 use App\Form\EventFormType;
 use App\Form\Model\EventModel;
 use App\Repository\EventRepository;
-use App\Utility\DateUtil;
 use DateTime;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Annotation\Route;
-use Symfony\Component\Validator\Constraints\Date;
 
 /**
  * Class ViewsController
@@ -56,6 +56,9 @@ class EventsController extends BaseController
      */
     public function edit(Request $request, EventRepository $eventRepository, int $eventId): Response
     {
+        $whenString = $request->query->get('when', 'now');
+        $when = new DateTime($whenString);
+
         $event = $eventRepository->findOrException($eventId);
 
         $model = EventModel::fromEvent($event);
@@ -64,12 +67,18 @@ class EventsController extends BaseController
 
         if ($form->isSubmitted() && $form->isValid()) {
             $event = $event->copy();
+            $event->setAction(Event::ACTION_EDIT);
+
+            // If the event date was changed, use that to return back to home page
+            if ($model->getDate()->format('Y-n-j') !== $event->getEventDate()->format('Y-n-j')) {
+                $when = $model->getDate();
+            }
 
             $model->updateEvent($event);
 
             $this->persistAndFlush($event);
 
-            $dateFormatted = $model->getDate()->format('Y-n-j');
+            $dateFormatted = $when->format('Y-n-j');
             return $this->redirectToRoute('home', ['when' => $dateFormatted]);
         }
 
