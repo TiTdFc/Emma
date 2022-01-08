@@ -8,6 +8,8 @@ use LogicException;
 
 class HealthRating
 {
+    const CATEGORY_OTHER = 'other';
+
     public const nameToValue = [
         'Alertness' => 0,
         'Eating' => 1,
@@ -21,7 +23,7 @@ class HealthRating
         'healthy eating',
         'fatigue',
         'pain',
-        'other',
+        self::CATEGORY_OTHER,
     ];
 
     public static function valueFromString(string $value): int
