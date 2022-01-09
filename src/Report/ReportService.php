@@ -477,7 +477,14 @@ class ReportService
 
         $miscData = new GraphMiscData();
         $miscData->addRow($series->getXValues());
-        $miscData->addRow($series->getYValues());
+
+        $yValues = $series->getYValues();
+
+        // The last value is an average, limit it to two decimal places, otherwise the formatting
+        // is off
+        $yValues[count($yValues) - 1] = number_format($yValues[count($yValues) - 1], 2);
+
+        $miscData->addRow($yValues);
 
         $goal = $user->getCognitiveTestingGoal();
         $graph = new ApexGraph($series, $goalSeries);
