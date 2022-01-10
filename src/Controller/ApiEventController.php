@@ -26,7 +26,12 @@ class ApiEventController extends BaseApiController
         RouterInterface $router): JsonResponse
     {
         $data = $this->getJsonBody($request);
-        $user = $this->getUserFromBody($userRepository, $data);
+
+        if (array_key_exists('user', $data)) {
+            $user = $this->getUserFromBody($userRepository, $data);
+        } else {
+            $user = $this->getUserFromBodyOld($userRepository, $data);
+        }
 
         $form = $this->createForm(
             ApiTimestampFormType::class,
