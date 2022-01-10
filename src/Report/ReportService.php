@@ -482,7 +482,10 @@ class ReportService
 
         // The last value is an average, limit it to two decimal places, otherwise the formatting
         // is off
-        $yValues[count($yValues) - 1] = number_format($yValues[count($yValues) - 1], 2);
+        $average = $yValues[count($yValues) - 1];
+        if (null !== $average) {
+            $yValues[count($yValues) - 1] = number_format($average, 2);
+        }
 
         $miscData->addRow($yValues);
 
