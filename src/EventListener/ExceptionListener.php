@@ -6,6 +6,7 @@ namespace App\EventListener;
 
 use Exception;
 use Psr\Log\LoggerInterface;
+use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpKernel\Event\ExceptionEvent;
 use Symfony\Component\HttpKernel\Exception\HttpExceptionInterface;
 use Symfony\Component\Notifier\Bridge\Slack\Block\SlackDividerBlock;
@@ -71,8 +72,11 @@ class ExceptionListener
         }
 
         $statusCode = $exception->getStatusCode();
-        if ($statusCode !== 404) {
-            return false;
+
+        // Skip NOT FOUND, and Access Denied
+        if ($statusCode === Response::HTTP_FORBIDDEN ||
+            $statusCode === Response::HTTP_NOT_FOUND) {
+            return true;
         }
 
         $path = $event->getRequest()->getPathInfo();
