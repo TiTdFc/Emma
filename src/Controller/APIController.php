@@ -11,13 +11,16 @@ namespace App\Controller;
 use App\Api\ApiEvent;
 use App\Api\ApiFormError;
 use App\Entity\Event;
+use App\Entity\Interaction;
 use App\Entity\User;
 use App\Form\ApiIndexEventFormType;
 use App\Form\ApiTimestampFormType;
 use App\Form\Model\ApiIndexEventModel;
 use App\Form\Model\ApiTimestampModel;
+use App\Repository\ElementRepository;
 use App\Repository\EventRepository;
 use App\Repository\UserRepository;
+use App\Utility\Collections;
 use App\Utility\EventService;
 use App\Utility\EventsFilter;
 use App\Utility\TimeSpec;
@@ -26,6 +29,7 @@ use App\Utility\UserOps;
 use DateTime;
 use Exception;
 use HttpException;
+use \Symfony\Component\HttpKernel\Exception\HttpException as SymfonyHttpException;
 use PDO;
 use stdClass;
 use Symfony\Component\Form\FormErrorIterator;
@@ -799,94 +803,6 @@ class APIController extends AbstractController
     }
 
     /**
-     * @Route("/update-participant", name="api_update_participant", methods={"GET", "POST"})
-     */
-    public function updateParticipant()
-    {
-
-        try {
-            // Get POST data: participantId, userName, token
-            $this->requirePOSTRequest();
-            $inputData = $this->getAndCheckJSONData();
-            $userName = $this->checkForPropertyOnObject ( $inputData, "userName" );
-            $userToken = $this->checkForPropertyOnObject ( $inputData, "token" );
-            $participantId = $this->checkForPropertyOnObject ( $inputData, "participantId" );
-
-            // Make sure participant exists
-            $dbh = $this->getDatabaseHandle ($this->getParameter('api.db.host'), $this->getParameter('api.db.name'), $this->getParameter('api.db.user'), $this->getParameter('api.db.pass'));
-            $statement = $dbh->prepare("SELECT * FROM user WHERE userName = :userName AND participantId = :participantId AND token = :token");
-            $statement->bindParam(":userName", $userName, PDO::PARAM_STR);
-            $statement->bindParam(":participantId", $participantId, PDO::PARAM_INT);
-            $statement->bindParam(":token", $userToken, PDO::PARAM_STR);
-            $statement->execute();
-            $result = $statement->fetch();
-            if ($result) {
-                $lastLoginLocal = $this->checkForPropertyOnObject ( $inputData, "lastLogin_local" );
-                $lastLoginUTCOffset = $this->checkForPropertyOnObject ( $inputData, "lastLogin_utcoffset" );
-                $lastUpdatedLocal = $this->checkForPropertyOnObject ( $inputData, "lastUpdated_local" );
-                $lastUpdatedUTCOffset = $this->checkForPropertyOnObject ( $inputData, "lastUpdated_utcoffset" );
-                $name = $this->checkForPropertyOnObject ( $inputData, "name" );
-                $email = $this->checkForPropertyOnObject ( $inputData, "email" );
-                $birthday = $this->checkForPropertyOnObject ( $inputData, "birthday" );
-                $medicalConditions = $this->checkForPropertyOnObject ( $inputData, "medicalConditions" );
-                $medications = $this->checkForPropertyOnObject ( $inputData, "medications" );
-                $allergies = $this->checkForPropertyOnObject ( $inputData, "allergies" );
-                $address = $this->checkForPropertyOnObject ( $inputData, "address" );
-                $homePhone = $this->checkForPropertyOnObject ( $inputData, "homePhone" );
-                $cellPhone = $this->checkForPropertyOnObject ( $inputData, "cellPhone" );
-                $doctorName = $this->checkForPropertyOnObject ( $inputData, "doctorName" );
-                $doctorPhone = $this->checkForPropertyOnObject ( $inputData, "doctorPhone" );
-                $alt1Name = $this->checkForPropertyOnObject ( $inputData, "alt1Name" );
-                $alt1Relation = $this->checkForPropertyOnObject ( $inputData, "alt1Relation" );
-                $alt1Phone = $this->checkForPropertyOnObject ( $inputData, "alt1Phone" );
-                $alt1AltPhone = $this->checkForPropertyOnObject ( $inputData, "alt1AltPhone" );
-                $alt2Name = $this->checkForPropertyOnObject ( $inputData, "alt2Name" );
-                $alt2Relation = $this->checkForPropertyOnObject ( $inputData, "alt2Relation" );
-                $alt2Phone = $this->checkForPropertyOnObject ( $inputData, "alt2Phone" );
-                $alt2AltPhone = $this->checkForPropertyOnObject ( $inputData, "alt2AltPhone" );
-
-                $golPEX = $this->checkForPropertyOnObject ( $inputData, "golPEX" );
-                $golMEX = $this->checkForPropertyOnObject ( $inputData, "golMEX" );
-                $golWEX = $this->checkForPropertyOnObject ( $inputData, "golWEX" );
-	
-				$golWEIGHT = $this->checkForPropertyOnObject ( $inputData, "golWEIGHT" );
-				$golBP = $this->checkForPropertyOnObject ( $inputData, "golBP" );
-				$golCOGT = $this->checkForPropertyOnObject ( $inputData, "golCOGT" );
-				$golRATE = $this->checkForPropertyOnObject ( $inputData, "golRATE" );
-				$golERATE = $this->checkForPropertyOnObject ( $inputData, "golERATE" );
-
-                $query = "UPDATE user SET lastUpdated_local = ?, lastUpdated_utcoffset = ?, lastLogin_local = ?, lastLogin_utcoffset = ?,
-            name = ?, email = ?, birthday = ?, medicalConditions = ?, medications = ?, allergies = ?,
-            address = ?, homePhone = ?, cellPhone = ?, doctorName = ?, doctorPhone = ?,
-            alt2Name = ?, alt2Relation = ?, alt2Phone = ?, alt2AltPhone = ?,
-            golPEX = ?, golMEX = ?, golWEX = ?, golWEIGHT = ?, golBP = ?, golCOGT = ?, golRATE = ?, golERATE = ?
-            WHERE participantId = ?";
-                $values = [$lastUpdatedLocal, $lastUpdatedUTCOffset, $lastLoginLocal, $lastLoginUTCOffset,
-                    $name, $email, $birthday, $medicalConditions, $medications, $allergies,
-                    $address, $homePhone, $cellPhone, $doctorName, $doctorPhone,
-                    $alt1Name, $alt1Relation, $alt1Phone, $alt1AltPhone,
-					$golPEX, $golMEX, $golWEX, $golWEIGHT, $golBP, $golCOGT, $golRATE, $golERATE,
-                    $participantId];
-                $statement = $dbh->prepare($query);
-                $result = $statement->execute($values);
-                if ($result) {
-                    $responseData = new StdClass();
-                    $responseData->participantId = $participantId;
-                    $this->returnResponse("success", $responseData);
-                } else {
-                    throw new Exception("Problem updating participant.", 400);
-                }
-            } else {
-                throw new Exception("Participant not found.", 400);
-            }
-        } catch ( Exception $e ) {
-            $this->returnError ($e->getCode (), $e->getMessage () );
-        }
-
-	    return new Response();
-    }
-
-    /**
      * @Route("/store-smarthome-event", name="api_store_smarthome_event", methods={"GET", "POST"})
      */
     public function storeSmartHomeEvent()
@@ -1046,7 +962,7 @@ class APIController extends AbstractController
         }
         return $inputData;
     }
-	
+
 	/**
 	 * @param $object
 	 * @param $property
@@ -1166,90 +1082,6 @@ class APIController extends AbstractController
 		if ($priorEvent["recurringHide"] != $event["recurringHide"]) return FALSE;
 		return TRUE;
 	}
-
-    /**
-     * @Route("/event", name="api_index_event", methods={"POST"})
-     */
-    public function getEvents(Request $request, EventService $eventService, RouterInterface $router)
-    {
-        $user = $this->getUserFromRequestByIdAndToken($request);
-
-        $form = $this->createForm(
-            ApiTimestampFormType::class,
-            new ApiTimestampModel(),
-            [
-                'csrf_protection' => false,
-                'allow_extra_fields' => true,
-            ]
-        );
-
-        $content = json_decode($request->getContent());
-
-        $form->submit($content);
-        if (!$form->isSubmitted()) {
-            return $this->json(['message' => 'data not submitted'], Response::HTTP_BAD_REQUEST);
-        }
-
-        if(!$form->isValid())
-        {
-           $errors = ApiFormError::formatFormError($form->getErrors(true));
-           return $this->json($errors, Response::HTTP_UNPROCESSABLE_ENTITY);
-        }
-
-        /** @var ApiTimestampModel $data */
-        $data = $form->getData();
-        $when = $data->toDateTime();
-
-        $events = $eventService->findForUserDate($user, $when);
-
-        return $this->jsonNoNulls([
-            'count' => count($events),
-            'data' => ApiEvent::fromEntities($events, $router)
-        ]);
-    }
-
-    /**
-     * Changes the serializer so that nulls are not output in the response, they are removed.
-     *
-     * @param $data
-     * @param int $status
-     * @param array $headers
-     * @param array $context
-     * @return JsonResponse
-     */
-    public function jsonNoNulls($data, int $status = 200, array $headers = [], array $context = []): JsonResponse
-    {
-        return $this->json($data, $status, $headers, array_merge([AbstractObjectNormalizer::SKIP_NULL_VALUES => true, $context]));
-    }
-
-    /**
-     * Attempts to load participantId and token from the request body, which is assumed to be JSON.
-     * If those fields are not there, an exception is thrown.
-     * If those fields are found, a User is loaded from the database, with an exception if a User is not found.
-     *
-     * @param Request $request
-     * @return User
-     * @throws HttpException
-     */
-    private function getUserFromRequestByIdAndToken(Request $request): User
-    {
-        $data = json_decode($request->getContent(), true);
-
-        if (!array_key_exists('participantId', $data)) {
-            throw new HttpException("participantId missing from payload");
-        }
-        $participantId = $data['participantId'];
-
-        if (!array_key_exists('token', $data)) {
-            throw new HttpException("token missing from payload");
-        }
-        $token = $data['token'];
-
-        return $this->userRepository->findOneByOrException([
-            'id' => $participantId,
-            'token' => $token
-        ]);
-    }
 }
 
 class ResponsePack

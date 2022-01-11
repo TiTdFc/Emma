@@ -119,6 +119,40 @@ class LoadingButton {
     }
 }
 
+/**
+ * JsLoadingButton sets a bootstrap spinner as the center content.
+ * The button is disabled while loading.
+ */
+class JsLoadingButton {
+    /**
+     *
+     * @param element {HTMLElement}
+     */
+    constructor(element) {
+        this.element = element;
+        this.loading = false;
+
+        this.element.addEventListener('click', () => {
+            this.startLoading();
+        })
+    }
+
+    startLoading() {
+        if (this.loading) {
+            return;
+        }
+
+        this.loading = true;
+        this.element.setAttribute('disabled', true);
+
+        // Force the width, so the button doesn't shrink when replacing the html
+        this.element.style.width = this.element.offsetWidth + 'px';
+
+        const spinnerHtml = `<span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span>`;
+        this.element.innerHTML = spinnerHtml;
+    }
+}
+
 class Keypad {
     constructor(element) {
         this.element = element;
@@ -343,7 +377,16 @@ class Timeline {
         context.fillRect(0, timeline + topMargin - 2, canvas.width, 1.5);
     }
 
-    renderEvent(c, t, x, y, z, w, r)
+    /**
+     * @param c {CanvasRenderingContext2D}
+     * @param text {string}
+     * @param x {number}
+     * @param y {number} the y position
+     * @param z {number} the seconds y position, z - y = height of box
+     * @param w {number} width
+     * @param r {number}
+     */
+    renderEvent(c, text, x, y, z, w, r)
     {
         let h = z - y;
         c.beginPath();
@@ -367,7 +410,7 @@ class Timeline {
         c.font = "bolder 24px Helvetica";
         c.textBaseline = "middle";
         c.fillStyle = "#000000FF"; // black text
-        c.fillText(t, x + r, y + r + 3);
+        c.fillText(text, x + r, y + r + 3);
         c.fill();
         c.closePath();
     }
@@ -376,24 +419,20 @@ class Timeline {
     {
         const canvas = this.element;
         const context = canvas.getContext("2d");
-        var xScale;
-        var yScale;
-        var y;
+        let y = 0;
 
+        let xScale = 1.0; //(canvas.width) / 60;
+        let yScale = 2.0;
         // sections = itemValue.length;
         let slots = this.labels.length;
-        var rowSize = 60;
-        var topMargin = 12;
+        let rowSize = 60 * yScale;
+        let topMargin = 12;
 
         canvas.height = (rowSize * slots) + topMargin;
-        // canvas.width = (window.innerWidth);
         canvas.width = this.width;
         context.fillStyle = "#000000";
 
-        yScale = 1; //(canvas.height - topMargin) / (slots);
-        xScale = 1; //(canvas.width) / 60;
-
-        var secondsX = seconds * xScale;
+        let secondsX = seconds * xScale;
 
         context.font = "bolder 24px Helvetica";
         context.textBaseline = "middle";
@@ -409,7 +448,7 @@ class Timeline {
 
             // "adjusted y" - move y to nearest 0.5 boundary to keep lines crisp:
             let ty = ((y * 10) - 10);
-            var ay = (ty - (ty % 10) + 5) / 10;
+            let ay = (ty - (ty % 10) + 5) / 10;
             let labelText = this.labels[count];
             let labelWidth = context.measureText(labelText).width + 1;
 
@@ -423,9 +462,9 @@ class Timeline {
             // draw quarter hour lines:
             context.beginPath();
             context.strokeStyle = "#DFDFDFFF"; // background light gray lines
-            for (var quarter = 0; quarter < 3; quarter++)
+            for (let quarter = 0; quarter < 3; quarter++)
             {
-                ay += 15;
+                ay += 15 * yScale;
 
                 context.moveTo(0, ay);
                 context.lineTo(canvas.width, ay);
@@ -443,8 +482,8 @@ class Timeline {
                 context,
                 event.taskTitle,
                 largestLabelWidth + 3,
-                topMargin + event.startMinutesFromMidnight,
-                topMargin + event.endMinutesFromMidnight,
+                topMargin + parseFloat(event.startMinutesFromMidnight) * yScale,
+                topMargin + parseFloat(event.endMinutesFromMidnight) * yScale,
                 (canvas.width - largestLabelWidth - 6),
                 12
             );
@@ -521,8 +560,26 @@ class BackLinkStorage {
         this.queryParams = element.dataset.backQuery;
 
         this.backUrl = element.dataset.backUrl;
+
         if (this.queryParams) {
-            this.backUrl += '?' + this.queryParams;
+            let backUrl = this.backUrl;
+            let params = new URLSearchParams();
+
+            // Check if we already have any existing query parameters, and overwrite those with the
+            // same name
+            const qIndex = this.backUrl.indexOf('?');
+            if (qIndex > -1) {
+                params = new URLSearchParams(this.backUrl.substr(qIndex));
+                backUrl = this.backUrl.substr(0, qIndex);
+            }
+
+            const keyValue = this.queryParams.split('=');
+            if (keyValue.length === 2) {
+                params.set(keyValue[0], keyValue[1]);
+            }
+
+            // Construct a new back url to avoid repeating query params
+            this.backUrl = backUrl + '?' + params.toString();
         }
 
         const value = localStorage.getItem(this.key);
@@ -544,6 +601,687 @@ class BackLinkStorage {
             return;
         }
 
-        window.location.back();
+        history.back(-1);
+    }
+}
+
+// This control requires the following css to be loaded
+//  * VanillaCalendar
+// and the following JS
+// * VanillaCalendar
+// * Bootstrap
+// * jquery.
+class CalendarInputControl {
+    constructor(element) {
+        this.element = element;
+        this.calendarInput = null;
+        this.repeatForever = element.dataset.calendarInputRepeatForever === 'true';
+        if (element.dataset.calendarInputPreviousModalId) {
+            this.$previousModal = $(`#${element.dataset.calendarInputPreviousModalId}`);
+        }
+
+        const targetId = this.element.dataset.calendarInputTargetId;
+        if (targetId) {
+            this.target = document.getElementById(targetId);
+        }
+
+        const targetDisplayId = this.element.dataset.calendarInputTargetDisplayId;
+        if (targetDisplayId) {
+            this.targetDisplay = document.getElementById(targetDisplayId);
+        }
+
+        this.element.addEventListener('click', () => {
+            this.showCalendarInput();
+        })
+    }
+
+    createCalendarHtml() {
+        let buttons = `
+                  <div class="modal-footer d-flex justify-content-between pt-0">
+                    <button type="button" class="btn btn-primary app-bs-btn app-bs-btn-primary font-weight-bold" data-dismiss="modal">Cancel</button>
+                    <button type="button" class="btn btn-primary app-bs-btn app-bs-btn-primary font-weight-bold js-confirm">OK</button>
+                  </div>
+        `;
+
+        if (this.repeatForever) {
+            buttons = `
+                  <div class="modal-footer d-flex justify-content-between pt-0">
+                    <button type="button" class="btn btn-primary app-bs-btn app-bs-btn-primary font-weight-bold js-cancel">Cancel</button>
+                    <button type="button" class="btn btn-primary app-bs-btn app-bs-btn-primary font-weight-bold js-null">Repeat Forever</button>
+                    <button type="button" class="btn btn-primary app-bs-btn app-bs-btn-primary font-weight-bold js-confirm">OK</button>
+                  </div>
+        `;
+        }
+
+        return `
+            <div class="modal fade" id="calendar-input-control" tabindex="-1" aria-labelledby="calendar-input-control-title" aria-hidden="true">
+              <div class="modal-dialog modal-lg">
+                <div class="modal-content bg-light-gray">
+                  <div class="modal-header border-bottom-0 pb-0">
+                    <h5 class="modal-title w-100 text-center" id="calendar-input-control-title">Please Choose a Date for the Task</h5>
+                  </div>
+                  <div class="modal-body pt-1 pb-1">
+                    <div id="calendar-input-control-calendar" class="vanilla-calendar"></div>
+                  </div>
+                   ${buttons}
+                </div>
+              </div>
+            </div>`;
+    }
+
+    getValue() {
+        return this.element.dataset.calendarInputDate;
+    }
+
+    onCalendarConfirm() {
+        const data = this.getCalendarValue();
+
+        if (this.target) {
+            this.target.value = data.value;
+        }
+
+        if (this.targetDisplay) {
+            this.targetDisplay.dataset.value = data.value;
+            $(this.targetDisplay).text(data.text);
+            $(this.targetDisplay).removeClass('text-placeholder');
+        }
+
+
+       this.hideCalendarInput();
+    }
+
+    hideCalendarInput() {
+        $('#calendar-input-control').modal('hide');
+    }
+
+    showCalendarInputModal() {
+        const $existingElement = $('#calendar-input-control');
+
+        this.showCalendar = true;
+        if (this.$previousModal) {
+            this.$previousModal.on('hidden.bs.modal', () => {
+                if (this.showCalendar) {
+                    $existingElement.modal('show');
+                    this.showCalendar = false;
+                }
+            });
+
+            this.$previousModal.modal('hide');
+        } else {
+            $existingElement.modal('show');
+        }
+
+        $existingElement.on('hidden.bs.modal', () => {
+            if (this.$previousModal) {
+                this.$previousModal.modal('show');
+            }
+        })
+    }
+
+    onCancelClick() {
+        this.hideCalendarInput();
+    }
+
+    onNullClick() {
+        if (this.target) {
+            this.target.value = null;
+        }
+
+        if (this.targetDisplay) {
+            this.targetDisplay.dataset.value = null;
+            $(this.targetDisplay).text('Repeat Forever (Tap to Change)');
+            $(this.targetDisplay).addClass('text-placeholder');
+        }
+
+        $('#calendar-input-control').modal('hide');
+        if (this.$previousModal) {
+            this.$previousModal.modal('show');
+        }
+    }
+
+    getCalendarValue() {
+        const input = document.getElementsByClassName("vanilla-calendar-date--selected");
+        const text = input[0].dataset.calendarDate;
+        const dateValue = input[0].dataset.calendarDateField;
+
+        const valueParts = dateValue.split('-');
+        const year = valueParts[0];
+
+        // value has month with a zero index, so january is 0. We increment this by one
+        // so it's 1 based.
+        let month = parseInt(valueParts[1]);
+        month++;
+
+        // Prepend a 0 to make sure month is mm format.
+        if (month < 10) {
+            month = `0${month}`;
+        }
+
+        const day = valueParts[2];
+
+        return {
+            text,
+            value: `${year}-${month}-${day}`
+        };
+    }
+
+    showCalendarInput() {
+        let $existingElement = $('#calendar-input-control');
+        if ($existingElement.length === 0) {
+            $(document.body).append(this.createCalendarHtml());
+            this.calendarInput = new VanillaCalendar({
+                selector: "#calendar-input-control-calendar",
+                pastDates: true
+            });
+
+            $('#calendar-input-control .js-confirm').on('click', () => {
+                this.onCalendarConfirm();
+            })
+
+            $('#calendar-input-control .js-null').on('click', () => {
+                this.onNullClick();
+            })
+
+            $('#calendar-input-control .js-cancel').on('click', () => {
+                this.onCancelClick();
+            })
+        }
+
+        this.showCalendarInputModal();
+    }
+}
+
+// This control requires the following js to be loaded
+// * Bootstrap
+// * jquery.
+class TimeInputControl {
+    constructor(element) {
+        this.element = element;
+        this.hour = null;
+        this.minute = null;
+
+        const targetId = this.element.dataset.timeInputTargetId;
+        if (targetId) {
+            this.target = document.getElementById(targetId);
+        }
+
+        const targetDisplaySelector = this.element.dataset.timeInputTargetDisplay;
+        if (targetDisplaySelector) {
+            this.targetDisplay = $(targetDisplaySelector);
+        }
+
+        this.element.addEventListener('click', () => {
+            this.showInput();
+        })
+    }
+
+    createInputHtml() {
+        return `
+            <div class="modal fade" id="time-input-control" tabindex="-1" aria-labelledby="time-input-control-title" aria-hidden="true">
+              <div class="modal-dialog modal-lg">
+                <div class="modal-content">
+                  <div class="modal-header border-bottom-0 pb-0">
+                    <h5 class="modal-title w-100 text-center" id="time-input-control-title">Please Choose a Start Time</h5>
+                  </div>
+                  <div class="modal-body pt-1 pb-1">
+                    <div class="font-medium">Selected Time:</div>
+                    <div class="d-flex flex-column align-items-center flex-lg-row justify-content-around mt-3">
+                        <div class="d-flex flex-column align-items-center">
+                            <div class="font-medium">Hour</div>
+                            <div class="d-flex flex-column js-hour">
+                                <div class="d-flex">
+                                    <div data-value="1" class="btn app-input time-button m-2 text-center p-0">1</div>
+                                    <div data-value="2" class="btn app-input time-button m-2 text-center p-0">2</div>
+                                    <div data-value="3" class="btn app-input time-button m-2 text-center p-0">3</div>
+                                    <div data-value="4" class="btn app-input time-button m-2 text-center p-0">4</div>
+                                </div>
+                                <div class="d-flex">
+                                    <div data-value="5" class="btn app-input time-button m-2 text-center p-0">5</div>
+                                    <div data-value="6" class="btn app-input time-button m-2 text-center p-0">6</div>
+                                    <div data-value="7" class="btn app-input time-button m-2 text-center p-0">7</div>
+                                    <div data-value="8" class="btn app-input time-button m-2 text-center p-0">8</div>
+                                </div>
+                                <div class="d-flex">
+                                    <div data-value="9" class="btn app-input time-button m-2 text-center p-0">9</div>
+                                    <div data-value="10" class="btn app-input time-button m-2 text-center p-0">10</div>
+                                    <div data-value="11" class="btn app-input time-button m-2 text-center p-0">11</div>
+                                    <div data-value="12" class="btn app-input time-button m-2 text-center p-0">12</div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="d-flex flex-column align-items-center">
+                            <div class="font-medium">Minute</div>
+                            <div class="d-flex flex-column js-minute">
+                                <div class="d-flex">
+                                    <div data-value="0" class="btn app-input time-button m-2 text-center p-0">00</div>
+                                    <div data-value="5" class="btn app-input time-button m-2 text-center p-0">05</div>
+                                    <div data-value="10" class="btn app-input time-button m-2 text-center p-0">10</div>
+                                    <div data-value="15" class="btn app-input time-button m-2 text-center p-0">15</div>
+                                </div>
+                                <div class="d-flex">
+                                    <div data-value="20" class="btn app-input time-button m-2 text-center p-0">20</div>
+                                    <div data-value="25" class="btn app-input time-button m-2 text-center p-0">25</div>
+                                    <div data-value="30" class="btn app-input time-button m-2 text-center p-0">30</div>
+                                    <div data-value="35" class="btn app-input time-button m-2 text-center p-0">35</div>
+                                </div>
+                                <div class="d-flex">
+                                    <div data-value="40" class="btn app-input time-button m-2 text-center p-0">40</div>
+                                    <div data-value="45" class="btn app-input time-button m-2 text-center p-0">45</div>
+                                    <div data-value="50" class="btn app-input time-button m-2 text-center p-0">50</div>
+                                    <div data-value="55" class="btn app-input time-button m-2 text-center p-0">55</div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="d-flex flex-column justify-content-center">
+                            <div>&nbsp;</div>
+                            <div>
+                                <div class="btn-group btn-group-blue-white btn-group-toggle ml-2" data-toggle="buttons">
+                                    <label class="btn no-bs-select js-meridian-am active">
+                                        <input type="radio" name="time-input-meridian" value="am" checked>AM
+                                    </label>
+                                    <label class="btn no-bs-select js-meridian-pm">
+                                        <input type="radio" name="time-input-meridian" value="pm">PM
+                                    </label>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                  </div>
+                  <div class="modal-footer d-flex justify-content-between border-top-0">
+                    <button type="button" class="btn btn-primary app-bs-btn app-bs-btn-primary font-weight-bold" data-dismiss="modal">Cancel</button>
+                    <button type="button" class="btn btn-primary app-bs-btn app-bs-btn-primary font-weight-bold js-confirm">Save</button>
+                  </div>
+                </div>
+              </div>
+            </div>`;
+    }
+
+    getMeridian() {
+        const $meridian = $('input[name=time-input-meridian]:checked');
+        return $meridian.val();
+    }
+
+    setMeridian(value) {
+        $('#time-input-control .js-meridian-am').removeClass('active');
+        $('#time-input-control .js-meridian-pm').removeClass('active');
+
+        if (value === 'am') {
+            $('#time-input-control .js-meridian-am').trigger('click');
+            $('#time-input-control .js-meridian-am').addClass('active');
+        } else if(value === 'pm') {
+            $('#time-input-control .js-meridian-pm').trigger('click');
+            $('#time-input-control .js-meridian-pm').addClass('active');
+        }
+    }
+
+    /**
+     * Returns {
+     *  value: hh:mm // where hours are in 24hr format.
+     *  display: hh:mm am|pm // where hours are in 12hr format
+     * }
+     * If no data supplied, or partial data (like just hours), null is returned.
+     */
+    getValue() {
+        if (null === this.hour) {
+            return null;
+        }
+
+        if (null === this.minute) {
+            return null;
+        }
+
+        const meridian = this.getMeridian();
+
+        let hour = parseInt(this.hour);
+        if (meridian === 'pm' && hour !== 12) {
+            hour += 12;
+        }
+
+        if (hour === 24) {
+            hour = 0;
+        }
+
+        let hourFormatted = `${hour}`;
+        if (hour < 10) {
+            hourFormatted = '0' + hourFormatted;
+        }
+
+        let minuteFormatted = `${this.minute}`;
+        if (this.minute < 10) {
+            minuteFormatted = '0' + minuteFormatted;
+        }
+
+        const value = `${hourFormatted}:${minuteFormatted}`;
+        const capitalMeridian = meridian.toUpperCase();
+
+        return {
+            value,
+            display: `${this.hour}:${minuteFormatted} ${capitalMeridian}`
+        };
+    }
+
+    onConfirm() {
+        const data = this.getValue();
+
+        this.element.dataset.timeInputTime = data.value;
+        if (this.target) {
+            this.target.value = data.value;
+        }
+
+        if (this.targetDisplay) {
+            const $targetDisplay = $(this.targetDisplay);
+            $targetDisplay.data('value', data.value);
+            $targetDisplay.text(data.display);
+            $targetDisplay.removeClass('text-placeholder');
+
+            $targetDisplay.trigger('change', data);
+        }
+
+        const $control = $('#time-input-control');
+
+        // On hide, delete the element, so multiple inputs can use it.
+        $control.on('hidden.bs.modal', function (event) {
+            $control.remove();
+        })
+
+        $control.modal('hide');
+    }
+
+    setHour(value) {
+        let intValue = parseInt(value);
+        if (intValue > 12) {
+            intValue -= 12;
+            value = `${intValue}`;
+
+            this.setMeridian('pm');
+        }
+
+        this.hour = value;
+
+        $('#time-input-control .js-hour .time-button').removeClass('active');
+        $(`#time-input-control .js-hour .time-button[data-value=${value}]`).addClass('active');
+    }
+
+    onHourSelected(event) {
+        const value = event.currentTarget.dataset.value;
+        this.setHour(value);
+    }
+
+    setMinutes(value) {
+        this.minute = value;
+
+        $('#time-input-control .js-minute .time-button').removeClass('active');
+        $(`#time-input-control .js-minute .time-button[data-value=${value}]`).addClass('active');
+    }
+
+    onMinuteSelected(event) {
+        let value = parseInt(event.currentTarget.dataset.value);
+        this.setMinutes(value);
+    }
+
+    /**
+     * returns a string in format h:mm, where hour is [0,23]
+     */
+    getClosestCurrentValue() {
+        const now = new Date();
+        const hour = now.getHours();
+        const minutes = now.getMinutes();
+
+        let minutesFormatted = '0';
+        const remainder = minutes % 5;
+        minutesFormatted = minutes - remainder;
+        if (minutes < 10) {
+            minutesFormatted = '0' + minutesFormatted;
+        }
+
+        return `${hour}:${minutesFormatted}`;
+    }
+
+    showInput() {
+        $(document.body).append(this.createInputHtml());
+
+        $('#time-input-control .js-hour .time-button').on('click', (event) => {
+            this.onHourSelected(event);
+        })
+
+        $('#time-input-control .js-minute .time-button').on('click', (event) => {
+            this.onMinuteSelected(event);
+        })
+
+        $('#time-input-control .js-confirm').on('click', () => {
+            this.onConfirm();
+        })
+
+        let currentValue = this.element.dataset.timeInputTime;
+        if (currentValue === '') {
+            currentValue = this.getClosestCurrentValue();
+        }
+
+        const parts = currentValue.split(':');
+        const hours = parseInt(parts[0]);
+        const minutes = parseInt(parts[1]);
+
+        this.setHour(hours);
+        this.setMinutes(minutes);
+
+        $('#time-input-control').modal('show');
+    }
+}
+
+class NoBlankValidator {
+    constructor(element) {
+        $(element).find('[data-validate-no-blank-target]').each((index, element) => {
+            const target = element.dataset.validateNoBlankTarget;
+            if (target === 'input') {
+                this.input = element;
+            } else if(target === 'valid') {
+                this.valid = element;
+            }
+        })
+
+        if (this.input) {
+            this.input.addEventListener('input', (event) => {
+                this.checkValidity();
+            })
+        }
+
+        this.checkValidity();
+    }
+
+    checkValidity() {
+        if (!this.input) {
+            return;
+        }
+
+        const value = this.input.value;
+        this.setValid(value && value !== '');
+    }
+
+    setValid(value) {
+        if (!this.valid) {
+            return;
+        }
+
+        if (value) {
+            this.valid.classList.remove('invisible');
+        } else {
+            this.valid.classList.add('invisible');
+        }
+    }
+}
+
+class Checkbox {
+    /**
+     * @param element {HTMLElement}
+     */
+    constructor(element) {
+        this.element = element;
+        this.target = element.querySelector(element.dataset.target);
+        this.checked = false;
+        this.setChecked(element.dataset.checked === 'true');
+
+        this.element.addEventListener('click', () => {
+            this.onClick();
+        })
+    }
+
+    setChecked(value) {
+        this.checked = value;
+
+        if (value) {
+            this.target.classList.add('checked');
+        } else {
+            this.target.classList.remove('checked');
+        }
+    }
+
+    onClick() {
+        this.setChecked(!this.checked);
+    }
+}
+
+/**
+ * This class is specific to TimeInputControl.
+ * It assumes that start and end are both TimeInputControl data controllers.
+ */
+class TimeRange {
+    /**
+     * @param element {HTMLElement}
+     */
+    constructor(element) {
+        this.start = element.querySelector('[data-time-range-target=start]');
+        this.startLabel = element.querySelector('[data-time-range-target=start-label]');
+        this.end = element.querySelector('[data-time-range-target=end]');
+        this.endLabel = element.querySelector('[data-time-range-target=end-label]');
+        this.endValue = document.getElementById(element.dataset.endId);
+        this.none = element.querySelector('[data-time-range-target=none]');
+
+        $(this.start).on('change', (data, param) => {
+            let parts = param.value.split(':');
+            let rawHour = (parseInt(parts[0]) + 1) % 24;
+            let hour = rawHour;
+            let meridian = hour <= 12 ? 'AM' : 'PM';
+            if (rawHour < 10) {
+                hour = '0' + hour;
+            }
+
+            if (rawHour > 12) {
+                rawHour -= 12;
+            }
+
+            this.endValue.value = `${hour}:${parts[1]}`;
+            this.end.textContent = `${rawHour}:${parts[1]} ${meridian}`;
+            this.end.classList.remove('text-placeholder');
+            this.end.dataset.timeInputTime = `${hour}:${parts[1]}`;
+        });
+
+        this.none.addEventListener('click', (event) => {
+            const checkbox = event.currentTarget.querySelector('.checkbox');
+            const checked = checkbox.classList.contains('checked')
+            this.setNone(checked);
+        })
+    }
+
+    formatTimeValue(value) {
+        const parts = value.split(':');
+
+        let hour = parseInt(parts[0]);
+        let minute = parseInt(parts[1]);
+        const meridian = hour > 11 ? 'PM' : 'AM';
+
+        if (minute < 10) {
+            minute = '0' + minute;
+        }
+
+        return `${hour}:${minute} ${meridian}`;
+    }
+
+    setStartValue(newValue) {
+        if (this.start.dataset.timeInputTargetId) {
+            document.getElementById(this.start.dataset.timeInputTargetId).value = newValue;
+        }
+    }
+
+    setEndValue(newValue) {
+        if (this.end.dataset.timeInputTargetId) {
+            document.getElementById(this.end.dataset.timeInputTargetId).value = newValue;
+        }
+    }
+
+    /**
+     * @param value {boolean}
+     */
+    setNone(value) {
+        if (value) {
+            // Save old values
+            this.start.dataset.timeRangePreviousValue = this.start.dataset.timeInputTime;
+            this.end.dataset.timeRangePreviousValue = this.end.dataset.timeInputTime;
+
+            this.start.textContent = 'None';
+            this.setStartValue(null);
+            this.start.classList.add('disabled');
+            $(this.start).attr('disabled', true);
+
+            this.end.textContent = 'None';
+            this.setEndValue(null);
+            this.end.classList.add('disabled');
+            $(this.end).attr('disabled', true);
+
+            this.startLabel.classList.add('disabled');
+            this.endLabel.classList.add('disabled');
+        } else {
+            this.start.textContent = 'Tap Here';
+            // Restore old values, if any
+            const previousStart = this.start.dataset.timeRangePreviousValue;
+            this.start.classList.remove('disabled');
+            $(this.start).removeAttr('disabled')
+            if (previousStart) {
+                this.start.textContent = this.formatTimeValue(previousStart);
+                this.setStartValue(previousStart);
+            }
+
+            this.end.textContent = 'Tap Here';
+            const previousEnd = this.end.dataset.timeRangePreviousValue;
+            this.end.classList.remove('disabled');
+            $(this.end).removeAttr('disabled')
+            if (previousEnd) {
+                this.end.textContent = this.formatTimeValue(previousEnd);
+                this.setEndValue(previousEnd);
+            }
+
+            this.startLabel.classList.remove('disabled');
+            this.startLabel.classList.remove('text-placeholder');
+            this.endLabel.classList.remove('disabled');
+            this.endLabel.classList.remove('text-placeholder');
+        }
+    }
+}
+
+class PassValueCheckbox {
+    constructor(element) {
+        this.element = element;
+        this.target = document.getElementById(element.dataset.passValueCheckboxTarget);
+
+        this.element.addEventListener('change', (event) => {
+            this.target.checked = this.element.checked;
+        })
+
+    }
+}
+
+class PassValueRadio {
+    constructor(element) {
+        this.element = element;
+        this.$target = $('#' + element.dataset.target);
+
+        $(element).on('click', (event) => {
+            let value = '0';
+            if (element.dataset.value) {
+                value = element.dataset.value;
+            }
+
+            this.$target.find('input[type=radio]').removeAttr('checked');
+            this.$target.find(`input[type=radio][value=${value}]`).attr('checked', true);
+        })
     }
 }

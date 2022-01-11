@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Form\Model;
 
 use App\Utility\DateRange;
+use App\Utility\DateUtil;
 use DateTime;
 
 class DateRangeModel
@@ -19,9 +20,15 @@ class DateRangeModel
      */
     private $end;
 
+    /**
+     * @var string|null
+     */
+    private $timezone;
+
     public function __construct(?DateTime $start = null, ?DateTime $end = null) {
         $this->start = $start;
         $this->end = $end;
+        $this->timezone = null;
     }
 
     /**
@@ -53,9 +60,31 @@ class DateRangeModel
         return $this;
     }
 
+    /**
+     * @return string|null
+     */
+    public function getTimezone(): ?string
+    {
+        return $this->timezone;
+    }
+
+    public function setTimezone(?string $timezone): self
+    {
+        $this->timezone = $timezone;
+        return $this;
+    }
+
     public function toDateRange(): DateRange
     {
-        return new DateRange($this->start, $this->end);
+        $start = $this->start;
+        $end = $this->end;
+
+        if (null !== $this->timezone) {
+            $start = DateUtil::dateTimeWithTimezoneOffset($this->start, $this->timezone);
+            $end = DateUtil::dateTimeWithTimezoneOffset($this->end, $this->timezone);
+        }
+
+        return new DateRange($start, $end);
     }
 
     public function allFieldsSet(): bool

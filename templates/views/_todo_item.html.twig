@@ -1,3 +1,5 @@
+{% set event = eventInternal.event %}
+
 {% if event.healthTrackType == 'phex' %}
     {% set graphUrl = path('app_health_physical_exercise_graph_report') %}
 {% elseif event.healthTrackType == 'meex' %}
@@ -26,10 +28,12 @@
     data-description="{{ event.taskDescription }}"
     data-event-date="{{ event.eventDate|date('F j, Y') }}"
     data-graph-url="{{ graphUrl }}"
+    data-is-health-track="{{ event.isHealthTrack }}"
     data-health-track-type="{{ event.healthTrackType }}"
+    data-health-track-data="{{ event.healthTrackData|json_encode }}"
     data-health-track-type-display="{{ event.healthTrackTypeDisplay }}"
-    data-completed="{{ event.completed }}">
-    {% if event.completed %}
+    data-completed="{{ eventInternal.completed }}">
+    {% if eventInternal.completed %}
         <div class="big-checkbox checked">
             <span class="big-checkbox-check">✓</span>
         </div>
@@ -37,7 +41,7 @@
         <div class="big-checkbox"></div>
     {% endif %}
     <div class="ml-2">
-        <div class="font-small">{{ event.taskTitle }}</div>
+        <div class="font-small">{{ event.taskTitle }} {% if event.healthTrackType == 'meds' %}Medications{% endif %}</div>
         {% if event.endTime is not null %}
         <div class="font-small mt-1">{{ event.startTime|date('g:ia') }} - {{ event.endTime|date('g:ia') }}</div>
         {% endif %}

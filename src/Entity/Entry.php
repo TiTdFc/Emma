@@ -220,8 +220,7 @@ class Entry
      */
     public function removeSecondsFromTimestampLocal(): self
     {
-        $timestampLocalFormatted = $this->timestampLocal->format('Y-m-d H:i');
-        $this->timestampLocal = DateTime::createFromFormat('Y-m-d H:i', $timestampLocalFormatted);
+        $this->timestampLocal = DateUtil::removeSecondsFromDate($this->timestampLocal);
 
         return $this;
     }

@@ -34,6 +34,14 @@ class HelpController extends BaseController
     }
 
     /**
+     * @Route("/help/setting-reminders", name="help-setting-reminders")
+     */
+    public function settingReminders(): Response
+    {
+        return $this->render('help/setting-reminders.html.twig');
+    }
+
+    /**
      * @Route("/help/adding-and-tracking-health-activities", name="help-adding-and-tracking-health-activities")
      */
     public function addingAndTrackingHealthActivities(): Response
@@ -87,5 +95,13 @@ class HelpController extends BaseController
     public function medicalInformation(): Response
     {
         return $this->render('help/medical-information.html.twig');
+    }
+
+    /**
+     * @Route("/help/well-being-journal", name="help-well-being-journal")
+     */
+    public function wellbeingJournal(): Response
+    {
+        return $this->render('help/well-being-journal.html.twig');
     }
 }

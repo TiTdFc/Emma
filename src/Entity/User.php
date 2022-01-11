@@ -4,6 +4,7 @@ namespace App\Entity;
 
 use App\Repository\UserRepository;
 use App\Utility\BloodPressure;
+use App\Utility\Uuid;
 use DateTime;
 use Doctrine\Common\Collections\ArrayCollection;
 use Doctrine\Common\Collections\Collection;
@@ -28,6 +29,13 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
      * @ORM\Column(name="userName", type="string", length=180, unique=true)
      */
     private $username;
+
+    /**
+     * @var string|null
+     *
+     * @ORM\Column(name="studyId", type="string", length=255, nullable=true)
+     */
+    private $studyId;
 
     /**
      * @ORM\Column(type="json")
@@ -116,6 +124,13 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
      * @ORM\Column(name="email", type="text", nullable=true)
      */
     private $email;
+
+    /**
+     * @var string|null
+     *
+     * @ORM\Column(name="alternateEmail", type="text", nullable=true)
+     */
+    private $alternateEmail;
 
     /**
      * @var DateTime|null
@@ -211,6 +226,13 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
     /**
      * @var string|null
      *
+     * @ORM\Column(name="alt1Email", type="text", nullable=true)
+     */
+    private $alt1Email;
+
+    /**
+     * @var string|null
+     *
      * @ORM\Column(name="alt2Name", type="text", nullable=true)
      */
     private $alt2Name;
@@ -235,6 +257,13 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
      * @ORM\Column(name="alt2AltPhone", type="text", nullable=true)
      */
     private $alt2AltPhone;
+
+    /**
+     * @var string|null
+     *
+     * @ORM\Column(name="alt2Email", type="text", nullable=true)
+     */
+    private $alt2Email;
 
     /**
      * @var string|null
@@ -376,6 +405,10 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
         $this->entries = new ArrayCollection();
         $this->smarthomeEvents = new ArrayCollection();
         $this->staticEntries = new ArrayCollection();
+        $this->mtet1 = Uuid::guidv4();
+        $this->mtet2 = Uuid::guidv4();
+        $this->mtet3 = Uuid::guidv4();
+        $this->mtet4 = Uuid::guidv4();
     }
 
     public function getId(): ?int
@@ -467,6 +500,28 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
     {
         // If you store any temporary, sensitive data on the user, clear it here
         // $this->plainPassword = null;
+    }
+
+    public function getStudyId(): ?string
+    {
+        return $this->studyId;
+    }
+
+    public function setStudyId(?string $studyId): self
+    {
+        $this->studyId = $studyId;
+        return $this;
+    }
+
+    public function getAlternateEmail(): ?string
+    {
+        return $this->alternateEmail;
+    }
+
+    public function setAlternateEmail(?string $alternateEmail): self
+    {
+        $this->alternateEmail = $alternateEmail;
+        return $this;
     }
 
     public function getToken(): string
@@ -721,6 +776,17 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
         return $this;
     }
 
+    public function getAlt1Email(): ?string
+    {
+        return $this->alt1Email;
+    }
+
+    public function setAlt1Email(?string $alt1Email): self
+    {
+        $this->alt1Email = $alt1Email;
+        return $this;
+    }
+
     public function getAlt2Name(): ?string
     {
         return $this->alt2Name;
@@ -762,6 +828,17 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
     public function setAlt2AltPhone(?string $alt2AltPhone): self
     {
         $this->alt2AltPhone = $alt2AltPhone;
+        return $this;
+    }
+
+    public function getAlt2Email(): ?string
+    {
+        return $this->alt2Email;
+    }
+
+    public function setAlt2Email(?string $alt2Email): self
+    {
+        $this->alt2Email = $alt2Email;
         return $this;
     }
 
@@ -827,7 +904,7 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
         return floatval($this->golCOGT);
     }
 
-	public function setGolCOGT(string $value): self
+	public function setGolCOGT(?string $value): self
 	{
 		$this->golCOGT = $value;
         return $this;
@@ -920,9 +997,14 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
         return floatval($this->golPEX);
     }
 
-    public function setWeightGoal(float $value): self
+    public function setWeightGoal(?float $value): self
     {
-        $this->golWeight = "$value";
+        if (null === $value) {
+            $this->golWeight = $value;
+        } else {
+            $this->golWeight = "$value";
+        }
+
         return $this;
     }
 
@@ -947,6 +1029,12 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
         $diastolic = $data['d'];
 
         return new BloodPressure($systolic, $diastolic);
+    }
+
+    public function setBloodPressureGoalRaw(?string $value): self
+    {
+        $this->golBloodPressure = $value;
+        return $this;
     }
 
     public function setPhysicalExerciseGoal(?float $physicalExerciseGoal): self

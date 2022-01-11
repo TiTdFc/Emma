@@ -1,0 +1,191 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Utility;
+
+use App\Entity\Event;
+use DateTime;
+
+class EventCollection {
+    /** @var EventArray */
+    private $events;
+
+    /** @var EventArray */
+    private $recurringEvents;
+
+    /**
+     * @param Event[] $events
+     */
+    public function __construct(array $events = [])
+    {
+        $this->events = new EventArray();
+        $this->recurringEvents = new EventArray();
+
+        $this->addEvents($events);
+    }
+
+    private function addCreateEvent(Event $event)
+    {
+        if ($event->isRecurring()) {
+            $this->recurringEvents->append($event);
+        } else {
+            $this->events->append($event);
+        }
+    }
+
+    private function addEditEvent(Event $event)
+    {
+        if ($event->isRecurring()) {
+            $this->recurringEvents->removeByToken($event->getToken());
+            $this->recurringEvents->append($event);
+        } else {
+            $this->events->removeByTokenAndDate($event->getToken(), $event->getEventDate());
+            $this->events->append($event);
+        }
+    }
+
+    private function addCompleteEvent(Event $event)
+    {
+        // A complete event should always be recurring, but just in case it isn't
+        if (!$event->isRecurring()) {
+            $this->events->removeByTokenAndDate($event->getToken(), $event->getEventDate());
+        }
+
+        $this->events->append($event);
+    }
+
+    private function addDeleteEvent(Event $event)
+    {
+        if ($event->isRecurring()) {
+            // Remove the previous recurring events that have been
+            // created or edited. This means they have the same token
+            $this->recurringEvents->removeByToken($event->getToken());
+            $this->recurringEvents->append($event);
+        } else {
+            $this->events->removeByToken($event->getToken());
+            $this->events->append($event);
+        }
+    }
+
+    /**
+     * addEvents will sort the events by timestamp so we get the "correct" order of events
+     *
+     * @param Event[] $events
+     * @return void
+     */
+    public function addEvents(array $events)
+    {
+        usort($events, function (Event $eventA, Event $eventB) {
+            // If first entry doesn't have a timestamp, it should be first
+            if (null === $eventA->getTimestampLocal()) {
+                return -1;
+            }
+
+            // Second one doesn't have a timestamp, so it should be first
+            if (null === $eventB->getTimestampLocal()) {
+                return 1;
+            }
+
+            return $eventA->getTimestampWithTimezone()->getTimestamp() - $eventB->getTimestampWithTimezone()->getTimestamp();
+        });
+
+        foreach($events as $event) {
+            $this->addEvent($event);
+        }
+    }
+
+    public function addEvent(Event $event)
+    {
+        switch($event->getAction()) {
+            case Event::ACTION_CREATE:
+                $this->addCreateEvent($event);
+                break;
+            case Event::ACTION_EDIT:
+                $this->addEditEvent($event);
+                break;
+            case Event::ACTION_COMPLETE:
+                $this->addCompleteEvent($event);
+                break;
+            case Event::ACTION_DELETE:
+                $this->addDeleteEvent($event);
+                break;
+            default:
+                throw new \LogicException("Unsupported event action '{$event->getAction()}'");
+        }
+    }
+
+    /**
+     * @param DateTime $dateTime
+     * @return EventInternal[]
+     */
+    public function getForDate(DateTime $dateTime): array
+    {
+        $dateString = $dateTime->format('Y-m-d');
+        /** @var EventInternal[] $results */
+        $results = [];
+        $tokenToEvent = [];
+
+        foreach($this->recurringEvents->toArray() as $event) {
+            if (!$event->coversDate($dateTime)) {
+                continue;
+            }
+
+            $eventInternal = new EventInternal($event);
+            $tokenToEvent[$event->getEventToken()] = $eventInternal;
+            $results[] = $eventInternal;
+        }
+
+        foreach($this->events->toArray() as $event) {
+            if (!$event->coversDate($dateTime)) {
+                continue;
+            }
+
+            if (!array_key_exists($event->getEventToken(), $tokenToEvent)) {
+                if (!$event->isDeleteAction()) {
+                    $eventInternal = new EventInternal($event);
+                    $tokenToEvent[$event->getEventToken()] = $eventInternal;
+                    $results[] = $eventInternal;
+                }
+                continue;
+            }
+
+            if ($event->isDeleteAction()) {
+                Collections::removeWhere($results, function (Event $existingEvent) use ($event) {
+                    return $existingEvent->getEventToken() === $event->getEventToken();
+                });
+                unset($tokenToEvent[$event->getToken()]);
+                continue;
+            }
+
+            $existing = $tokenToEvent[$event->getEventToken()];
+
+            if ($existing->getEvent()->isRecurring()) {
+                $existing->setSourceRecurring($existing->getEvent());
+                $existing->setEvent($event);
+            } else {
+                $existing->setEvent($event);
+            }
+        }
+
+        // Sort
+        // * scheduled first, then todo
+        // * scheduled - sort by time only, ignore date
+        usort($results, function(EventInternal $internalA, EventInternal $internalB) {
+            $a = $internalA->getEvent();
+            $b = $internalB->getEvent();
+
+            if ($a->isScheduled() && !$b->isScheduled()) {
+                return -1;
+            }
+
+            if (!$a->isScheduled() && $b->isScheduled()) {
+                return 1;
+            }
+
+            return $a->secondsSinceStart() - $b->secondsSinceStart();
+        });
+
+        return $results;
+    }
+}

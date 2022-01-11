@@ -6,6 +6,7 @@ namespace App\EventListener;
 
 use Exception;
 use Psr\Log\LoggerInterface;
+use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpKernel\Event\ExceptionEvent;
 use Symfony\Component\HttpKernel\Exception\HttpExceptionInterface;
 use Symfony\Component\Notifier\Bridge\Slack\Block\SlackDividerBlock;
@@ -65,9 +66,17 @@ class ExceptionListener
             return false;
         }
 
+        $userAgent = $event->getRequest()->headers->get('user-agent', '');
+        if (str_contains($userAgent, 'Slackbot-LinkExpanding')) {
+            return true;
+        }
+
         $statusCode = $exception->getStatusCode();
-        if ($statusCode !== 404) {
-            return false;
+
+        // Skip NOT FOUND, and Access Denied
+        if ($statusCode === Response::HTTP_FORBIDDEN ||
+            $statusCode === Response::HTTP_NOT_FOUND) {
+            return true;
         }
 
         $path = $event->getRequest()->getPathInfo();
@@ -110,14 +119,16 @@ class ExceptionListener
         $url = $event->getRequest()->getUri();
         $userAgent = $event->getRequest()->headers->get('user-agent');
 
+        $appVersion = $event->getRequest()->headers->get('dmn-app-version');
+
         try {
-            $this->sendSlackMessage($exception, $url, $userAgent);
+            $this->sendSlackMessage($exception, $url, $userAgent, $appVersion);
         } catch (Exception $e) {
-            $this->sendSlackMessage($e, null, "PHP");
+            $this->sendSlackMessage($e, null, "PHP", null);
         }
     }
 
-    public function sendSlackMessage(Throwable $exception, ?string $url = null, ?string $userAgent = null)
+    public function sendSlackMessage(Throwable $exception, ?string $url = null, ?string $userAgent = null, ?string $appVersion = null)
     {
         $header = "Exception";
         // HttpExceptionInterface is a special type of exception that
@@ -167,6 +178,11 @@ class ExceptionListener
         if (null !== $userAgent) {
             $deviceMessage = "User Agent: " . $userAgent;
             $options = $options->block((new SlackSectionBlock())->text($deviceMessage));
+        }
+
+        if (null !== $appVersion) {
+            $appVersionMessage = "App Version: " . $appVersion;
+            $options = $options->block((new SlackSectionBlock())->text($appVersionMessage));
         }
 
         $options = $options->block((new SlackSectionBlock())->text(

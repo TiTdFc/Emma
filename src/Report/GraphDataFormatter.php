@@ -424,6 +424,14 @@ class GraphDataFormatter
             $result[$category][] = new EventWrapper($event->getEventDate(), $rating);
         }
 
+        // Client Request: If there is no data for Other - don't display it at all.
+        if (array_key_exists(HealthRating::CATEGORY_OTHER, $result)) {
+            $otherData = $result[HealthRating::CATEGORY_OTHER];
+            if (count($otherData) === 0) {
+                unset($result[HealthRating::CATEGORY_OTHER]);
+            }
+        }
+
         return $result;
     }
 

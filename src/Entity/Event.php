@@ -6,6 +6,7 @@ use App\Traits\LocalTimestampableTrait;
 use App\Utility\BloodPressure;
 use App\Utility\CategoryValue;
 use App\Utility\CognitiveTestResult;
+use App\Utility\DateRange;
 use App\Utility\DateUtil;
 use App\Utility\EmotionRating;
 use App\Utility\HealthRating;
@@ -26,6 +27,7 @@ class Event
 {
     use LocalTimestampableTrait;
 
+    const TRACK_TYPE_NONE = '';
     const TRACK_TYPE_PHYSICAL = 'phex';
     const TRACK_TYPE_MENTAL = 'meex';
     const TRACK_TYPE_WELLBEING = 'wellx';
@@ -45,7 +47,6 @@ class Event
     const TYPE_SCHEDULED = 'scheduled';
     const TYPE_TODO = 'todo';
 
-    const RECURRING_BLANK = '';
     const RECURRING_NONE = 'none';
     const RECURRING_DAILY = 'daily';
     const RECURRING_DAY = 'day';
@@ -255,7 +256,7 @@ class Event
     private $recurringStartDate;
 
     /**
-     * @var DateTime
+     * @var DateTime|null
      *
      * @ORM\Column(name="recurringEndDate", type="date", nullable=true)
      */
@@ -354,7 +355,7 @@ class Event
         $this->setEndTime(NULL);
         $this->setTaskTitle('');
         $this->setTaskDescription('');
-        $this->setPriority(0);
+        $this->setPriority(false);
         $this->setReminderPrior(0);
         $this->setReminderPriorSixth(false);
         $this->setReminderPriorQuarter(false);
@@ -365,7 +366,7 @@ class Event
         $this->setRecurring(false);
         $this->setRecurringStartDate(null);
         $this->setRecurringEndDate(null);
-        $this->setRecurringFrequency('');
+        $this->setRecurringFrequency(self::RECURRING_NONE);
         $this->setRecurringSunday(false);
         $this->setRecurringMonday(false);
         $this->setRecurringTuesday(false);
@@ -375,8 +376,9 @@ class Event
         $this->setRecurringSaturday(false);
         $this->setRecurringHide(false);
         $this->setIsHealthTrack(false);
-        $this->setHealthTrackGoal('');;
+        $this->setHealthTrackGoal(null);
         $this->setHealthTrackData('');
+        $this->setHealthTrackType(self::TRACK_TYPE_NONE);
     }
 
     public function getEventId(): int
@@ -416,7 +418,7 @@ class Event
         return $this->healthTrackGoal;
     }
 
-    public function setHealthTrackGoal(string $healthTrackGoal): void
+    public function setHealthTrackGoal(?string $healthTrackGoal): void
     {
         $this->healthTrackGoal = $healthTrackGoal;
     }
@@ -607,6 +609,10 @@ class Event
 	
 	public function setEventType(string $val): self
 	{
+        if (!in_array($val, [self::EVENT_TYPE_BLANK, self::EVENT_TYPE_TODO, self::EVENT_TYPE_SCHEDULED])) {
+            throw new LogicException("Unsupported Event Type '$val'");
+        }
+
 		$this->eventType = $val;
 		return $this;
 	}
@@ -708,8 +714,8 @@ class Event
 	{
 		return $this->priority;
 	}
-	
-	public function setPriority(int $val): self
+
+	public function setPriority(bool $val): self
 	{
 		$this->priority = $val;
 		
@@ -793,14 +799,22 @@ class Event
 		return $this;
 	}
 
-    public function complete($healthTrackData, ?DateTime $when = null): Event
+    public function complete($healthTrackData = null, ?DateTime $when = null): Event
     {
         $copy = $this->copy();
-        $copy->completed = true;
+        $copy->setRecurring(false);
         $copy->action = self::ACTION_COMPLETE;
 
         if (null === $when) {
             $when = new DateTime();
+        }
+        $copy->setEventDate($when);
+
+        if ($copy->isHealthTrack) {
+            $copy->completed = true;
+        } else {
+            $copy->completed = !$this->completed;
+            return $copy;
         }
 
         // Some health track types store the data differently, so we check each and format accordingly.
@@ -828,8 +842,19 @@ class Event
                'rating' => strval($healthTrackData)
            ]);
         } elseif($this->getHealthTrackType() === Event::TRACK_TYPE_MEDICATION) {
-            $healthTrackData = boolval($healthTrackData);
-            $copy->setEventDate($when);
+            $existingData = json_decode($this->getHealthTrackData(), true);
+            if (null !== $existingData && array_key_exists('slot', $existingData)) {
+                $slot = $existingData['slot'];
+
+                $newData = [
+                    'slot' => $slot,
+                    'value' => boolval($healthTrackData)
+                ];
+
+                $healthTrackData = json_encode($newData);
+            } else {
+                $healthTrackData = boolval($healthTrackData);
+            }
         }
 
         $copy->healthTrackData = $healthTrackData;
@@ -875,6 +900,10 @@ class Event
 	
 	public function setRecurringFrequency(string $val): self
 	{
+        if (!in_array($val, [self::RECURRING_NONE, self::RECURRING_DAILY, self::RECURRING_DAY, self::RECURRING_WEEKLY, self::RECURRING_MONTHLY, self::RECURRING_YEARLY])) {
+            throw new LogicException("Unknown Event Recurring Frequency: '$val'");
+        }
+
 		$this->recurringFrequency = $val;
 		return $this;
 	}
@@ -968,6 +997,126 @@ class Event
 		return $this;
 	}
 
+    /**
+     * Sets the recurring value for the given day
+     * 0 -> Sunday
+     * 1 -> Monday
+     * ..
+     * 6 -> Saturday
+     *
+     * @param int $day
+     * @param bool $value
+     * @return void
+     */
+    public function setRecurringDayOfWeek(int $day, bool $value)
+    {
+        if ($day < 0 || $day > 6) {
+            throw new LogicException("Unsupported day of week '$day'. Use a value in [0,6]");
+        }
+
+        switch ($day) {
+            case 0:
+                $this->setRecurringSunday($value);
+                break;
+            case 1:
+                $this->setRecurringMonday($value);
+                break;
+            case 2:
+                $this->setRecurringTuesday($value);
+                break;
+            case 3:
+                $this->setRecurringWednesday($value);
+                break;
+            case 4:
+                $this->setRecurringThursday($value);
+                break;
+            case 5:
+                $this->setRecurringFriday($value);
+                break;
+            case 6:
+                $this->setRecurringSaturday($value);
+                break;
+        }
+    }
+
+    /**
+     * Gets the recurring value for the given day
+     * 0 -> Sunday
+     * 1 -> Monday
+     * ..
+     * 6 -> Saturday
+     *
+     * @param int $day
+     * @return bool
+     */
+    public function getRecurringDayOfWeek(int $day): bool
+    {
+        if ($day < 0 || $day > 6) {
+            throw new LogicException("Unsupported day of week '$day'. Use a value in [0,6]");
+        }
+
+        switch ($day) {
+            case 0:
+                return $this->getRecurringSunday();
+            case 1:
+                return $this->getRecurringMonday();
+            case 2:
+                return $this->getRecurringTuesday();
+            case 3:
+                return $this->getRecurringWednesday();
+            case 4:
+                return $this->getRecurringThursday();
+            case 5:
+                return $this->getRecurringFriday();
+            case 6:
+                return $this->getRecurringSaturday();
+        }
+
+        return false;
+    }
+
+    /**
+     * @return int[]
+     */
+    public function getRecurringDaysOfWeek(): array
+    {
+        $result = [];
+
+        for($i = 0; $i < 7; $i++) {
+            if ($this->getRecurringDayOfWeek($i)) {
+                $result[] = $i;
+            }
+        }
+
+        return $result;
+    }
+
+    /**
+     * Sets the recurring variables given a list of the days of the week
+     * 0 -> Sunday
+     * 1 -> Monday
+     * ..
+     * 6 -> Saturday
+     *
+     * If a value is in this list, it is set to true. Otherwise, false.
+     * You can set all values to false by passing in an empty array.
+     *
+     * @param int[] $days
+     * @return $this
+     */
+    public function setRecurringDaysOfWeek(array $days): self
+    {
+        for($i = 0; $i < 7; $i++) {
+            $this->setRecurringDayOfWeek($i, false);
+        }
+
+        foreach($days as $day) {
+            $this->setRecurringDayOfWeek($day, true);
+        }
+
+        return $this;
+    }
+
     public function recurringDaily(): bool
     {
         return $this->recurring &&
@@ -1052,5 +1201,85 @@ class Event
         $copy->action = self::ACTION_EDIT;
 
         return $copy;
+    }
+
+
+    /**
+     * Returns true if this event covers the given date, which means:
+     * If event is non-recurring or completion, then event.eventDate = date (ignoring time)
+     * If event is recurring, then date must be between event.eventDate and event.stopRepeatDate (if non-nil), and
+     * if event.repeatFrequency == weekly, then date's weekday must match one of the true recurring-weekdays
+     * if event.repeatFrequency == monthly, then date's day must match eventDate's day
+     * if event.repeatFrequency == yearly, then date's month and day must match eventDate's month and day
+     *
+     * @param DateTime $date
+     * @return bool
+     */
+    public function coversDate(DateTime $date): bool
+    {
+        $eventDate = $this->getEventDate();
+        if ($this->action !== self::ACTION_COMPLETE && $this->isRecurring()) {
+            $eventDate = $this->recurringStartDate;
+        }
+
+        $eventDateString = $eventDate->format('Y-m-d');
+        $dateString = $date->format('Y-m-d');
+
+        if (!$this->isRecurring() || $this->isCompleteAction()) {
+            return $eventDateString === $dateString;
+        } else {
+            // First check if it's within the time range.
+            // startRecurringDate <= date < endRecurringDate
+            if (null !== $this->recurringEndDate) {
+                $zeroStart = clone $this->recurringStartDate;
+                $zeroStart->setTime(0, 0, 0, 0);
+
+                $zeroEnd = clone $this->recurringEndDate;
+                $zeroEnd->setTime(0, 0, 0, 0);
+                $range = new DateRange($zeroStart, $zeroEnd);
+
+                if (!$range->contains($date)) {
+                    return false;
+                }
+            }
+
+            if ($this->recurringFrequency === self::RECURRING_WEEKLY) {
+                $dayOfWeek = intval($date->format('w'));
+
+                return $this->getRecurringDayOfWeek($dayOfWeek);
+            }
+
+            if ($this->recurringFrequency === self::RECURRING_MONTHLY) {
+                return $date->format('j') === $eventDate->format('j');
+            }
+
+            if ($this->recurringFrequency === self::RECURRING_YEARLY) {
+                return $date->format('m-j') === $eventDate->format('m-j');
+            }
+        }
+
+        return true;
+    }
+
+    public function isScheduled(): bool
+    {
+        return $this->eventType === self::EVENT_TYPE_SCHEDULED;
+    }
+
+    /**
+     * Gets the seconds of the hours and minutes since the startTime - ignores the seconds field.
+     *
+     * @return int
+     */
+    public function secondsSinceStart(): int
+    {
+        if (null === $this->startTime) {
+            return 0;
+        }
+
+        $hours = intval($this->startTime->format('H'));
+        $minutes = intval($this->startTime->format('i'));
+
+        return $hours * 3600 + $minutes * 60;
     }
 }

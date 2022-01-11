@@ -39,16 +39,42 @@ class ApiTimestampFormType extends AbstractType
      * @param FormEvent $formEvent
      */
     public function onPreSubmit(FormEvent $formEvent) {
-        /** @var \stdClass $data */
+        /** @var \stdClass|array $data */
         $data = $formEvent->getData();
         $finalData = [];
 
-        if (property_exists($data, 'timestamp_local')) {
-            $finalData['timestampLocal'] = $data->timestamp_local;
-        }
+        if (is_array($data)) {
+            if (array_key_exists('timestamp_local', $data)) {
+                $finalData['timestampLocal'] = $data['timestamp_local'];
+            }
 
-        if (property_exists($data, 'timestamp_utcoffset')) {
-            $finalData['timestampUtcOffset'] = $data->timestamp_utcoffset;
+            if (array_key_exists('timestampLocal', $data)) {
+                $finalData['timestampLocal'] = $data['timestampLocal'];
+            }
+
+            if (array_key_exists('timestamp_utcoffset', $data)) {
+                $finalData['timestampUtcOffset'] = $data['timestamp_utcoffset'];
+            }
+
+            if (array_key_exists('timestampUtcOffset', $data)) {
+                $finalData['timestampUtcOffset'] = $data['timestampUtcOffset'];
+            }
+        } else {
+            if (property_exists($data, 'timestamp_local')) {
+                $finalData['timestampLocal'] = $data->timestamp_local;
+            }
+
+            if (property_exists($data, 'timestampLocal')) {
+                $finalData['timestampLocal'] = $data->timestampLocal;
+            }
+
+            if (property_exists($data, 'timestamp_utcoffset')) {
+                $finalData['timestampUtcOffset'] = $data->timestamp_utcoffset;
+            }
+
+            if (property_exists($data, 'timestampUtcOffset')) {
+                $finalData['timestampUtcOffset'] = $data->timestampUtcOffset;
+            }
         }
 
         $formEvent->setData($finalData);

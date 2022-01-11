@@ -84,7 +84,8 @@
         id="day-view"
         class="p-1 d-flex flex-column vh-100"
         data-health-goal="{{ app.user.goalHealth }}"
-        data-emotion-goal="{{ app.user.goalEmotion }}">
+        data-emotion-goal="{{ app.user.goalEmotion }}"
+        data-date="{{ when|date('Y-m-d') }}">
       {{ include('components/header.html.twig', {active: 'home', calendar: clientDate}) }}
 
       <div class="pt-2 d-flex">
@@ -559,8 +560,12 @@
             const healthTrackData = this.getData();
 
             // TODO replace url
+
+            const when = document.getElementById('day-view').dataset.date;
+
             $.post(`/events/json/${eventId}/complete`, {
-               healthTrackData
+               data: healthTrackData,
+               when: when
             }, (data, status) => {
                $(this.element).modal('hide');
                reloadTodo();
@@ -575,8 +580,10 @@
             const healthTrackData = this.getData();
             const graphUrl = this.data.graphUrl;
 
+            const when = document.getElementById('day-view').dataset.date;
             $.post(`/events/json/${eventId}/complete`, {
-               healthTrackData
+               data: healthTrackData,
+               when: when
             }, (data, status) => {
                this.saveAndCancelButton.stopLoading();
                window.location.href = graphUrl;
@@ -816,9 +823,12 @@
             const eventId = this.data.eventId;
             const healthTrackData = this.getData();
 
+            const when = document.getElementById('day-view').dataset.date;
+
             // TODO replace url
             $.post(`/events/json/${eventId}/complete`, {
-               healthTrackData
+               data: healthTrackData,
+               when: when
             }, (data, status) => {
                $(this.element).modal('hide');
                reloadTodo();
@@ -833,8 +843,11 @@
             const healthTrackData = this.getData();
             const graphUrl = this.data.graphUrl;
 
+            const when = document.getElementById('day-view').dataset.date;
+
             $.post(`/events/json/${eventId}/complete`, {
-               healthTrackData
+               data: healthTrackData,
+               when: when
             }, (data, status) => {
                this.saveAndCancelButton.stopLoading();
                window.location.href = graphUrl;
@@ -957,9 +970,12 @@
             const eventId = this.data.eventId;
             const healthTrackData = this.getData();
 
+            const when = document.getElementById('day-view').dataset.date;
+
             // // TODO replace url
             $.post(`/events/json/${eventId}/complete`, {
-               healthTrackData
+               data: healthTrackData,
+               when: when
             }, (data, status) => {
                $(this.element).modal('hide');
                reloadTodo();
@@ -974,8 +990,10 @@
             const healthTrackData = this.getData();
             const graphUrl = this.data.graphUrl;
 
+            const when = document.getElementById('day-view').dataset.date;
             $.post(`/events/json/${eventId}/complete`, {
-               healthTrackData
+               data: healthTrackData,
+               when: when
             }, (data, status) => {
                this.saveAndCancelButton.stopLoading();
                window.location.href = graphUrl;
@@ -1038,7 +1056,8 @@
          $("#eventDesc").html(event.description);
          $("#eventDate").html(event.eventDate);
 
-         const editUrl = editUrlBase.replace('_EVENT_ID_', event.eventId);
+         const dateString = $('#day-view').data('date');
+         const editUrl = editUrlBase.replace('_EVENT_ID_', event.eventId) + '?when=' + dateString;
          $("#eventViewEdit").attr('href', editUrl);
 
          $eventViewPopup.modal('show');
@@ -1099,11 +1118,28 @@
                  'click',
                  '.js-todo-item',
                  (event) => {
+                    const dataset = event.currentTarget.dataset;
+
                     if ($(event.target).hasClass('js-view')) {
-                       openEventViewPopup(event.currentTarget.dataset);
+                       openEventViewPopup(dataset);
                     } else {
-                       if (!event.currentTarget.dataset.completed) {
-                          openEventCompletePopup(event.currentTarget.dataset);
+                       if (!dataset.isHealthTrack) {
+                          event.currentTarget.style.opacity = '0.5';
+                          const $spinner = $(`
+                            <div class="spinner-border" role="status">
+                                <span class="sr-only">Loading...</span>
+                            </div>`);
+                          $(event.currentTarget).find('.big-checkbox').remove();
+                          $(event.currentTarget).prepend($spinner);
+
+                          const when = document.getElementById('day-view').dataset.date;
+                          $.post(`/events/json/${dataset.eventId}/complete`, {
+                             when: when,
+                          }, (data, status) => {
+                             reloadTodo();
+                          }, 'json');
+                       } else if (dataset.isHealthTrack && !dataset.completed) {
+                          openEventCompletePopup(dataset);
                        }
                     }
                  });

@@ -385,8 +385,6 @@ class ReportService
                                         ->getResult()
         ;
 
-        $events = EventsFilter::leaveNewestForMeds($events);
-
         foreach($events as $event) {
             $report->addEvent($event);
         }
@@ -479,7 +477,17 @@ class ReportService
 
         $miscData = new GraphMiscData();
         $miscData->addRow($series->getXValues());
-        $miscData->addRow($series->getYValues());
+
+        $yValues = $series->getYValues();
+
+        // The last value is an average, limit it to two decimal places, otherwise the formatting
+        // is off
+        $average = $yValues[count($yValues) - 1];
+        if (null !== $average) {
+            $yValues[count($yValues) - 1] = number_format($average, 2);
+        }
+
+        $miscData->addRow($yValues);
 
         $goal = $user->getCognitiveTestingGoal();
         $graph = new ApexGraph($series, $goalSeries);

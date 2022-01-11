@@ -65,9 +65,33 @@ class MedicationsReport
     public function addEvent(Event $event)
     {
         $day = intval($event->getEventDate()->format('w'));
-        $hourValue = $this->categories[$event->getToken()];
+        if (array_key_exists($event->getToken(), $this->categories)) {
+            $hourValue = $this->categories[$event->getToken()];
+            $value = $event->getHealthTrackData();
+        } else {
+            $valueData = $event->getHealthTrackData();
+            if (null === $valueData) {
+                return;
+            }
 
-        $value = $event->getHealthTrackData();
+            $jsonData = json_decode($valueData, true);
+            if (!array_key_exists('slot', $jsonData)) {
+                return;
+            }
+
+            $slot = $jsonData['slot'];
+            if (!array_key_exists($slot, $this->categories)) {
+                return;
+            }
+
+            $hourValue = $this->categories[$slot];
+            if (!array_key_exists('value', $jsonData)) {
+                $value = null;
+            } else {
+                $value = $jsonData['value'] == 'true' ? '1' : '0';
+            }
+        }
+
         if (null === $value) {
             $value = self::EMPTY;
         } elseif ($value === '0') {

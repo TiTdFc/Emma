@@ -11,6 +11,7 @@ use App\Repository\EventRepository;
 use App\Repository\UserRepository;
 use App\Tracking\InteractionTracker;
 use App\Utility\DateRange;
+use App\Utility\DateUtil;
 use App\Utility\UserService;
 use DateTime;
 use LogicException;
@@ -104,23 +105,32 @@ class GraphController extends BaseController
 
     private function getDateRangeFromForm(FormInterface $form, ?string $timeRange = null): ?DateRange
     {
+        $timezone = null;
+
         if ($form->isSubmitted() && $form->isValid()) {
             /** @var DateRangeModel $data */
             $data = $form->getData();
+
+            $timezone = $data->getTimezone();
 
             if ($data->allFieldsSet()) {
                 return $data->toDateRange();
             }
         }
 
+        $now = new DateTime();
+        if (null !== $timezone) {
+            $now = DateUtil::dateTimeWithTimezoneOffset($now, $timezone);
+        }
+
         if (null === $timeRange) {
             return null;
         } elseif($timeRange === 'week') {
-            return DateRange::weekFromDateTime(new DateTime());
+            return DateRange::weekFromDateTime($now);
         } elseif($timeRange === 'month') {
-            return DateRange::monthFromDateTime(new DateTime());
+            return DateRange::monthFromDateTime($now);
         } elseif($timeRange === 'year') {
-            return DateRange::yearFromDateTime(new DateTime());
+            return DateRange::yearFromDateTime($now);
         }
 
         throw new LogicException("Unknown state or time range '{$timeRange}'");

@@ -7,6 +7,7 @@ use App\Buttons\ButtonService;
 use App\Entity\AccessLog;
 use App\Form\DateInputFormType;
 use App\Repository\EventRepository;
+use App\Utility\Collections;
 use App\Utility\DateUtil;
 use App\Utility\EventService;
 use App\Utility\EventsFilter;
@@ -56,7 +57,13 @@ class HomeController extends BaseController
             return $this->redirectToRoute("admin_home");
         }
 
-        $now = DateUtil::dateTimeWithTimezoneOffset(new DateTime(), $this->getUser()->getRegisteredUtcOffset());
+        $whenString = $request->query->get('when');
+        if (null !== $whenString) {
+            $now = new DateTime($whenString);
+        } else {
+            $now = DateUtil::dateTimeWithTimezoneOffset(new DateTime(), $this->getUser()->getRegisteredUtcOffset());
+        }
+
         $clientDate = EventDate::fromDateTime($now);
         $form = $formFactory->createNamed(
             '',
@@ -71,7 +78,6 @@ class HomeController extends BaseController
         if ($form->isSubmitted() && !$form->isValid()) {
             throw new BadRequestException('Bad data', 400);
         }
-
 
         $when = DateUtil::dateTimeWithTimezoneOffset($clientDate->toDateTime(), $this->getUser()->getRegisteredUtcOffset());
         return $this->render(
@@ -121,74 +127,6 @@ class HomeController extends BaseController
                 'eventDates' => $eventDates,
             )
         );
-	}
-	
-	/**
-	 * @Route("/notes/list", name="notes_list")
-	 *
-	 * @return Response
-	 */
-	public function listNotes()
-	{
-		$notes = array();
-		
-		// navigation buttons:
-		
-		array_push($notes, new ButtonItem(
-			'home',
-			'Note A',
-			'/',
-			true));
-		
-		array_push($notes, new ButtonItem(
-			'calendar',
-			'Note B',
-			'/calendar',
-			true));
-		
-		array_push($notes, new ButtonItem(
-			'heart-icon',
-			'Note C',
-			'/health',
-			true));
-		
-		return $this->render(
-			'views/notes-list.html.twig',
-			array('notes' => $notes));
-	}
-	
-	/**
-	 * @Route("/folders/list", name="folders_list")
-	 *
-	 * @return Response
-	 */
-	public function listFolders()
-	{
-		$notes = array();
-		
-		// navigation buttons:
-		
-		array_push($notes, new ButtonItem(
-			'home',
-			'Folder A',
-			'/',
-			true));
-		
-		array_push($notes, new ButtonItem(
-			'calendar',
-			'Folder B',
-			'/calendar',
-			true));
-		
-		array_push($notes, new ButtonItem(
-			'heart-icon',
-			'Folder C',
-			'/health',
-			true));
-		
-		return $this->render(
-			'views/folders-list.html.twig',
-			array('notes' => $notes));
 	}
 
 	/**
@@ -260,7 +198,8 @@ class HomeController extends BaseController
         $whenString = $request->query->get('when');
         $when = new DateTime($whenString);
 
-        $events = $eventService->findForUserDate($this->getUser(), $when);
+        $eventInternals = $eventService->findForUserDate($this->getUser(), $when);
+        $events = Collections::pluck($eventInternals, 'event');
         $events = EventsFilter::leaveHasStartAndEnd($events);
 
         $apiEvents = ApiEvent::fromEntities($events, $router);
@@ -276,12 +215,12 @@ class HomeController extends BaseController
         $whenString = $request->query->get('when');
         $when = new DateTime($whenString);
 
-        $events = $eventService->findForUserDate($this->getUser(), $when);
+        $eventInternals = $eventService->findForUserDate($this->getUser(), $when);
 
         return $this->render(
             'views/_todo_item_list.html.twig',
             [
-                'events' => $events,
+                'eventInternals' => $eventInternals,
             ]
         );
     }
