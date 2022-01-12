@@ -151,8 +151,8 @@ class EventCollection {
             }
 
             if ($event->isDeleteAction()) {
-                Collections::removeWhere($results, function (Event $existingEvent) use ($event) {
-                    return $existingEvent->getEventToken() === $event->getEventToken();
+                Collections::removeWhere($results, function (EventInternal $existingEvent) use ($event) {
+                    return $existingEvent->getEvent()->getEventToken() === $event->getEventToken();
                 });
                 unset($tokenToEvent[$event->getToken()]);
                 continue;
