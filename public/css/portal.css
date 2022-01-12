@@ -153,6 +153,7 @@ tr.lightblue-banded:nth-child(even)
 .center {
     margin-left: auto;
     margin-right: auto;
+    display: block;
 }
 
 .sorted .asc:after {
@@ -167,4 +168,9 @@ tr.lightblue-banded:nth-child(even)
     left: 5px;
     top: 2px;
     content: "▼"
+}
+
+.help-images {
+    width: 75%;
+    max-width: 800px;
 }
