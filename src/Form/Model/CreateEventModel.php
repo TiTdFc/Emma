@@ -535,8 +535,6 @@ class CreateEventModel
 
     public function toEntity(User $user): Event
     {
-        // TODO - next is to finish these, then to create a form type, then multiple form type, then endpoint
-        // then to test it, and remove reminders from build - or make them optional
         $event = new Event($user);
         $event->setAction($this->action);
         $event->setTimestampLocal($this->getTimestampLocalAsDate());
