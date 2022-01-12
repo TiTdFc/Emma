@@ -7,18 +7,17 @@ namespace App\Form\Model;
 use App\Entity\Element;
 use App\Entity\Interaction;
 use App\Entity\User;
+use App\Traits\ApiIdentifyParticipantTrait;
+use App\Traits\ApiTimestampModelTrait;
 use DateTime;
 
 class CreateInteractionModel
 {
+    use ApiIdentifyParticipantTrait;
+    use ApiTimestampModelTrait;
+
     /** @var int */
     private $interactionId;
-
-    /** @var string */
-    private $timestampLocal;
-
-    /** @var string */
-    private $timestampUtcOffset;
 
     /** @var int */
     private $elementId;
@@ -32,23 +31,16 @@ class CreateInteractionModel
     /** @var string */
     private $itemToken;
 
-    /** @var int|null */
-    private $participantId;
-
-    /** @var string|null */
-    private $token;
-
     public function __construct()
     {
+        $this->initializeApiParticipantTrait();
+        $this->initializeApiTimestampModelTrait();
+
         $this->interactionId = 0;
-        $this->timestampLocal = '';
-        $this->timestampUtcOffset = '';
         $this->elementId = 0;
         $this->interaction = '';
         $this->itemType = '';
         $this->itemToken = '';
-        $this->participantId = null;
-        $this->token = null;
     }
 
     public function getInteractionId(): int
@@ -59,33 +51,6 @@ class CreateInteractionModel
     public function setInteractionId(int $interactionId): self
     {
         $this->interactionId = $interactionId;
-        return $this;
-    }
-
-    public function getTimestampLocal(): string
-    {
-        return $this->timestampLocal;
-    }
-
-    public function getTimestampLocalAsDate(): DateTime
-    {
-        return new DateTime($this->timestampLocal);
-    }
-
-    public function setTimestampLocal(string $timestampLocal): self
-    {
-        $this->timestampLocal = $timestampLocal;
-        return $this;
-    }
-
-    public function getTimestampUtcOffset(): string
-    {
-        return $this->timestampUtcOffset;
-    }
-
-    public function setTimestampUtcOffset(string $timestampUtcOffset): self
-    {
-        $this->timestampUtcOffset = $timestampUtcOffset;
         return $this;
     }
 
@@ -138,28 +103,6 @@ class CreateInteractionModel
         }
 
         $this->itemToken = $itemToken;
-        return $this;
-    }
-
-    public function getParticipantId(): ?int
-    {
-        return $this->participantId;
-    }
-
-    public function setParticipantId(?int $participantId): self
-    {
-        $this->participantId = $participantId;
-        return $this;
-    }
-
-    public function getToken(): ?string
-    {
-        return $this->token;
-    }
-
-    public function setToken(?string $token): self
-    {
-        $this->token = $token;
         return $this;
     }
 

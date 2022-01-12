@@ -101,8 +101,18 @@ class DateUtil {
     /**
      * Removes seconds from input dateTime
      */
-    public static function removeSecondsFromDate(DateTime $dateTime): DateTime {
+    public static function removeSecondsFromDate(DateTime $dateTime): DateTime
+    {
         $dateTimeFormatted = $dateTime->format('Y-m-d H:i');
         return DateTime::createFromFormat('Y-m-d H:i', $dateTimeFormatted);
+    }
+
+    public static function fromString(?string $value): ?DateTime
+    {
+        if (null === $value) {
+            return null;
+        }
+
+        return new DateTime($value);
     }
 }
