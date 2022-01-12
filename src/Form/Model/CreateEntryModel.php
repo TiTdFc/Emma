@@ -6,26 +6,18 @@ namespace App\Form\Model;
 
 use App\Entity\Entry;
 use App\Entity\User;
-use DateTime;
+use App\Traits\ApiIdentifyParticipantTrait;
+use App\Traits\ApiTimestampModelTrait;
 
 class CreateEntryModel
 {
-    /** @var int */
-    private $participantId;
-
-    /** @var string */
-    private $token;
-
-    /** @var string */
-    private $timestampLocal;
-
-    /** @var string */
-    private $timestampUtcOffset;
+    use ApiIdentifyParticipantTrait;
+    use ApiTimestampModelTrait;
 
     /** @var string */
     private $title;
 
-    /** @var string */
+    /** @var string|null */
     private $content;
 
     /** @var string */
@@ -60,12 +52,11 @@ class CreateEntryModel
 
     public function __construct()
     {
-        $this->participantId = 0;
-        $this->token = '';
-        $this->timestampLocal = '';
-        $this->timestampUtcOffset = '';
+        $this->initializeApiParticipantTrait();
+        $this->initializeApiTimestampModelTrait();
+
         $this->title = '';
-        $this->content = '';
+        $this->content = null;
         $this->entryToken = '';
         $this->entryType = '';
         $this->action = '';
@@ -76,55 +67,6 @@ class CreateEntryModel
         $this->templateId = 0;
         $this->folderSetId = 0;
         $this->isStatic = 0;
-    }
-
-    public function getParticipantId(): int
-    {
-        return $this->participantId;
-    }
-
-    public function setParticipantId(int $participantId): self
-    {
-        $this->participantId = $participantId;
-        return $this;
-    }
-
-    public function getToken(): string
-    {
-        return $this->token;
-    }
-
-    public function setToken(string $token): self
-    {
-        $this->token = $token;
-        return $this;
-    }
-
-    public function getTimestampLocal(): string
-    {
-        return $this->timestampLocal;
-    }
-
-    public function getTimestampLocalAsDate(): DateTime
-    {
-        return new DateTime($this->timestampLocal);
-    }
-
-    public function setTimestampLocal(string $timestampLocal): self
-    {
-        $this->timestampLocal = $timestampLocal;
-        return $this;
-    }
-
-    public function getTimestampUtcOffset(): string
-    {
-        return $this->timestampUtcOffset;
-    }
-
-    public function setTimestampUtcOffset(string $timestampUtcOffset): self
-    {
-        $this->timestampUtcOffset = $timestampUtcOffset;
-        return $this;
     }
 
     public function getTitle(): string
@@ -140,10 +82,14 @@ class CreateEntryModel
 
     public function getContent(): string
     {
+        if (null === $this->content) {
+            return '';
+        }
+
         return $this->content;
     }
 
-    public function setContent(string $content): self
+    public function setContent(?string $content): self
     {
         $this->content = $content;
         return $this;
