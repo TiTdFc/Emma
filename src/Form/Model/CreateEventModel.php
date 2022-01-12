@@ -115,7 +115,7 @@ class CreateEventModel
     /** @var string|null */
     private $healthTrackData;
 
-    /** @var string */
+    /** @var string|null */
     private $healthTrackType;
 
     public function __construct()
@@ -524,10 +524,14 @@ class CreateEventModel
 
     public function getHealthTrackType(): string
     {
+        if (null === $this->healthTrackType) {
+            return '';
+        }
+
         return $this->healthTrackType;
     }
 
-    public function setHealthTrackType(string $healthTrackType): self
+    public function setHealthTrackType(?string $healthTrackType): self
     {
         $this->healthTrackType = $healthTrackType;
         return $this;
@@ -567,9 +571,9 @@ class CreateEventModel
         $event->setRecurringSaturday($this->recurringSaturday === 1);
         $event->setRecurringHide($this->recurringHide === 1);
         $event->setIsHealthTrack($this->isHealthTrack === 1);
-        $this->setHealthTrackGoal($this->healthTrackGoal);
-        $this->setHealthTrackData($this->healthTrackData);
-        $this->setHealthTrackType($this->healthTrackType);
+        $event->setHealthTrackGoal($this->healthTrackGoal);
+        $event->setHealthTrackData($this->healthTrackData);
+        $event->setHealthTrackType($this->getHealthTrackType());
 
         return $event;
     }
