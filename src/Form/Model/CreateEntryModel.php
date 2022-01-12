@@ -17,7 +17,7 @@ class CreateEntryModel
     /** @var string */
     private $title;
 
-    /** @var string */
+    /** @var string|null */
     private $content;
 
     /** @var string */
@@ -56,7 +56,7 @@ class CreateEntryModel
         $this->initializeApiTimestampModelTrait();
 
         $this->title = '';
-        $this->content = '';
+        $this->content = null;
         $this->entryToken = '';
         $this->entryType = '';
         $this->action = '';
@@ -82,10 +82,14 @@ class CreateEntryModel
 
     public function getContent(): string
     {
+        if (null === $this->content) {
+            return '';
+        }
+
         return $this->content;
     }
 
-    public function setContent(string $content): self
+    public function setContent(?string $content): self
     {
         $this->content = $content;
         return $this;
