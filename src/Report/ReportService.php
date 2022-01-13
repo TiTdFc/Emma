@@ -453,9 +453,8 @@ class ReportService
 
     public function cognitiveSingleWeekReport(User $user, DateTime $start, DateTime $end): ApexGraph {
         $events = $this->eventRepository->getCognitivieTest($user, $start, $end);
-        $events = EntityFilter::leaveNewestByToken($events);
+
         $events = EventsFilter::leaveNewestByTypeAndDate($events);
-        $events = EventsFilter::leaveCompleted($events);
         $this->sortEventsByDate($events);
 
         $results = GraphDataFormatter::processCognitiveTestingWeek($events, null);
@@ -507,9 +506,7 @@ class ReportService
 
     public function cognitiveDayReport(User $user, DateTime $start, DateTime $end): ApexGraph {
         $events = $this->eventRepository->getCognitivieTest($user, $start, $end);
-        $events = EntityFilter::leaveNewestByToken($events);
         $events = EventsFilter::leaveNewestByTypeAndDate($events);
-        $events = EventsFilter::leaveCompleted($events);
         $this->sortEventsByDate($events);
 
         $results = GraphDataFormatter::processCognitiveTestingPerDay($events);
@@ -543,14 +540,14 @@ class ReportService
 
         $events = $this->eventRepository->getGenericQueryBuilder($user, $start, $end)
             ->andWhere('event.healthTrackType = :healthTrackType')
+            ->andWhere('event.action = :action')
             ->setParameter('healthTrackType', Event::TRACK_TYPE_HEALTH)
+            ->setParameter('action', Event::ACTION_COMPLETE)
             ->orderBy('event.timestampLocal', 'ASC')
             ->getQuery()
             ->getResult()
         ;
         
-        $events = EventsFilter::leaveNewest($events);
-        $events = EventsFilter::leaveCompleted($events);
         $events = EventsFilter::leaveNewestForHealthEmotion($events);
 
         foreach($events as $event) {
@@ -566,14 +563,14 @@ class ReportService
     {
         $events = $this->eventRepository->getGenericQueryBuilder($user, $start, $end)
             ->andWhere('event.healthTrackType = :healthTrackType')
+            ->andWhere('event.action = :action')
             ->setParameter('healthTrackType', Event::TRACK_TYPE_HEALTH)
+            ->setParameter('action', Event::ACTION_COMPLETE)
             ->orderBy('event.timestampLocal', 'ASC')
             ->getQuery()
             ->getResult()
         ;
 
-        $events = EventsFilter::leaveNewest($events);
-        $events = EventsFilter::leaveCompleted($events);
         $events = EventsFilter::leaveNewestForHealthEmotion($events);
 
         $graph = new ApexGraph();
@@ -611,14 +608,14 @@ class ReportService
 
         $events = $this->eventRepository->getGenericQueryBuilder($user, $start, $end)
             ->andWhere('event.healthTrackType = :healthTrackType')
+            ->andWhere('event.action = :action')
             ->setParameter('healthTrackType', Event::TRACK_TYPE_EMOTION)
+            ->setParameter('action', Event::ACTION_COMPLETE)
             ->orderBy('event.timestampLocal', 'ASC')
             ->getQuery()
             ->getResult()
         ;
 
-        $events = EventsFilter::leaveNewest($events);
-        $events = EventsFilter::leaveCompleted($events);
         $events = EventsFilter::leaveNewestForHealthEmotion($events);
 
         foreach($events as $event) {
@@ -634,14 +631,14 @@ class ReportService
     {
         $events = $this->eventRepository->getGenericQueryBuilder($user, $start, $end)
             ->andWhere('event.healthTrackType = :healthTrackType')
+            ->andWhere('event.action = :action')
             ->setParameter('healthTrackType', Event::TRACK_TYPE_EMOTION)
+            ->setParameter('action', Event::ACTION_COMPLETE)
             ->orderBy('event.timestampLocal', 'ASC')
             ->getQuery()
             ->getResult()
         ;
 
-        $events = EventsFilter::leaveNewest($events);
-        $events = EventsFilter::leaveCompleted($events);
         $events = EventsFilter::leaveNewestForHealthEmotion($events);
 
         $graph = new ApexGraph();

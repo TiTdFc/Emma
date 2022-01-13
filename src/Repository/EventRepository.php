@@ -184,10 +184,12 @@ class EventRepository extends ServiceEntityRepository
         $queryBuilder = $this->createDefaultQueryBuilder()
             ->andWhere('event.user = :user')
             ->andWhere('event.healthTrackType = :healthTrackType')
+            ->andWhere('event.action = :action')
             ->andWhere('event.eventDate >= :start')
             ->andWhere('event.eventDate <= :end')
             ->setParameter('user', $user)
             ->setParameter('healthTrackType', Event::TRACK_TYPE_COGNITIVE)
+            ->setParameter('action', Event::ACTION_COMPLETE)
             ->setParameter('start', $start)
             ->setParameter('end', $end)
         ;
