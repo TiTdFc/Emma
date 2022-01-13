@@ -492,23 +492,31 @@
             this.$saveButton = this.$element.find('.js-save');
             this.$cancelButton = this.$element.find('.js-cancel');
             this.keypad = new Keypad(this.$element.find('[data-controller="keypad"]'));
+
+            this.closeEvent = null;
+            this.closeValue = undefined;
+
             this.keypad.onChange = (value) => {
                this.setSaveEnabled(value !== '');
             }
 
-            this.$saveButton.on('click', (event) => {
+            this.$element.on('hidden.bs.modal', () => {
                if (this.closeCallback) {
-                  this.closeCallback(event, this.keypad.valueAsString);
+                  this.closeCallback(this.closeEvent, this.closeValue);
                }
+               this.closeEvent = null;
+               this.closeValue = undefined;
+            })
 
+            this.$saveButton.on('click', (event) => {
+               this.closeEvent = event;
+               this.closeValue = this.keypad.valueAsString;
                this.$element.modal('hide');
             })
 
             this.$cancelButton.on('click', (event) => {
-               if (this.closeCallback) {
-                  this.closeCallback(event);
-               }
-
+               this.closeEvent = event;
+               this.closeValue = undefined;
                this.$element.modal('hide');
             })
          }
@@ -627,7 +635,6 @@
                if (value) {
                   this.setValue(value);
                }
-
                this.$element.modal('show');
             };
 
@@ -703,8 +710,7 @@
             super(element, inputModal);
          }
 
-         areBothValuesSet()
-         {
+         areBothValuesSet() {
             const values = this.getValue();
             return values['systolic'] !== '' && values['diastolic'] !== '';
          }
