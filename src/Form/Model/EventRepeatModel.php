@@ -123,6 +123,7 @@ class EventRepeatModel
             return;
         }
 
+        $event->setRecurring(true);
         $event->setRecurringDaysOfWeek($this->daysOfWeek);
         $event->setRecurringEndDate($this->endRepeat);
         $event->setRecurringHide($this->hideOnCalendar);
