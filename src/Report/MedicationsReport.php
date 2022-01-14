@@ -75,6 +75,11 @@ class MedicationsReport
             }
 
             $jsonData = json_decode($valueData, true);
+
+            if (!is_array($jsonData)) {
+                return;
+            }
+
             if (!array_key_exists('slot', $jsonData)) {
                 return;
             }
