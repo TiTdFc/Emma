@@ -1203,6 +1203,17 @@ class Event
         return $copy;
     }
 
+    public function delete(): Event
+    {
+        $copy = $this->copy();
+        $copy->action = self::ACTION_DELETE;
+
+        if ($this->isRecurring()) {
+            $copy->setRecurringEndDate(new DateTime());
+        }
+
+        return $copy;
+    }
 
     /**
      * Returns true if this event covers the given date, which means:
