@@ -160,8 +160,12 @@ class EventModel
         return $this->highPriority;
     }
 
-    public function setHighPriority(bool $highPriority): self
+    public function setHighPriority(?bool $highPriority): self
     {
+        if (null === $highPriority) {
+            $highPriority = false;
+        }
+
         $this->highPriority = $highPriority;
         return $this;
     }
