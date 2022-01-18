@@ -25,7 +25,7 @@ class ApiUpdateUserFormType extends AbstractType
             ->add('name', TextType::class)
             ->add('username', TextType::class)
             ->add('studyId', TextType::class)
-            ->add('email', IntegerType::class)
+            ->add('email', TextType::class)
             ->add('alternateEmail', TextType::class)
             ->add('lastLoginLocal', DateTimeType::class, [
                 'html5' => false,
