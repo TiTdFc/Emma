@@ -35,7 +35,7 @@ class CreateEntryModel
     /** @var int */
     private $entryId;
 
-    /** @var string */
+    /** @var string|null */
     private $folderToken;
 
     /** @var int */
@@ -62,7 +62,7 @@ class CreateEntryModel
         $this->action = '';
         $this->imageSaved = 0;
         $this->entryId = 0;
-        $this->folderToken = '';
+        $this->folderToken = null;
         $this->frequency = 0;
         $this->templateId = 0;
         $this->folderSetId = 0;
@@ -150,12 +150,12 @@ class CreateEntryModel
         return $this;
     }
 
-    public function getFolderToken(): string
+    public function getFolderToken(): ?string
     {
         return $this->folderToken;
     }
 
-    public function setFolderToken(string $folderToken): self
+    public function setFolderToken(?string $folderToken): self
     {
         $this->folderToken = $folderToken;
         return $this;
