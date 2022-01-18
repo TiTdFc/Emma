@@ -310,7 +310,7 @@ class Entry
 		return $this->folderToken;
 	}
 	
-	public function setFolderToken(string $val): self
+	public function setFolderToken(?string $val): self
 	{
 		$this->folderToken = $val;
 		
