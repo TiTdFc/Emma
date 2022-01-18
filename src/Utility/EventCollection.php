@@ -121,7 +121,6 @@ class EventCollection {
      */
     public function getForDate(DateTime $dateTime): array
     {
-        $dateString = $dateTime->format('Y-m-d');
         /** @var EventInternal[] $results */
         $results = [];
         $tokenToEvent = [];

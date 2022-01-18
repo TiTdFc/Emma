@@ -1249,7 +1249,7 @@ class Event
                 $zeroEnd->setTime(0, 0, 0, 0);
                 $range = new DateRange($zeroStart, $zeroEnd);
 
-                if (!$range->contains($date)) {
+                if (!$range->contains($date, false)) {
                     return false;
                 }
             }

@@ -150,12 +150,18 @@ class DateRange
         return clone $this->end;
     }
 
-    public function contains(DateTime $when): bool
+    public function contains(DateTime $when, bool $includeEnd = true): bool
     {
         $whenTimestamp = $when->getTimestamp();
 
-        return $this->start->getTimestamp() <= $whenTimestamp &&
-            $whenTimestamp <= $this->end->getTimestamp()
-        ;
+        if ($this->start->getTimestamp() > $whenTimestamp) {
+            return false;
+        }
+
+        if ($includeEnd) {
+            return $whenTimestamp <= $this->end->getTimestamp();
+        }
+
+        return $whenTimestamp < $this->end->getTimestamp();
     }
 }
