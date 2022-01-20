@@ -554,6 +554,18 @@ class APIController extends AbstractController
                 $templateId = $this->checkForPropertyOnObject ( $inputData, "templateId" );
                 $folderSetId = $this->checkForPropertyOnObject ( $inputData, "folderSetId" );
                 $isStatic = $this->checkForPropertyOnObject ( $inputData, "isStatic" );
+
+                // The Medication List notes had a date_prescribed added to replace 'when'
+                // Due to a variety of versions being out there, we add the date_prescribed in case the user is on an older version
+                if ($folderToken === 'A94471A9-A6E2-4C62-98A5-46A16AADB812') {
+                    $jsonContent = json_decode($content, true);
+                    if (array_key_exists('when', $jsonContent) && !array_key_exists('date_prescribed', $jsonContent)) {
+                        $jsonContent['date_prescribed'] = $jsonContent['when'];
+                    }
+
+                    $content = json_encode($jsonContent);
+                }
+
                 $statement = $dbh->prepare("INSERT INTO entries (participantId, timestamp_local, timestamp_utcoffset, title, content, entryToken, entryType, action, imageSaved, folderEntryId, folderToken, frequency, templateId, folderSetId, isStatic)
                                     VALUES (:participantId, :timestampLocal, :timestampUTCOffset, :title, :content, :entryToken, :entryType, :action, :imageSaved, :folderEntryId, :folderToken, :frequency, :templateId, :folderSetId, :isStatic)");
                 $statement->bindParam(":participantId", $participantId, PDO::PARAM_INT);
