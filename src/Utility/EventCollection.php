@@ -87,7 +87,12 @@ class EventCollection {
                 return 1;
             }
 
-            return DateUtil::compareDateTimeTimeZone($eventA->getTimestampWithTimezone(), $eventB->getTimestampWithTimezone());
+            $comparison = DateUtil::compareDateTimeTimeZone($eventA->getTimestampWithTimezone(), $eventB->getTimestampWithTimezone());
+            if ($comparison !== 0) {
+                return $comparison;
+            }
+
+            return $eventA->getEventId() - $eventB->getEventId();
         });
 
         foreach($events as $event) {
