@@ -113,7 +113,7 @@ class EventRepeatModel
     public function updateEvent(Event $event)
     {
         $event->setRecurringFrequency($this->repeatInterval);
-        $event->setRecurringStartDate(new DateTime());
+        $event->setRecurringStartDate($event->getEventDate());
 
         if ($this->repeatInterval === Event::RECURRING_NONE) {
             $event->setRecurring(false);
