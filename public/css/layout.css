@@ -688,6 +688,10 @@
     padding: 4px;
 }
 
+.app-multi-button-list.disabled {
+    border-color: #6e757c;
+}
+
 .app-multi-button-list .rounded {
     border-radius: 0.6rem !important;
 }
