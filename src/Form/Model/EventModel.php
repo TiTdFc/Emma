@@ -76,6 +76,10 @@ class EventModel
             $model->reminders[] = '60';
         }
 
+        if (count($model->reminders) === 0) {
+            $model->reminders[] = 'none';
+        }
+
         $model->setHealthTrackType($event->getHealthTrackType());
         
         $model->repeat = EventRepeatModel::fromEvent($event);
@@ -231,7 +235,6 @@ class EventModel
         $event->setReminderPriorQuarter(false);
         $event->setReminderPriorHalf(false);
         $event->setReminderPriorWhole(false);
-
 
         foreach($this->reminders as $reminder) {
             switch ($reminder) {
