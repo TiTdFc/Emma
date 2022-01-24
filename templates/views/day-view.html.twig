@@ -1082,7 +1082,7 @@
          const $eventViewPopup = $("#event-view-popup");
          const editUrlBase = $eventViewPopup.data('editUrl');
 
-         if (event.healthTrackType !== 'none') {
+         if (event.healthTrackType !== 'none' && event.healthTrackType !== '') {
             $eventViewPopup.find('.js-health-tracking').removeClass('d-none');
             $eventViewPopup.find('.js-health-track-graph-link').attr('href', event.graphUrl);
             $eventViewPopup.find('.js-health-track-type').text(event.healthTrackTypeDisplay);
