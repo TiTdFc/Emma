@@ -226,6 +226,7 @@
 
                <form id="event-view-delete-confirm-popup" method="post" action="{{ path('delete_event') }}">
                   <input type="hidden" name="deleteEventId" id="deleteEventId">
+                  <input type="hidden" name="deleteEventDate" id="deleteEventDate">
                   <button type="submit" class="w-100 btn btn-danger app-bs-btn app-bs-btn-danger font-weight-bold">Delete</button>
                </form>
             </div>
@@ -1101,6 +1102,7 @@
          $eventViewPopup.modal('show');
 
          $('#deleteEventId').val(event.eventId);
+         $('#deleteEventDate').val(dateString);
       }
 
       function openEventCompletePopup(data)
