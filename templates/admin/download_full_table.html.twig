@@ -1,0 +1,42 @@
+{% extends 'portal_base.html.twig' %}
+
+{% block title %}Download Links{% endblock %}
+
+{% block body %}
+
+    <div class="">
+        <h1 class="text-center">Downloads</h1>
+
+        <a href="{{ path('admin_reports') }}" class="btn btn-success pull-right">Reports</a>
+        <a href="{{ path('admin_home') }}" class="btn btn-success pull-right margin-right-10">User List</a>
+        <a href="{{ path('app_logout') }}" class="btn btn-info pull-left">Logout</a><br/><br/>
+
+        <hr />
+        <div class="centered">
+            <h2 class="text-center">Download Links:</h2>
+            <br />
+            <ul>
+                <li>
+                    <b><a href="{{ path('downloads_events_table_download') }}" class="">Download Events</a></b>
+                </li>
+                <br/>
+                <li>
+                    <b><a href="{{ path('downloads_entries_table_download') }}" class="">Download Entries</a></b>
+                </li>
+                <br/>
+                <li>
+                    <b><a href="{{ path('downloads_interactions_table_download') }}" class="">Download Interactions</a></b>
+                </li>
+            </ul>
+        </div>
+
+        <br />
+        <br />
+        <br />
+        <br />
+    </div>
+{% endblock %}
+
+
+
+

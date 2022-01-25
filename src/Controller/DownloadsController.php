@@ -64,6 +64,87 @@ class DownloadsController extends AbstractController
     }
 
     /**
+     * @Route("/entries-table-download", name="downloads_entries_table_download")
+     */
+    public function downloadEntriesTable(): Response
+    {
+        $result = $this->databaseExporter->getFullTable('entries');
+
+        $time = new \DateTime('now');
+
+        $fileName = $time->format('Y-m-d H:i:s') . " entries.csv";
+
+        $response = new StreamedResponse();
+        $response->headers->set('Content-Type', 'text/csv; charset=utf-8');
+        $response->headers->set('Content-Disposition', "attachment; filename=\"$fileName\"");
+        $response->setCallback(function() use ($result) {
+            $output = fopen("php://output", "w");
+
+            foreach($this->databaseExporter->formatData($result) as $row) {
+                fputcsv($output, $row);
+            }
+
+            fclose($output);
+        });
+
+        return $response;
+    }
+
+    /**
+     * @Route("/events-table-download", name="downloads_events_table_download")
+     */
+    public function downloadEventsTable(): Response
+    {
+        $result = $this->databaseExporter->getFullTable('events');
+
+        $time = new \DateTime('now');
+
+        $fileName = $time->format('Y-m-d H:i:s') . " events.csv";
+
+        $response = new StreamedResponse();
+        $response->headers->set('Content-Type', 'text/csv; charset=utf-8');
+        $response->headers->set('Content-Disposition', "attachment; filename=\"$fileName\"");
+        $response->setCallback(function() use ($result) {
+            $output = fopen("php://output", "w");
+
+            foreach($this->databaseExporter->formatData($result) as $row) {
+                fputcsv($output, $row);
+            }
+
+            fclose($output);
+        });
+
+        return $response;
+    }
+
+    /**
+     * @Route("/interactions-table-download", name="downloads_interactions_table_download")
+     */
+    public function downloadInteractionsTable(): Response
+    {
+        $result = $this->databaseExporter->getFullTable('interactions');
+
+        $time = new \DateTime('now');
+
+        $fileName = $time->format('Y-m-d H:i:s') . " interactions.csv";
+
+        $response = new StreamedResponse();
+        $response->headers->set('Content-Type', 'text/csv; charset=utf-8');
+        $response->headers->set('Content-Disposition', "attachment; filename=\"$fileName\"");
+        $response->setCallback(function() use ($result) {
+            $output = fopen("php://output", "w");
+
+            foreach($this->databaseExporter->formatData($result) as $row) {
+                fputcsv($output, $row);
+            }
+
+            fclose($output);
+        });
+
+        return $response;
+    }
+
+    /**
      * @Route("/table-download", name="downloads_table_download", methods={"GET", "POST"})
      */
     public function downloadTable(
