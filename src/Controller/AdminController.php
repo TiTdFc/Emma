@@ -323,6 +323,15 @@ class AdminController extends AbstractController
     }
 
     /**
+     * @Route("/download/full-table", name="admin_download_full_table", methods="GET|POST")
+     * @return Response
+     */
+    public function tableDownloadFullTable(): Response
+    {
+        return $this->render('admin/download_full_table.html.twig', []);
+    }
+
+    /**
      * @Route("/download/table", name="admin_download_table", methods="GET|POST")
      * @return Response
      */

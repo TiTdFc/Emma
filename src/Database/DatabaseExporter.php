@@ -33,6 +33,18 @@ class DatabaseExporter
         return $fileName;
     }
 
+    public function getFullTable(string $tableName)
+    {
+        $connection = $this->entityManager->getConnection();
+
+        $sql = "SELECT * FROM $tableName ";
+
+        $statement = $connection->prepare($sql);
+        $result = $statement->executeQuery();
+
+        return $result->fetchAllAssociative();
+    }
+
     public function getDataForParticipant(string $tableName, int $participantId, ?DateTimeInterface $start, ?DateTimeInterface $end)
     {
         $connection = $this->entityManager->getConnection();
