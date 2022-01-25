@@ -1230,7 +1230,9 @@ class Event
     {
         $eventDate = $this->getEventDate();
         if ($this->action !== self::ACTION_COMPLETE && $this->isRecurring()) {
-            $eventDate = $this->recurringStartDate;
+            if (null !== $this->recurringStartDate) {
+                $eventDate = $this->recurringStartDate;
+            }
         }
 
         $eventDateString = $eventDate->format('Y-m-d');
