@@ -23,12 +23,14 @@
                 Close
             </button>
 
+            {% if app.user.emmaProgram %}
             <button type="button"
                     class="btn btn-primary font-weight-bold app-bs-btn app-bs-btn-primary"
                     data-toggle="modal"
                     data-target="#healthTrackingGoalModal">
                 Change Goal
             </button>
+            {% endif %}
 
             <a href="{{ path('app_health_cognitive_exercise_progress_report') }}"
                class="btn btn-primary font-weight-bold app-bs-btn app-bs-btn-primary">

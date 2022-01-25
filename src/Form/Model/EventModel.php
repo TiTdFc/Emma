@@ -76,6 +76,10 @@ class EventModel
             $model->reminders[] = '60';
         }
 
+        if (count($model->reminders) === 0) {
+            $model->reminders[] = 'none';
+        }
+
         $model->setHealthTrackType($event->getHealthTrackType());
         
         $model->repeat = EventRepeatModel::fromEvent($event);
@@ -160,8 +164,12 @@ class EventModel
         return $this->highPriority;
     }
 
-    public function setHighPriority(bool $highPriority): self
+    public function setHighPriority(?bool $highPriority): self
     {
+        if (null === $highPriority) {
+            $highPriority = false;
+        }
+
         $this->highPriority = $highPriority;
         return $this;
     }
@@ -227,7 +235,6 @@ class EventModel
         $event->setReminderPriorQuarter(false);
         $event->setReminderPriorHalf(false);
         $event->setReminderPriorWhole(false);
-
 
         foreach($this->reminders as $reminder) {
             switch ($reminder) {

@@ -6,7 +6,13 @@
 <div>
     <div class="p-1">
         {{ include('components/header.html.twig', { active: activeNavigation }) }}
-        <h1 class="h3 text-center mt-2">Notes</h1>
+        <h1 class="h3 text-center mt-2">
+            {% if app.user.davisProgram and category == 'medical' %}
+                Well-being Journal
+            {% else %}
+                Notes
+            {% endif %}
+        </h1>
     </div>
 
     <div id="notes-container" class="d-flex p-1" data-category="{{ category }}">

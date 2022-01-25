@@ -211,10 +211,11 @@
 
 .app-bs-modal-fullscreen {
     margin: 0;
-    width: 100vw;
-    height: 100vh;
-    min-width: 100vw;
-    min-height: 100vh;
+}
+
+.app-bs-modal-fullscreen .modal-content {
+    min-width: calc(100vw - 32px);
+    min-height: calc(100vh - 32px);
 }
 
 .app-bs-modal-fullscreen .modal-content {
@@ -685,6 +686,10 @@
     border-width: 2px;
     border-radius: 0.5rem;
     padding: 4px;
+}
+
+.app-multi-button-list.disabled {
+    border-color: #6e757c;
 }
 
 .app-multi-button-list .rounded {

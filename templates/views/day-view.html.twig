@@ -141,7 +141,7 @@
    </div>
 
 
-   {# event view popup form #}
+   {# event view modal #}
    <div
         id="event-view-popup"
         class="modal fade show"
@@ -206,6 +206,7 @@
       </div>
    </div>
 
+   {# event delete modal  #}
    <div
         id="event-delete-modal"
         class="modal fade show"
@@ -225,6 +226,7 @@
 
                <form id="event-view-delete-confirm-popup" method="post" action="{{ path('delete_event') }}">
                   <input type="hidden" name="deleteEventId" id="deleteEventId">
+                  <input type="hidden" name="deleteEventDate" id="deleteEventDate">
                   <button type="submit" class="w-100 btn btn-danger app-bs-btn app-bs-btn-danger font-weight-bold">Delete</button>
                </form>
             </div>
@@ -233,6 +235,7 @@
    </div>
 
 
+   {# Complete Health Activity modal  #}
    <div
         id="health-tracking-complete"
         class="modal fade show"
@@ -281,11 +284,11 @@
    </div>
 
    <div
-           id="health-tracking-complete-blood-pressure"
-           class="modal fade show"
-           tabindex="-1"
-           aria-labelledby="health-tracking-complete-blood-pressure"
-           aria-hidden="true">
+        id="health-tracking-complete-blood-pressure"
+        class="modal fade show"
+        tabindex="-1"
+        aria-labelledby="health-tracking-complete-blood-pressure"
+        aria-hidden="true">
       <div class="modal-dialog modal-dialog-centered app-bs-modal app-bs-modal-fullscreen p-3">
          <div class="modal-content">
             <div class="modal-header">
@@ -347,11 +350,11 @@
    </div>
 
    <div
-           id="health-tracking-complete-rating"
-           class="modal fade show"
-           tabindex="-1"
-           aria-labelledby="health-tracking-complete-rating"
-           aria-hidden="true">
+        id="health-tracking-complete-rating"
+        class="modal fade show"
+        tabindex="-1"
+        aria-labelledby="health-tracking-complete-rating"
+        aria-hidden="true">
       <div class="modal-dialog modal-dialog-centered app-bs-modal app-bs-modal-fullscreen p-3">
          <div class="modal-content">
             <div class="modal-header">
@@ -396,11 +399,11 @@
    </div>
 
    <div
-           id="health-tracking-complete-medication"
-           class="modal fade show"
-           tabindex="-1"
-           aria-labelledby="health-tracking-complete-rating"
-           aria-hidden="true">
+        id="health-tracking-complete-medication"
+        class="modal fade show"
+        tabindex="-1"
+        aria-labelledby="health-tracking-complete-rating"
+        aria-hidden="true">
       <div class="modal-dialog modal-dialog-centered app-bs-modal app-bs-modal-fullscreen p-3">
          <div class="modal-content">
             <div class="modal-header">
@@ -463,8 +466,7 @@
             <div class="modal-footer d-flex justify-content-between pt-1">
                <button
                        type="button"
-                       class="btn btn-primary app-bs-btn app-bs-btn-primary font-weight-bold"
-                       data-dismiss="modal">
+                       class="btn btn-primary app-bs-btn app-bs-btn-primary font-weight-bold js-cancel">
                   Cancel
                </button>
                <button
@@ -489,16 +491,33 @@
          constructor(element) {
             this.$element = $(element);
             this.$saveButton = this.$element.find('.js-save');
+            this.$cancelButton = this.$element.find('.js-cancel');
             this.keypad = new Keypad(this.$element.find('[data-controller="keypad"]'));
+
+            this.closeEvent = null;
+            this.closeValue = undefined;
+
             this.keypad.onChange = (value) => {
                this.setSaveEnabled(value !== '');
             }
 
-            this.$saveButton.on('click', (event) => {
+            this.$element.on('hidden.bs.modal', () => {
                if (this.closeCallback) {
-                  this.closeCallback(event, this.keypad.valueAsString);
+                  this.closeCallback(this.closeEvent, this.closeValue);
                }
+               this.closeEvent = null;
+               this.closeValue = undefined;
+            })
 
+            this.$saveButton.on('click', (event) => {
+               this.closeEvent = event;
+               this.closeValue = this.keypad.valueAsString;
+               this.$element.modal('hide');
+            })
+
+            this.$cancelButton.on('click', (event) => {
+               this.closeEvent = event;
+               this.closeValue = undefined;
                this.$element.modal('hide');
             })
          }
@@ -526,12 +545,19 @@
       }
 
       class HealthTrackingModal {
+
+         /**
+          * @param element { HTMLElement }
+          * @param inputModal { HealthTrackingInputModal }
+          */
          constructor(element, inputModal) {
             this.element = element;
+            this.$element = $(element);
             this.healthTrackType = null;
             this.data = null;
             this.healthTrackingInputModal = inputModal;
             this.$healthTrackingComplete = $(element);
+            this.showingNumpad = false;
 
             const $saveButtonElement = this.$healthTrackingComplete.find('.js-save');
             this.saveButton = new LoadingButton($saveButtonElement[0]);
@@ -548,6 +574,18 @@
             this.$healthTrackingComplete.find('.js-input-container').on('click', (event) => {
                this.onInputSelected(event);
             });
+
+
+            // We don't want multiple modals popping up, so when this one is hidden
+            // check if we're trying to open the numpad entry modal. If we are, open it.
+            this.$element.on('hidden.bs.modal', () => {
+               if (this.showingNumpad) {
+                  this.healthTrackingInputModal.open({
+                     value: this.getValue(),
+                     healthTrackTypeDisplay: this.data.healthTrackTypeDisplay
+                  });
+               }
+            })
          }
 
          getData() {
@@ -591,16 +629,18 @@
          }
 
          onInputSelected(event) {
+            this.showingNumpad = true;
+
             this.healthTrackingInputModal.closeCallback = (event, value) => {
+               this.showingNumpad = false;
                if (value) {
                   this.setValue(value);
                }
+               this.$element.modal('show');
             };
 
-            this.healthTrackingInputModal.open({
-               value: this.getValue(),
-               healthTrackTypeDisplay: this.data.healthTrackTypeDisplay
-            });
+            // This will eventually trigger the hidden.bs.modal event, which will open the numpad
+            this.$element.modal('hide');
          }
 
          setSaveEnabled(enabled) {
@@ -662,7 +702,7 @@
 
             $element.find('[health-tracking-type]').val(data.healthTrackType);
 
-            $(this.element).modal('show');
+            this.$element.modal('show');
          }
       }
 
@@ -671,8 +711,7 @@
             super(element, inputModal);
          }
 
-         areBothValuesSet()
-         {
+         areBothValuesSet() {
             const values = this.getValue();
             return values['systolic'] !== '' && values['diastolic'] !== '';
          }
@@ -1044,7 +1083,7 @@
          const $eventViewPopup = $("#event-view-popup");
          const editUrlBase = $eventViewPopup.data('editUrl');
 
-         if (event.healthTrackType !== 'none') {
+         if (event.healthTrackType !== 'none' && event.healthTrackType !== '') {
             $eventViewPopup.find('.js-health-tracking').removeClass('d-none');
             $eventViewPopup.find('.js-health-track-graph-link').attr('href', event.graphUrl);
             $eventViewPopup.find('.js-health-track-type').text(event.healthTrackTypeDisplay);
@@ -1063,6 +1102,7 @@
          $eventViewPopup.modal('show');
 
          $('#deleteEventId').val(event.eventId);
+         $('#deleteEventDate').val(dateString);
       }
 
       function openEventCompletePopup(data)

@@ -113,7 +113,7 @@ class EventRepeatModel
     public function updateEvent(Event $event)
     {
         $event->setRecurringFrequency($this->repeatInterval);
-        $event->setRecurringStartDate(new DateTime());
+        $event->setRecurringStartDate($event->getEventDate());
 
         if ($this->repeatInterval === Event::RECURRING_NONE) {
             $event->setRecurring(false);
@@ -123,6 +123,7 @@ class EventRepeatModel
             return;
         }
 
+        $event->setRecurring(true);
         $event->setRecurringDaysOfWeek($this->daysOfWeek);
         $event->setRecurringEndDate($this->endRepeat);
         $event->setRecurringHide($this->hideOnCalendar);

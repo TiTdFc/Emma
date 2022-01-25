@@ -90,21 +90,21 @@ class EventsController extends BaseController
     }
 
 	/**
-	 * @Route("/delete", name="delete_event")
+	 * @Route("/delete", name="delete_event", methods={"POST"})
 	 */
-	public function delete(
-        EntityManagerInterface $entityManager,
-        EventRepository $eventRepository): Response
+	public function delete(EntityManagerInterface $entityManager, EventRepository $eventRepository): Response
 	{
-		if ($_SERVER['REQUEST_METHOD'] == 'POST')
-		{
-            $eventId = $_POST["deleteEventId"];
-			$eventToDelete = $eventRepository->findOrException($eventId);
-			$entityManager->remove($eventToDelete);
-			$entityManager->flush();
-		}
-		
-		return $this->redirectToRoute('home');
+        $eventId = $_POST["deleteEventId"];
+        $eventDate = $_POST["deleteEventDate"];
+
+        $event = $eventRepository->findOrException($eventId);
+
+        $deleteEvent = $event->delete();
+
+        $entityManager->persist($deleteEvent);
+        $entityManager->flush();
+
+		return $this->redirectToRoute('home', ['when' => $eventDate]);
 	}
 
     /**

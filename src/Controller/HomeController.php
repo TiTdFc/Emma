@@ -71,6 +71,7 @@ class HomeController extends BaseController
             $clientDate, [
                 'method' => 'GET',
                 'csrf_protection' => false,
+                'allow_extra_fields' => true
             ]
         );
 

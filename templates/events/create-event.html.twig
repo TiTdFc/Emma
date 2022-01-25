@@ -59,7 +59,16 @@
             min-width: 112px;
         }
 
+        .davis-button-height {
+            height: 100%;
+        }
+
         @media (max-width: 576px) {
+            .davis-button-height {
+                height: auto;
+                min-height: 150px;
+            }
+
             .event-row {
                 flex-wrap: wrap;
             }
@@ -318,17 +327,20 @@
 
             {# Reminders Options #}
             <div class="event-row align-items-baseline justify-content-between w-100 mt-2 js-reminders">
-                <label class="font-medium event-start">{{ form.reminders.vars.label }}</label>
+                <label class="font-medium event-start {% if editing %} disabled {% endif %}">{{ form.reminders.vars.label }}</label>
                 <div class="w-100 event-center">
-                    <div class="btn-group btn-group-black-white app-multi-button-list btn-group-toggle w-100 flex-wrap flex-md-nowrap" data-toggle="buttons">
+                    <div class="btn-group btn-group-black-white app-multi-button-list btn-group-toggle w-100 flex-wrap flex-md-nowrap {% if editing %} disabled {% endif %}" data-toggle="buttons">
                         {% for choice in form.reminders.vars.choices %}
-                            <label class="btn no-bs-select rounded font-medium m-1 js-reminder-button" data-value="{{ choice.data }}">
+                            <label
+                                    class="btn no-bs-select rounded font-medium m-1 js-reminder-button {% if editing %} disabled {% endif %}"
+                                    {% if editing %} disabled {% endif %}
+                                    data-value="{{ choice.data }}">
                                 <input
                                     data-controller="pass-value-checkbox"
                                     data-pass-value-checkbox-target="{{ form.reminders.vars.id ~ '_' ~ loop.index0  }}"
                                     data-value="{{ choice.data }}"
                                     {% if choice.data in form.reminders.vars.value %} checked {% endif %}
-                                        type="checkbox">
+                                    type="checkbox">
                                 {{ choice.label }}
                             </label>
                         {% endfor %}
@@ -343,7 +355,10 @@
                 <div class="d-flex w-100">
                     <div id="event-repeat-visual" class="btn-group btn-group-mobile-support btn-group-black-white btn-group-toggle event-center" data-toggle="buttons">
                         {% for choice in form.repeat.children.repeatInterval.vars.choices %}
-                            <label class="btn no-bs-select font-medium js-repeat-button {% if choice.data in form.repeat.vars.value.repeatInterval %} active {% endif %}" data-value="{{ choice.data }}">
+                            <label
+                                    class="btn no-bs-select font-medium js-repeat-button {% if choice.data in form.repeat.vars.value.repeatInterval %} active {% endif %} {% if editing %} disabled {% endif %}"
+                                    {% if editing %} disabled {% endif %}
+                                    data-value="{{ choice.data }}">
                                 <input
                                         {% if choice.data in form.repeat.vars.value.repeatInterval %} checked {% endif %}
                                         type="radio">
@@ -428,7 +443,7 @@
                     {% endif %}
                 </div>
                 <div class="modal-footer flex-row-reverse">
-                    <button type="button" class="btn btn-primary app-bs-btn app-bs-btn-primary js-cancel font-weight-bold" data-dismiss="modal">Close</button>
+                    <button type="button" class="btn btn-primary app-bs-btn app-bs-btn-primary big-button-width font-weight-bold js-cancel" data-dismiss="modal">Close</button>
                 </div>
             </div>
         </div>
@@ -512,8 +527,8 @@
                     </div>
                 </div>
                 <div class="modal-footer justify-content-between border-top-0">
-                    <button type="button" class="btn btn-primary app-bs-btn app-bs-btn-primary font-weight-bold js-cancel">Cancel</button>
-                    <button type="button" class="btn btn-primary app-bs-btn app-bs-btn-primary font-weight-bold js-confirm">OK</button>
+                    <button type="button" class="btn btn-primary app-bs-btn app-bs-btn-primary font-weight-bold big-button-width js-cancel">Cancel</button>
+                    <button type="button" class="btn btn-primary app-bs-btn app-bs-btn-primary font-weight-bold big-button-width js-confirm">OK</button>
                 </div>
             </div>
         </div>
@@ -530,7 +545,7 @@
                     <div class="js-description w-100 text-center"></div>
                 </div>
                 <div class="modal-footer justify-content-center border-top-0">
-                    <button type="button" class="btn btn-primary app-bs-btn app-bs-btn-primary js-cancel font-weight-bold" data-dismiss="modal">OKAY</button>
+                    <button type="button" class="btn btn-primary app-bs-btn app-bs-btn-primary big-button-width font-weight-bold js-cancel" data-dismiss="modal">OKAY</button>
                 </div>
             </div>
         </div>
@@ -722,6 +737,10 @@
             })
 
             $('.js-reminders .js-reminder-button').on('click', (event) => {
+                if (event.currentTarget.hasAttribute('disabled')) {
+                    return;
+                }
+
                 const value = event.currentTarget.dataset.value;
                 // When none is selected, deselect all the others
                 if (value === 'none') {
@@ -793,6 +812,10 @@
 
             const repeatModal = new EventRepeat(document.getElementById('repeatModal'));
             $('.js-repeat-button').on('click', (event) => {
+                if (event.currentTarget.hasAttribute('disabled')) {
+                    return;
+                }
+
                 const value = event.currentTarget.dataset.value;
 
                 if (value === 'none') {
