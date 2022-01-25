@@ -115,6 +115,8 @@ class EventCollection {
             case Event::ACTION_DELETE:
                 $this->addDeleteEvent($event);
                 break;
+            case 'disable': // Not sure when this happens, but some users have it.
+                break;
             default:
                 throw new \LogicException("Unsupported event action '{$event->getAction()}'");
         }
