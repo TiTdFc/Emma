@@ -540,6 +540,7 @@ class CreateEventModel
     public function toEntity(User $user): Event
     {
         $event = new Event($user);
+        $event->setEventToken($this->getEventToken());
         $event->setAction($this->action);
         $event->setTimestampLocal($this->getTimestampLocalAsDate());
         $event->setTimestampUtcOffset($this->getTimestampUtcOffset());
