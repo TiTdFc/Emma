@@ -282,63 +282,6 @@ class APIController extends AbstractController
 	}
 
     /**
-     * @Route("/get-user", name="api_get_user", methods={"POST"})
-     */
-    public function getUserData(
-        Request $request,
-        UserRepository $userRepository,
-        UserPasswordEncoderInterface $userPasswordEncoder)
-    {
-        try {
-            // Get POST data: userName, appToken
-            $this->requirePOSTRequest();
-            $inputData = $this->getAndCheckJSONData();
-            $userName = $this->checkForPropertyOnObject ( $inputData, "userName" );
-            $password = $this->checkForPropertyOnObject ( $inputData, "password" );
-            $incomingAppToken = $this->checkForPropertyOnObject ( $inputData, "appToken" );
-            $appToken = $this->getParameter('api.app.token');
-
-            // Validate appToken
-            if ($incomingAppToken != $appToken) {
-                throw new Exception("Invalid app token $incomingAppToken <> $appToken", 400);
-            }
-
-            $user = $userRepository->findOneBy(array('username' => $userName));
-            if (!$user) {
-                throw new Exception("Invalid User");
-            }
-
-            $verified = $userPasswordEncoder->isPasswordValid($user, $password);
-            if (!$verified) {
-                throw new Exception("Authentication Failed");
-            }
-
-            // Check if userName already exists
-            $dbh = $this->getDatabaseHandle($this->getParameter('api.db.host'), $this->getParameter('api.db.name'), $this->getParameter('api.db.user'), $this->getParameter('api.db.pass'));
-            $dbh->setAttribute(PDO::NULL_TO_STRING, false);
-            $statement = $dbh->prepare("SELECT * FROM user WHERE userName = :userName");
-            $statement->bindParam(":userName", $userName, PDO::PARAM_STR);
-            $statement->execute();
-            $result = $statement->fetch(PDO::FETCH_ASSOC);
-            if ($result) {
-                // Convert nulls to empty strings
-                foreach ($result as $key => $value) {
-                    if (is_null($value) || $key === "roles" || $key === "password") {
-                        $result[$key] = "";
-                    }
-                }
-                $this->returnResponse("success", $result);
-            } else {
-                $this->returnResponse("fail", null);
-            }
-        } catch ( Exception $e ) {
-            $this->returnError($e->getCode (), $e->getMessage ());
-        }
-
-        return new Response();
-    }
-
-    /**
      * @Route("/get-records", name="api_get_records", methods={"POST"})
      */
     public function getRecords()

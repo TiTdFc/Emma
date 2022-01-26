@@ -196,6 +196,8 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
     private $doctorPhone;
 
     /**
+     * Alternate contact #1 name
+     *
      * @var string|null
      *
      * @ORM\Column(name="alt1Name", type="text", nullable=true)
@@ -203,6 +205,8 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
     private $alt1Name;
 
     /**
+     * Relationship to Alternate contact #1
+     *
      * @var string|null
      *
      * @ORM\Column(name="alt1Relation", type="text", nullable=true)
@@ -210,6 +214,8 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
     private $alt1Relation;
 
     /**
+     * Alternate contact #1 phone number
+     *
      * @var string|null
      *
      * @ORM\Column(name="alt1Phone", type="text", nullable=true)
@@ -217,6 +223,8 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
     private $alt1Phone;
 
     /**
+     * Alternate contact #1 alternate phone number
+     *
      * @var string|null
      *
      * @ORM\Column(name="alt1AltPhone", type="text", nullable=true)
@@ -224,6 +232,8 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
     private $alt1AltPhone;
 
     /**
+     * Alternate contact #1 email
+     *
      * @var string|null
      *
      * @ORM\Column(name="alt1Email", type="text", nullable=true)
@@ -231,6 +241,8 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
     private $alt1Email;
 
     /**
+     * Alternate contact #2 name
+     *
      * @var string|null
      *
      * @ORM\Column(name="alt2Name", type="text", nullable=true)
@@ -238,6 +250,8 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
     private $alt2Name;
 
     /**
+     * Relationship to alternate contact #2
+     *
      * @var string|null
      *
      * @ORM\Column(name="alt2Relation", type="text", nullable=true)
@@ -245,6 +259,8 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
     private $alt2Relation;
 
     /**
+     * Alternate contact #2 phone number
+     *
      * @var string|null
      *
      * @ORM\Column(name="alt2Phone", type="text", nullable=true)
@@ -252,6 +268,8 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
     private $alt2Phone;
 
     /**
+     * Alternate contact #2 alternate phone number
+     *
      * @var string|null
      *
      * @ORM\Column(name="alt2AltPhone", type="text", nullable=true)
@@ -259,6 +277,8 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
     private $alt2AltPhone;
 
     /**
+     * Alternate contact #2 email
+     *
      * @var string|null
      *
      * @ORM\Column(name="alt2Email", type="text", nullable=true)
@@ -655,7 +675,7 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
         return $this;
     }
 
-    public function getMedications(): string
+    public function getMedications(): ?string
     {
         return $this->medications;
     }
@@ -666,7 +686,7 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
         return $this;
     }
 
-    public function getAllergies(): string
+    public function getAllergies(): ?string
     {
         return $this->allergies;
     }
@@ -677,7 +697,7 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
         return $this;
     }
 
-    public function getAddress(): string
+    public function getAddress(): ?string
     {
         return $this->address;
     }
@@ -886,7 +906,7 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
         return $this;
 	}
 	
-	public function getGolCOGT(): string
+	public function getGolCOGT(): ?string
 	{
 		return $this->golCOGT;
 	}
@@ -910,7 +930,7 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
         return $this;
 	}
 	
-	public function getGolRATE(): string
+	public function getGolRATE(): ?string
 	{
 		return $this->golRATE;
 	}
@@ -949,7 +969,7 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
 		return $this;
 	}
 	
-	public function getGolERATE(): string
+	public function getGolERATE(): ?string
 	{
 		return $this->golERATE;
 	}
@@ -1008,6 +1028,11 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
         return $this;
     }
 
+    public function getGolWeight(): ?string
+    {
+        return $this->golWeight;
+    }
+
     public function getWeightGoal(): float
     {
         if (null === $this->golWeight) {
@@ -1015,6 +1040,11 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
         }
 
         return floatval($this->golWeight);
+    }
+
+    public function getGolBP(): ?string
+    {
+        return $this->golBloodPressure;
     }
 
     public function getBloodPressureGoal(): BloodPressure

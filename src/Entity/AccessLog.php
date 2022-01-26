@@ -1,8 +1,11 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Entity;
 
 use DateTime;
+use DateTimeZone;
 use Doctrine\ORM\Mapping as ORM;
 
 /**
@@ -21,90 +24,126 @@ class AccessLog
     private $id;
 
     /**
+     * @var DateTime
      * @ORM\Column(name="timestamp", type="datetime", nullable=false)
      */
     private $timestamp;
 
     /**
+     * The action being performed, like "login", or "edit". Optional.
+     *
+     * @var string|null
+     * @ORM\Column(type="string", length=255, nullable=true)
+     */
+    private $action;
+
+    /**
+     * @var string
      * @ORM\Column(name="description", type="text", nullable=true)
      */
     private $description;
 
     /**
+     * Additional data to store with the log. In the case of app login, it might be
+     * the app version being used, os version, etc.
+     *
+     * @var array|null
+     * @ORM\Column(type="json", nullable=true)
+     */
+    private $data;
+
+    /**
+     * @var int
      * @ORM\Column(name="userId", type="integer", nullable=false)
      */
     private $userId;
+
+    public static function fromUserAction(User $user, string $action, string $description, ?array $data = null)
+    {
+        $entity = new AccessLog();
+        $entity->setUserId($user->getId());
+        $entity->setAction($action);
+        $entity->setDescription($description);
+        $entity->setData($data);
+
+        return $entity;
+    }
 
     /**
      * Set the timestamp to object initialization time
      */
     public function __construct()
     {
-        $this->timestamp = new DateTime('now');
+        $this->timestamp = new DateTime('now', new DateTimeZone('UTC'));
+        $this->action = null;
+        $this->description = null;
+        $this->data = null;
+        $this->userId = 0;
     }
 
-    /**
-     * @return mixed
-     */
-    public function getId()
+    public function getId(): ?int
     {
         return $this->id;
     }
 
-    /**
-     * @param mixed $id
-     */
-    public function setId($id): void
+    public function setId(int $id): self
     {
         $this->id = $id;
+        return $this;
     }
 
-    /**
-     * @return DateTime
-     */
     public function getTimestamp(): DateTime
     {
         return $this->timestamp;
     }
 
-    /**
-     * @param DateTime $timestamp
-     */
-    public function setTimestamp(DateTime $timestamp): void
+    public function setTimestamp(DateTime $timestamp): self
     {
         $this->timestamp = $timestamp;
+        return $this;
     }
 
-    /**
-     * @return mixed
-     */
-    public function getDescription()
+    public function getDescription(): string
     {
         return $this->description;
     }
 
-    /**
-     * @param mixed $description
-     */
-    public function setDescription($description): void
+    public function setDescription(string $description): self
     {
         $this->description = $description;
+        return $this;
     }
 
-    /**
-     * @return mixed
-     */
-    public function getUserId()
+    public function getUserId(): int
     {
         return $this->userId;
     }
 
-    /**
-     * @param mixed $userId
-     */
-    public function setUserId($userId): void
+    public function setUserId(int $userId): self
     {
         $this->userId = $userId;
+        return $this;
     }
 
+    public function getAction(): ?string
+    {
+        return $this->action;
+    }
+
+    public function setAction(?string $action): self
+    {
+        $this->action = $action;
+        return $this;
+    }
+
+    public function getData(): ?array
+    {
+        return $this->data;
+    }
+
+    public function setData(?array $data): self
+    {
+        $this->data = $data;
+        return $this;
+    }
 }
