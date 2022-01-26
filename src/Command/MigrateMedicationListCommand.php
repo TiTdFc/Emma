@@ -13,6 +13,9 @@ use Symfony\Component\Console\Input\InputInterface;
 use Symfony\Component\Console\Output\OutputInterface;
 use Symfony\Component\Console\Style\SymfonyStyle;
 
+/**
+ * This command is re-entrant. It is safe to run multiple times.
+ */
 class MigrateMedicationListCommand extends Command
 {
     // the name of the command (the part after "bin/console")
