@@ -399,4 +399,28 @@ class Entry
 
         return 'title_content';
     }
+
+    /**
+     * Creates a copy of this entry.
+     * The timestampLocal is updated to now (when the method is called)
+     */
+    public function copy(): Entry
+    {
+        $when = new DateTime();
+
+        $copy = clone $this;
+        $copy->entryId = null;
+        $copy->setTimestampLocal(new DateTime());
+        $copy->setTimestampUtcOffset(DateUtil::formatAppTimezone($when));
+
+        return $copy;
+    }
+
+    public function delete(): Entry
+    {
+        $copy = $this->copy();
+        $copy->setAction(self::ACTION_DELETE);
+
+        return $copy;
+    }
 }
