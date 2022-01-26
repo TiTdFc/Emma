@@ -29,6 +29,13 @@
     {{ parent() }}
 
     <script type="application/javascript">
+        function areEqualDayMonthYear(a, b) {
+            return a.getFullYear() === b.getFullYear() &&
+                   a.getMonth() === b.getMonth() &&
+                   a.getDate() === b.getDate()
+            ;
+        }
+
         let VanillaCalendar = (function () {
             function VanillaCalendar(options) {
                 function addEvent(el, type, handler) {
@@ -50,7 +57,8 @@
                     availableWeekDays: [],
                     availableDates: [],
                     date: new Date({% if isDateSpecified %}{{ specifiedDate.y }}, {{ specifiedDate.m - 1 }}, {{ specifiedDate.d }}{% endif %}),
-                    todaysDate: new Date({% if isDateSpecified %}{{ specifiedDate.y }}, {{ specifiedDate.m - 1 }}, {{ specifiedDate.d }}{% endif %}),
+                    todaysDate: new Date(),
+                    selectedDate: new Date({% if isDateSpecified %}{{ specifiedDate.y }}, {{ specifiedDate.m - 1 }}, {{ specifiedDate.d }}{% endif %}),
                     button_prev: null,
                     button_next: null,
                     month: null,
@@ -70,6 +78,9 @@
                     return ['sunday', 'monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday'][day]
                 }
 
+                /**
+                 * @param date { Date }
+                 */
                 const createDay = function (date) {
                     let newDayElem = document.createElement('div');
                     let dateElem = document.createElement('span');
@@ -118,10 +129,14 @@
                         }
                     }
 
-                    if (date.toString() === opts.todaysDate.toString()) {
+                    if (areEqualDayMonthYear(date, opts.todaysDate)) {
                         newDayElem.classList.add('vanilla-calendar-date--today');
                         // just link to Today view:
                         dateLink.setAttribute('href', '/')
+                    }
+
+                    if (areEqualDayMonthYear(date, opts.selectedDate)) {
+                        newDayElem.classList.add('vanilla-calendar-date--selected');
                     }
 
                     dateElem.appendChild(dateLink);
