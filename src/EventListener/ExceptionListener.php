@@ -91,6 +91,12 @@ class ExceptionListener
             return true;
         }
 
+        // This is for app user login. Don't send a slack message
+        // when they have incorrect credentials
+        if ($route === 'api_get_user' && $statusCode === 401) {
+            return true;
+        }
+
         // Exact Matches
         $pathWithoutLeadingSlash = strtolower(substr($path, 1));
         if (array_key_exists($pathWithoutLeadingSlash, self::$skipList)) {
@@ -192,6 +198,6 @@ class ExceptionListener
 
         $chatMessage->options($options);
 
-        $this->chatter->send($chatMessage);
+//        $this->chatter->send($chatMessage);
     }
 }
