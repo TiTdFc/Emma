@@ -171,10 +171,8 @@ class MigrateMovedNotesCommand extends Command
             $movedEntry->setEntryToken(Uuid::guidv4());
 
 
-            // TODO print this instead of persisting for now.
-            echo "participant: {$source->getUser()->getId()} - moving entry with id {$source->getId()}\n";
-//            $this->entityManager->persist($deleteEntry);
-//            $this->entityManager->persist($movedEntry);
+            $this->entityManager->persist($deleteEntry);
+            $this->entityManager->persist($movedEntry);
         }
     }
 
@@ -257,17 +255,7 @@ class MigrateMovedNotesCommand extends Command
         $entryMapping = [];
         $finishedEntryMapping = [];
 
-        // TODO
-//        $this->entityManager->flush();
-
-        // TODO repeat logic for finished entry mapping
-
-        // Get all entries that are notes (entry type) that have the create and edit action
-        // organize them so you get all of them keyed by token.
-        // For each token, go through the events ordered by timestampLocal, then eventId.
-        // If there is an edit with a different folderToken, we know it was moved
-        //
-
+        $this->entityManager->flush();
 
         $io->success('Entries moved successfully');
 
