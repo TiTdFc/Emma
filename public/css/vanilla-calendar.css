@@ -145,8 +145,12 @@
     line-height: 30px;
 }
 
-.vanilla-calendar .vanilla-calendar-date--today span {
-    background-color: #e23131;
+.vanilla-calendar .vanilla-calendar-date--selected {
+    color: #fff;
+}
+
+.vanilla-calendar .vanilla-calendar-date--selected span {
+    background-color: #0054fb;
     border-radius: 50%;
     width: 30px;
     height: 30px;
@@ -154,12 +158,12 @@
     line-height: 30px;
 }
 
-.vanilla-calendar .vanilla-calendar-date--selected {
-    color: #fff;
+.vanilla-calendar .vanilla-calendar-date--selected span a {
+    color: white;
 }
 
-.vanilla-calendar .vanilla-calendar-date--selected span {
-    background-color: #0054fb;
+.vanilla-calendar .vanilla-calendar-date--today span {
+    background-color: #e23131;
     border-radius: 50%;
     width: 30px;
     height: 30px;

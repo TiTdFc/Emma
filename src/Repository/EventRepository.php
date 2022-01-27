@@ -257,6 +257,15 @@ class EventRepository extends ServiceEntityRepository
     {
         $range = DateRange::dayFromDateTime($when);
 
+        return $this->findForUserOrRecurring($participant, $range->getStart(), $range->getEnd());
+    }
+
+    /**
+     * @param int|User $participant either the user id as an integer, or the User entity
+     * @return Event[]
+     */
+    public function findForUserOrRecurring($participant, DateTime $start, DateTime $end)
+    {
         $queryBuilder = $this->createDefaultQueryBuilder();
         $queryBuilder = $queryBuilder
             ->andWhere('event.user = :user')
@@ -274,8 +283,8 @@ class EventRepository extends ServiceEntityRepository
             )
             ->setParameters([
                                 'user' => $participant,
-                                'start' => $range->getStart(),
-                                'end' => $range->getEnd(),
+                                'start' => $start,
+                                'end' => $end,
                                 'recurring' => true,
                             ])
             ->orderBy('event.eventId', 'ASC')

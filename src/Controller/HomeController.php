@@ -3,10 +3,8 @@
 namespace App\Controller;
 
 use App\Api\ApiEvent;
-use App\Buttons\ButtonService;
 use App\Entity\AccessLog;
 use App\Form\DateInputFormType;
-use App\Repository\EventRepository;
 use App\Utility\Collections;
 use App\Utility\DateUtil;
 use App\Utility\EventService;
@@ -18,7 +16,6 @@ use Symfony\Component\HttpFoundation\Exception\BadRequestException;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Annotation\Route;
-use App\Utility\ButtonItem;
 use Symfony\Component\Routing\RouterInterface;
 
 /**
@@ -126,26 +123,6 @@ class HomeController extends BaseController
                 'isDateSpecified' => $clientDate->allDateFieldsSet(),
                 'specifiedDate' => $clientDate,
                 'eventDates' => $eventDates,
-            )
-        );
-	}
-
-	/**
-	 * @Route("/day/{year}/{month}/{day}", name="day_view")
-	 * @return Response
-	 */
-	public function dateView(ButtonService $buttonService, int $year, int $month, int $day)
-	{
-        $clientDate = new EventDate($year, $month, $day);
-        $clientDate->set = true;
-
-		return $this->render(
-			'views/day-view.html.twig',
-			array(
-                'clientDate' => $clientDate,
-				'navs' => $buttonService->createNavigationButtons(),
-				'others' => [$buttonService->createHelpButton()],
-				'items' => []
             )
         );
 	}

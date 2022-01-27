@@ -22,13 +22,26 @@ class ApiUtil
         return $value;
     }
 
-    public static function formatDateTime(?DateTime $dateTime): string
+    public static function nullableIntToString(?int $value): string
+    {
+        if (null === $value) {
+            return '';
+        }
+
+        return strval($value);
+    }
+
+    public static function formatDateTime(?DateTime $dateTime, ?string $format = null): string
     {
         if (null === $dateTime) {
             return '';
         }
 
-        return $dateTime->format('Y-m-d H:i:s');
+        if (null === $format) {
+            $format = 'Y-m-d H:i:s';
+        }
+
+        return $dateTime->format($format);
     }
 
     public static function formatDate(?DateTime $dateTime): string

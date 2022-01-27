@@ -14,7 +14,11 @@
                 Back
             </button>
             <div class="big-text font-weight-bold flex-grow-1 w-100 m-1 p-1 text-center">Help</div>
-            <div class="flex-grow-1 w-100 m-1 p-1">&nbsp</div>
+            <a
+                href="{{ path('app_logout') }}"
+                class="btn btn-primary app-bs-btn app-bs-btn-primary fle-grow-1 font-weight-bold w-100 flex-grow-1 m-1 p-1">
+                Log out
+            </a>
         </div>
         <div class="d-flex w-100 h-100">
             <a href="{{ path('help-create-event') }}" role="button" class="{{ button_classes }}">Creating an Event</a>
