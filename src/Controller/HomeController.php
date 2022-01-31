@@ -4,12 +4,16 @@ namespace App\Controller;
 
 use App\Api\ApiEvent;
 use App\Entity\AccessLog;
+use App\Entity\Interaction;
 use App\Form\DateInputFormType;
+use App\Repository\ElementRepository;
 use App\Utility\Collections;
 use App\Utility\DateUtil;
+use App\Utility\ElementReference;
 use App\Utility\EventService;
 use App\Utility\EventsFilter;
 use App\Entity\EventDate;
+use App\Utility\InteractionService;
 use DateTime;
 use Symfony\Component\Form\FormFactoryInterface;
 use Symfony\Component\HttpFoundation\Exception\BadRequestException;
@@ -37,17 +41,21 @@ class HomeController extends BaseController
 	 */
 	public function home(
         Request $request,
+        InteractionService $interactionService,
         FormFactoryInterface $formFactory): Response
 	{
         if ($this->getUser()->getUserIdentifier()) {
-            $em = $this->getDoctrine()->getManager();
+            $tap = $interactionService->tapWeb($this->getUser(), ElementReference::buttonMainToday);
+            $this->persistAndFlush($tap);
 
-            $accessLog = new AccessLog();
-            $accessLog->setUserId($this->getUser()->getId());
-            $accessLog->setDescription("Login: " . $this->getUser()->getUserIdentifier());
+            $accessLog = AccessLog::fromUserAction(
+                $this->getUser(),
+                'login',
+                "Login: " . $this->getUser()->getUserIdentifier(),
+                ['source' => 'web']
+            );
 
-            $em->persist($accessLog);
-            $em->flush();
+            $this->persistAndFlush($accessLog);
         }
 
         if ($this->isGranted('ROLE_ADMIN')) {

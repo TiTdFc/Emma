@@ -29,55 +29,28 @@ use Symfony\Component\Security\Core\Encoder\UserPasswordEncoderInterface;
  * @package App\Controller
  * @Route("/admin")
  */
-class AdminController extends AbstractController
+class AdminController extends BaseController
 {
     /**
      * @Route("/", name="admin_home")
      */
-    public function adminHome(): Response
+    public function adminHome(UserRepository $userRepository): Response
     {
-        $em = $this->getDoctrine()->getManager();
+        $accessLog = AccessLog::fromUserAction(
+            $this->getUser(),
+            'login_admin',
+            "Admin Home: " . $this->getUser()->getUserIdentifier(),
+            ['source' => 'web']
+        );
 
-        $accessLog = new AccessLog();
-        $accessLog->setUserId($this->getUser()->getId());
-        $accessLog->setDescription("Admin Home: " . $this->getUser()->getUserIdentifier());
+        $this->persistAndFlush($accessLog);
 
-        $em->persist($accessLog);
-        $em->flush();
-
-        $doctrine = $this->getDoctrine();
-
-        $usersRepo = $doctrine->getRepository(User::class);
-        $users = $usersRepo->findBy(array('deactivated' => null));
+        $users = $userRepository->findBy(array('deactivated' => null));
 
         return $this->render('admin/admin_user_list.html.twig', array(
             'users'     => $users,
-            'doctrine'  => $doctrine,
         ));
     }
-
-    /**
-     * @Route("/all-users/update", name="admin_all_user_update")
-     * @param UserRepository $userRepository
-     */
-//    public function allUserUpdate(UserRepository $userRepository)
-//    {
-//        $users = $userRepository->findAll();
-//        $em = $this->getDoctrine()->getManager();
-//
-//        foreach ($users as $user) {
-//            $em->persist($user);
-//
-//            $user->setMtet1($this->addSpecEvent($user, '08:00:00', 'Morning'));
-//            $user->setMtet2($this->addSpecEvent($user, '12:00:00', 'Noon'));
-//            $user->setMtet3($this->addSpecEvent($user, '17:00:00', 'Evening'));
-//            $user->setMtet4($this->addSpecEvent($user, '20:00:00', 'Night'));
-//
-//            $em->persist($user);
-//        }
-//
-//        $em->flush();
-//    }
 
     /**
      * @Route("/users/delete/{id}", name="admin_user_delete", methods="GET|POST")
