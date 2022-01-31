@@ -10,7 +10,7 @@ namespace App\Utility;
  */
 class ElementReference
 {
-    const viewLogin = 1;; // not recorded, no participantId yet
+    const viewLogin = 1; // not recorded, no participantId yet
     const viewSettings = 2; // not recorded, no participantId yet
     const viewMainToday = 3;
     const viewMainCalendar = 4;
@@ -296,10 +296,10 @@ class ElementReference
     // added by DLR 13; Oct 2021;:
     const buttonMedGoalsCancel = 367;
     const buttonMedGoalsSave = 368;
-    const fieldMedGoalsTime1; = 369;
-    const fieldMedGoalsTime2; = 370;
-    const fieldMedGoalsTime3; = 371;
-    const fieldMedGoalsTime4; = 372;
+    const fieldMedGoalsTime1 = 369;
+    const fieldMedGoalsTime2 = 370;
+    const fieldMedGoalsTime3 = 371;
+    const fieldMedGoalsTime4 = 372;
     const fieldFolderNameBeginEdit = 373;
     const fieldFolderNameEndEdit = 374;
     const fieldNoteNameBeginEdit = 375;
@@ -332,11 +332,11 @@ class ElementReference
     const buttonTrackSelectEmotionSurvey = 394; // box 9;
     const buttonSurveyCancel = 395;
     const buttonSurveySave = 396;
-    const buttonSurveyLevel1; = 397;
-    const buttonSurveyLevel2; = 398;
-    const buttonSurveyLevel3; = 399;
-    const buttonSurveyLevel4; = 400;
-    const buttonSurveyLevel5; = 401;
+    const buttonSurveyLevel1 = 397;
+    const buttonSurveyLevel2 = 398;
+    const buttonSurveyLevel3 = 399;
+    const buttonSurveyLevel4 = 400;
+    const buttonSurveyLevel5 = 401;
     const buttonSurveyQuestionSelectSave = 402; // save the question goal
     const buttonSurveyQuestionSelectCancel = 403; // cancel question goal setting
     const buttonSurveyQuestionSelectChoose = 404; // choose a question from list
