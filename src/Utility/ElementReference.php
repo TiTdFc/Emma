@@ -1,0 +1,368 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Utility;
+
+/**
+ * ElementReference keeps track of ids for elements. These are in the database,
+ * but they are static and we need to know what they are to be consistent with the mobile app.
+ */
+class ElementReference
+{
+    const viewLogin = 1;; // not recorded, no participantId yet
+    const viewSettings = 2; // not recorded, no participantId yet
+    const viewMainToday = 3;
+    const viewMainCalendar = 4;
+    const viewMainProfile = 5;
+    const viewMainNotes = 6;
+    const viewHelp = 7;
+    const buttonMainToday = 8;
+    const buttonMainCalendar = 9;
+    const buttonMainProfile = 10;
+    const buttonMainNotes = 11;
+    const buttonMainHelp = 12;
+    const buttonMainTodayAddEntryEvent = 13;
+    const itemMainTodaySchedule = 14;
+    const itemMainTodayTodo = 15;
+    const buttonMainTodayDeleteTodo = 16;
+    const itemMainTodayCheckbox = 17;
+    const buttonMainCalendarPreviousMonth = 18;
+    const buttonMainCalendarNextMonth = 19;
+    const itemMainCalendarDay = 20;
+    const buttonMainCalendarGotoToday = 21;
+    const fieldMainProfile = 22;
+    const buttonMainProfileSave = 23;
+    const buttonMainNotesNewNote = 24;
+    const buttonMainNotesNewFolder = 25;
+    const buttonMainNotesDeleteNote = 26;
+    const buttonMainNotesDeleteFolder = 27;
+    const itemMainNotesNote = 28;
+    const itemMainNotesFolder = 29;
+    const buttonHelpBack = 30;
+    const buttonHelpCreatingEvent = 31;
+    const buttonHelpOverlappingEvents = 32;
+    const buttonHelpEditingEvent = 33;
+    const buttonHelpProfilePage = 34;
+    const buttonHelpAlarms = 35;
+    const buttonHelpCalendarPage = 36;
+    const buttonHelpNotesPage = 37;
+    const buttonHelpFolderPage = 38;
+    const viewEditEntryEvent = 39;
+    const fieldEditEntryEvent = 40;
+    const itemEditEntryEvent = 41;
+    const buttonEditEntryEventHelp = 42;
+    const buttonEditEntryEventCancel = 43;
+    const buttonEditEntryEventSave = 44;
+    const alertEditEntryEventEnterDescription = 45;
+    const buttonEditEntryEventEnterDescriptionAlertOkay = 46;
+    const alertEditEntryEventEnterStartTime = 47;
+    const buttonEditEntryEventEnterStartTimeAlertOkay = 48;
+    const alertEditEntryEventSchedulingConflict = 49; // several
+    const buttonEditEntryEventSchedulingConflictAlertOkay = 50; // several
+    const alertEditEntryEventEnterEndTime = 51;
+    const buttonEditEntryEventEnterEndTimeAlertOkay = 52;
+    const alertProfileInvalidBirthday = 53;
+    const buttonProfileInvalidBirthdayAlertOkay = 54;
+    const fieldMainNotesSearchNotes = 55;
+    const fieldMainNotesSearchFolder = 56;
+    const viewEditNoteFolderEntry = 57;
+    const viewViewNoteFolderEntry = 58;
+    const fieldEditNoteFolderEntry = 59;
+    const buttonEditNoteFolderEntryClose = 60;
+    const buttonEditNoteFolderEntryPicture = 61;
+    const buttonEditNoteFolderEntrySave = 62;
+    const buttonViewNoteFolderEntryClose = 63;
+    const buttonViewNoteFolderEntryDelete = 64;
+    const buttonViewNoteFolderEntryEdit = 65;
+    const itemViewNoteFolderEntryPicture = 66;
+    const buttonViewNoteFolderEntryPictureClose = 67;
+    const fieldLogin = 68; // not recorded, no participantId yet
+    const buttonLoginLogin = 69; // assumes user successfully logged in
+    const buttonLoginForgotUserName = 70; // not recorded, no participantId yet
+    const buttonLoginNewUser = 71; // not used
+    const buttonLoginSettings = 72; // not recorded, no participantId yet
+    const fieldSettings = 73; // not used, no participantId yet
+    const buttonSettingsDone = 74; // not used, no participantId yet
+    const alertMilestone = 75;
+    const buttonMilestoneAlertDismiss = 76;
+    const buttonMilestoneAlertRecordAccomplishment = 77;
+    const alertReminder = 78;
+    const alertTraining = 79;
+    const buttonReminderAlertOkay = 80;
+    const buttonTrainingAlertOkay = 81;
+    const buttonEditEntryEventDelete = 82;
+    const alertReminderPrior = 83;
+    const buttonReminderPriorAlertOkay = 84;
+    const alertLoginReentry = 85;
+    const buttonLoginReentryAlertOkay = 86;
+    const alertSave = 87;
+    const buttonSaveAlertSave = 88;
+    const buttonSaveAlertDontSave = 89;
+    const alertTimeSelect = 90;
+    const buttonTimeSelectAlertCancel = 91;
+    const buttonTimeSelectAlertSave = 92;
+    const alertCalendarSelect = 93;
+    const buttonCalendarSelectAlertCancel = 94;
+    const buttonCalendarSelectAlertOkay = 95;
+    const buttonCalendarSelectAlertRepeatForever = 96;
+    const alertRecurringEvent = 97;
+    const buttonRecurringEventAlertCancel = 98;
+    const buttonRecurringEventAlertAllFutureEvents = 99;
+    const buttonRecurringEventAlertOnlyThisEvent = 100;
+    const viewEvent = 101;
+    const buttonViewEventClose = 102;
+    const buttonViewEventDelete = 103;
+    const buttonViewEventEdit = 104;
+    const buttonViewNoteFolderEntryPictureDelete = 105;
+    const itemNoteFolderEntryPicture = 106;
+
+    // SmartHome element interactions
+    const itemMainTodayAddRecognized = 110; // Recognized activity displayed (present)
+    const itemMainTodayAddPredicted = 111; // Predicted activity displayed (present)
+    const itemMainTodayRemoveRecognized = 112; // Recognized activity removed (present)
+    const itemMainTodayRemovePredicted = 113; // Predicted activity removed (present)
+    const buttonMainTodayDeleteRecognized = 114; // Swipe to delete recognized activity (tap)
+    const buttonMainTodayDeletePredicted = 115; // Swipe to delete predicted activity (tap)
+    const itemMainTodayCompleteRecognized = 116; // Check to confirm recognized activity completed (tap)
+    const itemMainTodayCompletePredicted = 117; // Check to confirm predicted activity completed (tap)
+    const alertPrompt = 118; // Prompt displayed (present)
+    const buttonPromptAlertOkay = 119; // Prompt okay tapped (tap)
+
+    // Added by DLR for added buttons:
+    const buttonMainHealthGoals = 201;
+    const buttonHealthGoalSetPhysical = 202;
+    const buttonHealthGoalSetCognitive = 203;
+    const buttonHealthGoalSetStress = 204;
+    const buttonHealthGoalsCancel = 205;
+    const buttonHealthGoalsAddToCalendar = 206;
+    const buttonHealthGoalTrackerPhysical = 207;
+    const buttonHealthGoalTrackerCognitive = 208;
+    const buttonHealthGoalTrackerStress = 209;
+    const buttonHealthGoalTrackerEnterAccomplishment = 210;
+    const buttonHealthGoalTrackerGoBack = 211;
+    const buttonHealthGoalTrackActivitySubmit = 212;
+    const buttonHealthGoalTrackActivityCancel = 213;
+
+    // added by DLR during audit:
+    const buttonEventTimeHour = 214;
+    const buttonEventTimeMinute = 215;
+    const buttonEventTimeAmPm = 216;
+    const fieldStopRepeatDate = 217;
+    const fieldRepeatFrequency = 218;
+    const fieldHideRepeatFromCalendar = 219;
+    const buttonViewNote = 220;
+    const buttonViewFolder = 221;
+    const checkboxToDo = 223;
+    const checkboxSmarthomePredicted = 224;
+    const checkboxSmarthomeRecognized = 225;
+    const buttonViewEvent = 226;
+    const checkboxEvent = 227;
+    const buttonClearSearch = 228;
+    const buttonSelectSort = 229;
+    const buttonEmaTest = 230;
+    const buttonHelpRepeatingEvents = 231;
+    const buttonHelpSettingReminders = 232;
+    const buttonHelpAddingTracking = 233;
+    const buttonHelpViewingGraphs = 234;
+    const buttonHelpWellbeingJournal = 235;
+    const buttonHelpTestingViewController = 236;
+    const checkboxEventNoSpecificTime = 237;
+    const fieldEventStartTime = 238;
+    const fieldEventEndTime = 239;
+    const fieldEventDate = 240;
+    const buttonDismissTestingViewController = 241;
+    const buttonLogoutTestingViewController = 242;
+    const buttonGenMilestTestingViewController = 243;
+    const buttonSchedNotiTestingViewController = 244;
+    const buttonGetEventsTestingViewController = 245;
+    const buttonWellbeingJournal = 246;
+    const buttonChangeGoal = 247;
+    const buttonShowProgress = 248;
+    const buttonNumPadCancel = 249;
+    const buttonNumPadSave = 250;
+    const buttonNumPadBackspace = 251;
+    const buttonNumPadclear = 252;
+    const buttonNumPadNumeral = 253;
+    const buttonTrackSelectWeight = 254;
+    const buttonTrackSelectBP = 255;
+    const buttonTrackSelectMeds = 256;
+    const buttonTrackSelectPhysEx = 257;
+    const buttonTrackSelectCognit = 258;
+    const buttonTrackSelectWellbeing = 259;
+    const buttonTrackSelectMental = 260;
+    const buttonTrackSelectSurvey = 261;
+    const buttonTrackSelectOther = 262;
+    const buttonTrackSelectCancel = 263;
+    const buttonWeightGoalCancel = 264;
+    const buttonWeightGoalSpecify = 265;
+    const buttonWeightGoalSave = 266;
+    const buttonWeightTrackCancel = 267;
+    const buttonWeightTrackSpecify = 268;
+    const buttonWeightTrackSave = 269;
+    const buttonBpGoalCancel = 270;
+    const buttonBpGoalSpecifyS = 271;
+    const buttonBpGoalSpecifyD = 272;
+    const buttonBpGoalSave = 273;
+    const buttonBpTrackCancel = 273;
+    const buttonBpTrackSpecifyS = 274;
+    const buttonBpTrackSpecifyD = 275;
+    const buttonBpTrackSave = 276;
+    const buttonMexGoalCancel = 277;
+    const buttonMexGoalSpecify = 278;
+    const buttonMexGoalSave = 279;
+    const buttonMexTrackCancel = 280;
+    const buttonMexTrackSpecify = 281;
+    const buttonMexTrackSave = 282;
+    const buttonMexTrackSaveViewGraph = 283;
+    const buttonPexGoalCancel = 288;
+    const buttonPexGoalSpecify = 289;
+    const buttonPexGoalSave = 290;
+    const buttonPexTrackCancel = 291;
+    const buttonPexTrackSpecify = 292;
+    const buttonPexTrackSave = 293;
+    const buttonPexTrackSaveViewGraph = 294;
+    const buttonWexGoalCancel = 295;
+    const buttonWexGoalSpecify = 296;
+    const buttonWexGoalSave = 297;
+    const buttonWexTrackCancel = 298;
+    const buttonWexTrackSpecify = 299;
+    const buttonWexTrackSave = 300;
+    const buttonWexTrackSaveViewGraph = 301;
+    const buttonNoteMove = 302;
+    const buttonEditNoteFolderEntryEdit = 304;
+    const buttonNoteMoveExecute = 305;
+    const buttonNoteMoveCancel = 306;
+    const buttonViewNoteFolderEntrySave = 307;
+    const buttonHelpContentBack = 308;
+    const buttonSearchClearMedInfo = 309;
+    const buttonSearchClearWellbeing = 310;
+    const buttonSelectSortMedInfo = 311;
+    const buttonSelectSortWellbeing = 312;
+    const buttonNewNoteMedInfo = 313;
+    const buttonNewNoteWellbeing = 314;
+    const buttonNewFolderMedInfo = 315;
+    const buttonNewFolderWellbeing = 316;
+    const viewNotesMedInfo = 317; // "present"
+    const viewNotesWellbeing = 318; // "present"
+    const buttonNewNote = 319;
+    const buttonViewFolderMedInfo = 320;
+    const buttonViewFolderWellbeing = 321;
+    const buttonSelectFolder = 322;
+    const buttonSelectFolderMedInfo = 323;
+    const buttonSelectFolderWellbeing = 324;
+    const buttonDeleteNoteMedInfo = 325;
+    const buttonDeleteNoteWellbeing = 326;
+    const buttonDeleteFolderMedInfo = 327;
+    const buttonDeleteFolderWellbeing = 328;
+    const fieldSearchNotesMedInfo = 329;
+    const fieldSearchNotesWellbeing = 330;
+
+    const editEventTitle = 333;
+    const editEventDescription = 334;
+    const selectEventHighPriYes = 335;
+    const selectEventHighPriNo = 336;
+    const selectEventRemindNone = 337;
+    const selectEventRemindStart = 338;
+    const selectEventRemindTen = 339;
+    const selectEventRemindFifteen = 340;
+    const selectEventRemindThirty = 341;
+    const selectEventRemindSixty = 342;
+    const selectEventRepeatNone = 343;
+    const selectEventRepeatDaily = 344;
+    const selectEventRepeatWeekly = 345;
+    const selectEventRepeatMonthly = 346;
+    const selectEventRepeatYearly = 347;
+    const selectEventHealthTrackYes = 348;
+    const selectEventHealthTrackNo = 349;
+    const selectEventRepeatPopUpYearly = 350;
+    const selectEventRepeatPopUpMonthly = 351;
+    const selectEventRepeatPopUpWeekly = 352;
+    const selectEventRepeatPopUpDaily = 353;
+    const selectEventRepeatPopUpHideYes = 354;
+    const selectEventRepeatPopUpHideNo = 355;
+    const selectEventRepeatPopUpSun = 356;
+    const selectEventRepeatPopUpMon = 357;
+    const selectEventRepeatPopUpTue = 358;
+    const selectEventRepeatPopUpWed = 359;
+    const selectEventRepeatPopUpThu = 360;
+    const selectEventRepeatPopUpFri = 361;
+    const selectEventRepeatPopUpSat = 362;
+    const selectEventRepeatPopUpSave = 363;
+    const selectEventRepeatPopUpCancel = 364;
+    const buttonShowGraph = 365;
+    const buttonHealthTrackingActivities = 366;
+
+    // added by DLR 13; Oct 2021;:
+    const buttonMedGoalsCancel = 367;
+    const buttonMedGoalsSave = 368;
+    const fieldMedGoalsTime1; = 369;
+    const fieldMedGoalsTime2; = 370;
+    const fieldMedGoalsTime3; = 371;
+    const fieldMedGoalsTime4; = 372;
+    const fieldFolderNameBeginEdit = 373;
+    const fieldFolderNameEndEdit = 374;
+    const fieldNoteNameBeginEdit = 375;
+    const fieldNoteNameEndEdit = 376;
+    const fieldNoteContentBeginEdit = 377;
+    const fieldNoteContentEndEdit = 378;
+    const buttonViewEventFromToDoList = 379;
+    const checkboxCheckHealthTrackingEvent = 380;
+    const checkboxCheckGenericEvent = 381;
+
+    // added by DLR 14; Oct 2021;:
+    const buttonViewNoteMedInfo = 382;
+    const buttonViewNoteWellbeing = 383;
+    const buttonViewScheduledEventFromToDoList = 384;
+
+    // added by DLR 01; Nov 2021;:
+    const buttonTrackMedsNo = 385;
+    const buttonTrackMedsYes = 386;
+    const buttonTrackMedsCancel = 387;
+    const buttonTrackMedsSave = 388;
+    const buttonTrackMedsSaveViewGraph = 389;
+
+    // added by DLR 09; Nov 2021;:
+    const buttonCogTestGoalCancel = 390;
+    const buttonCogTestGoalSpecify = 391;
+    const buttonCogTestGoalSave = 392;
+    const buttonCogTestGoalStart = 393;
+
+    // added by DLR 16; Nov 2021;:
+    const buttonTrackSelectEmotionSurvey = 394; // box 9;
+    const buttonSurveyCancel = 395;
+    const buttonSurveySave = 396;
+    const buttonSurveyLevel1; = 397;
+    const buttonSurveyLevel2; = 398;
+    const buttonSurveyLevel3; = 399;
+    const buttonSurveyLevel4; = 400;
+    const buttonSurveyLevel5; = 401;
+    const buttonSurveyQuestionSelectSave = 402; // save the question goal
+    const buttonSurveyQuestionSelectCancel = 403; // cancel question goal setting
+    const buttonSurveyQuestionSelectChoose = 404; // choose a question from list
+
+    // added by DLR 19; Nov 2021;:
+    const buttonSurveySaveVG = 405;
+    const buttonWeightSaveVG = 406;
+    const buttonBpTrackSaveVG = 407;
+
+    // added by DLR 01; Dec 2021;:
+    const buttonCogTestingHelp = 408;
+
+    // added by DLR 09; Dec 2021;:
+    const alertEditEventEnterTitle = 409;
+    const buttonEditEventEnterTitleOK = 410;
+
+    // added by DLR 10; Dec 2021;:
+    const buttonHelpMedInfo = 411;
+
+    const alertEditMedsError = 413;
+    const buttonEditMedsErrorOkay = 414;
+    const buttonMainProfileCancel = 415;
+
+    const alertNetworkError = 416; // Shows when network error shows swiping to refresh
+    const alertNetworkErrorOkay = 417; // Confirm button for network error, swipe to refresh
+    
+    const buttonPromptAlertReminderOkay = 418; // Reminder usage alert - okay click
+    const reminderAlertPrompt = 419; // Shows when the "use app" reminder shows
+}

@@ -3,7 +3,9 @@
 namespace App\Entity;
 
 use App\Repository\StaticEntryRepository;
+use App\Utility\DateUtil;
 use DateTime;
+use DateTimeZone;
 use Doctrine\ORM\Mapping as ORM;
 
 /**
@@ -18,8 +20,11 @@ class Interaction
     const INTERACTION_TAP = 'tap';
     const INTERACTION_PRESENT = 'present';
 
+    const SOURCE_APP = 'app';
+    const SOURCE_WEB = 'web';
+
     /**
-     * @var int
+     * @var int|null
      *
      * @ORM\Column(name="interactionId", type="integer", nullable=false)
      * @ORM\Id
@@ -42,25 +47,34 @@ class Interaction
     private $timestampUtcOffset;
 
     /**
-     * @var string
+     * @var string|null
      *
      * @ORM\Column(name="interaction", type="text", nullable=true)
      */
     private $interaction;
 
     /**
-     * @var string
+     * @var string|null
      *
      * @ORM\Column(name="token", type="text", nullable=true)
      */
     private $token;
 
     /**
-     * @var string
+     * @var string|null
      *
      * @ORM\Column(name="type", type="text", nullable=true)
      */
     private $type;
+
+    /**
+     * The source of the interaction, it could be from the iPad app, or from the web.
+     * Older interactions did not have this and all came from the app.
+     *
+     * @var string|null
+     * @ORM\Column(type="string", length=255, nullable=true)
+     */
+    private $source;
 
     /**
      * @var User
@@ -78,6 +92,9 @@ class Interaction
 
     public function __construct()
     {
+        $now = new DateTime('now', new DateTimeZone('utc'));
+        $this->setTimestampLocal($now);
+        $this->setTimestampUtcOffset(DateUtil::formatAppTimezone($now));
     }
 
     public function getInteractionId(): int
@@ -161,6 +178,17 @@ class Interaction
     public function setType(string $type): self
     {
         $this->type = $type;
+        return $this;
+    }
+
+    public function getSource(): ?string
+    {
+        return $this->source;
+    }
+
+    public function setSource(?string $source): self
+    {
+        $this->source = $source;
         return $this;
     }
 
