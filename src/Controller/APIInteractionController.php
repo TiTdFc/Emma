@@ -29,8 +29,17 @@ class APIInteractionController extends BaseApiController
 
         $elementId = intval($data['elementId']);
         $interaction = $data['interaction'];
+        $token = '';
+        if (array_key_exists('token', $data)) {
+            $token = $data['token'];
+        }
 
-        $interaction = $interactionService->web($this->getUser(), $elementId, $interaction);
+        $type = '';
+        if (array_key_exists('type', $data)) {
+            $type = $data['type'];
+        }
+
+        $interaction = $interactionService->web($this->getUser(), $elementId, $interaction, $token, $type);
         $this->persist($interaction, true);
 
         return $this->json([]);

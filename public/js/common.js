@@ -1285,11 +1285,12 @@ class PassValueRadio {
         })
     }
 }
-
-function createInteraction(elementId, interaction) {
+function createInteraction(elementId, interaction, token, type) {
     const data = {
         elementId,
-        interaction
+        interaction,
+        token,
+        type
     };
 
     $.post(`/json/interaction`,
@@ -1298,6 +1299,6 @@ function createInteraction(elementId, interaction) {
     }, 'json');
 }
 
-function createTapInteraction(elementId) {
-    createInteraction(elementId, 'tap');
+function createTapInteraction(elementId, token, type) {
+    createInteraction(elementId, 'tap', token, type);
 }

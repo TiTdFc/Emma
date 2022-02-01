@@ -371,6 +371,11 @@ class ElementReference
         return self::checkboxCheckHealthTrackingEvent;
     }
 
+    public function getButtonClearSearch(): int
+    {
+        return self::buttonClearSearch;
+    }
+
     public function getButtonSearchClearMedInfo(): int
     {
         return self::buttonSearchClearMedInfo;
@@ -379,5 +384,50 @@ class ElementReference
     public function getButtonSearchClearWellbeing(): int
     {
         return self::buttonSearchClearWellbeing;
+    }
+
+    public function getButtonSelectSort(): int
+    {
+        return self::buttonSelectSort;
+    }
+
+    public function getButtonSelectSortMedInfo(): int
+    {
+        return self::buttonSelectSortMedInfo;
+    }
+
+    public function getButtonSelectSortWellbeing() : int
+    {
+        return self::buttonSelectSortWellbeing;
+    }
+
+    public function getButtonViewNote(): int
+    {
+        return self::buttonViewNote;
+    }
+
+    public function getButtonViewNoteMedInfo(): int
+    {
+        return self::buttonViewNoteMedInfo;
+    }
+
+    public function getButtonViewNoteWellbeing(): int
+    {
+        return self::buttonViewNoteWellbeing;
+    }
+
+    public function getButtonViewFolder(): int
+    {
+        return self::buttonViewFolder;
+    }
+
+    public function getButtonViewFolderMedInfo(): int
+    {
+        return self::buttonViewFolderMedInfo;
+    }
+
+    public function getButtonViewFolderWellbeing(): int
+    {
+        return self::buttonViewFolderWellbeing;
     }
 }
