@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Controller;
 
 use App\Entity\User;
+use App\Traits\DatabaseUtilitiesTrait;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 
 /**
@@ -18,12 +19,5 @@ use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
  */
 class BaseController extends AbstractController
 {
-    public function persist($entity) {
-        $this->getDoctrine()->getManager()->persist($entity);
-    }
-
-    public function persistAndFlush($entity) {
-        $this->getDoctrine()->getManager()->persist($entity);
-        $this->getDoctrine()->getManager()->flush();
-    }
+    use DatabaseUtilitiesTrait;
 }

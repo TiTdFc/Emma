@@ -43,7 +43,7 @@ class AdminController extends BaseController
             ['source' => 'web']
         );
 
-        $this->persistAndFlush($accessLog);
+        $this->persist($accessLog, true);
 
         $users = $userRepository->findBy(array('deactivated' => null));
 
