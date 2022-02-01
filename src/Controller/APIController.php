@@ -729,8 +729,9 @@ class APIController extends AbstractController
                 $interaction = $this->checkForPropertyOnObject ( $inputData, "interaction" );
                 $itemType = $this->checkForPropertyOnObject ( $inputData, "itemType" );
                 $itemToken = $this->checkForPropertyOnObject ( $inputData, "itemToken" );
-                $statement = $dbh->prepare("INSERT INTO interactions (participantId, timestamp_local, timestamp_utcoffset, elementId, interaction, type, token)
-                                    VALUES (:participantId, :timestampLocal, :timestampUTCOffset, :elementId, :interaction, :type, :token)");
+                $source = Interaction::SOURCE_APP;
+                $statement = $dbh->prepare("INSERT INTO interactions (participantId, timestamp_local, timestamp_utcoffset, elementId, interaction, type, token, source)
+                                    VALUES (:participantId, :timestampLocal, :timestampUTCOffset, :elementId, :interaction, :type, :token, :source)");
                 $statement->bindParam(":participantId", $participantId, PDO::PARAM_INT);
                 $statement->bindParam(":timestampLocal", $timestampLocal, PDO::PARAM_STR);
                 $statement->bindParam(":timestampUTCOffset", $timestampUTCOffset, PDO::PARAM_STR);
@@ -738,6 +739,7 @@ class APIController extends AbstractController
                 $statement->bindParam(":interaction", $interaction, PDO::PARAM_STR);
                 $statement->bindParam(":type", $itemType, PDO::PARAM_STR);
                 $statement->bindParam(":token", $itemToken, PDO::PARAM_STR);
+                $statement->bindParam(":source", $source, PDO::PARAM_STR);
                 $result = $statement->execute();
                 if ($result) {
                     // Interaction successfully stored; return success along with given interactionId
