@@ -85,7 +85,8 @@
         class="p-1 d-flex flex-column vh-100"
         data-health-goal="{{ app.user.goalHealth }}"
         data-emotion-goal="{{ app.user.goalEmotion }}"
-        data-date="{{ when|date('Y-m-d') }}">
+        data-date="{{ when|date('Y-m-d') }}"
+        data-element-checkbox-check-health-tracking-event="{{ elements.checkboxCheckHealthTrackingEvent }}">
       {{ include('components/header.html.twig', {active: 'home', calendar: clientDate}) }}
 
       <div class="pt-2 d-flex">
@@ -596,8 +597,6 @@
             this.saveButton.startLoading();
             const eventId = this.data.eventId;
             const healthTrackData = this.getData();
-
-            // TODO replace url
 
             const when = document.getElementById('day-view').dataset.date;
 
@@ -1179,6 +1178,9 @@
                              reloadTodo();
                           }, 'json');
                        } else if (dataset.isHealthTrack && !dataset.completed) {
+                          const elementCheckboxCheckHealthTrackingEvent = document.getElementById('day-view').dataset.elementCheckboxCheckHealthTrackingEvent;
+                          createInteraction(elementCheckboxCheckHealthTrackingEvent, 'tap');
+
                           openEventCompletePopup(dataset);
                        }
                     }

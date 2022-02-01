@@ -3,7 +3,14 @@
 {% block title %}Notes{% endblock %}
 
 {% block body %}
-<div>
+<div id="notes-index"
+    {% if app.user.davisProgram and category == 'medical' %}
+     data-element-clear="{{ elements.buttonSearchClearWellbeing }}"
+    {% else %}
+    data-element-clear="{{ elements.buttonSearchClearMedInfo }}"
+    {% endif %}
+    >
+
     <div class="p-1">
         {{ include('components/header.html.twig', { active: activeNavigation }) }}
         <h1 class="h3 text-center mt-2">
@@ -269,6 +276,14 @@
         $(document).ready(() => {
             const notesContainer = document.getElementById('notes-container');
             const folderNotes = new FolderNotes(notesContainer.dataset.category);
+
+            const dataset = document.getElementById('notes-index').dataset;
+
+            const elementClear = dataset.elementClear;
+
+            $('#entry-search-clear').on('click', (event) => {
+                createTapInteraction(elementClear);
+            })
         });
     </script>
 {% endblock %}
