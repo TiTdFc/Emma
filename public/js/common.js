@@ -1285,3 +1285,19 @@ class PassValueRadio {
         })
     }
 }
+
+function createInteraction(elementId, interaction) {
+    const data = {
+        elementId,
+        interaction
+    };
+
+    $.post(`/json/interaction`,
+        JSON.stringify(data),
+        (data, status) => {
+    }, 'json');
+}
+
+function createTapInteraction(elementId) {
+    createInteraction(elementId, 'tap');
+}

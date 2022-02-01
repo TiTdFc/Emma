@@ -46,7 +46,7 @@ class HomeController extends BaseController
 	{
         if ($this->getUser()->getUserIdentifier()) {
             $tap = $interactionService->tapWeb($this->getUser(), ElementReference::buttonMainToday);
-            $this->persistAndFlush($tap);
+            $this->persist($tap);
 
             $accessLog = AccessLog::fromUserAction(
                 $this->getUser(),
@@ -55,7 +55,7 @@ class HomeController extends BaseController
                 ['source' => 'web']
             );
 
-            $this->persistAndFlush($accessLog);
+            $this->persist($accessLog, true);
         }
 
         if ($this->isGranted('ROLE_ADMIN')) {
@@ -100,8 +100,12 @@ class HomeController extends BaseController
 	 */
 	public function calendar(
         Request $request,
+        InteractionService $interactionService,
         FormFactoryInterface $formFactory): Response
 	{
+        $tap = $interactionService->tapWeb($this->getUser(), ElementReference::buttonMainCalendar);
+        $this->persist($tap, true);
+
         $clientDate = new EventDate();
         $form = $formFactory->createNamed(
             '',

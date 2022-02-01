@@ -19,6 +19,21 @@ class InteractionService
         $this->elementRepository = $elementRepository;
     }
 
+    public function web(User $user, int $elementId, string $interaction, string $token = '', string $type = ''): Interaction
+    {
+        $element = $this->elementRepository->findOrException($elementId);
+
+        $tap = new Interaction();
+        $tap->setUser($user);
+        $tap->setInteraction($interaction);
+        $tap->setElement($element);
+        $tap->setToken($token);
+        $tap->setType($type);
+        $tap->setSource(Interaction::SOURCE_WEB);
+
+        return $tap;
+    }
+
     public function tapWeb(User $user, int $elementId, string $token = '', string $type = ''): Interaction
     {
         $element = $this->elementRepository->findOrException($elementId);

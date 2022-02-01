@@ -85,7 +85,7 @@ class ApiUserController extends BaseApiController
             $extraData
         );
 
-        $this->persistAndFlush($logEntry);
+        $this->persist($logEntry, true);
 
         return $this->json([
             'message' => 'success',
