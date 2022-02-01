@@ -4,10 +4,14 @@
 
 {% block body %}
 <div id="notes-index"
-    {% if app.user.davisProgram and category == 'medical' %}
+    {% if app.user.davisProgram %}
      data-element-clear="{{ elements.buttonSearchClearWellbeing }}"
+     data-element-sort="{{ elements.buttonSelectSortWellbeing }}"
+     data-element-view-note="{{ elements.buttonViewNoteWellbeing }}"
     {% else %}
-    data-element-clear="{{ elements.buttonSearchClearMedInfo }}"
+     data-element-clear="{{ elements.buttonClearSearch }}"
+     data-element-sort="{{ elements.buttonSelectSort }}"
+     data-element-view-note="{{ elements.buttonViewNote }}"
     {% endif %}
     >
 
@@ -274,16 +278,9 @@
     <script src="{{ asset('js/notes.js') }}"></script>
     <script>
         $(document).ready(() => {
-            const notesContainer = document.getElementById('notes-container');
-            const folderNotes = new FolderNotes(notesContainer.dataset.category);
-
             const dataset = document.getElementById('notes-index').dataset;
-
-            const elementClear = dataset.elementClear;
-
-            $('#entry-search-clear').on('click', (event) => {
-                createTapInteraction(elementClear);
-            })
+            const notesContainer = document.getElementById('notes-container');
+            const folderNotes = new FolderNotes(notesContainer.dataset.category, dataset);
         });
     </script>
 {% endblock %}

@@ -6,7 +6,9 @@ namespace App\Controller;
 
 use App\Entity\Entry;
 use App\Repository\EntryRepository;
+use App\Utility\ElementReference;
 use App\Utility\EntityFilter;
+use App\Utility\InteractionService;
 use App\Utility\NoteService;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
@@ -19,8 +21,12 @@ class NotesController extends BaseController
      */
     public function notes(
         Request $request,
+        InteractionService $interactionService,
         NoteService $noteService): Response
     {
+        $interaction = $interactionService->tapWeb($this->getUser(), ElementReference::buttonMainNotes);
+        $this->persist($interaction, true);
+
         $category = $request->query->get('category', Entry::CATEGORY_NOTES);
         $activeNavigation = 'notes';
         if ($category !== Entry::CATEGORY_NOTES) {

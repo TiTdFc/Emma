@@ -91,9 +91,9 @@ class FileContent {
 }
 
 class FolderNotes {
-    constructor(category) {
+    constructor(category, elements) {
         this.category = category;
-
+        this.elements = elements;
         this.loadFilesBaseUrl = document.getElementById('notes').dataset.url;
         this.notes = new FileContent(document.getElementById('note-list'));
         this.folders = new FileContent(document.getElementById('folder-list'));
@@ -124,6 +124,14 @@ class FolderNotes {
             const dataset = event.currentTarget.dataset;
             this.onSortSelected(dataset.value, dataset.display);
         })
+
+        $('#entry-search-clear').on('click', (event) => {
+            createTapInteraction(this.elements.elementClear);
+        })
+
+        $('#sort-button').on('click', (event) => {
+            createTapInteraction(this.elements.elementSort);
+        })
     }
 
     getLoadFilesUrl(folderId) {
@@ -140,8 +148,6 @@ class FolderNotes {
 
     onNoteSelected(folder, note)
     {
-        console.log({folder, note});
-
         switch (folder.noteViewType) {
             case 'title_content':
                 this.$modal = $('#note-detail-title-content');
@@ -168,6 +174,8 @@ class FolderNotes {
                 this.setAppointmentDetailsContentModal(this.$modal, folder, note);
                 break;
         }
+
+        createTapInteraction(this.elements.elementViewNote, folder.token, 'folder');
 
         this.$modal.modal('show');
     }
