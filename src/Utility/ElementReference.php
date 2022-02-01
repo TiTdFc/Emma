@@ -365,4 +365,19 @@ class ElementReference
     
     const buttonPromptAlertReminderOkay = 418; // Reminder usage alert - okay click
     const reminderAlertPrompt = 419; // Shows when the "use app" reminder shows
+
+    public function getCheckboxCheckHealthTrackingEvent(): int
+    {
+        return self::checkboxCheckHealthTrackingEvent;
+    }
+
+    public function getButtonSearchClearMedInfo(): int
+    {
+        return self::buttonSearchClearMedInfo;
+    }
+
+    public function getButtonSearchClearWellbeing(): int
+    {
+        return self::buttonSearchClearWellbeing;
+    }
 }
