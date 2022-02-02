@@ -72,6 +72,15 @@
         $('[data-controller=js-loading-button]').each((index, element) => {
             const control = new JsLoadingButton(element);
         });
+
+        $('[data-controller=interaction]').each((index, element) => {
+            const dataset = element.dataset;
+            const event = dataset.event || 'click';
+
+            $(element).on(event, () => {
+                createInteraction(dataset.element, dataset.interaction || 'tap', dataset.token || '', dataset.type || '');
+            })
+        })
     </script>
 {% endblock %}
 </body>

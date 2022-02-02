@@ -264,18 +264,24 @@
                   <button
                            type="button"
                            class="btn btn-primary app-bs-btn app-bs-btn-primary font-weight-bold"
-                           data-dismiss="modal">
+                           data-dismiss="modal"
+                           data-controller="interaction"
+                           data-element="{{ elements.buttonSurveyCancel }}">>
                      Cancel
                   </button>
                   <button
                           type="button"
-                          class="btn btn-primary app-bs-btn app-bs-btn-primary flex-grow-1 font-weight-bold js-save-and-view-graph">
+                          class="btn btn-primary app-bs-btn app-bs-btn-primary flex-grow-1 font-weight-bold js-save-and-view-graph"
+                          data-controller="interaction"
+                          data-element="{{ elements.buttonSurveySaveVG }}">
                      <span class="spinner-border spinner-border-sm js-loader d-none" role="status" aria-hidden="true"></span>
                      Save and View Graph
                   </button>
                   <button
                           type="button"
-                          class="btn btn-primary app-bs-btn app-bs-btn-primary font-weight-bold js-save">
+                          class="btn btn-primary app-bs-btn app-bs-btn-primary font-weight-bold js-save"
+                          data-controller="interaction"
+                          data-element="{{ elements.buttonSurveySave }}">>
                      <span class="spinner-border spinner-border-sm js-loader d-none" role="status" aria-hidden="true"></span>
                      Save
                   </button>
@@ -330,18 +336,24 @@
                <button
                        type="button"
                        class="btn btn-primary app-bs-btn app-bs-btn-primary font-weight-bold"
-                       data-dismiss="modal">
+                       data-dismiss="modal"
+                       data-controller="interaction"
+                       data-element="{{ elements.buttonSurveyCancel }}">
                   Cancel
                </button>
                <button
                        type="button"
-                       class="btn btn-primary app-bs-btn app-bs-btn-primary flex-grow-1 font-weight-bold js-save-and-view-graph">
+                       class="btn btn-primary app-bs-btn app-bs-btn-primary flex-grow-1 font-weight-bold js-save-and-view-graph"
+                       data-controller="interaction"
+                       data-element="{{ elements.buttonSurveySaveVG }}">
                   <span class="spinner-border spinner-border-sm js-loader d-none" role="status" aria-hidden="true"></span>
                   Save and View Graph
                </button>
                <button
                        type="button"
-                       class="btn btn-primary app-bs-btn app-bs-btn-primary font-weight-bold js-save">
+                       class="btn btn-primary app-bs-btn app-bs-btn-primary font-weight-bold js-save"
+                       data-controller="interaction"
+                       data-element="{{ elements.buttonSurveySave }}">
                   <span class="spinner-border spinner-border-sm js-loader d-none" role="status" aria-hidden="true"></span>
                   Save
                </button>
@@ -368,29 +380,35 @@
                   <div>High</div>
                </div>
                <div class="d-flex w-100 rating-control mt-1">
-                  <div class="flex-grow-1 rating-item br w-100 text-center" data-value="0">1</div>
-                  <div class="flex-grow-1 rating-item br w-100 text-center" data-value="1">2</div>
-                  <div class="flex-grow-1 rating-item br w-100 text-center" data-value="2">3</div>
-                  <div class="flex-grow-1 rating-item br w-100 text-center" data-value="3">4</div>
-                  <div class="flex-grow-1 rating-item w-100 text-center" data-value="4">5</div>
+                  <div class="flex-grow-1 rating-item br w-100 text-center js-rating-item" data-value="0" data-element="{{ elements.buttonSurveyLevel1 }}">1</div>
+                  <div class="flex-grow-1 rating-item br w-100 text-center js-rating-item" data-value="1" data-element="{{ elements.buttonSurveyLevel2 }}">2</div>
+                  <div class="flex-grow-1 rating-item br w-100 text-center js-rating-item" data-value="2" data-element="{{ elements.buttonSurveyLevel3 }}">3</div>
+                  <div class="flex-grow-1 rating-item br w-100 text-center js-rating-item" data-value="3" data-element="{{ elements.buttonSurveyLevel4 }}">4</div>
+                  <div class="flex-grow-1 rating-item w-100 text-center js-rating-item" data-value="4" data-element="{{ elements.buttonSurveyLevel5 }}">5</div>
                </div>
             </div>
             <div class="modal-footer d-flex flex-column align-items-stretch align-items-md-baseline flex-md-row  pt-1">
                <button
                        type="button"
                        class="btn btn-primary app-bs-btn app-bs-btn-primary font-weight-bold"
-                       data-dismiss="modal">
+                       data-dismiss="modal"
+                       data-controller="interaction"
+                       data-element="{{ elements.buttonSurveyCancel }}">
                   Cancel
                </button>
                <button
                        type="button"
-                       class="btn btn-primary app-bs-btn app-bs-btn-primary flex-grow-1 font-weight-bold js-save-and-view-graph">
+                       class="btn btn-primary app-bs-btn app-bs-btn-primary flex-grow-1 font-weight-bold js-save-and-view-graph"
+                       data-controller="interaction"
+                       data-element="{{ elements.buttonSurveySaveVG }}">
                   <span class="spinner-border spinner-border-sm js-loader d-none" role="status" aria-hidden="true"></span>
                   Save and View Graph
                </button>
                <button
                        type="button"
-                       class="btn btn-primary app-bs-btn app-bs-btn-primary font-weight-bold js-save">
+                       class="btn btn-primary app-bs-btn app-bs-btn-primary font-weight-bold js-save"
+                       data-controller="interaction"
+                       data-element="{{ elements.buttonSurveySave }}">
                   <span class="spinner-border spinner-border-sm js-loader d-none" role="status" aria-hidden="true"></span>
                   Save
                </button>
@@ -1223,6 +1241,11 @@
             $('#event-delete-modal').modal('hide');
             $("#event-view-popup").modal('show');
          });
+
+         $('.js-rating-item').on('click', (event) => {
+            const elementId = event.currentTarget.dataset.element;
+            createTapInteraction(elementId)
+         })
 
          $(window).resize(() => {
             timeline.width = timelineContainer.offsetWidth;

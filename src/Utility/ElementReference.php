@@ -342,8 +342,13 @@ class ElementReference
     const buttonSurveyQuestionSelectChoose = 404; // choose a question from list
 
     // added by DLR 19; Nov 2021;:
+    // buttonSurveySaveAndViewGraph
     const buttonSurveySaveVG = 405;
+
+    // buttonWeightSaveAndViewGraph
     const buttonWeightSaveVG = 406;
+
+    // buttonBloodPressureTrackSaveAndViewGraph
     const buttonBpTrackSaveVG = 407;
 
     // added by DLR 01; Dec 2021;:
@@ -366,68 +371,167 @@ class ElementReference
     const buttonPromptAlertReminderOkay = 418; // Reminder usage alert - okay click
     const reminderAlertPrompt = 419; // Shows when the "use app" reminder shows
 
-    public function getCheckboxCheckHealthTrackingEvent(): int
+    // TODO update notes to use interaction controller
+
+    // 55
+    public function getFieldMainNotesSearchNotes(): int
     {
-        return self::checkboxCheckHealthTrackingEvent;
+        return self::fieldMainNotesSearchNotes;
     }
 
-    public function getButtonClearSearch(): int
-    {
-        return self::buttonClearSearch;
-    }
-
-    public function getButtonSearchClearMedInfo(): int
-    {
-        return self::buttonSearchClearMedInfo;
-    }
-
-    public function getButtonSearchClearWellbeing(): int
-    {
-        return self::buttonSearchClearWellbeing;
-    }
-
-    public function getButtonSelectSort(): int
-    {
-        return self::buttonSelectSort;
-    }
-
-    public function getButtonSelectSortMedInfo(): int
-    {
-        return self::buttonSelectSortMedInfo;
-    }
-
-    public function getButtonSelectSortWellbeing() : int
-    {
-        return self::buttonSelectSortWellbeing;
-    }
-
+    // 220
     public function getButtonViewNote(): int
     {
         return self::buttonViewNote;
     }
 
-    public function getButtonViewNoteMedInfo(): int
-    {
-        return self::buttonViewNoteMedInfo;
-    }
-
-    public function getButtonViewNoteWellbeing(): int
-    {
-        return self::buttonViewNoteWellbeing;
-    }
-
+    // 221
     public function getButtonViewFolder(): int
     {
         return self::buttonViewFolder;
     }
 
+    // 228
+    public function getButtonClearSearch(): int
+    {
+        return self::buttonClearSearch;
+    }
+
+    // 229
+    public function getButtonSelectSort(): int
+    {
+        return self::buttonSelectSort;
+    }
+
+    // 309
+    public function getButtonSearchClearMedInfo(): int
+    {
+        return self::buttonSearchClearMedInfo;
+    }
+
+    // 310
+    public function getButtonSearchClearWellbeing(): int
+    {
+        return self::buttonSearchClearWellbeing;
+    }
+
+    // 311
+    public function getButtonSelectSortMedInfo(): int
+    {
+        return self::buttonSelectSortMedInfo;
+    }
+
+    // 312
+    public function getButtonSelectSortWellbeing() : int
+    {
+        return self::buttonSelectSortWellbeing;
+    }
+
+    // 320
     public function getButtonViewFolderMedInfo(): int
     {
         return self::buttonViewFolderMedInfo;
     }
 
+    // 321
     public function getButtonViewFolderWellbeing(): int
     {
         return self::buttonViewFolderWellbeing;
+    }
+
+    // 322
+    public function getButtonSelectFolder(): int
+    {
+        return self::buttonSelectFolder;
+    }
+
+    // 323
+    public function getButtonSelectFolderMedInfo(): int
+    {
+        return self::buttonSelectFolderMedInfo;
+    }
+
+    // 324
+    public function getButtonSelectFolderWellbeing(): int
+    {
+        return self::buttonSelectFolderWellbeing;
+    }
+
+    // 329
+    public function getFieldSearchNotesMedInfo(): int
+    {
+        return self::fieldSearchNotesMedInfo;
+    }
+
+    // 330
+    public function getFieldSearchNotesWellbeing(): int
+    {
+        return self::fieldSearchNotesWellbeing;
+    }
+
+    // 380
+    public function getCheckboxCheckHealthTrackingEvent(): int
+    {
+        return self::checkboxCheckHealthTrackingEvent;
+    }
+
+    // 382
+    public function getButtonViewNoteMedInfo(): int
+    {
+        return self::buttonViewNoteMedInfo;
+    }
+
+    // 383
+    public function getButtonViewNoteWellbeing(): int
+    {
+        return self::buttonViewNoteWellbeing;
+    }
+
+    // 395
+    public function getButtonSurveyCancel(): int
+    {
+        return self::buttonSurveyCancel;
+    }
+
+    // 396
+    public function getButtonSurveySave(): int
+    {
+        return self::buttonSurveySave;
+    }
+
+    // 397
+    public function getButtonSurveyLevel1(): int
+    {
+        return self::buttonSurveyLevel1;
+    }
+
+    // 398
+    public function getButtonSurveyLevel2(): int
+    {
+        return self::buttonSurveyLevel2;
+    }
+
+    // 399
+    public function getButtonSurveyLevel3(): int
+    {
+        return self::buttonSurveyLevel3;
+    }
+
+    // 400
+    public function getButtonSurveyLevel4(): int
+    {
+        return self::buttonSurveyLevel4;
+    }
+
+    // 401
+    public function getButtonSurveyLevel5(): int
+    {
+        return self::buttonSurveyLevel5;
+    }
+
+    // 405
+    public function getButtonSurveySaveVG(): int
+    {
+        return self::buttonSurveySaveVG;
     }
 }

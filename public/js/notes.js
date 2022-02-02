@@ -124,14 +124,6 @@ class FolderNotes {
             const dataset = event.currentTarget.dataset;
             this.onSortSelected(dataset.value, dataset.display);
         })
-
-        $('#entry-search-clear').on('click', (event) => {
-            createTapInteraction(this.elements.elementClear);
-        })
-
-        $('#sort-button').on('click', (event) => {
-            createTapInteraction(this.elements.elementSort);
-        })
     }
 
     getLoadFilesUrl(folderId) {
@@ -200,6 +192,8 @@ class FolderNotes {
             this.notes.setContent(data);
             this.notes.stopLoadingUI();
         })
+
+        createTapInteraction(this.elements.elementSelectFolder, folder.token, 'folder');
     }
 
     onSearch(query) {

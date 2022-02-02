@@ -5,13 +5,13 @@
 {% block body %}
 <div id="notes-index"
     {% if app.user.davisProgram %}
-     data-element-clear="{{ elements.buttonSearchClearWellbeing }}"
-     data-element-sort="{{ elements.buttonSelectSortWellbeing }}"
      data-element-view-note="{{ elements.buttonViewNoteWellbeing }}"
+     data-element-view-folder="{{ elements.buttonViewFolderWellbeing }}"
+     data-element-select-folder="{{ elements.buttonSelectFolderWellbeing }}"
     {% else %}
-     data-element-clear="{{ elements.buttonClearSearch }}"
-     data-element-sort="{{ elements.buttonSelectSort }}"
      data-element-view-note="{{ elements.buttonViewNote }}"
+     data-element-view-folder="{{ elements.buttonViewFolder }}"
+     data-element-select-folder="{{ elements.buttonSelectFolder }}"
     {% endif %}
     >
 
@@ -29,14 +29,48 @@
     <div id="notes-container" class="d-flex p-1" data-category="{{ category }}">
         <div class="d-flex align-items-center flex-grow-1 w-100">
             <div class="font-weight-bold mr-2">Sort by:</div>
-            <button id="sort-button" type="button" class="app-input-btn text-left flex-grow-1 mr-3" data-toggle="modal" data-target="#sort-modal">Relevant</button>
+            <button
+                    id="sort-button"
+                    type="button"
+                    class="app-input-btn text-left flex-grow-1 mr-3"
+                    data-controller="interaction"
+                    {% if app.user.davisProgram %}
+                    data-element="{{ elements.buttonSelectSortWellbeing }}"
+                    {% else %}
+                    data-element="{{ elements.buttonSelectSort }}"
+                    {% endif %}
+                    data-toggle="modal"
+                    data-target="#sort-modal">Relevant</button>
             <div class="font-weight-bold mr-2">Search</div>
         </div>
         <div id="entry-search" class="d-flex align-items-center flex-grow-1 w-100">
             <div class="flex-grow-1 mr-2 ios-search">
-                <input class="w-100" type="search"/>
+                <input
+                        class="w-100"
+                        type="search"
+                        data-controller="interaction"
+                        data-event="focus"
+                        {% if app.user.davisProgram %}
+                        data-element="{{ elements.fieldSearchNotesWellbeing }}"
+                        {% else %}
+                        data-element="{{ elements.fieldMainNotesSearchNotes }}"
+                        {% endif %}
+                />
             </div>
-            <button id="entry-search-clear" type="button" class="btn btn-tertiary app-bs-btn app-bs-btn-tertiary" disabled>Clear</button>
+            <button
+                    id="entry-search-clear"
+                    type="button"
+                    class="btn btn-tertiary app-bs-btn app-bs-btn-tertiary"
+                    disabled
+                    data-controller="interaction"
+                    {% if app.user.davisProgram %}
+                    data-element="{{ elements.buttonSearchClearWellbeing }}"
+                    {% else %}
+                    data-element="{{ elements.buttonClearSearch }}"
+                    {% endif %}
+            >
+                Clear
+            </button>
         </div>
     </div>
     <div class="d-flex" style="height: calc(100vh - 3.25rem - 120px);">

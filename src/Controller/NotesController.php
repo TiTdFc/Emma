@@ -24,14 +24,23 @@ class NotesController extends BaseController
         InteractionService $interactionService,
         NoteService $noteService): Response
     {
-        $interaction = $interactionService->tapWeb($this->getUser(), ElementReference::buttonMainNotes);
-        $this->persist($interaction, true);
-
         $category = $request->query->get('category', Entry::CATEGORY_NOTES);
         $activeNavigation = 'notes';
         if ($category !== Entry::CATEGORY_NOTES) {
             $activeNavigation = 'none';
         }
+
+        $tapNotes = $interactionService->tapWeb($this->getUser(), ElementReference::buttonMainNotes);
+        $this->persist($tapNotes);
+        if ($this->getUser()->isDavisProgram()) {
+            $present = $interactionService->presentWeb($this->getUser(), ElementReference::viewNotesWellbeing);
+            $this->persist($present);
+        } else {
+            $present = $interactionService->presentWeb($this->getUser(), ElementReference::viewMainNotes);
+            $this->persist($present);
+        }
+
+        $this->flush();
 
         $folders = $noteService->findFolders($this->getUser(), $category, $this->getUser()->getProgram());
         $folders = EntityFilter::leaveNewestByToken($folders);
