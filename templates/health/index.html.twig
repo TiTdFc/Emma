@@ -50,26 +50,109 @@
                {% set button_classes = 'flex-grow-1 btn app-bs-btn w-100 m-1 p-1 center-child text-center text-white bg-orange font-sm-small font-md-medium no-underline' %}
                {% if app.user.emmaProgram %}
                   <div class="d-flex w-100">
-                     <a href="{{ path('app_health_weight_graph_report') }}" role="button" class="{{ button_classes }}">Weight</a>
-                     <a href="{{ path('app_health_blood_pressure_graph_report') }}" role="button" class="{{ button_classes }}">Blood Pressure</a>
-                     <a href="{{ path('app_health_medication_graph_report') }}" role="button" class="{{ button_classes }}">Medications</a>
+                     <a
+                        href="{{ path('app_health_weight_graph_report') }}"
+                        role="button" class="{{ button_classes }}"
+                        data-controller="interaction"
+                        data-element="{{ elements.buttonTrackSelectWeight }}">
+                        Weight
+                     </a>
+                     <a
+                        href="{{ path('app_health_blood_pressure_graph_report') }}"
+                        role="button"
+                        class="{{ button_classes }}"
+                        data-controller="interaction"
+                        data-element="{{ elements.buttonTrackSelectBP }}">
+                        Blood Pressure
+                     </a>
+                     <a
+                        href="{{ path('app_health_medication_graph_report') }}"
+                        role="button"
+                        class="{{ button_classes }}"
+                        data-controller="interaction"
+                        data-element="{{ elements.buttonTrackSelectMeds }}">
+                        Medications
+                     </a>
                   </div>
                   <div class="d-flex w-100">
-                     <a href="{{ path('app_health_physical_exercise_graph_report') }}" role="button" class="{{ button_classes }}">Physical Exercise</a>
-                     <a href="{{ path('app_health_cognitive_exercise_graph_report') }}" role="button" class="{{ button_classes }}">Cognitive Exercise</a>
-                     <a href="{{ path('app_health_wellbeing_exercise_graph_report') }}" role="button" class="{{ button_classes }}">Well-being Exercise</a>
+                     <a
+                        href="{{ path('app_health_physical_exercise_graph_report') }}"
+                        role="button"
+                        class="{{ button_classes }}"
+                        data-controller="interaction"
+                        data-element="{{ elements.buttonTrackSelectPhysEx }}">
+                        Physical Exercise
+                     </a>
+                     <a
+                        href="{{ path('app_health_cognitive_exercise_graph_report') }}"
+                        role="button"
+                        class="{{ button_classes }}"
+                        data-controller="interaction"
+                        data-element="{{ elements.buttonTrackSelectMental }}">
+                        Cognitive Exercise
+                     </a>
+                     <a
+                        href="{{ path('app_health_wellbeing_exercise_graph_report') }}"
+                        role="button"
+                        class="{{ button_classes }}"
+                        data-controller="interaction"
+                        data-element="{{ elements.buttonTrackSelectWellbeing }}">
+                        Well-being Exercise
+                     </a>
                   </div>
                   <div class="d-flex w-100">
-                     <a href="{{ path('app_health_cognitive_testing_graph_report') }}" role="button" class="{{ button_classes }}">Cognitive Testing</a>
-                     <a href="{{ path('app_health_health_graph_report') }}" role="button" class="{{ button_classes }}">Health Rating</a>
-                     <a href="{{ path('app_health_emotion_graph_report') }}" role="button" class="{{ button_classes }}">Emotion Rating</a>
+                     <a
+                        href="{{ path('app_health_cognitive_testing_graph_report') }}"
+                        role="button"
+                        class="{{ button_classes }}"
+                        data-controller="interaction"
+                        data-element="{{ elements.buttonTrackSelectCognit }}">
+                        Cognitive Testing
+                     </a>
+                     <a
+                        href="{{ path('app_health_health_graph_report') }}"
+                        role="button"
+                        class="{{ button_classes }}"
+                        data-controller="interaction"
+                        data-element="{{ elements.buttonTrackSelectSurvey }}">
+                        Health Rating
+                     </a>
+                     <a
+                        href="{{ path('app_health_emotion_graph_report') }}"
+                        role="button"
+                        class="{{ button_classes }}"
+                        data-controller="interaction"
+                        data-element="{{ elements.buttonTrackSelectEmotionSurvey }}">
+                        Emotion Rating
+                     </a>
                   </div>
                {% else %}
                   {% set button_classes = button_classes ~ ' davis-button-height' %}
                   <div class="d-flex w-100 align-items-center">
-                     <a href="{{ path('app_health_physical_exercise_graph_report') }}" role="button" class="{{ button_classes }}">Physical Exercise</a>
-                     <a href="{{ path('app_health_cognitive_exercise_graph_report') }}" role="button" class="{{ button_classes }}">Cognitive Exercise</a>
-                     <a href="{{ path('app_health_wellbeing_exercise_graph_report') }}" role="button" class="{{ button_classes }}">Well-being Exercise</a>
+                     <a
+                        href="{{ path('app_health_physical_exercise_graph_report') }}"
+                        role="button"
+                        class="{{ button_classes }}"
+                        data-controller="interaction"
+                        data-element="{{ elements.buttonTrackSelectPhysEx }}">
+                        Physical Exercise
+                     </a>
+                     <a
+                        href="{{ path('app_health_cognitive_exercise_graph_report') }}"
+                        role="button"
+                        class="{{ button_classes }}"
+                        data-controller="interaction"
+                        data-element="{{ elements.buttonTrackSelectMental }}">
+                        Cognitive Exercise
+                     </a>
+                     <a
+                        href="{{ path('app_health_wellbeing_exercise_graph_report') }}"
+                        role="button"
+                        class="{{ button_classes }}"
+                        data-controller="interaction"
+                        data-element="{{ elements.buttonTrackSelectWellbeing }}">
+                        Well-being Exercise
+                     </a>
                   </div>
                {% endif %}
             </div>

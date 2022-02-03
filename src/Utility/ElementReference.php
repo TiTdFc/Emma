@@ -407,6 +407,54 @@ class ElementReference
         return self::buttonSelectSort;
     }
 
+    // 254
+    public function getButtonTrackSelectWeight(): int
+    {
+        return self::buttonTrackSelectWeight;
+    }
+
+    // 255
+    public function getButtonTrackSelectBP(): int
+    {
+        return self::buttonTrackSelectBP;
+    }
+
+    // 256
+    public function getButtonTrackSelectMeds(): int
+    {
+        return self::buttonTrackSelectMeds;
+    }
+
+    // 257
+    public function getButtonTrackSelectPhysEx(): int
+    {
+        return self::buttonTrackSelectPhysEx;
+    }
+
+    // 258
+    public function getButtonTrackSelectCognit(): int
+    {
+        return self::buttonTrackSelectCognit;
+    }
+
+    // 259
+    public function getButtonTrackSelectWellbeing(): int
+    {
+        return self::buttonTrackSelectWellbeing;
+    }
+
+    // 260
+    public function getButtonTrackSelectMental(): int
+    {
+        return self::buttonTrackSelectMental;
+    }
+
+    // 261
+    public function getButtonTrackSelectSurvey(): int
+    {
+        return self::buttonTrackSelectSurvey;
+    }
+
     // 309
     public function getButtonSearchClearMedInfo(): int
     {
@@ -471,6 +519,18 @@ class ElementReference
     public function getFieldSearchNotesWellbeing(): int
     {
         return self::fieldSearchNotesWellbeing;
+    }
+
+    // 348
+    public function getSelectEventHealthTrackYes(): int
+    {
+        return self::selectEventHealthTrackYes;
+    }
+
+    // 349
+    public function getSelectEventHealthTrackNo(): int
+    {
+        return self::selectEventHealthTrackNo;
     }
 
     // 350
@@ -579,6 +639,12 @@ class ElementReference
     public function getButtonViewNoteWellbeing(): int
     {
         return self::buttonViewNoteWellbeing;
+    }
+
+    // 394
+    public function getButtonTrackSelectEmotionSurvey(): int
+    {
+        return self::buttonTrackSelectEmotionSurvey;
     }
 
     // 395
