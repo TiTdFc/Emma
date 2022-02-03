@@ -367,16 +367,20 @@ class ElementReference
 
     const alertNetworkError = 416; // Shows when network error shows swiping to refresh
     const alertNetworkErrorOkay = 417; // Confirm button for network error, swipe to refresh
-    
+
     const buttonPromptAlertReminderOkay = 418; // Reminder usage alert - okay click
     const reminderAlertPrompt = 419; // Shows when the "use app" reminder shows
-
-    // TODO update notes to use interaction controller
 
     // 55
     public function getFieldMainNotesSearchNotes(): int
     {
         return self::fieldMainNotesSearchNotes;
+    }
+
+    // 217
+    public function getFieldStopRepeatDate(): int
+    {
+        return self::fieldStopRepeatDate;
     }
 
     // 220
@@ -422,7 +426,7 @@ class ElementReference
     }
 
     // 312
-    public function getButtonSelectSortWellbeing() : int
+    public function getButtonSelectSortWellbeing(): int
     {
         return self::buttonSelectSortWellbeing;
     }
@@ -467,6 +471,96 @@ class ElementReference
     public function getFieldSearchNotesWellbeing(): int
     {
         return self::fieldSearchNotesWellbeing;
+    }
+
+    // 350
+    public function getSelectEventRepeatPopUpYearly(): int
+    {
+        return self::selectEventRepeatPopUpYearly;
+    }
+
+    // 351
+    public function getSelectEventRepeatPopUpMonthly(): int
+    {
+        return self::selectEventRepeatPopUpMonthly;
+    }
+
+    // 352
+    public function getSelectEventRepeatPopUpWeekly(): int
+    {
+        return self::selectEventRepeatPopUpWeekly;
+    }
+
+    // 353
+    public function getSelectEventRepeatPopUpDaily(): int
+    {
+        return self::selectEventRepeatPopUpDaily;
+    }
+
+    // 354
+    public function getSelectEventRepeatPopUpHideYes(): int
+    {
+        return self::selectEventRepeatPopUpHideYes;
+    }
+
+    // 355
+    public function getSelectEventRepeatPopUpHideNo(): int
+    {
+        return self::selectEventRepeatPopUpHideNo;
+    }
+
+    // 356
+    public function getSelectEventRepeatPopUpSun(): int
+    {
+        return self::selectEventRepeatPopUpSun;
+    }
+
+    // 357
+    public function getSelectEventRepeatPopUpMon(): int
+    {
+        return self::selectEventRepeatPopUpMon;
+    }
+
+    // 358
+    public function getSelectEventRepeatPopUpTue(): int
+    {
+        return self::selectEventRepeatPopUpTue;
+    }
+
+    // 359
+    public function getSelectEventRepeatPopUpWed(): int
+    {
+        return self::selectEventRepeatPopUpWed;
+    }
+
+    // 360
+    public function getSelectEventRepeatPopUpThu(): int
+    {
+        return self::selectEventRepeatPopUpThu;
+    }
+
+    // 361
+    public function getSelectEventRepeatPopUpFri(): int
+    {
+        return self::selectEventRepeatPopUpFri;
+    }
+
+    // 362
+    public function getSelectEventRepeatPopUpSat(): int
+    {
+        return self::selectEventRepeatPopUpSat;
+    }
+
+    // 363
+    public function getSelectEventRepeatPopUpSave(): int
+    {
+        return self::selectEventRepeatPopUpSave;
+    }
+
+    // 364
+    public function getSelectEventRepeatPopUpCancel(): int
+    {
+        return self::selectEventRepeatPopUpCancel;
     }
 
     // 380
@@ -533,5 +627,43 @@ class ElementReference
     public function getButtonSurveySaveVG(): int
     {
         return self::buttonSurveySaveVG;
+    }
+
+    public function getSelectEventRepeatPopUpDay(int $dayOfWeek): int
+    {
+        switch ($dayOfWeek) {
+            case 0:
+                return $this->getSelectEventRepeatPopUpSun();
+            case 1:
+                return $this->getSelectEventRepeatPopUpMon();
+            case 2:
+                return $this->getSelectEventRepeatPopUpTue();
+            case 3:
+                return $this->getSelectEventRepeatPopUpWed();
+            case 4:
+                return $this->getSelectEventRepeatPopUpThu();
+            case 5:
+                return $this->getSelectEventRepeatPopUpFri();
+            case 6:
+                return $this->getSelectEventRepeatPopUpSat();
+        }
+
+        return -1;
+    }
+
+    public function getSelectEventRepeatPopUpRepeat(string $value): int
+    {
+        switch ($value) {
+            case 'daily':
+                return $this->getSelectEventRepeatPopUpDaily();
+            case 'weekly':
+                return $this->getSelectEventRepeatPopUpWeekly();
+            case 'monthly':
+                return $this->getSelectEventRepeatPopUpMonthly();
+            case 'yearly':
+                return $this->getSelectEventRepeatPopUpYearly();
+        }
+
+        return -1;
     }
 }

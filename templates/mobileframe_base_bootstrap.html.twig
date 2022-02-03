@@ -75,9 +75,18 @@
 
         $('[data-controller=interaction]').each((index, element) => {
             const dataset = element.dataset;
-            const event = dataset.event || 'click';
+            const listenEvent = dataset.event || 'click';
 
-            $(element).on(event, () => {
+            $(element).on(listenEvent, (event) => {
+                createInteraction(dataset.element, dataset.interaction || 'tap', dataset.token || '', dataset.type || '');
+            })
+        })
+
+        $('[data-controller-2=interaction]').each((index, element) => {
+            const dataset = element.dataset;
+            const listenEvent = dataset.event || 'click';
+
+            $(element).on(listenEvent, (event) => {
                 createInteraction(dataset.element, dataset.interaction || 'tap', dataset.token || '', dataset.type || '');
             })
         })

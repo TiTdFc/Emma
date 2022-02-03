@@ -1,4 +1,4 @@
-{% extends 'mobileframe_base_bootstrap.html.twig' %}
+ {% extends 'mobileframe_base_bootstrap.html.twig' %}
 
 {% block title %}Event{% endblock %}
 
@@ -475,7 +475,10 @@
                                 {% for choice in form.repeat.children.repeatInterval.vars.choices %}
                                     {% if not loop.first %}
                                         <label class="btn no-bs-select font-medium js-repeat-button" data-value="{{ choice.value }}">
-                                            <input type="radio">
+                                            <input type="radio"
+                                                   data-controller="interaction"
+                                                   data-element="{{ elements.selectEventRepeatPopUpRepeat(choice.data) }}"
+                                                   data-event="click">
                                             {{ choice.label }}
                                         </label>
                                     {% endif %}
@@ -488,8 +491,13 @@
                         <div class="w-100 event-center">
                             <div class="btn-group btn-group-black-white app-multi-button-list btn-group-toggle w-100 flex-wrap flex-md-nowrap" data-toggle="buttons">
                                 {% for choice in form.repeat.children.daysOfWeek.vars.choices %}
-                                    <label class="btn no-bs-select rounded font-medium m-1 js-weekday-repeat" data-value="{{ choice.data }}">
-                                        <input type="checkbox">
+                                    <label
+                                            class="btn no-bs-select rounded font-medium m-1 js-weekday-repeat"
+                                            data-value="{{ choice.data }}">
+                                        <input type="checkbox"
+                                               data-controller="interaction"
+                                               data-element="{{ elements.selectEventRepeatPopUpDay(choice.data) }}"
+                                               data-event="click">
                                         {{ choice.label }}
                                     </label>
                                 {% endfor %}
@@ -504,6 +512,8 @@
                                 type="button"
                                 class="app-input no-bs-select text-placeholder w-100 text-left"
                                 data-controller="calendar-input"
+                                data-controller-2="interaction"
+                                data-element="{{ elements.fieldStopRepeatDate }}"
                                 data-calendar-input-date=""
                                 data-calendar-input-previous-modal-id="repeatModal"
                                 data-calendar-input-repeat-forever="true"
@@ -516,19 +526,41 @@
                         <label class="font-medium">{{ form.repeat.children.hideOnCalendar.vars.label }}</label>
                         <div class="btn-group btn-group-black-white btn-group-toggle ml-2" data-toggle="buttons">
                             <label data-value="no" class="btn no-bs-select js-hide-on-calendar">
-                                <input type="radio" value="no">
+                                <input
+                                        type="radio"
+                                        value="no"
+                                        data-controller="interaction"
+                                        data-event="click"
+                                        data-element="{{ elements.selectEventRepeatPopUpHideNo }}">
                                 NO
                             </label>
                             <label data-value="yes" class="btn no-bs-select js-hide-on-calendar">
-                                <input type="radio" value="yes">
+                                <input
+                                        type="radio"
+                                        value="yes"
+                                        data-controller="interaction"
+                                        data-event="click"
+                                        data-element="{{ elements.selectEventRepeatPopUpHideYes }}">
                                 YES
                             </label>
                         </div>
                     </div>
                 </div>
                 <div class="modal-footer justify-content-between border-top-0">
-                    <button type="button" class="btn btn-primary app-bs-btn app-bs-btn-primary font-weight-bold big-button-width js-cancel">Cancel</button>
-                    <button type="button" class="btn btn-primary app-bs-btn app-bs-btn-primary font-weight-bold big-button-width js-confirm">OK</button>
+                    <button
+                            type="button"
+                            class="btn btn-primary app-bs-btn app-bs-btn-primary font-weight-bold big-button-width js-cancel"
+                            data-controller="interaction"
+                            data-element="{{ elements.selectEventRepeatPopUpCancel }}">
+                        Cancel
+                    </button>
+                    <button
+                            type="button"
+                            class="btn btn-primary app-bs-btn app-bs-btn-primary font-weight-bold big-button-width js-confirm"
+                            data-controller="interaction"
+                            data-element="{{ elements.selectEventRepeatPopUpSave }}">
+                        OK
+                    </button>
                 </div>
             </div>
         </div>
