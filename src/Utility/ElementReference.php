@@ -371,6 +371,12 @@ class ElementReference
     const buttonPromptAlertReminderOkay = 418; // Reminder usage alert - okay click
     const reminderAlertPrompt = 419; // Shows when the "use app" reminder shows
 
+    // 43
+    public function getButtonEditEntryEventCancel(): int
+    {
+        return self::buttonEditEntryEventCancel;
+    }
+
     // 55
     public function getFieldMainNotesSearchNotes(): int
     {
@@ -455,6 +461,18 @@ class ElementReference
         return self::buttonTrackSelectSurvey;
     }
 
+    // 262
+    public function getButtonTrackSelectOther(): int
+    {
+        return self::buttonTrackSelectOther;
+    }
+
+    // 263
+    public function getButtonTrackSelectCancel(): int
+    {
+        return self::buttonTrackSelectCancel;
+    }
+
     // 309
     public function getButtonSearchClearMedInfo(): int
     {
@@ -519,6 +537,18 @@ class ElementReference
     public function getFieldSearchNotesWellbeing(): int
     {
         return self::fieldSearchNotesWellbeing;
+    }
+
+    // 335
+    public function getSelectEventHighPriYes()
+    {
+        return self::selectEventHighPriYes;
+    }
+
+    // 336
+    public function getSelectEventHighPriNo()
+    {
+        return self::selectEventHighPriNo;
     }
 
     // 348

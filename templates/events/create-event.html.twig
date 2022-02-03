@@ -315,7 +315,14 @@
                                     type="radio"
                                     name="{{ form.highPriority.vars.full_name }}"
                                     value="{{ choice.data }}"
-                                    {% if form.highPriority.vars.data == choice.data %}checked{% endif %}>
+                                    {% if form.highPriority.vars.data == choice.data %}checked{% endif %}
+                                    data-controller="interaction"
+                                    data-event="click"
+                                    {% if choice.data == '0' %}
+                                    data-element="{{ elements.selectEventHighPriNo }}"
+                                    {% else %}
+                                    data-element="{{ elements.selectEventHighPriYes }}"
+                                    {% endif %}>
                             {{ choice.label }}
                         </label>
                     {% endfor %}
@@ -406,6 +413,8 @@
                     id="event-close"
                     type="button"
                     data-controller="js-loading-button"
+                    data-controller-2="interaction"
+                    data-element="{{ elements.buttonEditEntryEventCancel }}"
                     class="btn btn-primary font-weight-bold app-bs-btn app-bs-btn-primary big-button-width">
                 Close
             </button>
@@ -535,7 +544,14 @@
                     {% endif %}
                 </div>
                 <div class="modal-footer flex-row-reverse">
-                    <button type="button" class="btn btn-primary app-bs-btn app-bs-btn-primary big-button-width font-weight-bold js-cancel" data-dismiss="modal">Close</button>
+                    <button
+                            type="button"
+                            class="btn btn-primary app-bs-btn app-bs-btn-primary big-button-width font-weight-bold js-cancel"
+                            data-dismiss="modal"
+                            data-controller="interaction"
+                            data-element="{{ elements.buttonTrackSelectCancel }}">
+                        Close
+                    </button>
                 </div>
             </div>
         </div>

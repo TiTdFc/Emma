@@ -27,8 +27,11 @@ class EventsController extends BaseController
     /**
      * @Route("/create", name="create_event")
      */
-    public function create(Request $request): Response
+    public function create(Request $request, InteractionService $interactionService): Response
     {
+        $tap = $interactionService->tapWeb($this->getUser(), ElementReference::buttonEditEntryEventSave);
+        $this->persist($tap, true);
+
         $whenString = $request->query->get('when', 'now');
         $when = new DateTime($whenString);
 
@@ -56,8 +59,15 @@ class EventsController extends BaseController
     /**
      * @Route("/edit/{eventId}", name="edit_event")
      */
-    public function edit(Request $request, EventRepository $eventRepository, int $eventId): Response
+    public function edit(
+        Request $request,
+        InteractionService $interactionService,
+        EventRepository $eventRepository,
+        int $eventId): Response
     {
+        $tap = $interactionService->tapWeb($this->getUser(), ElementReference::buttonEditEntryEventSave);
+        $this->persist($tap, true);
+
         $whenString = $request->query->get('when', 'now');
         $when = new DateTime($whenString);
 
