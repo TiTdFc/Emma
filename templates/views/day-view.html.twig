@@ -266,7 +266,7 @@
                            class="btn btn-primary app-bs-btn app-bs-btn-primary font-weight-bold"
                            data-dismiss="modal"
                            data-controller="interaction"
-                           data-element="{{ elements.buttonSurveyCancel }}">>
+                           data-element="{{ elements.buttonSurveyCancel }}">
                      Cancel
                   </button>
                   <button
@@ -281,7 +281,7 @@
                           type="button"
                           class="btn btn-primary app-bs-btn app-bs-btn-primary font-weight-bold js-save"
                           data-controller="interaction"
-                          data-element="{{ elements.buttonSurveySave }}">>
+                          data-element="{{ elements.buttonSurveySave }}">
                      <span class="spinner-border spinner-border-sm js-loader d-none" role="status" aria-hidden="true"></span>
                      Save
                   </button>
@@ -485,12 +485,16 @@
             <div class="modal-footer d-flex justify-content-between pt-1">
                <button
                        type="button"
-                       class="btn btn-primary app-bs-btn app-bs-btn-primary font-weight-bold js-cancel">
+                       class="btn btn-primary app-bs-btn app-bs-btn-primary font-weight-bold js-cancel"
+                       data-controller="interaction"
+                       data-element="{{ elements.buttonNumPadCancel }}">
                   Cancel
                </button>
                <button
                        type="button"
-                       class="btn btn-primary app-bs-btn app-bs-btn-primary font-weight-bold js-save">
+                       class="btn btn-primary app-bs-btn app-bs-btn-primary font-weight-bold js-save"
+                       data-controller="interaction"
+                       data-element="{{ elements.buttonNumPadSave }}">
                   <span class="spinner-border spinner-border-sm js-loader d-none" role="status" aria-hidden="true"></span>
                   Save
                </button>
@@ -1142,6 +1146,8 @@
             $('#todo-container .js-content').html(data);
             $('#todo-frame-spinner').removeClass('d-flex');
             $('#todo-frame-spinner').addClass('d-none');
+
+            setUpInteractionListeners();
          })
       }
 

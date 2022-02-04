@@ -58,5 +58,13 @@
             <img class="small-icon" src="{{ asset('/img/recurring_icon_100x100.png') }}">
         {% endif %}
     </div>
-    <button type="button" class="btn btn-primary app-bs-btn app-bs-btn-primary font-weight-bold js-view">View</button>
+    <button
+            type="button"
+            class="btn btn-primary app-bs-btn app-bs-btn-primary font-weight-bold js-view"
+            {% if event.scheduled %}
+            data-controller-2="interaction"
+            data-element="{{ elements.buttonViewScheduledEventFromToDoList }}"
+            {% endif %}>
+        View
+    </button>
 </div>

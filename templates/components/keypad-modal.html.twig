@@ -6,8 +6,20 @@
                 {{ include('components/keypad.html.twig') }}
             </div>
             <div class="modal-footer justify-content-between">
-                <button type="button" class="btn btn-primary app-bs-btn app-bs-btn-primary js-keypad-modal-cancel">Cancel</button>
-                <button type="button" class="btn btn-primary app-bs-btn app-bs-btn-primary js-keypad-modal-save">Save</button>
+                <button
+                        type="button"
+                        class="btn btn-primary app-bs-btn app-bs-btn-primary js-keypad-modal-cancel"
+                        data-controller="interaction"
+                        data-element="{{ elements.buttonNumPadCancel }}">
+                    Cancel
+                </button>
+                <button
+                        type="button"
+                        class="btn btn-primary app-bs-btn app-bs-btn-primary js-keypad-modal-save"
+                        data-controller="interaction"
+                        data-element="{{ elements.buttonNumPadSave }}">
+                    Save
+                </button>
             </div>
         </div>
     </div>

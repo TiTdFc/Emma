@@ -36,7 +36,7 @@ checks for these and creates the event listener.
 Sample
 ```html
     <div
-        data-controller="interaction" <!-- This is needed to hook up the event -->
+        data-controller="interaction" <!-- This is needed to hook up the event. If there is already a data-controller, you can use data-controller-2 -->
         data-element="5" <!-- use {{elements.elementId}} for twig -->
         data-event="click" <!-- optional. The event to listen to, defaults to click -->
         data-interaction="tap" <!-- optional. The interaction to send. Defaults to 'tap' --> 

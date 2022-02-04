@@ -1302,3 +1302,31 @@ function createInteraction(elementId, interaction, token, type) {
 function createTapInteraction(elementId, token, type) {
     createInteraction(elementId, 'tap', token, type);
 }
+
+function setUpInteractionListener(element) {
+    const dataset = element.dataset;
+    if (dataset.interactionListening === 'true') {
+        return;
+    }
+
+    dataset.interactionListening = 'true';
+    const listenEvent = dataset.event || 'click';
+
+    $(element).on(listenEvent, (event) => {
+        console.log({
+            dataset,
+            event
+        });
+        createInteraction(dataset.element, dataset.interaction || 'tap', dataset.token || '', dataset.type || '');
+    })
+}
+
+function setUpInteractionListeners() {
+    $('[data-controller=interaction]').each((index, element) => {
+        setUpInteractionListener(element);
+    })
+
+    $('[data-controller-2=interaction]').each((index, element) => {
+        setUpInteractionListener(element);
+    })
+}

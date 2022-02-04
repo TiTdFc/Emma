@@ -205,7 +205,10 @@
                         data-target=".checkbox"
                         data-time-range-target="none"
                         data-checked="{{ noSpecifiedTime ? 'true' : 'false' }}"
-                        class="d-inline-flex align-content-center ml-2 js-no-specific-time {% if noSpecifiedTime %} checked {% endif %}">
+                        class="d-inline-flex align-content-center ml-2 js-no-specific-time {% if noSpecifiedTime %} checked {% endif %}"
+                        data-controller-2="interaction"
+                        data-element="{{ elements.checkboxEventNoSpecificTime }}"
+                        data-event="click">
                         <div class="checkbox user-select-none mr-2">
                             <span class="checkmark">✓</span>
                         </div>
@@ -258,6 +261,9 @@
                         data-controller="checkbox"
                         data-target=".checkbox"
                         data-time-range-target="none"
+                        data-controller-2="interaction"
+                        data-element="{{ elements.checkboxEventNoSpecificTime }}"
+                        data-event="click"
                         class="d-inline-flex align-items-center js-no-specific-time">
                         <div class="checkbox user-select-none mr-2">
                             <span class="checkmark">✓</span>
@@ -273,6 +279,9 @@
                     {{ form_widget(form.title, {
                         attr: {
                             'data-validate-no-blank-target': 'input',
+                            'data-controller': 'interaction',
+                            'data-element': elements.editEventTitle,
+                            'data-event': 'focus',
                             class: 'app-input no-bs-select'
                         }
                     }) }}
@@ -347,6 +356,9 @@
                                     data-pass-value-checkbox-target="{{ form.reminders.vars.id ~ '_' ~ loop.index0  }}"
                                     data-value="{{ choice.data }}"
                                     {% if choice.data in form.reminders.vars.value %} checked {% endif %}
+                                    data-controller-2="interaction"
+                                    data-event="click"
+                                    data-element="{{ elements.getSelectEventRemindFromWord(choice.data) }}"
                                     type="checkbox">
                                 {{ choice.label }}
                             </label>
@@ -368,7 +380,10 @@
                                     data-value="{{ choice.data }}">
                                 <input
                                         {% if choice.data in form.repeat.vars.value.repeatInterval %} checked {% endif %}
-                                        type="radio">
+                                        type="radio"
+                                        data-controller="interaction"
+                                        data-event="click"
+                                        data-element="{{ elements.getSelectEventRepeatByWord( choice.data ) }}">
                                 {{ choice.label }}
                             </label>
                         {% endfor %}

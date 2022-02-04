@@ -413,6 +413,41 @@ class ElementReference
         return self::buttonSelectSort;
     }
 
+    // 237
+    public function getCheckboxEventNoSpecificTime(): int
+    {
+        return self::checkboxEventNoSpecificTime;
+    }
+
+    // 249
+    public function getButtonNumPadCancel(): int
+    {
+        return self::buttonNumPadCancel;
+    }
+
+    // 250
+    public function getButtonNumPadSave(): int
+    {
+        return self::buttonNumPadSave;
+    }
+
+    // 251
+    public function getButtonNumPadBackspace(): int
+    {
+        return self::buttonNumPadBackspace;
+    }
+
+    // 252
+    public function getButtonNumPadClear(): int
+    {
+        return self::buttonNumPadclear;
+    }
+
+    public function getButtonNumPadNumeral(): int
+    {
+        return self::buttonNumPadNumeral;
+    }
+
     // 254
     public function getButtonTrackSelectWeight(): int
     {
@@ -471,6 +506,12 @@ class ElementReference
     public function getButtonTrackSelectCancel(): int
     {
         return self::buttonTrackSelectCancel;
+    }
+
+    // 308
+    public function getButtonHelpContentBack(): int
+    {
+        return self::buttonHelpContentBack;
     }
 
     // 309
@@ -539,6 +580,18 @@ class ElementReference
         return self::fieldSearchNotesWellbeing;
     }
 
+    // 333
+    public function getEditEventTitle(): int
+    {
+        return self::editEventTitle;
+    }
+
+    // 334
+    public function getEditEventDescription(): int
+    {
+        return self::editEventDescription;
+    }
+
     // 335
     public function getSelectEventHighPriYes()
     {
@@ -546,9 +599,69 @@ class ElementReference
     }
 
     // 336
-    public function getSelectEventHighPriNo()
+    public function getSelectEventHighPriNo(): int
     {
         return self::selectEventHighPriNo;
+    }
+
+    // 337
+    public function getSelectEventRemindNone(): int
+    {
+        return self::selectEventRemindNone;
+    }
+
+    // 338
+    public function getSelectEventRemindStart(): int
+    {
+        return self::selectEventRemindStart;
+    }
+
+    // 339
+    public function getSelectEventRemindTen(): int
+    {
+        return self::selectEventRemindTen;
+    }
+
+    // 340
+    public function getSelectEventRemindFifteen(): int
+    {
+        return self::selectEventRemindFifteen;
+    }
+
+    // 341
+    public function getSelectEventRemindThirty(): int
+    {
+        return self::selectEventRemindThirty;
+    }
+
+    // 342
+    public function getSelectEventRemindSixty(): int
+    {
+        return self::selectEventRemindSixty;
+    }
+
+    // 344
+    public function getSelectEventRepeatDaily(): int
+    {
+        return self::selectEventRepeatDaily;
+    }
+
+    // 345
+    public function getSelectEventRepeatWeekly(): int
+    {
+        return self::selectEventRepeatWeekly;
+    }
+
+    // 346
+    public function getSelectEventRepeatMonthly(): int
+    {
+        return self::selectEventRepeatMonthly;
+    }
+
+    // 347
+    public function getSelectEventRepeatYearly(): int
+    {
+        return self::selectEventRepeatYearly;
     }
 
     // 348
@@ -671,6 +784,12 @@ class ElementReference
         return self::buttonViewNoteWellbeing;
     }
 
+    // 384
+    public function getButtonViewScheduledEventFromToDoList(): int
+    {
+        return self::buttonViewScheduledEventFromToDoList;
+    }
+
     // 394
     public function getButtonTrackSelectEmotionSurvey(): int
     {
@@ -758,6 +877,42 @@ class ElementReference
                 return $this->getSelectEventRepeatPopUpMonthly();
             case 'yearly':
                 return $this->getSelectEventRepeatPopUpYearly();
+        }
+
+        return -1;
+    }
+
+    public function getSelectEventRepeatByWord(string $value): int
+    {
+        switch ($value) {
+            case 'daily':
+                return $this->getSelectEventRepeatDaily();
+            case 'weekly':
+                return $this->getSelectEventRepeatWeekly();
+            case 'monthly':
+                return $this->getSelectEventRepeatMonthly();
+            case 'yearly':
+                return $this->getSelectEventRepeatYearly();
+        }
+
+        return -1;
+    }
+
+    public function getSelectEventRemindFromWord(string $value): int
+    {
+        switch ($value) {
+            case 'none':
+                return $this->getSelectEventRemindNone();
+            case 'start':
+                return $this->getSelectEventRemindStart();
+            case '10':
+                return $this->getSelectEventRemindTen();
+            case '15':
+                return $this->getSelectEventRemindFifteen();
+            case '30':
+                return $this->getSelectEventRemindThirty();
+            case '60':
+                return $this->getSelectEventRemindSixty();
         }
 
         return -1;

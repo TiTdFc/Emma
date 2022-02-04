@@ -20,76 +20,62 @@
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@4.6.1/dist/js/bootstrap.bundle.min.js" integrity="sha384-fQybjgWLrvvRgtW6bFlB7jaZrFsaBXjsOMm/tB9LTS58ONXgqbR9W8oWht/amnpF" crossorigin="anonymous"></script>
     <script src="{{ asset('js/common.js') }}"></script>
     <script>
-        $('.js-btn-loading').on('click', (event) => {
-            const $button = $(event.currentTarget);
+        $(document).ready(() => {
+            $('.js-btn-loading').on('click', (event) => {
+                const $button = $(event.currentTarget);
 
-            $button.prop('disabled', true);
+                $button.prop('disabled', true);
 
-            const $spinner = $button.find('.spinner');
-            if ($spinner.length !== 0) {
-                $spinner.removeClass('d-none');
-                $button.addClass('d-flex');
-                $button.addClass('align-items-center');
-                $button.addClass('justify-content-center');
-            } else if ( $(document).width()  < 576 ) {
-                $button.addClass('center-child');
-                $button.html('<div class="spinner-border"></div>');
-            }
-        });
+                const $spinner = $button.find('.spinner');
+                if ($spinner.length !== 0) {
+                    $spinner.removeClass('d-none');
+                    $button.addClass('d-flex');
+                    $button.addClass('align-items-center');
+                    $button.addClass('justify-content-center');
+                } else if ( $(document).width()  < 576 ) {
+                    $button.addClass('center-child');
+                    $button.html('<div class="spinner-border"></div>');
+                }
+            });
 
-        $('[data-controller=back-link]').each( (index, element) => {
-            const linkButton = new BackLinkStorage(element);
-        })
-
-        $('[data-controller=calendar-input]').each((index, element) => {
-            const calendarInput = new CalendarInputControl(element);
-        });
-
-        $('[data-controller=time-input]').each((index, element) => {
-            const control = new TimeInputControl(element);
-        });
-
-        $('[data-controller=validate-no-blank]').each((index, element) => {
-            const validator = new NoBlankValidator(element);
-        });
-
-        $('[data-controller=checkbox]').each((index, element) => {
-            const control = new Checkbox(element);
-        });
-
-        $('[data-controller=time-range]').each((index, element) => {
-            const control = new TimeRange(element);
-        });
-
-        $('[data-controller=pass-value-checkbox]').each((index, element) => {
-            const control = new PassValueCheckbox(element);
-        });
-
-        $('[data-controller=pass-value-radio]').each((index, element) => {
-            const control = new PassValueRadio(element);
-        });
-
-        $('[data-controller=js-loading-button]').each((index, element) => {
-            const control = new JsLoadingButton(element);
-        });
-
-        $('[data-controller=interaction]').each((index, element) => {
-            const dataset = element.dataset;
-            const listenEvent = dataset.event || 'click';
-
-            $(element).on(listenEvent, (event) => {
-                createInteraction(dataset.element, dataset.interaction || 'tap', dataset.token || '', dataset.type || '');
+            $('[data-controller=back-link]').each( (index, element) => {
+                const linkButton = new BackLinkStorage(element);
             })
-        })
 
-        $('[data-controller-2=interaction]').each((index, element) => {
-            const dataset = element.dataset;
-            const listenEvent = dataset.event || 'click';
+            $('[data-controller=calendar-input]').each((index, element) => {
+                const calendarInput = new CalendarInputControl(element);
+            });
 
-            $(element).on(listenEvent, (event) => {
-                createInteraction(dataset.element, dataset.interaction || 'tap', dataset.token || '', dataset.type || '');
-            })
-        })
+            $('[data-controller=time-input]').each((index, element) => {
+                const control = new TimeInputControl(element);
+            });
+
+            $('[data-controller=validate-no-blank]').each((index, element) => {
+                const validator = new NoBlankValidator(element);
+            });
+
+            $('[data-controller=checkbox]').each((index, element) => {
+                const control = new Checkbox(element);
+            });
+
+            $('[data-controller=time-range]').each((index, element) => {
+                const control = new TimeRange(element);
+            });
+
+            $('[data-controller=pass-value-checkbox]').each((index, element) => {
+                const control = new PassValueCheckbox(element);
+            });
+
+            $('[data-controller=pass-value-radio]').each((index, element) => {
+                const control = new PassValueRadio(element);
+            });
+
+            $('[data-controller=js-loading-button]').each((index, element) => {
+                const control = new JsLoadingButton(element);
+            });
+
+            setUpInteractionListeners();
+        });
     </script>
 {% endblock %}
 </body>
