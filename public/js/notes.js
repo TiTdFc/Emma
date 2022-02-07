@@ -140,6 +140,7 @@ class FolderNotes {
 
     onNoteSelected(folder, note)
     {
+
         switch (folder.noteViewType) {
             case 'title_content':
                 this.$modal = $('#note-detail-title-content');
@@ -167,6 +168,7 @@ class FolderNotes {
                 break;
         }
 
+        this.$modal.find('.js-close')[0].dataset.token = folder.token;
         createTapInteraction(this.elements.elementViewNote, folder.token, 'folder');
 
         this.$modal.modal('show');

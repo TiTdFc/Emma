@@ -31,6 +31,9 @@
         id="idNOTES"
         href="{{ path('notes') }}"
         class="img-btn nav-link full-width js-btn-loading {% if active == 'notes' %}active{% endif %}"
+        data-controller="interaction"
+        data-element="{{ elements.buttonMainNotes }}"
+        data-event="click"
     >
         <img src="{{ asset('img/note.png') }}" alt="note"/>
         <span class="label flex-grow-1 d-none d-md-block">Notes</span>

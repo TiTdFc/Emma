@@ -41,7 +41,10 @@
         {{ include('components/health-tracking-modal.html.twig', {
             keypad_title: 'Goal: Number of Cognitive Exercises',
             health_track_type: 'cognitive_exercise',
-            goal: app.user.cognitiveExerciseGoal
+            goal: app.user.cognitiveExerciseGoal,
+            interactionElement: elements.buttonMexGoalSpecify,
+            cancelElement: elements.buttonMexGoalCancel,
+            saveElement: elements.buttonMexGoalSave
         }) }}
 
         {{ include('components/keypad-modal.html.twig', {

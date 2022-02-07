@@ -39,10 +39,16 @@
     {{ include('components/health-tracking-modal.html.twig', {
         keypad_title: 'Goal Weight in Pounds:',
         health_track_type: 'weight',
-        goal: app.user.weightGoal
+        goal: app.user.weightGoal,
+        interactionElement: elements.buttonWeightGoalSpecify,
+        cancelElement: elements.buttonWeightGoalCancel,
+        saveElement: elements.buttonWeightGoalSave
     }) }}
 
-    {{ include('components/keypad-modal.html.twig', {id: 'keypad', title: 'Enter value for Goal Weight'}) }}
+    {{ include('components/keypad-modal.html.twig', {
+        id: 'keypad',
+        title: 'Enter value for Goal Weight'
+    }) }}
 </div>
 {% endblock %}
 

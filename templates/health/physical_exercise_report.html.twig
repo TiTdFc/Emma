@@ -41,7 +41,10 @@
     {{ include('components/health-tracking-modal.html.twig', {
         keypad_title: 'Physical Exercise Goal in Minutes:',
         health_track_type: 'physical_exercise',
-        goal: app.user.physicalExerciseGoal
+        goal: app.user.physicalExerciseGoal,
+        interactionElement: elements.buttonPexGoalSpecify,
+        cancelElement: elements.buttonPexGoalCancel,
+        saveElement: elements.buttonPexGoalSave
     }) }}
 
     {{ include('components/keypad-modal.html.twig', {id: 'keypad', title: 'Enter value for Physical Exercise Goal'}) }}

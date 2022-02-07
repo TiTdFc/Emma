@@ -17,16 +17,38 @@
                         id="goalInput"
                         class="keypad-input-control black-gray-text w-50"
                         data-health-goal-update="input"
-                        data-value="{{ goal }}">
+                        data-value="{{ goal }}"
+                        {% if interactionElement is defined %}
+                        data-controller="interaction"
+                        data-event="click"
+                        data-element="{{ interactionElement }}"
+                        {% endif %}
+                >
                     {{ goal }}
                 </div>
             </div>
             <div class="modal-footer justify-content-between">
-                <button type="button" class="btn btn-primary app-bs-btn app-bs-btn-primary js-cancel">Cancel</button>
+                <button
+                        type="button"
+                        class="btn btn-primary app-bs-btn app-bs-btn-primary js-cancel"
+                        {% if cancelElement is defined %}
+                        data-controller="interaction"
+                        data-event="click"
+                        data-element="{{ cancelElement }}"
+                        {% endif %}
+                >
+                    Cancel
+                </button>
                 <button
                         type="button"
                         class="btn btn-primary app-bs-btn app-bs-btn-primary"
-                        data-health-goal-update="save">
+                        data-health-goal-update="save"
+                        {% if saveElement is defined %}
+                        data-controller="interaction"
+                        data-event="click"
+                        data-element="{{ saveElement }}"
+                        {% endif %}
+                >
                     <span class="spinner-border spinner-border-sm d-none js-loader" role="status" aria-hidden="true"></span>
                     Save
                 </button>

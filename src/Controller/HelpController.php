@@ -17,7 +17,11 @@ class HelpController extends BaseController
     public function helpView(InteractionService $interactionService): Response
     {
         $interaction = $interactionService->tapWeb($this->getUser(), ElementReference::buttonMainHelp);
-        $this->persist($interaction, true);
+        $presentInteraction = $interactionService->presentWeb($this->getUser(), ElementReference::viewHelp);
+
+        $this->persist($interaction);
+        $this->persist($presentInteraction, true);
+
         return $this->render('help/index.html.twig');
     }
 

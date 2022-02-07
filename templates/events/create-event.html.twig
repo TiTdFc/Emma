@@ -1,4 +1,4 @@
- {% extends 'mobileframe_base_bootstrap.html.twig' %}
+{% extends 'mobileframe_base_bootstrap.html.twig' %}
 
 {% block title %}Event{% endblock %}
 
@@ -150,7 +150,11 @@
                             data-controller="calendar-input"
                             data-calendar-input-date="{{ event_date }}"
                             data-calendar-input-target-id="{{ form.date.vars.id }}"
-                            data-calendar-input-target-display-id="date-input-button">
+                            data-calendar-input-target-display-id="date-input-button"
+                            data-controller-2="interaction"
+                            data-element="{{ elements.fieldEventDate }}"
+                            data-calendar-input-element-present="{{ elements.alertCalendarSelect }}"
+                    >
                         {{ event_date }}
                     </button>
                     <img alt="valid checkmark" src="{{ asset('img/green-checkmark.png') }}" class="icon-25 ml-2" />
@@ -160,7 +164,10 @@
             {% set startTime = form.startTime.vars.data %}
             {% set endTime = form.endTime.vars.data  %}
             {% set noSpecifiedTime = action == 'edit' and not startTime and not endTime %}
-            <div class="event-row mt-2 d-none d-sm-flex" data-controller="time-range" data-end-id="{{ form.endTime.vars.id }}">
+            <div
+                class="event-row mt-2 d-none d-sm-flex"
+                data-controller="time-range"
+                data-end-id="{{ form.endTime.vars.id }}">
                 <label class="event-start font-medium {% if editing and not startTime %}text-placeholder{% endif %}" data-time-range-target="start-label">Start Time</label>
                 <div class="d-flex event-center align-items-center">
                     <button
@@ -171,7 +178,15 @@
                             data-time-input-time="{% if startTime is not null %}{{ startTime|date('g:i A') }}{% endif %}"
                             data-time-input-target-id="{{ form.startTime.vars.id }}"
                             data-time-input-target-display=".js-start-time"
-                            data-time-range-target="start">
+                            data-time-range-target="start"
+                            data-element-hour="{{ elements.buttonEventTimeHour }}"
+                            data-element-minute="{{ elements.buttonEventTimeMinute }}"
+                            data-element-meridian="{{ elements.buttonEventTimeAmPm }}"
+                            data-element-cancel="{{ elements.buttonTimeSelectAlertCancel }}"
+                            data-element-confirm="{{ elements.buttonTimeSelectAlertSave }}"
+                            data-controller-2="interaction"
+                            data-element="{{ elements.fieldEventStartTime }}"
+                    >
                         {% if startTime %}
                             {{ startTime|date('g:i A') }}
                         {% elseif noSpecifiedTime %}
@@ -190,7 +205,14 @@
                             data-time-input-time="{% if endTime is not null %}{{ endTime|date('g:i A') }}{% endif %}"
                             data-time-input-target-id="{{ form.endTime.vars.id }}"
                             data-time-input-target-display=".js-end-time"
-                            data-time-range-target="end">
+                            data-time-range-target="end"
+                            data-element-hour="{{ elements.buttonEventTimeHour }}"
+                            data-element-minute="{{ elements.buttonEventTimeMinute }}"
+                            data-element-meridian="{{ elements.buttonEventTimeAmPm }}"
+                            data-element-cancel="{{ elements.buttonTimeSelectAlertCancel }}"
+                            data-element-confirm="{{ elements.buttonTimeSelectAlertSave }}"
+                            data-controller-2="interaction"
+                            data-element="{{ elements.fieldEventEndTime }}">
                         {% if endTime %}
                             {{ endTime|date('g:i A') }}
                         {% elseif noSpecifiedTime %}
@@ -226,10 +248,16 @@
                             type="button"
                             class="app-input time-input no-bs-select js-start-time w-100 {% if startTime is null %}text-placeholder{% endif %}"
                             data-controller="time-input"
+                            data-element-hour="{{ elements.buttonEventTimeHour }}"
+                            data-element-minute="{{ elements.buttonEventTimeMinute }}"
+                            data-element-meridian="{{ elements.buttonEventTimeAmPm }}"
                             data-time-input-time="{% if startTime is not null %}{{ startTime|date('g:i A') }}{% endif %}"
                             data-time-input-target-id="{{ form.startTime.vars.id }}"
                             data-time-input-target-display=".js-start-time"
-                            data-time-range-target="start">
+                            data-time-range-target="start"
+                            data-controller-2="interaction"
+                            data-element="{{ elements.fieldEventStartTime }}"
+                    >
                         {% if startTime %}
                             {{ startTime|date('g:i A') }}
                         {% else %}
@@ -242,10 +270,16 @@
                             type="button"
                             class="app-input time-input w-100 no-bs-select js-end-time {% if endTime is null %}text-placeholder{% endif %}"
                             data-controller="time-input"
+                            data-element-hour="{{ elements.buttonEventTimeHour }}"
+                            data-element-minute="{{ elements.buttonEventTimeMinute }}"
+                            data-element-meridian="{{ elements.buttonEventTimeAmPm }}"
                             data-time-input-time="{% if endTime is not null %}{{ endTime|date('g:i A') }}{% endif %}"
                             data-time-input-target-id="{{ form.endTime.vars.id }}"
                             data-time-input-target-display=".js-end-time"
-                            data-time-range-target="end">
+                            data-time-range-target="end"
+                            data-controller-2="interaction"
+                            data-element="{{ elements.fieldEventEndTime }}"
+                    >
                         {% if form.endTime.vars.data %}
                             {{ endTime|date('g:i A') }}
                         {% else %}
@@ -299,6 +333,9 @@
                     {{ form_widget(form.description, {
                         attr: {
                             'data-validate-no-blank-target': 'input',
+                            'data-controller': 'interaction',
+                            'data-element': elements.editEventDescription,
+                            'data-event': 'focus',
                             class: 'app-input no-bs-select'
                         }}
                     ) }}
@@ -433,7 +470,14 @@
                     class="btn btn-primary font-weight-bold app-bs-btn app-bs-btn-primary big-button-width">
                 Close
             </button>
-            <button type="submit" class="btn btn-primary app-bs-btn app-bs-btn-primary font-weight-bold big-button-width">Save</button>
+
+            <button
+                    type="submit"
+                    class="btn btn-primary app-bs-btn app-bs-btn-primary font-weight-bold big-button-width"
+                    data-controller="interaction"
+                    data-element="{{ elements.buttonEditEntryEventSave }}">
+                Save
+            </button>
         </div>
         {{ form_end(form) }}
     </div>
@@ -641,7 +685,12 @@
                                 data-calendar-input-previous-modal-id="repeatModal"
                                 data-calendar-input-repeat-forever="true"
                                 data-calendar-input-target-id="{{ form.repeat.children.endRepeat.vars.id }}"
-                                data-calendar-input-target-display-id="repeat-modal-end">
+                                data-calendar-input-target-display-id="repeat-modal-end"
+                                data-calendar-element-cancel="{{ elements.buttonCalendarSelectAlertCancel }}"
+                                data-calendar-element-repeat-forever="{{ elements.buttonCalendarSelectAlertRepeatForever }}"
+                                data-calendar-element-ok="{{ elements.buttonCalendarSelectAlertOkay }}"
+                                data-calendar-input-element-present="{{ elements.alertCalendarSelect }}"
+                        >
                             Repeat Forever (Tap to Change)
                         </button>
                     </div>

@@ -82,8 +82,11 @@ class HomeController extends BaseController
 
         $form->handleRequest($request);
         if ($form->isSubmitted() && !$form->isValid()) {
-            throw new BadRequestException('Bad data', 400);
+            throw new BadRequestException('Bad data', Response::HTTP_BAD_REQUEST);
         }
+
+        $interaction = $interactionService->presentWeb($this->getUser(), ElementReference::viewMainToday);
+        $this->persist($interaction, true);
 
         $when = DateUtil::dateTimeWithTimezoneOffset($clientDate->toDateTime(), $this->getUser()->getRegisteredUtcOffset());
         return $this->render(
@@ -128,6 +131,9 @@ class HomeController extends BaseController
             $eventDate = EventDate::fromDateTime($event->getEventDate());
             array_push($eventDates, $eventDate);
         }
+
+        $interaction = $interactionService->presentWeb($this->getUser(), ElementReference::viewMainCalendar);
+        $this->persist($interaction, true);
 
         return $this->render(
             'views/calendar-view.html.twig',

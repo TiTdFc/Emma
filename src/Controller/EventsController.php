@@ -29,9 +29,6 @@ class EventsController extends BaseController
      */
     public function create(Request $request, InteractionService $interactionService): Response
     {
-        $tap = $interactionService->tapWeb($this->getUser(), ElementReference::buttonEditEntryEventSave);
-        $this->persist($tap, true);
-
         $whenString = $request->query->get('when', 'now');
         $when = new DateTime($whenString);
 

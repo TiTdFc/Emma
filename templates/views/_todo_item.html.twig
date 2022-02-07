@@ -64,6 +64,9 @@
             {% if event.scheduled %}
             data-controller-2="interaction"
             data-element="{{ elements.buttonViewScheduledEventFromToDoList }}"
+            {% elseif event.todo %}
+            data-controller-2="interaction"
+            data-element="{{ elements.buttonViewEventFromToDoList }}"
             {% endif %}>
         View
     </button>

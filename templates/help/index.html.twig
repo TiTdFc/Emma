@@ -10,7 +10,9 @@
                     data-controller="back-link"
                     data-key="health-medication-progress-report"
                     data-back-url="{{ app.request.headers.get('referer') }}"
-                    class="btn app-bs-btn btn-primary app-bs-btn-primary flex-grow-1 w-100 m-1 p-1 font-weight-bold">
+                    class="btn app-bs-btn btn-primary app-bs-btn-primary flex-grow-1 w-100 m-1 p-1 font-weight-bold"
+                    data-controller-2="interaction"
+                    data-element="{{ elements.buttonHelpBack }}">
                 Back
             </button>
             <div class="big-text font-weight-bold flex-grow-1 w-100 m-1 p-1 text-center">Help</div>
@@ -21,30 +23,101 @@
             </a>
         </div>
         <div class="d-flex w-100 h-100">
-            <a href="{{ path('help-create-event') }}" role="button" class="{{ button_classes }}">Creating an Event</a>
+            <a
+              href="{{ path('help-create-event') }}"
+              role="button"
+              class="{{ button_classes }}"
+              data-controller="interaction"
+              data-element="{{ elements.buttonHelpCreatingEvent }}">
+                Creating an Event</a>
             {% if app.user.emmaProgram %}
-            <a href="{{ path('help-cognitive-testing') }}" role="button" class="{{ button_classes }}">Cognitive Testing</a>
+            <a
+              href="{{ path('help-cognitive-testing') }}"
+              role="button"
+              class="{{ button_classes }}"
+              data-controller="interaction"
+              data-element="{{ elements.buttonCogTestingHelp }}">
+                Cognitive Testing
+            </a>
             {% else %}
-            <a href="{{ path('help-setting-reminders') }}" role="button" class="{{ button_classes }}">Setting Reminders</a>
+            <a
+              href="{{ path('help-setting-reminders') }}"
+              role="button" class="{{ button_classes }}"
+              data-controller="interaction"
+              data-event="{{ elements.buttonHelpSettingReminders }}">
+                Setting Reminders
+            </a>
             {% endif %}
-            <a href="{{ path('help-adding-and-tracking-health-activities') }}" role="button" class="{{ button_classes }}">Adding and Tracking Health Activities</a>
+            <a
+              href="{{ path('help-adding-and-tracking-health-activities') }}"
+              role="button"
+              class="{{ button_classes }}"
+              data-controller="interaction"
+              data-element="{{ elements.buttonHelpAddingTracking }}">
+                Adding and Tracking Health Activities
+            </a>
         </div>
         <div class="d-flex w-100 h-100">
-            {% if app.user.emmaProgram %}
-            <a href="{{ path('help-repeating-events') }}" role="button" class="{{ button_classes }}">High Priority and Repeating Events</a>
-            {% else %}
-            <a href="{{ path('help-repeating-events') }}" role="button" class="{{ button_classes }}">High Priority and Repeating Events</a>
-            {% endif %}
-            <a href="{{ path('help-calendar-page') }}" role="button" class="{{ button_classes }}">Calendar Page</a>
-            <a href="{{ path('help-viewing-health-activity-graphs') }}" role="button" class="{{ button_classes }}">Viewing Health Activities Graphs</a>
+            <a
+              href="{{ path('help-repeating-events') }}"
+              role="button"
+              class="{{ button_classes }}"
+              data-controller="interaction"
+              data-element="{{ elements.buttonHelpRepeatingEvents }}">
+                High Priority and Repeating Events
+            </a>
+            <a
+               href="{{ path('help-calendar-page') }}"
+               role="button"
+               class="{{ button_classes }}"
+               data-controller="interaction"
+               data-element="{{ elements.buttonHelpCalendarPage }}">
+                Calendar Page
+            </a>
+            <a
+              href="{{ path('help-viewing-health-activity-graphs') }}"
+              role="button"
+              class="{{ button_classes }}"
+              data-controller="interaction"
+              data-element="{{ elements.buttonHelpViewingGraphs }}">
+                Viewing Health Activities Graphs
+            </a>
         </div>
         <div class="d-flex w-100 h-100">
-            <a href="{{ path('help-editing-event') }}" role="button" class="{{ button_classes }}">Editing an Event</a>
-            <a href="{{ path('help-notes') }}" role="button" class="{{ button_classes }}">Notes Page</a>
+            <a
+               href="{{ path('help-editing-event') }}"
+               role="button"
+               class="{{ button_classes }}"
+               data-controller="interaction"
+               data-element="{{ elements.buttonHelpEditingEvent }}">
+                Editing an Event
+            </a>
+            <a
+              href="{{ path('help-notes') }}"
+              role="button"
+              class="{{ button_classes }}"
+              data-controller="interaction"
+              data-element="{{ elements.buttonHelpNotesPage }}">
+                Notes Page
+            </a>
             {% if app.user.emmaProgram %}
-            <a href="{{ path('help-medical-information') }}" role="button" class="{{ button_classes }}">Medical Information</a>
+            <a
+              href="{{ path('help-medical-information') }}"
+              role="button"
+              class="{{ button_classes }}"
+              data-controller="interaction"
+              data-element="{{ elements.buttonHelpMedInfo }}">
+                Medical Information
+            </a>
             {% else %}
-            <a href="{{ path('help-well-being-journal') }}" role="button" class="{{ button_classes }}">Well-being Journal</a>
+            <a
+              href="{{ path('help-well-being-journal') }}"
+              role="button"
+              class="{{ button_classes }}"
+              data-controller="interaction"
+              data-element="{{ elements.buttonHelpWellbeingJournal }}">
+                Well-being Journal
+            </a>
             {% endif %}
         </div>
     </div>

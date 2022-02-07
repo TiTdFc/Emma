@@ -28,7 +28,13 @@ class APIInteractionController extends BaseApiController
         $this->requireJsonKeys($data, ['elementId', 'interaction']);
 
         $elementId = intval($data['elementId']);
+        if ($elementId < 0) {
+            return $this->json([], 400);
+        }
+
         $interaction = $data['interaction'];
+
+
         $token = '';
         if (array_key_exists('token', $data)) {
             $token = $data['token'];

@@ -41,7 +41,10 @@
         {{ include('components/health-tracking-modal.html.twig', {
             keypad_title: 'Goa: Number of Well-being Exercises',
             health_track_type: 'wellbeing_exercise',
-            goal: app.user.wellbeingExerciseGoal
+            goal: app.user.wellbeingExerciseGoal,
+            interactionElement: elements.buttonWexGoalSpecify,
+            cancelElement: elements.buttonWexGoalCancel,
+            saveElement: elements.buttonWexGoalSave
         }) }}
 
         {{ include('components/keypad-modal.html.twig', {id: 'keypad', title: 'Enter value for Well-being Exercise Goal'}) }}

@@ -12,7 +12,11 @@
 {% endblock %}
 
 {% block body %}
-    <div class="p-1">
+    <div class="p-1 js-data"
+         data-element-main-calendar-day="{{ elements.itemMainCalendarDay }}"
+         data-element-button-main-calendar-previous-month="{{ elements.buttonMainCalendarPreviousMonth }}"
+         data-element-button-main-calendar-next-month="{{ elements.buttonMainCalendarNextMonth }}"
+        >
         {{ include('components/header.html.twig', {active: 'calendar', calendar: specifiedDate}) }}
 
         <table class="w-100 pt-2">
@@ -282,6 +286,21 @@
                         selector: "#myCalendar",
                         pastDates: true
                     });
+
+            const data = $('.js-data')[0].dataset;
+            console.log(data);
+
+            $('a').on('click', () => {
+                createTapInteraction(data.elementMainCalendarDay);
+            })
+
+            $('[data-calendar-toggle=previous]').on('click', () => {
+                createTapInteraction(data.elementButtonMainCalendarPreviousMonth);
+            })
+
+            $('[data-calendar-toggle=next]').on('click', () => {
+                createTapInteraction(data.elementButtonMainCalendarNextMonth);
+            })
         });
     </script>
 {% endblock %}

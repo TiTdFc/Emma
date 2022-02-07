@@ -215,6 +215,7 @@ class ElementReference
     const buttonMexTrackSpecify = 281;
     const buttonMexTrackSave = 282;
     const buttonMexTrackSaveViewGraph = 283;
+
     const buttonPexGoalCancel = 288;
     const buttonPexGoalSpecify = 289;
     const buttonPexGoalSave = 290;
@@ -342,14 +343,10 @@ class ElementReference
     const buttonSurveyQuestionSelectChoose = 404; // choose a question from list
 
     // added by DLR 19; Nov 2021;:
-    // buttonSurveySaveAndViewGraph
-    const buttonSurveySaveVG = 405;
+    const buttonSurveySaveAndViewGraph = 405;
 
-    // buttonWeightSaveAndViewGraph
-    const buttonWeightSaveVG = 406;
-
-    // buttonBloodPressureTrackSaveAndViewGraph
-    const buttonBpTrackSaveVG = 407;
+    const buttonWeightSaveAndViewGraph = 406;
+    const buttonBloodPressureTrackSaveAndViewGraph = 407;
 
     // added by DLR 01; Dec 2021;:
     const buttonCogTestingHelp = 408;
@@ -371,16 +368,250 @@ class ElementReference
     const buttonPromptAlertReminderOkay = 418; // Reminder usage alert - okay click
     const reminderAlertPrompt = 419; // Shows when the "use app" reminder shows
 
+    // 8
+    public function getButtonMainToday(): int
+    {
+        return self::buttonMainToday;
+    }
+
+    // 9
+    public function getButtonMainCalendar(): int
+    {
+        return self::buttonMainCalendar;
+    }
+
+    // 10
+    public function getButtonMainProfile(): int
+    {
+        return self::buttonMainProfile;
+    }
+
+    // 11
+    public function getButtonMainNotes(): int
+    {
+        return self::buttonMainNotes;
+    }
+
+    // 12
+    public function getButtonMainHelp(): int
+    {
+        return self::buttonMainHelp;
+    }
+
+    // 13
+    public function getButtonMainTodayAddEntryEvent(): int
+    {
+        return self::buttonMainTodayAddEntryEvent;
+    }
+
+    // 14
+    public function getItemMainTodaySchedule(): int
+    {
+        return self::itemMainTodaySchedule;
+    }
+
+    // 18
+    public function getButtonMainCalendarPreviousMonth(): int
+    {
+        return self::buttonMainCalendarPreviousMonth;
+    }
+
+    // 19
+    public function getButtonMainCalendarNextMonth(): int
+    {
+        return self::buttonMainCalendarNextMonth;
+    }
+
+    // 20
+    public function getItemMainCalendarDay(): int
+    {
+        return self::itemMainCalendarDay;
+    }
+
+    // 30
+    public function getButtonHelpBack(): int
+    {
+        return self::buttonHelpBack;
+    }
+
+    // 31
+    public function getButtonHelpCreatingEvent(): int
+    {
+        return self::buttonHelpCreatingEvent;
+    }
+
+    // 32
+    public function getButtonHelpOverlappingEvents(): int
+    {
+        return self::buttonHelpOverlappingEvents;
+    }
+
+    // 33
+    public function getButtonHelpEditingEvent(): int
+    {
+        return self::buttonHelpEditingEvent;
+    }
+
+    // 34
+    public function getButtonHelpProfilePage(): int
+    {
+        return self::buttonHelpProfilePage;
+    }
+
+    // 35
+    public function getButtonHelpAlarms(): int
+    {
+        return self::buttonHelpAlarms;
+    }
+
+    // 36
+    public function getButtonHelpCalendarPage(): int
+    {
+        return self::buttonHelpCalendarPage;
+    }
+
+    // 37
+    public function getButtonHelpNotesPage(): int
+    {
+        return self::buttonHelpNotesPage;
+    }
+
+    // 38
+    public function getButtonHelpFolderPage(): int
+    {
+        return self::buttonHelpFolderPage;
+    }
+
+    // 39
+    public function getViewEditEntryEvent(): int
+    {
+        return self::viewEditEntryEvent;
+    }
+
+    // 40
+    public function getFieldEditEntryEvent(): int
+    {
+        return self::fieldEditEntryEvent;
+    }
+
+    // 41
+    public function getItemEditEntryEvent(): int
+    {
+        return self::itemEditEntryEvent;
+    }
+
+    // 42
+    public function getButtonEditEntryEventHelp(): int
+    {
+        return self::buttonEditEntryEventHelp;
+    }
+
     // 43
     public function getButtonEditEntryEventCancel(): int
     {
         return self::buttonEditEntryEventCancel;
     }
 
+    // 44
+    public function getButtonEditEntryEventSave(): int
+    {
+        return self::buttonEditEntryEventSave;
+    }
+
     // 55
     public function getFieldMainNotesSearchNotes(): int
     {
         return self::fieldMainNotesSearchNotes;
+    }
+
+    // 63
+    public function getButtonViewNoteFolderEntryClose(): int
+    {
+        return self::buttonViewNoteFolderEntryClose;
+    }
+
+    // 91
+    public function getButtonTimeSelectAlertCancel(): int
+    {
+        return self::buttonTimeSelectAlertCancel;
+    }
+
+    // 92
+    public function getButtonTimeSelectAlertSave(): int
+    {
+        return self::buttonTimeSelectAlertSave;
+    }
+
+    // 93
+    public function getAlertCalendarSelect(): int
+    {
+        return self::alertCalendarSelect;
+    }
+
+    // 94;
+    public function getButtonCalendarSelectAlertCancel(): int
+    {
+        return self::buttonCalendarSelectAlertCancel;
+    }
+
+    // 95;
+    public function getButtonCalendarSelectAlertOkay(): int
+    {
+        return self::buttonCalendarSelectAlertOkay;
+    }
+
+    // 96;
+    public function getButtonCalendarSelectAlertRepeatForever(): int
+    {
+        return self::buttonCalendarSelectAlertRepeatForever;
+    }
+
+    // 102
+    public function getButtonViewEventClose(): int
+    {
+        return self::buttonViewEventClose;
+    }
+
+    // 103
+    public function getButtonViewEventDelete(): int
+    {
+        return self::buttonViewEventDelete;
+    }
+
+    // 104
+    public function getButtonViewEventEdit(): int
+    {
+        return self::buttonViewEventEdit;
+    }
+
+    // 105
+    public function getButtonViewNoteFolderEntryPictureDelete(): int
+    {
+        return self::buttonViewNoteFolderEntryPictureDelete;
+    }
+
+    // 106
+    public function getItemNoteFolderEntryPicture(): int
+    {
+        return self::itemNoteFolderEntryPicture;
+    }
+
+    // 214
+    public function getButtonEventTimeHour(): int
+    {
+        return self::buttonEventTimeHour;
+    }
+
+    // 215
+    public function getButtonEventTimeMinute(): int
+    {
+        return self::buttonEventTimeMinute;
+    }
+
+    // 216
+    public function getButtonEventTimeAmPm(): int
+    {
+        return self::buttonEventTimeAmPm;
     }
 
     // 217
@@ -413,10 +644,76 @@ class ElementReference
         return self::buttonSelectSort;
     }
 
+    // 230
+    public function getButtonEmaTest(): int
+    {
+        return self::buttonEmaTest;
+    }
+
+    // 231
+    public function getButtonHelpRepeatingEvents(): int
+    {
+        return self::buttonHelpRepeatingEvents;
+    }
+
+    // 232
+    public function getButtonHelpSettingReminders(): int
+    {
+        return self::buttonHelpSettingReminders;
+    }
+
+    // 233
+    public function getButtonHelpAddingTracking(): int
+    {
+        return self::buttonHelpAddingTracking;
+    }
+
+    // 234
+    public function getButtonHelpViewingGraphs(): int
+    {
+        return self::buttonHelpViewingGraphs;
+    }
+
+    // 235
+    public function getButtonHelpWellbeingJournal(): int
+    {
+        return self::buttonHelpWellbeingJournal;
+    }
+
+    // 236
+    public function getButtonHelpTestingViewController(): int
+    {
+        return self::buttonHelpTestingViewController;
+    }
+
     // 237
     public function getCheckboxEventNoSpecificTime(): int
     {
         return self::checkboxEventNoSpecificTime;
+    }
+
+    // 238
+    public function getFieldEventStartTime(): int
+    {
+        return self::fieldEventStartTime;
+    }
+
+    // 239
+    public function getFieldEventEndTime(): int
+    {
+        return self::fieldEventEndTime;
+    }
+
+    // 240
+    public function getFieldEventDate(): int
+    {
+        return self::fieldEventDate;
+    }
+
+    // 246
+    public function getButtonWellbeingJournal(): int
+    {
+        return self::buttonWellbeingJournal;
     }
 
     // 249
@@ -506,6 +803,193 @@ class ElementReference
     public function getButtonTrackSelectCancel(): int
     {
         return self::buttonTrackSelectCancel;
+    }
+
+    // 264
+    public function getButtonWeightGoalCancel(): int
+    {
+        return self::buttonWeightGoalCancel;
+    }
+
+    // 265
+    public function getButtonWeightGoalSpecify(): int
+    {
+        return self::buttonWeightGoalSpecify;
+    }
+
+    // 266
+    public function getButtonWeightGoalSave(): int
+    {
+        return self::buttonWeightGoalSave;
+    }
+
+    // 267
+    public function getButtonWeightTrackCancel(): int
+    {
+        return self::buttonWeightTrackCancel;
+    }
+
+    // 268
+    public function getButtonWeightTrackSpecify(): int
+    {
+        return self::buttonWeightTrackSpecify;
+    }
+
+    // 269
+    public function getButtonWeightTrackSave(): int
+    {
+        return self::buttonWeightTrackSave;
+    }
+
+    // 273
+    public function getButtonBpTrackCancel(): int
+    {
+        return self::buttonBpTrackCancel;
+    }
+
+    // 274
+    public function getButtonBpTrackSpecifyS(): int
+    {
+        return self::buttonBpTrackSpecifyS;
+    }
+
+    // 275
+    public function getButtonBpTrackSpecifyD(): int
+    {
+        return self::buttonBpTrackSpecifyD;
+    }
+
+    // 276
+    public function getButtonBpTrackSave(): int
+    {
+        return self::buttonBpTrackSave;
+    }
+
+    // 277
+    public function getButtonMexGoalCancel(): int
+    {
+        return self::buttonMexGoalCancel;
+    }
+
+    // 278
+    public function getButtonMexGoalSpecify(): int
+    {
+        return self::buttonMexGoalSpecify;
+    }
+
+    // 279
+    public function getButtonMexGoalSave(): int
+    {
+        return self::buttonMexGoalSave;
+    }
+
+    // 280
+    public function getButtonMexTrackCancel(): int
+    {
+        return self::buttonMexTrackCancel;
+    }
+
+    // 281
+    public function getButtonMexTrackSpecify(): int
+    {
+        return self::buttonMexTrackSpecify;
+    }
+
+    // 282
+    public function getButtonMexTrackSave(): int
+    {
+        return self::buttonMexTrackSave;
+    }
+
+    // 283
+    public function getButtonMexTrackSaveViewGraph(): int
+    {
+        return self::buttonMexTrackSaveViewGraph;
+    }
+
+    // 288
+    public function getButtonPexGoalCancel(): int
+    {
+        return self::buttonPexGoalCancel;
+    }
+
+    // 289
+    public function getButtonPexGoalSpecify(): int
+    {
+        return self::buttonPexGoalSpecify;
+    }
+
+    // 290
+    public function getButtonPexGoalSave(): int
+    {
+        return self::buttonPexGoalSave;
+    }
+
+    // 291
+    public function getButtonPexTrackCancel(): int
+    {
+        return self::buttonPexTrackCancel;
+    }
+
+    // 292
+    public function getButtonPexTrackSpecify(): int
+    {
+        return self::buttonPexTrackSpecify;
+    }
+
+    // 293
+    public function getButtonPexTrackSave(): int
+    {
+        return self::buttonPexTrackSave;
+    }
+
+    // 294
+    public function getButtonPexTrackSaveViewGraph(): int
+    {
+        return self::buttonPexTrackSaveViewGraph;
+    }
+
+
+    // 295
+    public function getButtonWexGoalCancel(): int
+    {
+        return self::buttonWexGoalCancel;
+    }
+
+    // 296
+    public function getButtonWexGoalSpecify(): int
+    {
+        return self::buttonWexGoalSpecify;
+    }
+
+    // 297
+    public function getButtonWexGoalSave(): int
+    {
+        return self::buttonWexGoalSave;
+    }
+
+    // 298
+    public function getButtonWexTrackCancel(): int
+    {
+        return self::buttonWexTrackCancel;
+    }
+
+    // 299
+    public function getButtonWexTrackSpecify(): int
+    {
+        return self::buttonWexTrackSpecify;
+    }
+
+    // 300
+    public function getButtonWexTrackSave(): int
+    {
+        return self::buttonWexTrackSave;
+    }
+
+    // 301
+    public function getButtonWexTrackSaveViewGraph(): int
+    {
+        return self::buttonWexTrackSaveViewGraph;
     }
 
     // 308
@@ -766,6 +1250,18 @@ class ElementReference
         return self::selectEventRepeatPopUpCancel;
     }
 
+    // 366
+    public function getButtonHealthTrackingActivities(): int
+    {
+        return self::buttonHealthTrackingActivities;
+    }
+
+    // 379
+    public function getButtonViewEventFromToDoList(): int
+    {
+        return self::buttonViewEventFromToDoList;
+    }
+
     // 380
     public function getCheckboxCheckHealthTrackingEvent(): int
     {
@@ -788,6 +1284,36 @@ class ElementReference
     public function getButtonViewScheduledEventFromToDoList(): int
     {
         return self::buttonViewScheduledEventFromToDoList;
+    }
+
+    // 385
+    public function getButtonTrackMedsNo(): int
+    {
+        return self::buttonTrackMedsNo;
+    }
+
+    // 386
+    public function getButtonTrackMedsYes(): int
+    {
+        return self::buttonTrackMedsYes;
+    }
+
+    // 387
+    public function getButtonTrackMedsCancel(): int
+    {
+        return self::buttonTrackMedsCancel;
+    }
+
+    // 388
+    public function getButtonTrackMedsSave(): int
+    {
+        return self::buttonTrackMedsSave;
+    }
+
+    // 389
+    public function getButtonTrackMedsSaveViewGraph(): int
+    {
+        return self::buttonTrackMedsSaveViewGraph;
     }
 
     // 394
@@ -839,9 +1365,33 @@ class ElementReference
     }
 
     // 405
-    public function getButtonSurveySaveVG(): int
+    public function getButtonSurveySaveAndViewGraph(): int
     {
-        return self::buttonSurveySaveVG;
+        return self::buttonSurveySaveAndViewGraph;
+    }
+
+    // 406
+    public function getButtonWeightSaveAndViewGraph(): int
+    {
+        return self::buttonWeightSaveAndViewGraph;
+    }
+
+    // 407
+    public function getButtonBloodPressureTrackSaveAndViewGraph(): int
+    {
+        return self::buttonBloodPressureTrackSaveAndViewGraph;
+    }
+
+    // 408
+    public function getButtonCogTestingHelp(): int
+    {
+        return self::buttonCogTestingHelp;
+    }
+
+    // 411
+    public function getButtonHelpMedInfo(): int
+    {
+        return self::buttonHelpMedInfo;
     }
 
     public function getSelectEventRepeatPopUpDay(int $dayOfWeek): int
