@@ -48,7 +48,7 @@ class ApiUserController extends BaseApiController
         if (!$user) {
             throw new ApiException(
                 Response::HTTP_BAD_REQUEST,
-                "Invalid User"
+                "Invalid User '$userName'"
             );
         }
 
@@ -60,7 +60,7 @@ class ApiUserController extends BaseApiController
             );
         }
 
-        $accessLog = $accessLogTracker->trackApp('login', 'Login from app ' . $user->getUserIdentifier());
+        $accessLog = $accessLogTracker->trackApp($user, 'login', 'Login from app ' . $user->getUserIdentifier());
         $accessLog->addDataIfExists($data, 'appVersion', 'osVersion', 'physicalMemory', 'processorCount');
 
         $this->persist($accessLog, true);

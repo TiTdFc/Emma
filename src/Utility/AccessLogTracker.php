@@ -35,11 +35,8 @@ class AccessLogTracker
     /**
      * Track a generic event.
      */
-    public function track(string $action, string $description, array $extraData): AccessLog
+    private function track(User $user, string $action, string $description, array $extraData): AccessLog
     {
-        /** @var User $user */
-        $user = $this->tokenStorage->getToken()->getUser();
-
         $data = [
             'ip' => $this->requestStack->getCurrentRequest()->getClientIp(),
             'symfony_route' => $this->requestStack->getCurrentRequest()->attributes->get('_route')
@@ -55,18 +52,21 @@ class AccessLogTracker
      */
     public function trackWeb(string $action, string $description, array $extraData = []): AccessLog
     {
+        /** @var User $user */
+        $user = $this->tokenStorage->getToken()->getUser();
+
         $dataWithWeb = array_merge($extraData, ['source' => 'web']);
 
-        return $this->track($action, $description, $dataWithWeb);
+        return $this->track($user, $action, $description, $dataWithWeb);
     }
 
     /**
      * Track an event that is coming from the iPad app.
      */
-    public function trackApp(string $action, string $description, array $extraData = []): AccessLog
+    public function trackApp(User $user, string $action, string $description, array $extraData = []): AccessLog
     {
         $dataWithWeb = array_merge($extraData, ['source' => 'app']);
 
-        return $this->track($action, $description, $dataWithWeb);
+        return $this->track($user, $action, $description, $dataWithWeb);
     }
 }
