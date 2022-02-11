@@ -6,10 +6,10 @@ namespace App\Controller;
 
 use App\Api\ApiException;
 use App\Api\ApiUser;
-use App\Entity\AccessLog;
 use App\Form\ApiUpdateUserFormType;
 use App\Form\Model\ApiUpdateUserModel;
 use App\Repository\UserRepository;
+use App\Utility\AccessLogTracker;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Annotation\Route;
@@ -25,6 +25,7 @@ class ApiUserController extends BaseApiController
     public function getUserData(
         Request $request,
         UserRepository $userRepository,
+        AccessLogTracker $accessLogTracker,
         UserPasswordEncoderInterface $userPasswordEncoder)
     {
         $data = $this->getJsonBody($request);
@@ -33,28 +34,6 @@ class ApiUserController extends BaseApiController
         $userName = $data['userName'];
         $password = $data['password'];
         $incomingAppToken = $data['appToken'];
-
-        // extraData is what we store in the access log as additional information
-        $extraData = [
-            'source' => 'app',
-            'ip' => $request->getClientIp()
-        ];
-        if (array_key_exists('appVersion', $data)) {
-            $extraData['appVersion'] = $data['appVersion'];
-        }
-
-        if (array_key_exists('osVersion', $data)) {
-            $extraData['osVersion'] = $data['osVersion'];
-        }
-
-        if (array_key_exists('physicalMemory', $data)) {
-            $extraData['physicalMemory'] = $data['physicalMemory'];
-        }
-
-        if (array_key_exists('processorCount', $data)) {
-            $extraData['processorCount'] = $data['processorCount'];
-        }
-
         $appToken = $this->getParameter('api.app.token');
 
         // Validate appToken
@@ -81,14 +60,10 @@ class ApiUserController extends BaseApiController
             );
         }
 
-        $logEntry = AccessLog::fromUserAction(
-            $user,
-            'login',
-            'Login from app ' . $user->getUserIdentifier(),
-            $extraData
-        );
+        $accessLog = $accessLogTracker->trackApp('login', 'Login from app ' . $user->getUserIdentifier());
+        $accessLog->addDataIfExists($data, 'appVersion', 'osVersion', 'physicalMemory', 'processorCount');
 
-        $this->persist($logEntry, true);
+        $this->persist($accessLog, true);
 
         return $this->json([
             'message' => 'success',

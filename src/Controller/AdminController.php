@@ -8,16 +8,15 @@
 
 namespace App\Controller;
 
-use App\Entity\AccessLog;
 use App\Entity\Event;
 use App\Entity\User;
 use App\Form\UserType;
 use App\Repository\EntryRepository;
 use App\Repository\UserRepository;
+use App\Utility\AccessLogTracker;
 use App\Utility\TimeSpec;
 use App\Utility\Uuid;
 use DateTime;
-use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Annotation\Route;
@@ -36,18 +35,6 @@ class AdminController extends BaseController
      */
     public function adminHome(Request $request, UserRepository $userRepository): Response
     {
-        $accessLog = AccessLog::fromUserAction(
-            $this->getUser(),
-            'login_admin',
-            "Admin Home: " . $this->getUser()->getUserIdentifier(),
-            [
-                'source' => 'web',
-                'ip' => $request->getClientIp()
-            ]
-        );
-
-        $this->persist($accessLog, true);
-
         $users = $userRepository->findBy(array('deactivated' => null));
 
         return $this->render('admin/admin_user_list.html.twig', array(
@@ -68,7 +55,8 @@ class AdminController extends BaseController
         Request $request,
         $id,
         UserRepository $userRepository,
-        UserPasswordEncoderInterface $encoder): Response
+        UserPasswordEncoderInterface $encoder,
+        AccessLogTracker $accessLogTracker): Response
     {
         $user = $userRepository->findOrException($id);
         $em = $this->getDoctrine()->getManager();
@@ -81,9 +69,7 @@ class AdminController extends BaseController
 
         $em->persist($user);
 
-        $accessLog = new AccessLog();
-        $accessLog->setUserId($this->getUser()->getId());
-        $accessLog->setDescription("Delete user: " . $user->getUserIdentifier());
+        $accessLog = $accessLogTracker->trackWeb('delete', "Delete user: " . $user->getUserIdentifier());
 
         $em->persist($accessLog);
         $em->flush();
@@ -98,7 +84,7 @@ class AdminController extends BaseController
      * @return Response
      * @throws \Exception
      */
-    public function adminUserAdd(Request $request, UserPasswordEncoderInterface $encoder): Response
+    public function adminUserAdd(Request $request, UserPasswordEncoderInterface $encoder, AccessLogTracker $accessLogTracker): Response
     {
         $user = new User();
         $form = $this->createForm(UserType::class, $user);
@@ -127,9 +113,7 @@ class AdminController extends BaseController
 
             $em->persist($user);
 
-            $accessLog = new AccessLog();
-            $accessLog->setUserId($this->getUser()->getId());
-            $accessLog->setDescription("Adding user: " . $user->getUserIdentifier());
+            $accessLog = $accessLogTracker->trackWeb('admin_create_user', "Adding user: " . $user->getUserIdentifier());
 
             $em->persist($accessLog);
             $em->flush();
@@ -217,7 +201,8 @@ class AdminController extends BaseController
         Request $request,
         $id,
         UserRepository $userRepository,
-        UserPasswordEncoderInterface $encoder): Response
+        UserPasswordEncoderInterface $encoder,
+        AccessLogTracker $accessLogTracker): Response
     {
         $user = $userRepository->find($id);
 
@@ -235,9 +220,8 @@ class AdminController extends BaseController
 
             $em->persist($user);
 
-            $accessLog = new AccessLog();
-            $accessLog->setUserId($this->getUser()->getId());
-            $accessLog->setDescription("Edit user: " . $user->getUserIdentifier());
+
+            $accessLog = $accessLogTracker->trackWeb('admin_user_edit', "Edit user: " . $user->getUserIdentifier());
 
             $em->persist($accessLog);
             $em->flush();

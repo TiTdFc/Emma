@@ -3,6 +3,8 @@
         id="idHOME"
         href="{{ path('home') }}"
         class="img-btn nav-link full-width js-btn-loading {% if active == 'home' %}active{% endif %}"
+        data-controller="interaction"
+        data-element="{{ elements.buttonMainToday }}"
     >
         <img src="{{ asset('img/home.png') }}" alt="house"/>
         <span class="label flex-grow-1 d-none d-md-block">Today</span>
