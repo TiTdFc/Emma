@@ -146,4 +146,24 @@ class AccessLog
         $this->data = $data;
         return $this;
     }
+
+    /**
+     * If a key exists in the source array, it's value will be added to the AccessLog Data.
+     * If we call: addDataIfExists(['source' => 'web', 'priority' => 5], 'source', 'when')
+     * then only 'source' will be added to this object's data.
+     */
+    public function addDataIfExists(array $source, string... $keys): self
+    {
+        if (null === $this->data) {
+            $this->data = [];
+        }
+
+        foreach($keys as $key) {
+            if (array_key_exists($key, $source)) {
+                $this->data[$key] = $source[$key];
+            }
+        }
+
+        return $this;
+    }
 }
