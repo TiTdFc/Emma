@@ -17,13 +17,14 @@
         <div>
             <h2 class="text-center">Users:</h2>
             <br />
-            <table class="centered triplewide" cellspacing="0" cellpadding="10">
+            <table class="centered width-100" cellspacing="0" cellpadding="10">
                 <tr>
                     <td><b>Participant Id</b></td>
                     <td><b>Name</b></td>
+                    <td><b>Access Log Count</b></td>
                     <td><b>Edit</b></td>
                     {% if is_granted('ROLE_SUPER_ADMIN') %}
-                    <td></td>
+                        <td>Entries</td>
                     {% endif %}
                 </tr>
                 {% for user in users %}
@@ -34,6 +35,7 @@
                     {% endif %}
                         <td class="padding-top-5">{{ user.id }}</a></td>
                         <td class="">{{ user.username }}</a></td>
+                        <td class="">{{ user.getLoginCount(doctrine) }}</a></td>
                         <td>
                             <a href="{{ path('admin_user_edit', {id: user.id}) }}">Edit</a> | <a href="{{ path('admin_user_orphan_list', {id: user.id}) }}">Notes</a>
                         </td>

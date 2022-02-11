@@ -52,6 +52,7 @@ class AdminController extends BaseController
 
         return $this->render('admin/admin_user_list.html.twig', array(
             'users'     => $users,
+            'doctrine'  => $this->getDoctrine(),
         ));
     }
 
