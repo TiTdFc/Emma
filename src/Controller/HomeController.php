@@ -3,10 +3,8 @@
 namespace App\Controller;
 
 use App\Api\ApiEvent;
-use App\Entity\AccessLog;
-use App\Entity\Interaction;
 use App\Form\DateInputFormType;
-use App\Repository\ElementRepository;
+use App\Utility\AccessLogTracker;
 use App\Utility\Collections;
 use App\Utility\DateUtil;
 use App\Utility\ElementReference;
@@ -44,23 +42,8 @@ class HomeController extends BaseController
         InteractionService $interactionService,
         FormFactoryInterface $formFactory): Response
 	{
-        if ($this->getUser()->getUserIdentifier()) {
-            $tap = $interactionService->tapWeb($this->getUser(), ElementReference::buttonMainToday);
-            $this->persist($tap);
-
-            $accessLog = AccessLog::fromUserAction(
-                $this->getUser(),
-                'login',
-                "Login: " . $this->getUser()->getUserIdentifier(),
-                [
-                    'source' => 'web',
-                    'ip' => $request->getClientIp()
-                ]
-            );
-
-            $this->persist($accessLog, true);
-        }
-
+        // Note: we don't do this in the AppCustomAuthenticator because we always want to redirect admin
+        // users to admin_home if they somehow go to the home route. An admin should not be ablt to go there.
         if ($this->isGranted('ROLE_ADMIN')) {
             return $this->redirectToRoute("admin_home");
         }
