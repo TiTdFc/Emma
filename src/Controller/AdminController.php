@@ -34,13 +34,16 @@ class AdminController extends BaseController
     /**
      * @Route("/", name="admin_home")
      */
-    public function adminHome(UserRepository $userRepository): Response
+    public function adminHome(Request $request, UserRepository $userRepository): Response
     {
         $accessLog = AccessLog::fromUserAction(
             $this->getUser(),
             'login_admin',
             "Admin Home: " . $this->getUser()->getUserIdentifier(),
-            ['source' => 'web']
+            [
+                'source' => 'web',
+                'ip' => $request->getClientIp()
+            ]
         );
 
         $this->persist($accessLog, true);

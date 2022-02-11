@@ -35,7 +35,10 @@ class ApiUserController extends BaseApiController
         $incomingAppToken = $data['appToken'];
 
         // extraData is what we store in the access log as additional information
-        $extraData = ['source' => 'app'];
+        $extraData = [
+            'source' => 'app',
+            'ip' => $request->getClientIp()
+        ];
         if (array_key_exists('appVersion', $data)) {
             $extraData['appVersion'] = $data['appVersion'];
         }

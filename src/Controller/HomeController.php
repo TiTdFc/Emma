@@ -52,7 +52,10 @@ class HomeController extends BaseController
                 $this->getUser(),
                 'login',
                 "Login: " . $this->getUser()->getUserIdentifier(),
-                ['source' => 'web']
+                [
+                    'source' => 'web',
+                    'ip' => $request->getClientIp()
+                ]
             );
 
             $this->persist($accessLog, true);
