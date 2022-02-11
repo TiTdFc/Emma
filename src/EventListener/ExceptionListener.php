@@ -198,6 +198,6 @@ class ExceptionListener
 
         $chatMessage->options($options);
 
-//        $this->chatter->send($chatMessage);
+        $this->chatter->send($chatMessage);
     }
 }
