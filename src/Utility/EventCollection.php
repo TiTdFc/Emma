@@ -14,6 +14,27 @@ class EventCollection {
     /** @var EventArray */
     private $recurringEvents;
 
+    public static function sortByCreation(&$events) {
+        usort($events, function (Event $eventA, Event $eventB) {
+            // If first entry doesn't have a timestamp, it should be first
+            if (null === $eventA->getTimestampLocal()) {
+                return -1;
+            }
+
+            // Second one doesn't have a timestamp, so it should be first
+            if (null === $eventB->getTimestampLocal()) {
+                return 1;
+            }
+
+            $comparison = DateUtil::compareDateTimeTimeZone($eventA->getTimestampWithTimezone(), $eventB->getTimestampWithTimezone());
+            if ($comparison !== 0) {
+                return $comparison;
+            }
+
+            return $eventA->getEventId() - $eventB->getEventId();
+        });
+    }
+
     /**
      * @param Event[] $events
      */
@@ -76,24 +97,7 @@ class EventCollection {
      */
     public function addEvents(array $events)
     {
-        usort($events, function (Event $eventA, Event $eventB) {
-            // If first entry doesn't have a timestamp, it should be first
-            if (null === $eventA->getTimestampLocal()) {
-                return -1;
-            }
-
-            // Second one doesn't have a timestamp, so it should be first
-            if (null === $eventB->getTimestampLocal()) {
-                return 1;
-            }
-
-            $comparison = DateUtil::compareDateTimeTimeZone($eventA->getTimestampWithTimezone(), $eventB->getTimestampWithTimezone());
-            if ($comparison !== 0) {
-                return $comparison;
-            }
-
-            return $eventA->getEventId() - $eventB->getEventId();
-        });
+        self::sortByCreation($events);;
 
         foreach($events as $event) {
             $this->addEvent($event);

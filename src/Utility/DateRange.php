@@ -164,4 +164,23 @@ class DateRange
 
         return $whenTimestamp < $this->end->getTimestamp();
     }
+
+    public static function containsDate(DateTime $start, ?DateTime $end, DateTime $when, bool $includeEnd = true): bool
+    {
+        $whenTimestamp = $when->getTimestamp();
+
+        if ($start->getTimestamp() > $whenTimestamp) {
+            return false;
+        }
+
+        if (null === $end) {
+            return true;
+        }
+
+        if ($includeEnd) {
+            return $whenTimestamp <= $end->getTimestamp();
+        }
+
+        return $whenTimestamp < $end->getTimestamp();
+    }
 }
