@@ -26,6 +26,7 @@
     <div class="navigation d-flex justify-content-center">
         {{ knp_pagination_render(pagination) }}
     </div>
+    <div class="text-center">Showing {{ pagination.count }} of {{ pagination.totalItemCount }} entries</div>
 {% endblock %}
 
 
