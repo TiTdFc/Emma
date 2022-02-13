@@ -184,7 +184,7 @@ function showFireworksForReport() {
 
     const fireworks = new Fireworks('canvas', 2);
     fireworks.onDone = () => {
-        document.getElementById('goal-met').style.opacity = 0;
+        document.getElementById('goal-met').remove();
     }
 
     setTimeout(() => {
