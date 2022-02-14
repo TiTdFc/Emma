@@ -24,6 +24,7 @@
                     <td><b>Interaction</b></td>
                     <td><b>Token</b></td>
                     <td><b>Type</b></td>
+                    <td><b>Source</b></td>
                 </tr>
                 {% set lastInteractionId = 0 %}
                 {% for interaction in interactions %}
@@ -62,6 +63,7 @@
                                     {{ interaction.type }}
                                 {% endif %}
                             </td>
+                        <td class="">{{ interaction.source }}</td>
                         </tr>
                     {% endif %}
                     {% set lastInteractionId = interaction.element.elementId %}

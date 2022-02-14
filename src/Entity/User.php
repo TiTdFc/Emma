@@ -384,6 +384,11 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
     private $mtet4;
 
     /**
+     * @var int|null
+     */
+    private $loginCount;
+
+    /**
      * @var Event[]|Collection
      *
      * @ORM\OneToMany(targetEntity=Event::class, mappedBy="user")
@@ -478,6 +483,11 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
         $roles[] = 'ROLE_USER';
 
         return array_unique($roles);
+    }
+
+    public function hasRole(string $role): bool
+    {
+        return in_array($role, $this->getRoles());
     }
 
     public function setRoles(array $roles): self
@@ -1258,4 +1268,19 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
 
         throw new LogicException("Unsupported goal type '$goalType'");
     }
+
+
+    public function getLoginCount($doctrine): ?int
+    {
+        if (!$this->loginCount) {
+
+            $accessLogRepo = $doctrine->getRepository(AccessLog::class);
+            $accessLogs = $accessLogRepo->findBy(array('userId' => $this->getId()));
+
+            $this->loginCount = count($accessLogs);
+        }
+
+        return $this->loginCount;
+    }
+
 }

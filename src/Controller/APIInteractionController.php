@@ -4,16 +4,53 @@ declare(strict_types=1);
 
 namespace App\Controller;
 
+use App\Entity\Interaction;
 use App\Form\ApiInteractionsFormType;
 use App\Form\Model\CreateInteractionModel;
 use App\Repository\ElementRepository;
 use App\Repository\UserRepository;
 use App\Utility\Collections;
+use App\Utility\InteractionService;
 use Symfony\Component\HttpFoundation\Request;
+use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Annotation\Route;
 
 class APIInteractionController extends BaseApiController
 {
+    /**
+     * @Route("/json/interaction", name="json_interaction_create", methods={"POST"})
+     */
+    public function jsonCreate(
+        Request $request,
+        InteractionService $interactionService): Response
+    {
+        $data = $this->getJsonBody($request);
+        $this->requireJsonKeys($data, ['elementId', 'interaction']);
+
+        $elementId = intval($data['elementId']);
+        if ($elementId < 0) {
+            return $this->json([], 400);
+        }
+
+        $interaction = $data['interaction'];
+
+
+        $token = '';
+        if (array_key_exists('token', $data)) {
+            $token = $data['token'];
+        }
+
+        $type = '';
+        if (array_key_exists('type', $data)) {
+            $type = $data['type'];
+        }
+
+        $interaction = $interactionService->web($this->getUser(), $elementId, $interaction, $token, $type);
+        $this->persist($interaction, true);
+
+        return $this->json([]);
+    }
+
     /**
      * Store multiple interactions.
      * Expected JSON format:
@@ -94,6 +131,7 @@ class APIInteractionController extends BaseApiController
             $element = $elementIdToEntity[$elementId];
 
             $newInteraction = $interaction->toEntity($user, $element);
+            $newInteraction->setSource(Interaction::SOURCE_APP);
 
             $manager->persist($newInteraction);
 

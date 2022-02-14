@@ -1279,10 +1279,13 @@ class Event
         return $this->eventType === self::EVENT_TYPE_SCHEDULED;
     }
 
+    public function isTodo(): bool
+    {
+        return $this->eventType === self::EVENT_TYPE_TODO;
+    }
+
     /**
      * Gets the seconds of the hours and minutes since the startTime - ignores the seconds field.
-     *
-     * @return int
      */
     public function secondsSinceStart(): int
     {

@@ -8,16 +8,15 @@
 
 namespace App\Controller;
 
-use App\Entity\AccessLog;
 use App\Entity\Event;
 use App\Entity\User;
 use App\Form\UserType;
 use App\Repository\EntryRepository;
 use App\Repository\UserRepository;
+use App\Utility\AccessLogTracker;
 use App\Utility\TimeSpec;
 use App\Utility\Uuid;
 use DateTime;
-use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Annotation\Route;
@@ -29,55 +28,20 @@ use Symfony\Component\Security\Core\Encoder\UserPasswordEncoderInterface;
  * @package App\Controller
  * @Route("/admin")
  */
-class AdminController extends AbstractController
+class AdminController extends BaseController
 {
     /**
      * @Route("/", name="admin_home")
      */
-    public function adminHome(): Response
+    public function adminHome(Request $request, UserRepository $userRepository): Response
     {
-        $em = $this->getDoctrine()->getManager();
-
-        $accessLog = new AccessLog();
-        $accessLog->setUserId($this->getUser()->getId());
-        $accessLog->setDescription("Admin Home: " . $this->getUser()->getUserIdentifier());
-
-        $em->persist($accessLog);
-        $em->flush();
-
-        $doctrine = $this->getDoctrine();
-
-        $usersRepo = $doctrine->getRepository(User::class);
-        $users = $usersRepo->findBy(array('deactivated' => null));
+        $users = $userRepository->findBy(array('deactivated' => null));
 
         return $this->render('admin/admin_user_list.html.twig', array(
             'users'     => $users,
-            'doctrine'  => $doctrine,
+            'doctrine'  => $this->getDoctrine(),
         ));
     }
-
-    /**
-     * @Route("/all-users/update", name="admin_all_user_update")
-     * @param UserRepository $userRepository
-     */
-//    public function allUserUpdate(UserRepository $userRepository)
-//    {
-//        $users = $userRepository->findAll();
-//        $em = $this->getDoctrine()->getManager();
-//
-//        foreach ($users as $user) {
-//            $em->persist($user);
-//
-//            $user->setMtet1($this->addSpecEvent($user, '08:00:00', 'Morning'));
-//            $user->setMtet2($this->addSpecEvent($user, '12:00:00', 'Noon'));
-//            $user->setMtet3($this->addSpecEvent($user, '17:00:00', 'Evening'));
-//            $user->setMtet4($this->addSpecEvent($user, '20:00:00', 'Night'));
-//
-//            $em->persist($user);
-//        }
-//
-//        $em->flush();
-//    }
 
     /**
      * @Route("/users/delete/{id}", name="admin_user_delete", methods="GET|POST")
@@ -91,7 +55,8 @@ class AdminController extends AbstractController
         Request $request,
         $id,
         UserRepository $userRepository,
-        UserPasswordEncoderInterface $encoder): Response
+        UserPasswordEncoderInterface $encoder,
+        AccessLogTracker $accessLogTracker): Response
     {
         $user = $userRepository->findOrException($id);
         $em = $this->getDoctrine()->getManager();
@@ -104,9 +69,7 @@ class AdminController extends AbstractController
 
         $em->persist($user);
 
-        $accessLog = new AccessLog();
-        $accessLog->setUserId($this->getUser()->getId());
-        $accessLog->setDescription("Delete user: " . $user->getUserIdentifier());
+        $accessLog = $accessLogTracker->trackWeb('delete', "Delete user: " . $user->getUserIdentifier());
 
         $em->persist($accessLog);
         $em->flush();
@@ -121,7 +84,7 @@ class AdminController extends AbstractController
      * @return Response
      * @throws \Exception
      */
-    public function adminUserAdd(Request $request, UserPasswordEncoderInterface $encoder): Response
+    public function adminUserAdd(Request $request, UserPasswordEncoderInterface $encoder, AccessLogTracker $accessLogTracker): Response
     {
         $user = new User();
         $form = $this->createForm(UserType::class, $user);
@@ -150,9 +113,7 @@ class AdminController extends AbstractController
 
             $em->persist($user);
 
-            $accessLog = new AccessLog();
-            $accessLog->setUserId($this->getUser()->getId());
-            $accessLog->setDescription("Adding user: " . $user->getUserIdentifier());
+            $accessLog = $accessLogTracker->trackWeb('admin_create_user', "Adding user: " . $user->getUserIdentifier());
 
             $em->persist($accessLog);
             $em->flush();
@@ -240,7 +201,8 @@ class AdminController extends AbstractController
         Request $request,
         $id,
         UserRepository $userRepository,
-        UserPasswordEncoderInterface $encoder): Response
+        UserPasswordEncoderInterface $encoder,
+        AccessLogTracker $accessLogTracker): Response
     {
         $user = $userRepository->find($id);
 
@@ -258,9 +220,8 @@ class AdminController extends AbstractController
 
             $em->persist($user);
 
-            $accessLog = new AccessLog();
-            $accessLog->setUserId($this->getUser()->getId());
-            $accessLog->setDescription("Edit user: " . $user->getUserIdentifier());
+
+            $accessLog = $accessLogTracker->trackWeb('admin_user_edit', "Edit user: " . $user->getUserIdentifier());
 
             $em->persist($accessLog);
             $em->flush();

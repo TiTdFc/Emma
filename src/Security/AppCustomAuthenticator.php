@@ -3,6 +3,9 @@
 namespace App\Security;
 
 use App\Entity\User;
+use App\Utility\AccessLogTracker;
+use App\Utility\ElementReference;
+use App\Utility\InteractionService;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Component\HttpFoundation\RedirectResponse;
 use Symfony\Component\HttpFoundation\Request;
@@ -28,13 +31,23 @@ class AppCustomAuthenticator extends AbstractFormLoginAuthenticator implements P
     private $urlGenerator;
     private $csrfTokenManager;
     private $passwordEncoder;
+    private $interactionService;
+    private $accessLogTracker;
 
-    public function __construct(EntityManagerInterface $entityManager, UrlGeneratorInterface $urlGenerator, CsrfTokenManagerInterface $csrfTokenManager, UserPasswordEncoderInterface $passwordEncoder)
+    public function __construct(
+        EntityManagerInterface $entityManager,
+        UrlGeneratorInterface $urlGenerator,
+        CsrfTokenManagerInterface $csrfTokenManager,
+        UserPasswordEncoderInterface $passwordEncoder,
+        InteractionService $interactionService,
+        AccessLogTracker $accessLogTracker)
     {
         $this->entityManager = $entityManager;
         $this->urlGenerator = $urlGenerator;
         $this->csrfTokenManager = $csrfTokenManager;
         $this->passwordEncoder = $passwordEncoder;
+        $this->interactionService = $interactionService;
+        $this->accessLogTracker = $accessLogTracker;
     }
 
     public function supports(Request $request)
@@ -90,6 +103,29 @@ class AppCustomAuthenticator extends AbstractFormLoginAuthenticator implements P
 
     public function onAuthenticationSuccess(Request $request, TokenInterface $token, $providerKey)
     {
+        /** @var User $user */
+        $user = $token->getUser();
+
+        // We track login as an interaction to mimic the iPad app.
+        // We have to do it after login success, otherwise we don't know which user it is for.
+        $tap = $this->interactionService->tapWeb($user, ElementReference::buttonLoginLogin);
+        $this->entityManager->persist($tap);
+
+        if ($user->hasRole('ROLE_ADMIN')) {
+            $accessLog = $this->accessLogTracker->trackWeb(
+                'login_admin',
+                "Admin Home: " . $user->getUserIdentifier()
+            );
+        } else {
+            $accessLog = $this->accessLogTracker->trackWeb(
+                'login',
+                "Login: " . $user->getUserIdentifier()
+            );
+        }
+
+        $this->entityManager->persist($accessLog);
+        $this->entityManager->flush();
+
         if ($targetPath = $this->getTargetPath($request->getSession(), $providerKey)) {
             return new RedirectResponse($targetPath);
         }

@@ -8,6 +8,8 @@ use App\Entity\Event;
 use App\Form\EventFormType;
 use App\Form\Model\EventModel;
 use App\Repository\EventRepository;
+use App\Utility\ElementReference;
+use App\Utility\InteractionService;
 use DateTime;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Component\HttpFoundation\JsonResponse;
@@ -25,7 +27,7 @@ class EventsController extends BaseController
     /**
      * @Route("/create", name="create_event")
      */
-    public function create(Request $request): Response
+    public function create(Request $request, InteractionService $interactionService): Response
     {
         $whenString = $request->query->get('when', 'now');
         $when = new DateTime($whenString);
@@ -38,7 +40,7 @@ class EventsController extends BaseController
             $event = new Event($this->getUser());
             $model->updateEvent($event);
 
-            $this->persistAndFlush($event);
+            $this->persist($event, true);
 
             $dateFormatted = $model->getDate()->format('Y-n-j');
             return $this->redirectToRoute('home', ['when' => $dateFormatted]);
@@ -54,8 +56,15 @@ class EventsController extends BaseController
     /**
      * @Route("/edit/{eventId}", name="edit_event")
      */
-    public function edit(Request $request, EventRepository $eventRepository, int $eventId): Response
+    public function edit(
+        Request $request,
+        InteractionService $interactionService,
+        EventRepository $eventRepository,
+        int $eventId): Response
     {
+        $tap = $interactionService->tapWeb($this->getUser(), ElementReference::buttonEditEntryEventSave);
+        $this->persist($tap, true);
+
         $whenString = $request->query->get('when', 'now');
         $when = new DateTime($whenString);
 
@@ -76,7 +85,7 @@ class EventsController extends BaseController
 
             $model->updateEvent($event);
 
-            $this->persistAndFlush($event);
+            $this->persist($event, true);
 
             $dateFormatted = $when->format('Y-n-j');
             return $this->redirectToRoute('home', ['when' => $dateFormatted]);
@@ -113,12 +122,22 @@ class EventsController extends BaseController
     public function jsonComplete(
         Request $request,
         int $eventId,
-        EntityManagerInterface $entityManager,
+        InteractionService $interactionService,
         EventRepository $eventRepository): Response
     {
         $event = $eventRepository->findOrException($eventId);
-        if ($event->getIsHealthTrack() && $event->isCompleted()) {
-            return new JsonResponse(null, Response::HTTP_BAD_REQUEST);
+
+        if ($event->getIsHealthTrack()) {
+            $tap = $interactionService->tapWeb($this->getUser(), ElementReference::checkboxCheckHealthTrackingEvent);
+            $this->persist($tap);
+
+            if ($event->isCompleted()) {
+                $this->flush();
+                return new JsonResponse(null, Response::HTTP_BAD_REQUEST);
+            }
+        } else {
+            $tap = $interactionService->tapWeb($this->getUser(), ElementReference::checkboxCheckGenericEvent);
+            $this->persist($tap);
         }
 
         $healthTrackData = $request->request->get('data');
@@ -126,8 +145,7 @@ class EventsController extends BaseController
         $when = new DateTime($when);
         $copy = $event->complete($healthTrackData, $when);
 
-        $entityManager->persist($copy);
-        $entityManager->flush();
+        $this->persist($copy, true);
 
         return new JsonResponse();
     }

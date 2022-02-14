@@ -85,7 +85,25 @@
         class="p-1 d-flex flex-column vh-100"
         data-health-goal="{{ app.user.goalHealth }}"
         data-emotion-goal="{{ app.user.goalEmotion }}"
-        data-date="{{ when|date('Y-m-d') }}">
+        data-date="{{ when|date('Y-m-d') }}"
+        data-element-checkbox-check-health-tracking-event="{{ elements.checkboxCheckHealthTrackingEvent }}"
+        data-element-physical-tracking="{{ elements.buttonPexTrackSpecify }}"
+        data-element-physical-save="{{ elements.buttonPexTrackSave }}"
+        data-element-physical-save-and-view-graph="{{ elements.buttonPexTrackSaveViewGraph }}"
+        data-element-physical-cancel="{{ elements.buttonPexTrackCancel }}"
+        data-element-weight-tracking="{{ elements.buttonWeightTrackSpecify }}"
+        data-element-weight-cancel="{{ elements.buttonWeightTrackCancel }}"
+        data-element-weight-save="{{ elements.buttonWeightTrackSave }}"
+        data-element-weight-save-and-view-graph="{{ elements.buttonWeightSaveAndViewGraph }}"
+        data-element-wellbeing-tracking="{{ elements.buttonWexTrackSpecify }}"
+        data-element-wellbeing-save="{{ elements.buttonWexTrackSave }}"
+        data-element-wellbeing-save-and-view-graph="{{ elements.buttonWexTrackSaveViewGraph }}"
+        data-element-wellbeing-cancel="{{ elements.buttonWexTrackCancel }}"
+        data-element-cognitive-tracking="{{ elements.buttonMexTrackSpecify }}"
+        data-element-cognitive-save="{{ elements.buttonMexTrackSave }}"
+        data-element-cognitive-save-and-view-graph="{{ elements.buttonMexTrackSaveViewGraph }}"
+        data-element-cognitive-cancel="{{ elements.buttonMexTrackCancel }}"
+   >
       {{ include('components/header.html.twig', {active: 'home', calendar: clientDate}) }}
 
       <div class="pt-2 d-flex">
@@ -93,7 +111,9 @@
             <a
                  id="new-event-link"
                  href="{{ path('create_event', {when: clientDate.toYearMonthDay}) }}"
-                 class="img-btn bg-orange big-text underline-on-hover flex-grow-1 w-100">
+                 class="img-btn bg-orange big-text underline-on-hover flex-grow-1 w-100"
+                 data-controller="interaction"
+                 data-element="{{ elements.buttonMainTodayAddEntryEvent }}">
                <img width="50" height="50" src="{{ asset('img/circle-plus.png') }}"/>
                <span class="flex-grow-1 text-left">
                     Add Entry/Event
@@ -120,7 +140,7 @@
                   <span class="sr-only">Loading...</span>
                </div>
             </div>
-            <canvas id="cal-canvas" class="js-content d-none"></canvas>
+            <canvas id="cal-canvas" data-tap-element="{{ elements.itemMainTodaySchedule }}" class="js-content d-none"></canvas>
          </div>
          <div id="todo-container"
               class="todo-frame-with-nav js-content-todo w-100 flex-grow-1 ml-2 overflow-auto d-sm-block"
@@ -187,16 +207,33 @@
             </div>
             <div class="modal-footer row no-gutters pt-1">
                <div class="col">
-                  <button type="button" class="w-100 btn btn-primary app-bs-btn app-bs-btn-primary font-weight-bold" data-dismiss="modal">Close</button>
+                  <button
+                          type="button"
+                          class="w-100 btn btn-primary app-bs-btn app-bs-btn-primary font-weight-bold"
+                          data-dismiss="modal"
+                          data-controller="interaction"
+                          data-element="{{ elements.buttonViewEventClose }}">
+                     Close
+                  </button>
                </div>
                <div class="col">
-                  <button id="event-view-delete" type="button" class="w-100 btn btn-danger app-bs-btn app-bs-btn-danger font-weight-bold">Delete</button>
+                  <button
+                          id="event-view-delete"
+                          type="button"
+                          class="w-100 btn btn-danger app-bs-btn app-bs-btn-danger font-weight-bold"
+                          data-controller="interaction"
+                          data-element="{{ elements.buttonViewEventDelete }}"
+                  >
+                     Delete
+                  </button>
                </div>
                <div class="col">
                   <a
                     id="eventViewEdit"
                     href="#"
-                    class="w-100 btn btn-primary app-bs-btn app-bs-btn-primary font-weight-bold">
+                    class="w-100 btn btn-primary app-bs-btn app-bs-btn-primary font-weight-bold"
+                    data-controller="interaction"
+                    data-element="{{ elements.buttonViewEventEdit }}">
                      <span class="spinner-border spinner-border-sm d-none js-loader" role="status" aria-hidden="true"></span>
                      Edit
                   </a>
@@ -255,26 +292,34 @@
                <div
                     id="goalInput"
                     class="keypad-input-control black-gray-text w-50 js-input js-input-container"
-                    data-value="0">
+                    data-value="0"
+                    data-controller="interaction"
+                    data-element="-1">
                   0
                </div>
             </div>
             <div class="modal-footer d-flex flex-column align-items-stretch align-items-md-baseline flex-md-row  pt-1">
                   <button
                            type="button"
-                           class="btn btn-primary app-bs-btn app-bs-btn-primary font-weight-bold"
-                           data-dismiss="modal">
+                           class="btn btn-primary app-bs-btn app-bs-btn-primary font-weight-bold js-cancel"
+                           data-dismiss="modal"
+                           data-controller="interaction"
+                           data-element="{{ elements.buttonSurveyCancel }}">
                      Cancel
                   </button>
                   <button
                           type="button"
-                          class="btn btn-primary app-bs-btn app-bs-btn-primary flex-grow-1 font-weight-bold js-save-and-view-graph">
+                          class="btn btn-primary app-bs-btn app-bs-btn-primary flex-grow-1 font-weight-bold js-save-and-view-graph"
+                          data-controller="interaction"
+                          data-element="{{ elements.buttonSurveySaveAndViewGraph }}">
                      <span class="spinner-border spinner-border-sm js-loader d-none" role="status" aria-hidden="true"></span>
                      Save and View Graph
                   </button>
                   <button
                           type="button"
-                          class="btn btn-primary app-bs-btn app-bs-btn-primary font-weight-bold js-save">
+                          class="btn btn-primary app-bs-btn app-bs-btn-primary font-weight-bold js-save"
+                          data-controller="interaction"
+                          data-element="{{ elements.buttonSurveySave }}">
                      <span class="spinner-border spinner-border-sm js-loader d-none" role="status" aria-hidden="true"></span>
                      Save
                   </button>
@@ -304,6 +349,8 @@
                      <div
                              id="input-blood-pressure-systolic"
                              class="mt-2 keypad-input-control black-gray-text flex-grow-1 w-100 js-input js-input-container"
+                             data-controller="interaction"
+                             data-element="{{ elements.buttonBpTrackSpecifyS }}"
                              data-value-key="systolic"
                              data-value="0">
                         0
@@ -318,6 +365,8 @@
                      <div
                           id="input-blood-pressure-systolic"
                           class="mt-2 keypad-input-control black-gray-text flex-grow-1 w-100 js-input js-input-container"
+                          data-controller="interaction"
+                          data-element="{{ elements.buttonBpTrackSpecifyD }}"
                           data-value-key="diastolic"
                           data-value="0">
                         0
@@ -329,18 +378,24 @@
                <button
                        type="button"
                        class="btn btn-primary app-bs-btn app-bs-btn-primary font-weight-bold"
-                       data-dismiss="modal">
+                       data-dismiss="modal"
+                       data-controller="interaction"
+                       data-element="{{ elements.buttonBpTrackCancel }}">
                   Cancel
                </button>
                <button
                        type="button"
-                       class="btn btn-primary app-bs-btn app-bs-btn-primary flex-grow-1 font-weight-bold js-save-and-view-graph">
+                       class="btn btn-primary app-bs-btn app-bs-btn-primary flex-grow-1 font-weight-bold js-save-and-view-graph"
+                       data-controller="interaction"
+                       data-element="{{ elements.buttonBloodPressureTrackSaveAndViewGraph }}">
                   <span class="spinner-border spinner-border-sm js-loader d-none" role="status" aria-hidden="true"></span>
                   Save and View Graph
                </button>
                <button
                        type="button"
-                       class="btn btn-primary app-bs-btn app-bs-btn-primary font-weight-bold js-save">
+                       class="btn btn-primary app-bs-btn app-bs-btn-primary font-weight-bold js-save"
+                       data-controller="interaction"
+                       data-element="{{ elements.buttonBpTrackSave }}">
                   <span class="spinner-border spinner-border-sm js-loader d-none" role="status" aria-hidden="true"></span>
                   Save
                </button>
@@ -367,29 +422,35 @@
                   <div>High</div>
                </div>
                <div class="d-flex w-100 rating-control mt-1">
-                  <div class="flex-grow-1 rating-item br w-100 text-center" data-value="0">1</div>
-                  <div class="flex-grow-1 rating-item br w-100 text-center" data-value="1">2</div>
-                  <div class="flex-grow-1 rating-item br w-100 text-center" data-value="2">3</div>
-                  <div class="flex-grow-1 rating-item br w-100 text-center" data-value="3">4</div>
-                  <div class="flex-grow-1 rating-item w-100 text-center" data-value="4">5</div>
+                  <div class="flex-grow-1 rating-item br w-100 text-center js-rating-item" data-value="0" data-element="{{ elements.buttonSurveyLevel1 }}">1</div>
+                  <div class="flex-grow-1 rating-item br w-100 text-center js-rating-item" data-value="1" data-element="{{ elements.buttonSurveyLevel2 }}">2</div>
+                  <div class="flex-grow-1 rating-item br w-100 text-center js-rating-item" data-value="2" data-element="{{ elements.buttonSurveyLevel3 }}">3</div>
+                  <div class="flex-grow-1 rating-item br w-100 text-center js-rating-item" data-value="3" data-element="{{ elements.buttonSurveyLevel4 }}">4</div>
+                  <div class="flex-grow-1 rating-item w-100 text-center js-rating-item" data-value="4" data-element="{{ elements.buttonSurveyLevel5 }}">5</div>
                </div>
             </div>
             <div class="modal-footer d-flex flex-column align-items-stretch align-items-md-baseline flex-md-row  pt-1">
                <button
                        type="button"
                        class="btn btn-primary app-bs-btn app-bs-btn-primary font-weight-bold"
-                       data-dismiss="modal">
+                       data-dismiss="modal"
+                       data-controller="interaction"
+                       data-element="{{ elements.buttonSurveyCancel }}">
                   Cancel
                </button>
                <button
                        type="button"
-                       class="btn btn-primary app-bs-btn app-bs-btn-primary flex-grow-1 font-weight-bold js-save-and-view-graph">
+                       class="btn btn-primary app-bs-btn app-bs-btn-primary flex-grow-1 font-weight-bold js-save-and-view-graph"
+                       data-controller="interaction"
+                       data-element="{{ elements.buttonSurveySaveAndViewGraph }}">
                   <span class="spinner-border spinner-border-sm js-loader d-none" role="status" aria-hidden="true"></span>
                   Save and View Graph
                </button>
                <button
                        type="button"
-                       class="btn btn-primary app-bs-btn app-bs-btn-primary font-weight-bold js-save">
+                       class="btn btn-primary app-bs-btn app-bs-btn-primary font-weight-bold js-save"
+                       data-controller="interaction"
+                       data-element="{{ elements.buttonSurveySave }}">
                   <span class="spinner-border spinner-border-sm js-loader d-none" role="status" aria-hidden="true"></span>
                   Save
                </button>
@@ -414,10 +475,23 @@
                <div class="d-flex">
                   <div class="btn-group btn-group-toggle black-white-btn-group" data-toggle="buttons">
                      <label class="btn app-bs-btn btn-secondary app-bs-btn-secondary active">
-                        <input type="radio" name="health-tracking-complete-medication-option" value="false" checked>No
+                        <input
+                              type="radio"
+                              name="health-tracking-complete-medication-option"
+                              value="false"
+                              checked
+                              data-controller="interaction"
+                              data-element="{{ elements.buttonTrackMedsNo }}">
+                        No
                      </label>
                      <label class="btn app-bs-btn btn-secondary app-bs-btn-secondary">
-                        <input type="radio" name="health-tracking-complete-medication-option" value="true">Yes
+                        <input
+                              type="radio"
+                              name="health-tracking-complete-medication-option"
+                              value="true"
+                              data-controller="interaction"
+                              data-element="{{ elements.buttonTrackMedsYes }}">
+                        Yes
                      </label>
                   </div>
                </div>
@@ -426,18 +500,24 @@
                <button
                        type="button"
                        class="btn btn-primary app-bs-btn app-bs-btn-primary font-weight-bold"
-                       data-dismiss="modal">
+                       data-dismiss="modal"
+                       data-controller="interaction"
+                       data-element="{{ elements.buttonTrackMedsCancel }}">
                   Cancel
                </button>
                <button
                        type="button"
-                       class="btn btn-primary app-bs-btn app-bs-btn-primary flex-grow-1 font-weight-bold js-save-and-view-graph">
+                       class="btn btn-primary app-bs-btn app-bs-btn-primary flex-grow-1 font-weight-bold js-save-and-view-graph"
+                       data-controller="interaction"
+                       data-element="{{ elements.buttonTrackMedsSaveViewGraph }}">
                   <span class="spinner-border spinner-border-sm js-loader d-none" role="status" aria-hidden="true"></span>
                   Save and View Graph
                </button>
                <button
                        type="button"
-                       class="btn btn-primary app-bs-btn app-bs-btn-primary font-weight-bold js-save">
+                       class="btn btn-primary app-bs-btn app-bs-btn-primary font-weight-bold js-save"
+                       data-controller="interaction"
+                       data-element="{{ elements.buttonTrackMedsSave }}">
                   <span class="spinner-border spinner-border-sm js-loader d-none" role="status" aria-hidden="true"></span>
                   Save
                </button>
@@ -466,12 +546,16 @@
             <div class="modal-footer d-flex justify-content-between pt-1">
                <button
                        type="button"
-                       class="btn btn-primary app-bs-btn app-bs-btn-primary font-weight-bold js-cancel">
+                       class="btn btn-primary app-bs-btn app-bs-btn-primary font-weight-bold js-cancel"
+                       data-controller="interaction"
+                       data-element="{{ elements.buttonNumPadCancel }}">
                   Cancel
                </button>
                <button
                        type="button"
-                       class="btn btn-primary app-bs-btn app-bs-btn-primary font-weight-bold js-save">
+                       class="btn btn-primary app-bs-btn app-bs-btn-primary font-weight-bold js-save"
+                       data-controller="interaction"
+                       data-element="{{ elements.buttonNumPadSave }}">
                   <span class="spinner-border spinner-border-sm js-loader d-none" role="status" aria-hidden="true"></span>
                   Save
                </button>
@@ -545,7 +629,6 @@
       }
 
       class HealthTrackingModal {
-
          /**
           * @param element { HTMLElement }
           * @param inputModal { HealthTrackingInputModal }
@@ -558,6 +641,8 @@
             this.healthTrackingInputModal = inputModal;
             this.$healthTrackingComplete = $(element);
             this.showingNumpad = false;
+
+            this.rootDataset = document.getElementById('day-view').dataset;
 
             const $saveButtonElement = this.$healthTrackingComplete.find('.js-save');
             this.saveButton = new LoadingButton($saveButtonElement[0]);
@@ -596,8 +681,6 @@
             this.saveButton.startLoading();
             const eventId = this.data.eventId;
             const healthTrackData = this.getData();
-
-            // TODO replace url
 
             const when = document.getElementById('day-view').dataset.date;
 
@@ -685,18 +768,36 @@
 
             const $exerciseTypeMessage = $element.find('.js-keypad-input-label');
 
+
+            // TODO TODAY
             switch(data.healthTrackType) {
                case 'phex':
                   $exerciseTypeMessage.text('Enter Physical Exercise Minutes');
+                  this.$element.find('.js-input')[0].dataset.element = this.rootDataset.elementPhysicalTracking;
+                  this.$element.find('.js-save')[0].dataset.element = this.rootDataset.elementPhysicalSave;
+                  this.$element.find('.js-save-and-view-graph')[0].dataset.element = this.rootDataset.elementPhysicalSaveAndViewGraph;
+                  this.$element.find('.js-cancel')[0].dataset.element = this.rootDataset.elementPhysicalCancel;
                   break;
                case 'wellx':
                   $exerciseTypeMessage.text('Enter Number of Well-being Exercises');
+                  this.$element.find('.js-input')[0].dataset.element = this.rootDataset.elementWellbeingTracking;
+                  this.$element.find('.js-save')[0].dataset.element = this.rootDataset.elementWellbeingSave;
+                  this.$element.find('.js-save-and-view-graph')[0].dataset.element = this.rootDataset.elementWellbeingSaveAndViewGraph;
+                  this.$element.find('.js-cancel')[0].dataset.element = this.rootDataset.elementWellbeingCancel;
                   break;
                case 'meex':
                   $exerciseTypeMessage.text('Enter Number of Cognitive Exercises');
+                  this.$element.find('.js-input')[0].dataset.element = this.rootDataset.elementCognitiveTracking;
+                  this.$element.find('.js-save')[0].dataset.element = this.rootDataset.elementCognitiveSave;
+                  this.$element.find('.js-save-and-view-graph')[0].dataset.element = this.rootDataset.elementCognitiveSaveAndViewGraph;
+                  this.$element.find('.js-cancel')[0].dataset.element = this.rootDataset.elementCognitiveCancel;
                   break;
                case 'weight':
                   $exerciseTypeMessage.text('Enter Current Weight in Pounds:');
+                  this.$element.find('.js-input')[0].dataset.element = this.rootDataset.elementWeightTracking;
+                  this.$element.find('.js-save')[0].dataset.element = this.rootDataset.elementWeightSave;
+                  this.$element.find('.js-save-and-view-graph')[0].dataset.element = this.rootDataset.elementWeightSaveAndViewGraph;
+                  this.$element.find('.js-cancel')[0].dataset.element = this.rootDataset.elementWeightCancel;
                   break;
             }
 
@@ -1125,6 +1226,8 @@
             $('#todo-container .js-content').html(data);
             $('#todo-frame-spinner').removeClass('d-flex');
             $('#todo-frame-spinner').addClass('d-none');
+
+            setUpInteractionListeners();
          })
       }
 
@@ -1179,6 +1282,9 @@
                              reloadTodo();
                           }, 'json');
                        } else if (dataset.isHealthTrack && !dataset.completed) {
+                          const elementCheckboxCheckHealthTrackingEvent = document.getElementById('day-view').dataset.elementCheckboxCheckHealthTrackingEvent;
+                          createInteraction(elementCheckboxCheckHealthTrackingEvent, 'tap');
+
                           openEventCompletePopup(dataset);
                        }
                     }
@@ -1221,6 +1327,11 @@
             $('#event-delete-modal').modal('hide');
             $("#event-view-popup").modal('show');
          });
+
+         $('.js-rating-item').on('click', (event) => {
+            const elementId = event.currentTarget.dataset.element;
+            createTapInteraction(elementId)
+         })
 
          $(window).resize(() => {
             timeline.width = timelineContainer.offsetWidth;

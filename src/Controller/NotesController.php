@@ -6,7 +6,9 @@ namespace App\Controller;
 
 use App\Entity\Entry;
 use App\Repository\EntryRepository;
+use App\Utility\ElementReference;
 use App\Utility\EntityFilter;
+use App\Utility\InteractionService;
 use App\Utility\NoteService;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
@@ -19,6 +21,7 @@ class NotesController extends BaseController
      */
     public function notes(
         Request $request,
+        InteractionService $interactionService,
         NoteService $noteService): Response
     {
         $category = $request->query->get('category', Entry::CATEGORY_NOTES);
@@ -26,6 +29,18 @@ class NotesController extends BaseController
         if ($category !== Entry::CATEGORY_NOTES) {
             $activeNavigation = 'none';
         }
+
+        $tapNotes = $interactionService->tapWeb($this->getUser(), ElementReference::buttonMainNotes);
+        $this->persist($tapNotes);
+        if ($this->getUser()->isDavisProgram()) {
+            $present = $interactionService->presentWeb($this->getUser(), ElementReference::viewNotesWellbeing);
+            $this->persist($present);
+        } else {
+            $present = $interactionService->presentWeb($this->getUser(), ElementReference::viewMainNotes);
+            $this->persist($present);
+        }
+
+        $this->flush();
 
         $folders = $noteService->findFolders($this->getUser(), $category, $this->getUser()->getProgram());
         $folders = EntityFilter::leaveNewestByToken($folders);

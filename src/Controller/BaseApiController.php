@@ -33,7 +33,6 @@ class BaseApiController extends BaseController
         return $data;
     }
 
-
     /**
      * Attempts to get the User from the input body using the following keys
      *  * participantId and

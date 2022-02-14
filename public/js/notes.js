@@ -91,9 +91,9 @@ class FileContent {
 }
 
 class FolderNotes {
-    constructor(category) {
+    constructor(category, elements) {
         this.category = category;
-
+        this.elements = elements;
         this.loadFilesBaseUrl = document.getElementById('notes').dataset.url;
         this.notes = new FileContent(document.getElementById('note-list'));
         this.folders = new FileContent(document.getElementById('folder-list'));
@@ -140,7 +140,6 @@ class FolderNotes {
 
     onNoteSelected(folder, note)
     {
-        console.log({folder, note});
 
         switch (folder.noteViewType) {
             case 'title_content':
@@ -169,6 +168,9 @@ class FolderNotes {
                 break;
         }
 
+        this.$modal.find('.js-close')[0].dataset.token = folder.token;
+        createTapInteraction(this.elements.elementViewNote, folder.token, 'folder');
+
         this.$modal.modal('show');
     }
 
@@ -192,6 +194,8 @@ class FolderNotes {
             this.notes.setContent(data);
             this.notes.stopLoadingUI();
         })
+
+        createTapInteraction(this.elements.elementSelectFolder, folder.token, 'folder');
     }
 
     onSearch(query) {

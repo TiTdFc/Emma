@@ -3,13 +3,15 @@
 namespace App\Controller;
 
 use App\Api\ApiEvent;
-use App\Entity\AccessLog;
 use App\Form\DateInputFormType;
+use App\Utility\AccessLogTracker;
 use App\Utility\Collections;
 use App\Utility\DateUtil;
+use App\Utility\ElementReference;
 use App\Utility\EventService;
 use App\Utility\EventsFilter;
 use App\Entity\EventDate;
+use App\Utility\InteractionService;
 use DateTime;
 use Symfony\Component\Form\FormFactoryInterface;
 use Symfony\Component\HttpFoundation\Exception\BadRequestException;
@@ -37,19 +39,11 @@ class HomeController extends BaseController
 	 */
 	public function home(
         Request $request,
+        InteractionService $interactionService,
         FormFactoryInterface $formFactory): Response
 	{
-        if ($this->getUser()->getUserIdentifier()) {
-            $em = $this->getDoctrine()->getManager();
-
-            $accessLog = new AccessLog();
-            $accessLog->setUserId($this->getUser()->getId());
-            $accessLog->setDescription("Login: " . $this->getUser()->getUserIdentifier());
-
-            $em->persist($accessLog);
-            $em->flush();
-        }
-
+        // Note: we don't do this in the AppCustomAuthenticator because we always want to redirect admin
+        // users to admin_home if they somehow go to the home route. An admin should not be ablt to go there.
         if ($this->isGranted('ROLE_ADMIN')) {
             return $this->redirectToRoute("admin_home");
         }
@@ -74,8 +68,11 @@ class HomeController extends BaseController
 
         $form->handleRequest($request);
         if ($form->isSubmitted() && !$form->isValid()) {
-            throw new BadRequestException('Bad data', 400);
+            throw new BadRequestException('Bad data', Response::HTTP_BAD_REQUEST);
         }
+
+        $interaction = $interactionService->presentWeb($this->getUser(), ElementReference::viewMainToday);
+        $this->persist($interaction, true);
 
         $when = DateUtil::dateTimeWithTimezoneOffset($clientDate->toDateTime(), $this->getUser()->getRegisteredUtcOffset());
         return $this->render(
@@ -92,8 +89,12 @@ class HomeController extends BaseController
 	 */
 	public function calendar(
         Request $request,
+        InteractionService $interactionService,
         FormFactoryInterface $formFactory): Response
 	{
+        $tap = $interactionService->tapWeb($this->getUser(), ElementReference::buttonMainCalendar);
+        $this->persist($tap, true);
+
         $clientDate = new EventDate();
         $form = $formFactory->createNamed(
             '',
@@ -116,6 +117,9 @@ class HomeController extends BaseController
             $eventDate = EventDate::fromDateTime($event->getEventDate());
             array_push($eventDates, $eventDate);
         }
+
+        $interaction = $interactionService->presentWeb($this->getUser(), ElementReference::viewMainCalendar);
+        $this->persist($interaction, true);
 
         return $this->render(
             'views/calendar-view.html.twig',

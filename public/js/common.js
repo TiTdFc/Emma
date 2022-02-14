@@ -1,3 +1,53 @@
+function createInteraction(elementId, interaction, token, type) {
+    const data = {
+        elementId,
+        interaction,
+        token,
+        type
+    };
+
+    $.post(`/json/interaction`,
+        JSON.stringify(data),
+        (data, status) => {
+        }, 'json');
+}
+
+function createTapInteraction(elementId, token, type) {
+    createInteraction(elementId, 'tap', token, type);
+}
+
+function createPresentationInteraction(elementId, token, type) {
+    createInteraction(elementId, 'present', token, type);
+}
+
+function setUpInteractionListener(element) {
+    const dataset = element.dataset;
+    if (dataset.interactionListening === 'true') {
+        return;
+    }
+
+    dataset.interactionListening = 'true';
+    const listenEvent = dataset.event || 'click';
+
+    $(element).on(listenEvent, (event) => {
+        console.log({
+            dataset,
+            event
+        });
+        createInteraction(dataset.element, dataset.interaction || 'tap', dataset.token || '', dataset.type || '');
+    })
+}
+
+function setUpInteractionListeners() {
+    $('[data-controller=interaction]').each((index, element) => {
+        setUpInteractionListener(element);
+    })
+
+    $('[data-controller-2=interaction]').each((index, element) => {
+        setUpInteractionListener(element);
+    })
+}
+
 class Modal {
     constructor(element) {
         this.element = element;
@@ -310,6 +360,8 @@ class Timeline {
         this.width = width;
         this.element = element;
         this.repeatHandle = 0;
+        this.yScale = 2.0;
+        this.tapElement = element.dataset.tapElement;
 
         $(element).on('click', (event) => {
             this.onCanvasClick(event);
@@ -422,7 +474,7 @@ class Timeline {
         let y = 0;
 
         let xScale = 1.0; //(canvas.width) / 60;
-        let yScale = 2.0;
+        let yScale = this.yScale;
         // sections = itemValue.length;
         let slots = this.labels.length;
         let rowSize = 60 * yScale;
@@ -520,8 +572,12 @@ class Timeline {
         for(const e of this.events) {
             // offsetY is used because that is relative to the canvas node
             // so the top of the canvas node will be 0
-            if (this.isHit(event.offsetY,  e.startMinutesFromMidnight, e.endMinutesFromMidnight))
+            // 12px is about how far from the top 12:00 AM starts.
+            const yTop = parseInt(e.startMinutesFromMidnight) * this.yScale + 12;
+            const yBottom = parseInt(e.endMinutesFromMidnight) * this.yScale + 12;
+            if (this.isHit(event.offsetY,  yTop, yBottom))
             {
+                createTapInteraction(this.tapElement);
                 if (this.onEventClick) {
                     this.onEventClick(e);
                 }
@@ -631,6 +687,10 @@ class CalendarInputControl {
         }
 
         this.element.addEventListener('click', () => {
+            const presentElement = this.element.dataset.calendarInputElementPresent;
+            debugger;
+            createPresentationInteraction(presentElement);
+
             this.showCalendarInput();
         })
     }
@@ -740,7 +800,10 @@ class CalendarInputControl {
     }
 
     getCalendarValue() {
-        const input = document.getElementsByClassName("vanilla-calendar-date--selected");
+        let input = document.getElementsByClassName("vanilla-calendar-date--selected");
+        if (input.length === 0) {
+            input = document.getElementsByClassName("vanilla-calendar-date--active");
+        }
         const text = input[0].dataset.calendarDate;
         const dateValue = input[0].dataset.calendarDateField;
 
@@ -775,14 +838,17 @@ class CalendarInputControl {
             });
 
             $('#calendar-input-control .js-confirm').on('click', () => {
+                createTapInteraction(this.element.dataset.calendarElementOk);
                 this.onCalendarConfirm();
             })
 
             $('#calendar-input-control .js-null').on('click', () => {
+                createTapInteraction(this.element.dataset.calendarElementRepeatForever);
                 this.onNullClick();
             })
 
             $('#calendar-input-control .js-cancel').on('click', () => {
+                createTapInteraction(this.element.dataset.calendarElementCancel);
                 this.onCancelClick();
             })
         }
@@ -799,6 +865,7 @@ class TimeInputControl {
         this.element = element;
         this.hour = null;
         this.minute = null;
+        this.dataset = element.dataset;
 
         const targetId = this.element.dataset.timeInputTargetId;
         if (targetId) {
@@ -877,10 +944,10 @@ class TimeInputControl {
                             <div>
                                 <div class="btn-group btn-group-blue-white btn-group-toggle ml-2" data-toggle="buttons">
                                     <label class="btn no-bs-select js-meridian-am active">
-                                        <input type="radio" name="time-input-meridian" value="am" checked>AM
+                                        <input type="radio" name="time-input-meridian" class="js-meridian-input" value="am" checked>AM
                                     </label>
                                     <label class="btn no-bs-select js-meridian-pm">
-                                        <input type="radio" name="time-input-meridian" value="pm">PM
+                                        <input type="radio" name="time-input-meridian" class="js-meridian-input" value="pm">PM
                                     </label>
                                 </div>
                             </div>
@@ -888,7 +955,7 @@ class TimeInputControl {
                     </div>
                   </div>
                   <div class="modal-footer d-flex justify-content-between border-top-0">
-                    <button type="button" class="btn btn-primary app-bs-btn app-bs-btn-primary font-weight-bold" data-dismiss="modal">Cancel</button>
+                    <button type="button" class="btn btn-primary app-bs-btn app-bs-btn-primary font-weight-bold js-cancel" data-dismiss="modal">Cancel</button>
                     <button type="button" class="btn btn-primary app-bs-btn app-bs-btn-primary font-weight-bold js-confirm">Save</button>
                   </div>
                 </div>
@@ -1041,14 +1108,25 @@ class TimeInputControl {
         $(document.body).append(this.createInputHtml());
 
         $('#time-input-control .js-hour .time-button').on('click', (event) => {
+            createTapInteraction(this.dataset.elementHour);
             this.onHourSelected(event);
         })
 
         $('#time-input-control .js-minute .time-button').on('click', (event) => {
+            createTapInteraction(this.dataset.elementMinute);
             this.onMinuteSelected(event);
         })
 
+        $('#time-input-control .js-meridian-input').on('click', (event) => {
+            createTapInteraction(this.dataset.elementMeridian);
+        })
+
+        $('#time-input-control .js-cancel').on('click', () => {
+            createTapInteraction(this.element.dataset.elementCancel);
+        })
+
         $('#time-input-control .js-confirm').on('click', () => {
+            createTapInteraction(this.element.dataset.elementConfirm);
             this.onConfirm();
         })
 

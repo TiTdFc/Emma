@@ -150,7 +150,11 @@
                             data-controller="calendar-input"
                             data-calendar-input-date="{{ event_date }}"
                             data-calendar-input-target-id="{{ form.date.vars.id }}"
-                            data-calendar-input-target-display-id="date-input-button">
+                            data-calendar-input-target-display-id="date-input-button"
+                            data-controller-2="interaction"
+                            data-element="{{ elements.fieldEventDate }}"
+                            data-calendar-input-element-present="{{ elements.alertCalendarSelect }}"
+                    >
                         {{ event_date }}
                     </button>
                     <img alt="valid checkmark" src="{{ asset('img/green-checkmark.png') }}" class="icon-25 ml-2" />
@@ -160,7 +164,10 @@
             {% set startTime = form.startTime.vars.data %}
             {% set endTime = form.endTime.vars.data  %}
             {% set noSpecifiedTime = action == 'edit' and not startTime and not endTime %}
-            <div class="event-row mt-2 d-none d-sm-flex" data-controller="time-range" data-end-id="{{ form.endTime.vars.id }}">
+            <div
+                class="event-row mt-2 d-none d-sm-flex"
+                data-controller="time-range"
+                data-end-id="{{ form.endTime.vars.id }}">
                 <label class="event-start font-medium {% if editing and not startTime %}text-placeholder{% endif %}" data-time-range-target="start-label">Start Time</label>
                 <div class="d-flex event-center align-items-center">
                     <button
@@ -171,7 +178,15 @@
                             data-time-input-time="{% if startTime is not null %}{{ startTime|date('g:i A') }}{% endif %}"
                             data-time-input-target-id="{{ form.startTime.vars.id }}"
                             data-time-input-target-display=".js-start-time"
-                            data-time-range-target="start">
+                            data-time-range-target="start"
+                            data-element-hour="{{ elements.buttonEventTimeHour }}"
+                            data-element-minute="{{ elements.buttonEventTimeMinute }}"
+                            data-element-meridian="{{ elements.buttonEventTimeAmPm }}"
+                            data-element-cancel="{{ elements.buttonTimeSelectAlertCancel }}"
+                            data-element-confirm="{{ elements.buttonTimeSelectAlertSave }}"
+                            data-controller-2="interaction"
+                            data-element="{{ elements.fieldEventStartTime }}"
+                    >
                         {% if startTime %}
                             {{ startTime|date('g:i A') }}
                         {% elseif noSpecifiedTime %}
@@ -190,7 +205,14 @@
                             data-time-input-time="{% if endTime is not null %}{{ endTime|date('g:i A') }}{% endif %}"
                             data-time-input-target-id="{{ form.endTime.vars.id }}"
                             data-time-input-target-display=".js-end-time"
-                            data-time-range-target="end">
+                            data-time-range-target="end"
+                            data-element-hour="{{ elements.buttonEventTimeHour }}"
+                            data-element-minute="{{ elements.buttonEventTimeMinute }}"
+                            data-element-meridian="{{ elements.buttonEventTimeAmPm }}"
+                            data-element-cancel="{{ elements.buttonTimeSelectAlertCancel }}"
+                            data-element-confirm="{{ elements.buttonTimeSelectAlertSave }}"
+                            data-controller-2="interaction"
+                            data-element="{{ elements.fieldEventEndTime }}">
                         {% if endTime %}
                             {{ endTime|date('g:i A') }}
                         {% elseif noSpecifiedTime %}
@@ -205,7 +227,10 @@
                         data-target=".checkbox"
                         data-time-range-target="none"
                         data-checked="{{ noSpecifiedTime ? 'true' : 'false' }}"
-                        class="d-inline-flex align-content-center ml-2 js-no-specific-time {% if noSpecifiedTime %} checked {% endif %}">
+                        class="d-inline-flex align-content-center ml-2 js-no-specific-time {% if noSpecifiedTime %} checked {% endif %}"
+                        data-controller-2="interaction"
+                        data-element="{{ elements.checkboxEventNoSpecificTime }}"
+                        data-event="click">
                         <div class="checkbox user-select-none mr-2">
                             <span class="checkmark">✓</span>
                         </div>
@@ -223,10 +248,16 @@
                             type="button"
                             class="app-input time-input no-bs-select js-start-time w-100 {% if startTime is null %}text-placeholder{% endif %}"
                             data-controller="time-input"
+                            data-element-hour="{{ elements.buttonEventTimeHour }}"
+                            data-element-minute="{{ elements.buttonEventTimeMinute }}"
+                            data-element-meridian="{{ elements.buttonEventTimeAmPm }}"
                             data-time-input-time="{% if startTime is not null %}{{ startTime|date('g:i A') }}{% endif %}"
                             data-time-input-target-id="{{ form.startTime.vars.id }}"
                             data-time-input-target-display=".js-start-time"
-                            data-time-range-target="start">
+                            data-time-range-target="start"
+                            data-controller-2="interaction"
+                            data-element="{{ elements.fieldEventStartTime }}"
+                    >
                         {% if startTime %}
                             {{ startTime|date('g:i A') }}
                         {% else %}
@@ -239,10 +270,16 @@
                             type="button"
                             class="app-input time-input w-100 no-bs-select js-end-time {% if endTime is null %}text-placeholder{% endif %}"
                             data-controller="time-input"
+                            data-element-hour="{{ elements.buttonEventTimeHour }}"
+                            data-element-minute="{{ elements.buttonEventTimeMinute }}"
+                            data-element-meridian="{{ elements.buttonEventTimeAmPm }}"
                             data-time-input-time="{% if endTime is not null %}{{ endTime|date('g:i A') }}{% endif %}"
                             data-time-input-target-id="{{ form.endTime.vars.id }}"
                             data-time-input-target-display=".js-end-time"
-                            data-time-range-target="end">
+                            data-time-range-target="end"
+                            data-controller-2="interaction"
+                            data-element="{{ elements.fieldEventEndTime }}"
+                    >
                         {% if form.endTime.vars.data %}
                             {{ endTime|date('g:i A') }}
                         {% else %}
@@ -258,6 +295,9 @@
                         data-controller="checkbox"
                         data-target=".checkbox"
                         data-time-range-target="none"
+                        data-controller-2="interaction"
+                        data-element="{{ elements.checkboxEventNoSpecificTime }}"
+                        data-event="click"
                         class="d-inline-flex align-items-center js-no-specific-time">
                         <div class="checkbox user-select-none mr-2">
                             <span class="checkmark">✓</span>
@@ -273,6 +313,9 @@
                     {{ form_widget(form.title, {
                         attr: {
                             'data-validate-no-blank-target': 'input',
+                            'data-controller': 'interaction',
+                            'data-element': elements.editEventTitle,
+                            'data-event': 'focus',
                             class: 'app-input no-bs-select'
                         }
                     }) }}
@@ -290,6 +333,9 @@
                     {{ form_widget(form.description, {
                         attr: {
                             'data-validate-no-blank-target': 'input',
+                            'data-controller': 'interaction',
+                            'data-element': elements.editEventDescription,
+                            'data-event': 'focus',
                             class: 'app-input no-bs-select'
                         }}
                     ) }}
@@ -315,7 +361,14 @@
                                     type="radio"
                                     name="{{ form.highPriority.vars.full_name }}"
                                     value="{{ choice.data }}"
-                                    {% if form.highPriority.vars.data == choice.data %}checked{% endif %}>
+                                    {% if form.highPriority.vars.data == choice.data %}checked{% endif %}
+                                    data-controller="interaction"
+                                    data-event="click"
+                                    {% if choice.data == '0' %}
+                                    data-element="{{ elements.selectEventHighPriNo }}"
+                                    {% else %}
+                                    data-element="{{ elements.selectEventHighPriYes }}"
+                                    {% endif %}>
                             {{ choice.label }}
                         </label>
                     {% endfor %}
@@ -340,6 +393,9 @@
                                     data-pass-value-checkbox-target="{{ form.reminders.vars.id ~ '_' ~ loop.index0  }}"
                                     data-value="{{ choice.data }}"
                                     {% if choice.data in form.reminders.vars.value %} checked {% endif %}
+                                    data-controller-2="interaction"
+                                    data-event="click"
+                                    data-element="{{ elements.getSelectEventRemindFromWord(choice.data) }}"
                                     type="checkbox">
                                 {{ choice.label }}
                             </label>
@@ -361,7 +417,10 @@
                                     data-value="{{ choice.data }}">
                                 <input
                                         {% if choice.data in form.repeat.vars.value.repeatInterval %} checked {% endif %}
-                                        type="radio">
+                                        type="radio"
+                                        data-controller="interaction"
+                                        data-event="click"
+                                        data-element="{{ elements.getSelectEventRepeatByWord( choice.data ) }}">
                                 {{ choice.label }}
                             </label>
                         {% endfor %}
@@ -377,14 +436,20 @@
                         <input
                                 type="radio"
                                 value="no"
-                                {% if form.healthTrackType.vars.data == '' %}checked{% endif %}>
+                                {% if form.healthTrackType.vars.data == '' %}checked{% endif %}
+                                data-controller="interaction"
+                                data-event="click"
+                                data-element="{{ elements.selectEventHealthTrackNo }}">
                         NO
                     </label>
                     <label data-value="yes" class="btn no-bs-select js-for-health-track {% if form.healthTrackType.vars.data != '' %}active{% endif %}">
                         <input
                                 type="radio"
                                 value="yes"
-                                {% if form.healthTrackType.vars.data != '' %}checked{% endif %}>
+                                {% if form.healthTrackType.vars.data != '' %}checked{% endif %}
+                                data-controller="interaction"
+                                data-event="click"
+                                data-element="{{ elements.selectEventHealthTrackYes }}">
                         YES
                     </label>
                 </div>
@@ -400,10 +465,19 @@
                     id="event-close"
                     type="button"
                     data-controller="js-loading-button"
+                    data-controller-2="interaction"
+                    data-element="{{ elements.buttonEditEntryEventCancel }}"
                     class="btn btn-primary font-weight-bold app-bs-btn app-bs-btn-primary big-button-width">
                 Close
             </button>
-            <button type="submit" class="btn btn-primary app-bs-btn app-bs-btn-primary font-weight-bold big-button-width">Save</button>
+
+            <button
+                    type="submit"
+                    class="btn btn-primary app-bs-btn app-bs-btn-primary font-weight-bold big-button-width"
+                    data-controller="interaction"
+                    data-element="{{ elements.buttonEditEntryEventSave }}">
+                Save
+            </button>
         </div>
         {{ form_end(form) }}
     </div>
@@ -419,31 +493,124 @@
                     {% set button_classes = 'flex-grow-1 btn app-bs-btn w-100 m-1 p-1 center-child text-center text-white bg-orange font-sm-small font-md-medium no-underline js-health-track' %}
                     {% if app.user.emmaProgram %}
                         <div class="d-flex w-100">
-                            <button type="button" data-value="weight" class="{{ button_classes }}">Weight</button>
-                            <button type="button" data-value="bp" class="{{ button_classes }}">Blood Pressure</button>
-                            <button type="button" data-value="meds" class="{{ button_classes }} bg-dark-gray" disabled>Medications</button>
+                            <button
+                                    type="button"
+                                    data-value="weight"
+                                    class="{{ button_classes }}"
+                                    data-controller="interaction"
+                                    data-element="{{ elements.buttonTrackSelectWeight }}">
+                                Weight
+                            </button>
+                            <button
+                                    type="button"
+                                    data-value="bp"
+                                    class="{{ button_classes }}"
+                                    data-controller="interaction"
+                                    data-element="{{ elements.buttonTrackSelectBP }}">
+                                Blood Pressure
+                            </button>
+                            <button
+                                    type="button"
+                                    data-value="meds"
+                                    class="{{ button_classes }} bg-dark-gray"
+                                    disabled
+                                    data-controller="interaction"
+                                    data-element="{{ elements.buttonTrackSelectMeds }}">
+                                Medications
+                            </button>
                         </div>
                         <div class="d-flex w-100">
-                            <button type="button" data-value="phex" class="{{ button_classes }}">Physical Exercise</button>
-                            <button type="button" data-value="meex" class="{{ button_classes }}">Cognitive Exercise</button>
-                            <button type="button" data-value="wellx" class="{{ button_classes }}">Well-being Exercise</button>
+                            <button
+                                    type="button"
+                                    data-value="phex"
+                                    class="{{ button_classes }}"
+                                    data-controller="interaction"
+                                    data-element="{{ elements.buttonTrackSelectPhysEx }}">
+                                Physical Exercise
+                            </button>
+                            <button
+                                    type="button"
+                                    data-value="meex"
+                                    class="{{ button_classes }}"
+                                    data-controller="interaction"
+                                    data-element="{{ elements.buttonTrackSelectMental }}">
+                                Cognitive Exercise
+                            </button>
+                            <button
+                                    type="button"
+                                    data-value="wellx"
+                                    class="{{ button_classes }}"
+                                    data-controller="interaction"
+                                    data-element="{{ elements.buttonTrackSelectWellbeing }}">
+                                Well-being Exercise
+                            </button>
                         </div>
                         <div class="d-flex w-100">
-                            <button type="button" data-value="cogt" class="{{ button_classes }} bg-dark-gray" disabled>Cognitive Testing</button>
-                            <button type="button" data-value="hrt" class="{{ button_classes }}">Health Rating</button>
-                            <button type="button" data-value="ert" class="{{ button_classes }}">Emotion Rating</button>
+                            <button
+                                    type="button"
+                                    data-value="cogt"
+                                    class="{{ button_classes }} bg-dark-gray"
+                                    disabled
+                                    data-controller="interaction"
+                                    data-element="{{ elements.buttonTrackSelectCognit }}">
+                                Cognitive Testing
+                            </button>
+                            <button
+                                    type="button"
+                                    data-value="hrt"
+                                    class="{{ button_classes }}"
+                                    data-controller="interaction"
+                                    data-element="{{ elements.buttonTrackSelectSurvey }}">
+                                Health Rating
+                            </button>
+                            <button
+                                    type="button"
+                                    data-value="ert"
+                                    class="{{ button_classes }}"
+                                    data-controller="interaction"
+                                    data-element="{{ elements.buttonTrackSelectEmotionSurvey }}">
+                                Emotion Rating
+                            </button>
                         </div>
                     {% else %}
                         {% set button_classes = button_classes ~ ' davis-button-height' %}
                         <div class="d-flex w-100 align-items-center">
-                            <button type="button" data-value="phex" class="{{ button_classes }}">Physical Exercise</button>
-                            <button type="button" data-value="meex" class="{{ button_classes }}">Cognitive Exercise</button>
-                            <button type="button" data-value="wellx" class="{{ button_classes }}">Well-being Exercise</button>
+                            <button
+                                    type="button"
+                                    data-value="phex"
+                                    class="{{ button_classes }}"
+                                    data-controller="interaction"
+                                    data-element="{{ elements.buttonTrackSelectPhysEx }}">
+                                Physical Exercise
+                            </button>
+                            <button
+                                    type="button"
+                                    data-value="meex"
+                                    class="{{ button_classes }}"
+                                    data-controller="interaction"
+                                    data-element="{{ elements.buttonTrackSelectMental }}">
+                                Cognitive Exercise
+                            </button>
+                            <button
+                                    type="button"
+                                    data-value="wellx"
+                                    class="{{ button_classes }}"
+                                    data-controller="interaction"
+                                    data-element="{{ elements.buttonTrackSelectWellbeing }}">
+                                Well-being Exercise
+                            </button>
                         </div>
                     {% endif %}
                 </div>
                 <div class="modal-footer flex-row-reverse">
-                    <button type="button" class="btn btn-primary app-bs-btn app-bs-btn-primary big-button-width font-weight-bold js-cancel" data-dismiss="modal">Close</button>
+                    <button
+                            type="button"
+                            class="btn btn-primary app-bs-btn app-bs-btn-primary big-button-width font-weight-bold js-cancel"
+                            data-dismiss="modal"
+                            data-controller="interaction"
+                            data-element="{{ elements.buttonTrackSelectCancel }}">
+                        Close
+                    </button>
                 </div>
             </div>
         </div>
@@ -475,7 +642,10 @@
                                 {% for choice in form.repeat.children.repeatInterval.vars.choices %}
                                     {% if not loop.first %}
                                         <label class="btn no-bs-select font-medium js-repeat-button" data-value="{{ choice.value }}">
-                                            <input type="radio">
+                                            <input type="radio"
+                                                   data-controller="interaction"
+                                                   data-element="{{ elements.selectEventRepeatPopUpRepeat(choice.data) }}"
+                                                   data-event="click">
                                             {{ choice.label }}
                                         </label>
                                     {% endif %}
@@ -488,8 +658,13 @@
                         <div class="w-100 event-center">
                             <div class="btn-group btn-group-black-white app-multi-button-list btn-group-toggle w-100 flex-wrap flex-md-nowrap" data-toggle="buttons">
                                 {% for choice in form.repeat.children.daysOfWeek.vars.choices %}
-                                    <label class="btn no-bs-select rounded font-medium m-1 js-weekday-repeat" data-value="{{ choice.data }}">
-                                        <input type="checkbox">
+                                    <label
+                                            class="btn no-bs-select rounded font-medium m-1 js-weekday-repeat"
+                                            data-value="{{ choice.data }}">
+                                        <input type="checkbox"
+                                               data-controller="interaction"
+                                               data-element="{{ elements.selectEventRepeatPopUpDay(choice.data) }}"
+                                               data-event="click">
                                         {{ choice.label }}
                                     </label>
                                 {% endfor %}
@@ -504,11 +679,18 @@
                                 type="button"
                                 class="app-input no-bs-select text-placeholder w-100 text-left"
                                 data-controller="calendar-input"
+                                data-controller-2="interaction"
+                                data-element="{{ elements.fieldStopRepeatDate }}"
                                 data-calendar-input-date=""
                                 data-calendar-input-previous-modal-id="repeatModal"
                                 data-calendar-input-repeat-forever="true"
                                 data-calendar-input-target-id="{{ form.repeat.children.endRepeat.vars.id }}"
-                                data-calendar-input-target-display-id="repeat-modal-end">
+                                data-calendar-input-target-display-id="repeat-modal-end"
+                                data-calendar-element-cancel="{{ elements.buttonCalendarSelectAlertCancel }}"
+                                data-calendar-element-repeat-forever="{{ elements.buttonCalendarSelectAlertRepeatForever }}"
+                                data-calendar-element-ok="{{ elements.buttonCalendarSelectAlertOkay }}"
+                                data-calendar-input-element-present="{{ elements.alertCalendarSelect }}"
+                        >
                             Repeat Forever (Tap to Change)
                         </button>
                     </div>
@@ -516,19 +698,41 @@
                         <label class="font-medium">{{ form.repeat.children.hideOnCalendar.vars.label }}</label>
                         <div class="btn-group btn-group-black-white btn-group-toggle ml-2" data-toggle="buttons">
                             <label data-value="no" class="btn no-bs-select js-hide-on-calendar">
-                                <input type="radio" value="no">
+                                <input
+                                        type="radio"
+                                        value="no"
+                                        data-controller="interaction"
+                                        data-event="click"
+                                        data-element="{{ elements.selectEventRepeatPopUpHideNo }}">
                                 NO
                             </label>
                             <label data-value="yes" class="btn no-bs-select js-hide-on-calendar">
-                                <input type="radio" value="yes">
+                                <input
+                                        type="radio"
+                                        value="yes"
+                                        data-controller="interaction"
+                                        data-event="click"
+                                        data-element="{{ elements.selectEventRepeatPopUpHideYes }}">
                                 YES
                             </label>
                         </div>
                     </div>
                 </div>
                 <div class="modal-footer justify-content-between border-top-0">
-                    <button type="button" class="btn btn-primary app-bs-btn app-bs-btn-primary font-weight-bold big-button-width js-cancel">Cancel</button>
-                    <button type="button" class="btn btn-primary app-bs-btn app-bs-btn-primary font-weight-bold big-button-width js-confirm">OK</button>
+                    <button
+                            type="button"
+                            class="btn btn-primary app-bs-btn app-bs-btn-primary font-weight-bold big-button-width js-cancel"
+                            data-controller="interaction"
+                            data-element="{{ elements.selectEventRepeatPopUpCancel }}">
+                        Cancel
+                    </button>
+                    <button
+                            type="button"
+                            class="btn btn-primary app-bs-btn app-bs-btn-primary font-weight-bold big-button-width js-confirm"
+                            data-controller="interaction"
+                            data-element="{{ elements.selectEventRepeatPopUpSave }}">
+                        OK
+                    </button>
                 </div>
             </div>
         </div>

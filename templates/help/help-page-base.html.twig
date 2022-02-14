@@ -2,7 +2,15 @@
 
 {% block body %}
     <div class="p-1 d-flex align-items-start">
-        <a href="{{ path('help-view') }}" role="button" class="btn btn-primary app-bs-btn app-bs-btn-primary font-weight-bold">BACK</a>
+        <a
+           href="{{ path('help-view') }}"
+           role="button"
+           class="btn btn-primary app-bs-btn app-bs-btn-primary font-weight-bold"
+           data-controller="interaction"
+           data-event="click"
+           data-element="{{ elements.buttonHelpContentBack }}">
+            BACK
+        </a>
         <div class="d-flex flex-column justify-content-center align-items-center mt-1 ml-1 mr-1">
             <div class="big-text text-center">
             {% block body_title %}{% endblock %}
