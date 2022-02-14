@@ -39,8 +39,8 @@ class MedicationDay
      */
     private $dataSet;
 
-    public function __construct(DateTime $when, int $goal, DateTime $now) {
-        $this->goal = $goal;
+    public function __construct(DateTime $when, DateTime $now) {
+        $this->goal = 0;
         $this->taken = 0;
         $this->when = clone $when;
         $this->dataSet = false;
@@ -49,13 +49,12 @@ class MedicationDay
 
     public function addEvent(Event $event): self
     {
-        if ($event->getAction() === Event::ACTION_DELETE) {
-            $this->goal--;
-        } elseif($event->getAction() === Event::ACTION_COMPLETE && $event->getHealthTrackDataInt() === 1) {
+        if($event->getAction() === Event::ACTION_COMPLETE) {
             $this->taken++;
+            $this->dataSet = true;
+        } else { // for CREATE/DELETE events
+            $this->goal++;
         }
-
-        $this->dataSet = true;
 
         return $this;
     }
@@ -68,6 +67,18 @@ class MedicationDay
     public function getGoal(): int
     {
         return $this->goal;
+    }
+
+    public function addGoal(int $delta): self
+    {
+        $this->goal += $delta;
+        return $this;
+    }
+
+    public function addTaken(int $delta): self
+    {
+        $this->taken += $delta;
+        return $this;
     }
 
     public function goalMet(): bool
