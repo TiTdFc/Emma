@@ -62,13 +62,15 @@ class EventsController extends BaseController
         EventRepository $eventRepository,
         int $eventId): Response
     {
+        $event = $eventRepository->findOrException($eventId);
+
+        $this->isAllowedOrException($event->getUser());
+
         $tap = $interactionService->tapWeb($this->getUser(), ElementReference::buttonEditEntryEventSave);
         $this->persist($tap, true);
 
         $whenString = $request->query->get('when', 'now');
         $when = new DateTime($whenString);
-
-        $event = $eventRepository->findOrException($eventId);
 
         $model = EventModel::fromEvent($event);
         $form = $this->createForm(EventFormType::class, $model);
@@ -108,6 +110,8 @@ class EventsController extends BaseController
 
         $event = $eventRepository->findOrException($eventId);
 
+        $this->isAllowedOrException($event->getUser());
+
         $deleteEvent = $event->delete();
 
         $entityManager->persist($deleteEvent);
@@ -126,6 +130,8 @@ class EventsController extends BaseController
         EventRepository $eventRepository): Response
     {
         $event = $eventRepository->findOrException($eventId);
+
+        $this->isAllowedOrException($event->getUser());
 
         if ($event->getIsHealthTrack()) {
             $tap = $interactionService->tapWeb($this->getUser(), ElementReference::checkboxCheckHealthTrackingEvent);

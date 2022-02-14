@@ -132,47 +132,6 @@ class HomeController extends BaseController
 	}
 
     /**
-     * @Route("/timeline/{year}/{month}/{day}", name="timeline")
-     * @throws \Exception
-     */
-	public function timeline(EventService $eventService, $year, $month, $day): Response
-	{
-        $when = new DateTime($year . '-' . $month . '-' . $day);
-        $events = $eventService->findForUserDate($this->getUser(), $when);
-        $events = EventsFilter::leaveNewest($events);
-		$events = EventsFilter::leaveHasStartAndEnd($events);
-
-		return $this->render(
-			'views/timeline-view.html.twig',
-			array(
-				'events' => $events,
-				'year' => $year,
-				'month' => $month,
-				'day' => $day
-            )
-        );
-	}
-
-	/**
-	 * @Route("/todos/{year}/{month}/{day}", name="todos")
-	 */
-	public function todos(EventService $eventService, $year, $month, $day): Response
-	{
-        $when = new DateTime($year . '-' . $month . '-' . $day);
-        $events = $eventService->findForUserDate($this->getUser(), $when);
-
-        return $this->render(
-			'views/todo-list.html.twig',
-			array(
-				'events' => $events,
-				'year' => $year,
-				'month' => $month,
-				'day' => $day
-            )
-        );
-	}
-
-    /**
      * @Route("/json/timeline", name="json_timeline")
      */
     public function partialTimeline(Request $request, EventService $eventService, RouterInterface $router): Response

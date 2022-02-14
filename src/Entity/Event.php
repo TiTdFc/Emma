@@ -1298,4 +1298,52 @@ class Event
 
         return $hours * 3600 + $minutes * 60;
     }
+
+    public function getMedicationSlot(): string
+    {
+        // In the older medication system, the token was the slot.
+        $default = $this->getToken();
+
+        $valueData = $this->getHealthTrackData();
+        if (null === $valueData) {
+            return $default;
+        }
+
+        $jsonData = json_decode($valueData, true);
+
+        if (!is_array($jsonData)) {
+            return $default;
+        }
+
+        if (!array_key_exists('slot', $jsonData)) {
+            return $default;
+        }
+
+        return $jsonData['slot'];
+    }
+
+    public function isMedicationTaken(): bool
+    {
+        if ($this->healthTrackType !== self::TRACK_TYPE_MEDICATION) {
+            throw new LogicException("Invalid to call isMedicationTaken on a non-medication event");
+        }
+
+        $valueData = $this->getHealthTrackData();
+        if (null === $valueData) {
+            return false;
+        }
+
+        $jsonData = json_decode($valueData, true);
+
+        // Older medications had the value be "1" for taken
+        if (!is_array($jsonData)) {
+            return intval($jsonData);
+        }
+
+        if (!array_key_exists('value', $jsonData)) {
+            return false;
+        }
+
+        return boolval($jsonData['slot']);
+    }
 }

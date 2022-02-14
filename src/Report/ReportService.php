@@ -8,11 +8,14 @@ use App\Entity\Event;
 use App\Entity\User;
 use App\Repository\EventRepository;
 use App\Utility\DateRange;
+use App\Utility\DateUtil;
 use App\Utility\EmotionRating;
 use App\Utility\EntityFilter;
+use App\Utility\EventCollection;
 use App\Utility\EventsFilter;
 use App\Utility\GoalProgressBar;
 use App\Utility\HealthRating;
+use App\Utility\OpenDateRange;
 use DateInterval;
 use DateTime;
 
@@ -412,34 +415,57 @@ class ReportService
     }
 
     public function medicationMonthReport(User $user, DateTime $start): MedicationsMonthReport {
-        $medications = $this->eventRepository->createDefaultQueryBuilder()
+        $range = DateRange::monthFromDateTime($start);
+
+        // Note: We do not set a constraint on the recurringEndDate, because
+        // it gets tricky. Something that starts 1/1/2020 might end on 2/1/2020 with a DELETE event
+        // but you have to select both in the query and start will have NULL for the recurringEndDate value.
+        // we perform some checking after the query to filter results
+        $queryBuilder = $this->eventRepository->createDefaultQueryBuilder();
+        $events = $queryBuilder
             ->andWhere('event.user = :user')
             ->andWhere('event.healthTrackType = :healthTrackType')
-            ->andWhere('event.recurringHide = :recurringHide')
-            ->andWhere('event.recurring = :recurring')
+            ->andWhere('event.recurringStartDate < :end')
+            ->andWhere('event.action IN (:actions)')
             ->setParameters([
                                 'user' => $user,
                                 'healthTrackType' => Event::TRACK_TYPE_MEDICATION,
-                                'recurringHide' => true,
-                                'recurring' => true
+                                'actions' => [Event::ACTION_CREATE, Event::ACTION_DELETE],
+                                'end' => $range->getEnd()
                             ])
             ->getQuery()
             ->getResult()
         ;
 
-        $medications = EventsFilter::getDailyMedicationEvents($medications);
+        EventCollection::sortByCreation($events);
 
+        $targetMedications = [];
 
-        $range = DateRange::monthFromDateTime($start);
-        $report = new MedicationsMonthReport($range->getStart(), $range->getEnd(), count($medications), new DateTime());
+        $monthRange = new OpenDateRange($range->getStart(), $range->getEnd());
 
+        // We set the most recent event. In the case of medications, this can give us a recurring end date
+        // in addition to a recurring start date
+        /** @var Event $event */
+        foreach($events as $event) {
+            $targetMedications[$event->getToken()] = $event;
+        }
 
-        // Need to get events that have action 'delete'
-        // To get # of medications needed per day, it is
-        // 4 - (# of records that have action delete for that day - day is eventDate)
+        $final = [];
+        /** @var Event $event */
+        foreach($targetMedications as $token => $event) {
+            $eventRange = new OpenDateRange($event->getRecurringStartDate(), $event->getRecurringEndDate());
+            if ($eventRange->getEndTimestamp() < $monthRange->getStartTimestamp()) {
+                continue;
+            }
+
+            $final[] = $event;
+        }
+
+        $report = new MedicationsMonthReport($range->getStart(), $range->getEnd(), $final);
+
         $events = $this->eventRepository->getMedicationsQueryBuilder($user, $range->getStart(), $range->getEnd())
-            ->andWhere('event.action IN (:actions)')
-            ->setParameter('actions', [Event::ACTION_DELETE, Event::ACTION_COMPLETE])
+            ->andWhere('event.action = :action')
+            ->setParameter('action', Event::ACTION_COMPLETE)
             ->getQuery()
             ->getResult()
         ;

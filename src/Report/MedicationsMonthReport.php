@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Report;
 
 use App\Entity\Event;
+use App\Utility\DateRange;
 use App\Utility\MedicationDay;
 use DateInterval;
 use DateTime;
@@ -26,8 +27,14 @@ class MedicationsMonthReport
      */
     private $end;
 
-    public function __construct(DateTime $start, DateTime $end, int $goal, DateTime $now)
+    /**
+     * @param DateTime $start
+     * @param DateTime $end
+     * @param Event[] $events
+     */
+    public function __construct(DateTime $start, DateTime $end, $events)
     {
+        $now = new DateTime();
         $this->start = $start;
         $this->end = $end;
 
@@ -37,7 +44,29 @@ class MedicationsMonthReport
 
         $when = clone $start;
         for($i = 1; $i <= $this->getDaysInMonth(); $i++) {
-            $this->data[$i] = new MedicationDay($when, $goal, $now);
+            $dayOfMonth = $when->format('j');
+            $this->data[$dayOfMonth] = [];
+
+            foreach($events as $event) {
+                $zeroStart = clone $event->getRecurringStartDate();
+                $zeroStart->setTime(0, 0, 0, 0);
+
+                $zeroEnd = null;
+                if (null !== $event->getRecurringEndDate()) {
+                    $zeroEnd = clone $event->getRecurringEndDate();
+                    $zeroEnd->setTime(0, 0, 0, 0);
+                }
+
+                if (DateRange::containsDate($zeroStart, $zeroEnd, $when)) {
+                    $slot = $event->getMedicationSlot();
+                    if (!array_key_exists($slot, $this->data[$dayOfMonth])) {
+                        $this->data[$dayOfMonth][$slot] = new MedicationDay($when,  $now);
+                    }
+
+                    $this->data[$dayOfMonth][$slot]->addEvent($event);
+                }
+            }
+
             $when->add($oneDay);
         }
     }
@@ -51,7 +80,8 @@ class MedicationsMonthReport
     {
         $dayOfMonth = intval($event->getEventDate()->format('j'));
 
-        $this->data[$dayOfMonth]->addEvent($event);
+
+        $this->data[$dayOfMonth][$event->getMedicationSlot()]->addEvent($event);
     }
 
     /**
@@ -69,6 +99,8 @@ class MedicationsMonthReport
      */
     public function getFormattedData(): array
     {
+        $now = new DateTime();
+
         $data = [];
 
         $when = clone $this->start;
@@ -100,7 +132,14 @@ class MedicationsMonthReport
             }
 
             if (array_key_exists($i, $this->data)) {
-                $data[$week][$dayOfWeek] = $this->data[$i];
+                $record = new MedicationDay($when, $now);
+                /** @var  $medicationDay MedicationDay */
+                foreach($this->data[$i] as $slot => $medicationDay) {
+                    $record->addGoal($medicationDay->getGoal());
+                    $record->addTaken($medicationDay->getTaken());
+                }
+
+                $data[$week][$dayOfWeek] = $record;
             } else {
                 $data[$week][$dayOfWeek] = null;
             }
