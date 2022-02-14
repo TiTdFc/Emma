@@ -1283,4 +1283,23 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
         return $this->loginCount;
     }
 
+    /**
+     * Compares users by id. If either id is null, false is always returned.
+     * Otherwise, if the ids are the same, true is returned.
+     *
+     * @param User $user
+     * @return bool
+     */
+    public function hasSameId(User $user): bool
+    {
+        if (null === $this->id) {
+            return false;
+        }
+
+        if (null === $user->id) {
+            return false;
+        }
+
+        return $this->id === $user->id;
+    }
 }
