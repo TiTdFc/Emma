@@ -263,8 +263,12 @@ class CreateEventModel
         return $this->taskDescription;
     }
 
-    public function setTaskDescription(string $taskDescription): self
+    public function setTaskDescription(?string $taskDescription): self
     {
+        if (null === $taskDescription) {
+            $taskDescription = '';
+        }
+        
         $this->taskDescription = $taskDescription;
         return $this;
     }
