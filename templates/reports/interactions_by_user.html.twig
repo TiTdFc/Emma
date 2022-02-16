@@ -37,7 +37,7 @@
                             <tr>
                         {% endif %}
                             <td class="padding-top-5">{{ interaction.interactionId }}</td>
-                            <td class="">{{ interaction.timestampLocal | date("m/d/Y g:ia") }}</td>
+                            <td class="">{{ interaction.timestampLocalWithTimeZone | date("m/d/Y g:ia", app.user.lastLoginUtcOffset) }}</td>
                             <td class="">
                                 {% if interaction.element %}
                                     {{ interaction.element.elementId }}
