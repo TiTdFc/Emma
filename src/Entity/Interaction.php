@@ -4,6 +4,7 @@ namespace App\Entity;
 
 use App\Repository\StaticEntryRepository;
 use App\Utility\DateUtil;
+use DateInterval;
 use DateTime;
 use DateTimeZone;
 use Doctrine\ORM\Mapping as ORM;
@@ -105,6 +106,29 @@ class Interaction
     public function getTimestampLocal(): DateTime
     {
         return $this->timestampLocal;
+    }
+
+    /**
+     * Returns the timestamp adjusted by the utc offset.
+     * This means that the DateTime returned is as though it was in "UTC" timezone.
+     *
+     * @return DateTime
+     */
+    public function getTimestampLocalWithTimeZone(): DateTime
+    {
+        $result = clone $this->timestampLocal;
+        $offsetHours = -intval($this->timestampUtcOffset) / 100;
+
+        if ($offsetHours >= 0) {
+            $result->add(new DateInterval("PT{$offsetHours}H"));
+        } else {
+            $offsetHours = -$offsetHours;
+            $result->sub(new DateInterval("PT{$offsetHours}H"));
+        }
+
+        $result->setTimezone(new DateTimeZone('UTC'));
+
+        return $result;
     }
 
     public function setTimestampLocal(DateTime $timestampLocal): self
