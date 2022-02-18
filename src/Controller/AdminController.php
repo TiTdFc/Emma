@@ -175,7 +175,7 @@ class AdminController extends BaseController
 		$event->setEventDate($timeSpecDate->dateTime);
 		$event->setTimestampLocal($timeSpecDate->dateTime);
 		$event->setEventType(Event::EVENT_TYPE_SCHEDULED);
-		$event->setTimestampUtcOffset('-0700');
+		$event->setTimestampUtcOffset('-0800');
 		$event->setHealthTrackType(Event::TRACK_TYPE_MEDICATION);
 		$event->setHealthTrackGoal($slot);
 		$event->setIsHealthTrack(true);
