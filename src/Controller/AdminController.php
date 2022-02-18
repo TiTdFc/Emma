@@ -99,11 +99,11 @@ class AdminController extends BaseController
 
             $user->setToken(md5(rand()));
             $user->setRegisteredLocal(new DateTime("now"));
-            $user->setRegisteredUtcOffset("-0700");
+            $user->setRegisteredUtcOffset("-0800");
             $user->setLastLoginLocal(new DateTime("now"));
-            $user->setLastLoginUtcOffset("-0700");
+            $user->setLastLoginUtcOffset("-0800");
             $user->setLastUpdatedLocal(new DateTime("now"));
-            $user->setLastUpdatedUtcOffset("-0700");
+            $user->setLastUpdatedUtcOffset("-0800");
 
             if($request->request->get('user')['program'] === 'davis') {
                 $user->setGolPEX(150);
@@ -175,7 +175,7 @@ class AdminController extends BaseController
 		$event->setEventDate($timeSpecDate->dateTime);
 		$event->setTimestampLocal($timeSpecDate->dateTime);
 		$event->setEventType(Event::EVENT_TYPE_SCHEDULED);
-		$event->setTimestampUtcOffset('-0700');
+		$event->setTimestampUtcOffset('-0800');
 		$event->setHealthTrackType(Event::TRACK_TYPE_MEDICATION);
 		$event->setHealthTrackGoal($slot);
 		$event->setIsHealthTrack(true);

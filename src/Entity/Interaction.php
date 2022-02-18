@@ -117,13 +117,19 @@ class Interaction
     public function getTimestampLocalWithTimeZone(): DateTime
     {
         $result = clone $this->timestampLocal;
-        $offsetHours = -intval($this->timestampUtcOffset) / 100;
 
-        if ($offsetHours >= 0) {
-            $result->add(new DateInterval("PT{$offsetHours}H"));
-        } else {
-            $offsetHours = -$offsetHours;
+        $defaultTimeZone = new DateTimeZone(date_default_timezone_get());
+        $offsetFromUtc = -$defaultTimeZone->getOffset($this->timestampLocal) / 3600;
+
+        $offsetHours = intval($this->timestampUtcOffset) / 100;
+
+        $offsetHours = $offsetFromUtc + $offsetHours;
+
+        if ($offsetHours > 0) {
             $result->sub(new DateInterval("PT{$offsetHours}H"));
+        } else if ($offsetHours < 0) {
+            $offsetHours = -$offsetHours;
+            $result->add(new DateInterval("PT{$offsetHours}H"));
         }
 
         $result->setTimezone(new DateTimeZone('UTC'));
