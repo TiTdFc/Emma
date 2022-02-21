@@ -190,14 +190,30 @@ class ExceptionListener
             $options = $options->block((new SlackSectionBlock())->text($appVersionMessage));
         }
 
+        if ($exception instanceof HttpExceptionInterface) {
+            $headers = $exception->getHeaders();
+            if (array_key_exists('referer', $headers)) {
+                $referer = $headers['referer'];
+                if (count($referer) > 0) {
+                    $referer = $referer[0];
+                }
+
+                $referer = "Referer: "  . $referer;
+                
+                $options->block(new SlackDividerBlock())
+                    ->block((new SlackSectionBlock())->text($referer));
+            }
+        }
+
         $options = $options->block((new SlackSectionBlock())->text(
                 "Message: " . ($exception->getMessage() === '' ? 'None' : $exception->getMessage())
             ))
             ->block(new SlackDividerBlock())
             ->block((new SlackSectionBlock())->text($stackTraceFirst));
 
+
         $chatMessage->options($options);
 
-//        $this->chatter->send($chatMessage);
+        $this->chatter->send($chatMessage);
     }
 }

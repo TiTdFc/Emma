@@ -83,12 +83,12 @@ class BaseApiController extends BaseController
         return $userRepository->findOneByOrException(['id' => $userId, 'token' => $userToken]);
     }
 
-    public function requireJsonKeys($array, $keys)
+    public function requireJsonKeys($array, $keys, $headers = [])
     {
         $missingKeys = Collections::findMissingArrayKeys($array, $keys);
         if (count($missingKeys) !== 0) {
             $message = "Missing Keys: [" . join(',', $missingKeys) ."]";
-            throw new ApiException(Response::HTTP_BAD_REQUEST, $message);
+            throw new ApiException(Response::HTTP_BAD_REQUEST, $message, null, $headers);
         }
     }
 
