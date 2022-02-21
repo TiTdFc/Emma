@@ -61,14 +61,14 @@ class ExceptionListener
 
     private function shouldSkip(ExceptionEvent $event): bool
     {
-        $exception = $event->getThrowable();
-        if (!($exception instanceof HttpExceptionInterface)) {
-            return false;
-        }
-
         $userAgent = $event->getRequest()->headers->get('user-agent', '');
         if (str_contains($userAgent, 'Slackbot-LinkExpanding')) {
             return true;
+        }
+
+        $exception = $event->getThrowable();
+        if (!($exception instanceof HttpExceptionInterface)) {
+            return false;
         }
 
         $statusCode = $exception->getStatusCode();
