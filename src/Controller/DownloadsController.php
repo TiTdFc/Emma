@@ -166,9 +166,9 @@ class DownloadsController extends AbstractController
         if (!$form->isSubmitted()) {
             throw new BadRequestException('Not enough information to download table');
         }
-//        if (!$form->isValid()) {
-//            throw new BadRequestException($form->getErrors(true));
-//        }
+        if (!$form->isValid()) {
+            throw new BadRequestException($form->getErrors(true));
+        }
 
         // if there is a participant id, we'll get the data for just that user, if not we'll get all data
         if ($request->get('participantId')) {
