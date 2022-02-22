@@ -13,7 +13,9 @@ use App\Repository\InteractionRepository;
 use App\Repository\UserRepository;
 use App\Utility\DateRange;
 use DateTime;
+use Knp\Component\Pager\PaginatorInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
+use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Annotation\Route;
 use Knp\Bundle\SnappyBundle\Snappy\Response\PdfResponse;
@@ -47,18 +49,33 @@ class ReportsController extends AbstractController
      * @param int $userId
      * @return Response
      */
-    public function interactionsByUser(UserRepository $userRepository, InteractionRepository $interactionRepository, int $userId): Response
+    public function interactionsByUser(
+        Request $request,
+        UserRepository $userRepository,
+        InteractionRepository $interactionRepository,
+        PaginatorInterface $paginator,
+        int $userId): Response
     {
         $user = $userRepository->findOrException($userId);
 
-        $interactions = $interactionRepository->findBy(array('user' => $userId));
+        $queryBuilder = $interactionRepository->createQueryBuilder('interaction')
+                                              ->andWhere('interaction.user = :user')
+                                              ->setParameter('user', $user)
+        ;
+
+        $pagination = $paginator->paginate(
+            $queryBuilder,
+            $request->query->getInt('page', 1),
+            30
+        );
+
 
         $doctrine = $this->getDoctrine();
 
         return $this->render('reports/interactions_by_user.html.twig',
             array(
                 'user'          => $user,
-                'interactions'  => $interactions,
+                'pagination'    => $pagination,
                 'doctrine'      => $doctrine
             ));
     }
