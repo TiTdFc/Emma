@@ -75,6 +75,7 @@ class DatabaseExporter
 
         $parameters = [];
 
+        // This is pretty hacky but it's to prevent problems adding the AND statements below
         $sql = "SELECT * FROM $tableName WHERE participantId = participantId";
 
         if (null !== $start) {
