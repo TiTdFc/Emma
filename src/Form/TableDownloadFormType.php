@@ -15,7 +15,9 @@ class TableDownloadFormType extends AbstractType
     public function buildForm(FormBuilderInterface $builder, array $options)
     {
         $builder
-            ->add('participantId', IntegerType::class)
+            ->add('participantId', IntegerType::class, [
+                'required' => false
+            ])
             ->add('tableName', TextType::class)
             ->add('beginDate', DateType::class, [
                 'widget' => 'single_text'

@@ -69,6 +69,35 @@ class DatabaseExporter
         return $result->fetchAllAssociative();
     }
 
+    public function getDataAllParticipants(string $tableName, ?DateTimeInterface $start, ?DateTimeInterface $end)
+    {
+        $connection = $this->entityManager->getConnection();
+
+        $parameters = [];
+
+        $sql = "SELECT * FROM $tableName WHERE participantId = participantId";
+
+        if (null !== $start) {
+            $sql .= " AND timestamp_local >= :start ";
+            $parameters['start'] = $connection->convertToDatabaseValue($start, 'date');
+        }
+
+        if (null !== $end) {
+            $sql .= " AND timestamp_local <= :end ";
+            $parameters['end'] = $connection->convertToDatabaseValue($end, 'date');
+        }
+
+        $statement = $connection->prepare($sql);
+
+        if ($parameters) {
+            $result = $statement->executeQuery($parameters);
+        } else {
+            $result = $statement->executeQuery();
+        }
+
+        return $result->fetchAllAssociative();
+    }
+
     /**
      * Formats a raw database query, input as an associative array, into
      * the keys of the data, followed by the values.
