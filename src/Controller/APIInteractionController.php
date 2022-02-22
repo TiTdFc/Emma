@@ -25,7 +25,7 @@ class APIInteractionController extends BaseApiController
         InteractionService $interactionService): Response
     {
         $data = $this->getJsonBody($request);
-        $this->requireJsonKeys($data, ['elementId', 'interaction']);
+        $this->requireJsonKeys($data, ['elementId', 'interaction'], $request->headers->all());
 
         $elementId = intval($data['elementId']);
         if ($elementId < 0) {
