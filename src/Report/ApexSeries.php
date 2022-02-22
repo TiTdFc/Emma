@@ -46,7 +46,7 @@ class ApexSeries
         $this->name = $name;
         $this->data = $data;
         $this->dash = 0;
-        $this->markerSize = 5;
+        $this->markerSize = 8;
         $this->width = 5;
         $this->color = self::COLOR_BLUE;
         $this->type = ApexGraphType::TYPE_LINE;
