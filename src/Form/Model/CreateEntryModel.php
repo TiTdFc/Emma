@@ -74,8 +74,12 @@ class CreateEntryModel
         return $this->title;
     }
 
-    public function setTitle(string $title): self
+    public function setTitle(?string $title): self
     {
+        if (null === $title) {
+            $title = '';
+        }
+        
         $this->title = $title;
         return $this;
     }
