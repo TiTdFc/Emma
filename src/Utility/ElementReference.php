@@ -1124,6 +1124,12 @@ class ElementReference
         return self::selectEventRemindSixty;
     }
 
+    // 343
+    public function getSelectEventRepeatNone(): int
+    {
+        return self::selectEventRepeatNone;
+    }
+
     // 344
     public function getSelectEventRepeatDaily(): int
     {
@@ -1435,6 +1441,8 @@ class ElementReference
     public function getSelectEventRepeatByWord(string $value): int
     {
         switch ($value) {
+            case 'none':
+                return $this->getSelectEventRepeatNone();
             case 'daily':
                 return $this->getSelectEventRepeatDaily();
             case 'weekly':
