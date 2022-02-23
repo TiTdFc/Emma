@@ -17,7 +17,9 @@
             <br />
             <table class="centered width-100">
                 <tr>
-                    <td><b>Interaction ID</b></td>
+                    <td {% if pagination.isSorted('interaction.interactionId') %} class="sorted"{% endif %}>
+                        {{ knp_pagination_sortable(pagination, 'Interaction ID', 'interaction.interactionId') }}
+                    </td>
                     <td><b>Timestamp</b></td>
                     <td><b>Element ID</b></td>
                     <td><b>Element</b></td>
@@ -27,7 +29,7 @@
                     <td><b>Source</b></td>
                 </tr>
                 {% set lastInteractionId = 0 %}
-                {% for interaction in interactions %}
+                {% for interaction in pagination %}
                     {% if lastInteractionId == 237 and interaction.element.elementId == 237 %}
 
                     {% else%}
@@ -71,6 +73,9 @@
                     <tr><td colspan="5">No Results Currently Found</td></tr>
                 {% endfor %}
             </table>
+            <div class="navigation d-flex justify-content-center mt-2">
+                <div>{{ knp_pagination_render(pagination) }}</div>
+            </div>
         </div>
 
         <br />
@@ -79,7 +84,3 @@
         <br />
     </div>
 {% endblock %}
-
-
-
-

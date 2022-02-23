@@ -170,19 +170,37 @@ class DownloadsController extends AbstractController
             throw new BadRequestException($form->getErrors(true));
         }
 
-        $result = $this->databaseExporter->getDataForParticipant(
-            $model->getTableName(),
-            $model->getParticipantId(),
-            $model->getBeginDate(),
-            $model->getEndDate()
-        );
+        // if there is a participant id, we'll get the data for just that user, if not we'll get all data
+        if ($request->get('participantId')) {
+            $result = $this->databaseExporter->getDataForParticipant(
+                $model->getTableName(),
+                $model->getParticipantId(),
+                $model->getBeginDate(),
+                $model->getEndDate()
+            );
 
-        $fileName = $this->databaseExporter->generateFileName(
-            $model->getTableName(),
-            $model->getParticipantId(),
-            $model->getBeginDate(),
-            $model->getEndDate()
-        );
+            $fileName = $this->databaseExporter->generateFileName(
+                $model->getTableName(),
+                $model->getParticipantId(),
+                $model->getBeginDate(),
+                $model->getEndDate()
+            );
+
+        } else {
+            $result = $this->databaseExporter->getDataAllParticipants(
+                $model->getTableName(),
+                $model->getBeginDate(),
+                $model->getEndDate()
+            );
+
+            $fileName = $this->databaseExporter->generateFileName(
+                $model->getTableName(),
+                0,
+                $model->getBeginDate(),
+                $model->getEndDate()
+            );
+        }
+
         // Export CSV file
         $fileName .= ".csv";
 

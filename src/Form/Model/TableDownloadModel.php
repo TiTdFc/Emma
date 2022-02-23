@@ -8,8 +8,6 @@ use Symfony\Component\Validator\Constraints as Assert;
 class TableDownloadModel
 {
     /**
-     * @Assert\NotNull()
-     *
      * @var int|null
      */
     private $participantId;
