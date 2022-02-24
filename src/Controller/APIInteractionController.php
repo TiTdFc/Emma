@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Controller;
 
+use App\Api\ApiException;
 use App\Entity\Interaction;
 use App\Form\ApiInteractionsFormType;
 use App\Form\Model\CreateInteractionModel;
@@ -11,6 +12,8 @@ use App\Repository\ElementRepository;
 use App\Repository\UserRepository;
 use App\Utility\Collections;
 use App\Utility\InteractionService;
+use Psr\Log\LoggerAwareInterface;
+use Psr\Log\LoggerInterface;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Annotation\Route;
@@ -22,10 +25,18 @@ class APIInteractionController extends BaseApiController
      */
     public function jsonCreate(
         Request $request,
-        InteractionService $interactionService): Response
+        InteractionService $interactionService,
+        LoggerInterface $logger): Response
     {
         $data = $this->getJsonBody($request);
-        $this->requireJsonKeys($data, ['elementId', 'interaction'], $request->headers->all());
+
+        try {
+            $this->requireJsonKeys($data, ['elementId', 'interaction'], $request->headers->all());
+        } catch (ApiException $apiException) {
+            $message = sprintf("%s User ID: %s Referer:%s", $apiException->getMessage(), $this->getUser()->getId(), $request->headers->get('referer'));
+            $logger->error($message);
+            return $this->json([]);
+        }
 
         $elementId = intval($data['elementId']);
         if ($elementId < 0) {
