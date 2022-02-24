@@ -620,12 +620,10 @@ class ReportService
         foreach($splitData as $category => $data) {
             $color = HealthRating::colorFromString($category);
             $series = new ApexSeries($category, GraphDataFormatter::processAverageStartOfWeek($data));
-            if ($series->isEmpty()) {
-                $series->setData(GraphDataFormatter::goal($start, $end, 0));
+            if (!$series->isEmpty()) {
+                $series->setColor($color);
+                $graph->addData($series);
             }
-
-            $series->setColor($color);
-            $graph->addData($series);
         }
 
         $fakeSeries = new ApexSeries('', GraphDataFormatter::fakeData($start, $end, null));
@@ -688,11 +686,11 @@ class ReportService
         foreach($splitData as $category => $data) {
             $color = EmotionRating::colorFromString($category);
             $series = new ApexSeries($category, GraphDataFormatter::processAverageStartOfWeek($data));
-            if ($series->isEmpty()) {
+            if (!$series->isEmpty()) {
                 $series->setData(GraphDataFormatter::goal($start, $end, 0));
+                $series->setColor($color);
+                $graph->addData($series);
             }
-            $series->setColor($color);
-            $graph->addData($series);
         }
 
         $fakeSeries = new ApexSeries('', GraphDataFormatter::fakeData($start, $end, null));
