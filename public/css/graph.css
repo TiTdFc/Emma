@@ -364,7 +364,10 @@
     font-size: 18px;
     font-weight: bold;
     text-align: center;
-    line-height: 80px;
+
+    display: flex;
+    justify-content: center;
+    align-items: center;
 }
 
 .category-single-week-graph .category-row .category-value {

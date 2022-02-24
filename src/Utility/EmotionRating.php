@@ -9,9 +9,9 @@ use LogicException;
 class EmotionRating
 {
     public const nameToValue = [
-        'Motivation' => 0,
+        'Happiness' => 0,
+        'Stress' => 2,
         'Optimism' => 1,
-        'Distress' => 2,
         'Loneliness' => 3,
         'Other' => 4
     ];

@@ -616,6 +616,7 @@ class ReportService
 
         $graph = new ApexGraph();
 
+        $hasData = false;
         $splitData = GraphDataFormatter::splitForHealthCategoryValue($events);
         foreach($splitData as $category => $data) {
             $color = HealthRating::colorFromString($category);
@@ -623,12 +624,15 @@ class ReportService
             if (!$series->isEmpty()) {
                 $series->setColor($color);
                 $graph->addData($series);
+                $hasData = true;
             }
         }
 
-        $fakeSeries = new ApexSeries('', GraphDataFormatter::fakeData($start, $end, null));
-        $fakeSeries->makeInvisible();
-        $graph->addData($fakeSeries);
+        if ($hasData) {
+            $fakeSeries = new ApexSeries('', GraphDataFormatter::fakeData($start, $end, null));
+            $fakeSeries->makeInvisible();
+            $graph->addData($fakeSeries);
+        }
 
         $graph->setTicks(5);
         $graph->setMin(0);
@@ -682,6 +686,7 @@ class ReportService
 
         $graph = new ApexGraph();
 
+        $hasData = false;
         $splitData = GraphDataFormatter::splitForEmotionCategoryValue($events);
         foreach($splitData as $category => $data) {
             $color = EmotionRating::colorFromString($category);
@@ -690,12 +695,16 @@ class ReportService
                 $series->setData(GraphDataFormatter::goal($start, $end, 0));
                 $series->setColor($color);
                 $graph->addData($series);
+                $hasData = true;
             }
         }
 
-        $fakeSeries = new ApexSeries('', GraphDataFormatter::fakeData($start, $end, null));
-        $fakeSeries->makeInvisible();
-        $graph->addData($fakeSeries);
+        if ($hasData) {
+            $fakeSeries = new ApexSeries('', GraphDataFormatter::fakeData($start, $end, null));
+            $fakeSeries->makeInvisible();
+            $graph->addData($fakeSeries);
+        }
+
         $graph->setTicks(5);
         $graph->setMin(0);
         if ($graph->getMax() < 1) {

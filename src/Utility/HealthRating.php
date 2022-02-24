@@ -11,8 +11,8 @@ class HealthRating
     const CATEGORY_OTHER = 'other';
 
     public const nameToValue = [
-        'Alertness' => 0,
-        'Eating' => 1,
+        'Quality Sleep' => 0,
+        'Healthy Eating' => 1,
         'Fatigue' => 2,
         'Pain' => 3,
         'Other' => 4
