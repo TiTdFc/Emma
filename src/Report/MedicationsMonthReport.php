@@ -80,8 +80,12 @@ class MedicationsMonthReport
     {
         $dayOfMonth = intval($event->getEventDate()->format('j'));
 
+        $medicationSlot = $event->getMedicationSlot();
+        if (!array_key_exists($medicationSlot, $this->data[$dayOfMonth])) {
+            return;
+        }
 
-        $this->data[$dayOfMonth][$event->getMedicationSlot()]->addEvent($event);
+        $this->data[$dayOfMonth][$medicationSlot]->addEvent($event);
     }
 
     /**
