@@ -524,7 +524,7 @@ class ReportService
         // is off
         $average = $yValues[count($yValues) - 1];
         if (null !== $average) {
-            $yValues[count($yValues) - 1] = number_format($average, 2);
+            $yValues[count($yValues) - 1] = number_format($average, 0);
         }
 
         $miscData->addRow($yValues);
