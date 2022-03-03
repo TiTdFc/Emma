@@ -143,11 +143,6 @@ class ReportService
         $graph->setMin(0);
         $graph->setShowXAxisLabels(false);
 
-        if ($graph->getMax() > 30) {
-            $graph->setMax(30);
-            $graph->setTicks(6);
-        }
-
         return $graph;
     }
 
@@ -172,6 +167,11 @@ class ReportService
         $graph->roundY(10);
         $graph->setMin(0);
         $graph->setShowXAxisLabels(true);
+
+        if ($graph->getMax() > 30) {
+            $graph->setMax(30);
+            $graph->setTicks(6);
+        }
 
         return $graph;
     }
