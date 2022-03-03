@@ -56,14 +56,14 @@ class DateRange
         $start->setTime(0, 0, 0, 0);
 
         // 0 = sunday, 6 = saturday
-        $dayOfWeek = $start->format('w');
+        $dayOfWeek = intval($start->format('w'));
         if ($dayOfWeek != 0) {
             $start->sub(new DateInterval("P${dayOfWeek}D"));
         }
 
         $end = clone $dateTime;
         $end->setTime(23, 59, 59);
-        $endDayOfWeek = $end->format('w');
+        $endDayOfWeek = intval($end->format('w'));
         if ($endDayOfWeek != 6) {
             $daysToAdd = 6 - $endDayOfWeek;
             $end->add(new DateInterval("P${daysToAdd}D"));
