@@ -54,7 +54,7 @@ class HealthRating
             case 'healthy eating':
                 return '#FF8000';
             case 'fatigue':
-                return 'red';
+                return '#FF0000';
             case 'pain':
                 return '#00b507';
             case 'other':
