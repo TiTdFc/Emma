@@ -18,6 +18,7 @@ use App\Utility\HealthRating;
 use App\Utility\OpenDateRange;
 use DateInterval;
 use DateTime;
+use DateTimeZone;
 
 class ReportService
 {
@@ -431,6 +432,7 @@ class ReportService
 
     public function medicationMonthReport(User $user, DateTime $start): MedicationsMonthReport {
         $range = DateRange::monthFromDateTime($start);
+        $range->setTimezone(new DateTimeZone('UTC'));
 
         // Note: We do not set a constraint on the recurringEndDate, because
         // it gets tricky. Something that starts 1/1/2020 might end on 2/1/2020 with a DELETE event

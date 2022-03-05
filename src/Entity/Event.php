@@ -1344,6 +1344,6 @@ class Event
             return false;
         }
 
-        return boolval($jsonData['slot']);
+        return boolval($jsonData['value']);
     }
 }

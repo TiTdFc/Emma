@@ -120,9 +120,7 @@ class MedicationsMonthReport
         $endDay = clone $this->start;
         $endDay->add(new DateInterval("P{$daysTillEndOfMonth}D"));
         $endDay = intval($endDay->format('w'));
-        if ($endDay !== 6) {
-            $endDay = $this->getDaysInMonth() + 6 - $endDay;
-        }
+        $endDay = $this->getDaysInMonth() + 6 - $endDay;
 
         $oneDay = new DateInterval("P1D");
 
@@ -141,6 +139,7 @@ class MedicationsMonthReport
                 foreach($this->data[$i] as $slot => $medicationDay) {
                     $record->addGoal($medicationDay->getGoal());
                     $record->addTaken($medicationDay->getTaken());
+                    $record->setDataSet($medicationDay->hasData());
                 }
 
                 $data[$week][$dayOfWeek] = $record;

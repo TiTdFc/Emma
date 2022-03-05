@@ -65,7 +65,7 @@ class GraphController extends BaseController
         return $form;
     }
 
-    private function createDateRangeForm(FormFactoryInterface $formFactory, string $method = 'POST', string $action = null): FormInterface {
+    private function createDateRangeForm(FormFactoryInterface $formFactory, string $method = 'POST', ?string $action = null, ?string $timezone = null): FormInterface {
         $options = [
             'csrf_protection' => false,
             'method' => $method,
@@ -76,6 +76,12 @@ class GraphController extends BaseController
             $options['action'] = $action;
         }
 
+        if (null === $timezone) {
+            $timezone = 'America/Los_Angeles';
+        }
+
+        $options['timezone'] = $timezone;
+
         return $formFactory->createNamed(
             '',
             DateRangeFormType::class,
@@ -84,14 +90,15 @@ class GraphController extends BaseController
         );
     }
 
-    private function createAndSubmitDateRangeForm(Request $request, ?string $route = null): FormInterface
+    private function createAndSubmitDateRangeForm(Request $request, ?string $route = null, ?string $timezone = null): FormInterface
     {
         $action = null === $route ? null : $this->generateUrl($route, [], UrlGeneratorInterface::ABSOLUTE_URL);
 
         $form = $this->createDateRangeForm(
             $this->formFactory,
             $request->getMethod(),
-            $action
+            $action,
+            $timezone
         );
 
         if ($request->getContentType() === 'json') {
@@ -118,9 +125,10 @@ class GraphController extends BaseController
             }
         }
 
-        $now = new DateTime();
-        if (null !== $timezone) {
-            $now = DateUtil::dateTimeWithTimezoneOffset($now, $timezone);
+        if (null === $timezone) {
+            $now = new DateTime();
+        } else {
+            $now = new DateTime('now', new \DateTimeZone($timezone));
         }
 
         if (null === $timeRange) {
@@ -876,7 +884,8 @@ class GraphController extends BaseController
             'start' => $start,
             'end' => $end,
             'show_breadcrumbs' => true,
-            'show_form' => true
+            'show_form' => true,
+            'user' => $user
         ]);
     }
 
@@ -922,9 +931,16 @@ class GraphController extends BaseController
         Request $request,
         ReportService $reportService): Response
     {
-        $form = $this->createAndSubmitDateRangeForm($request, 'app_api_graph_medication_month');
-        $dateRange = $this->getDateRangeFromForm($form, 'month');
         $user = $this->getUserFromPostOrCurrentUser($request);
+        $data = json_decode($request->getContent(), true);
+        if (null !== $data && array_key_exists('timezone', $data)) {
+            $timezone = $data['timezone'];
+        } elseif($user) {
+            $timezone = $user->getRegisteredUtcOffset();
+        }
+
+        $form = $this->createAndSubmitDateRangeForm($request, 'app_api_graph_medication_month', $timezone);
+        $dateRange = $this->getDateRangeFromForm($form, 'month');
 
         $start = $dateRange->getStart();
         $end = $dateRange->getEnd();
@@ -939,6 +955,7 @@ class GraphController extends BaseController
             'end' => $end,
             'show_breadcrumbs' => false,
             'show_form' => true,
+            'user' => $user
         ]);
     }
 
@@ -1096,7 +1113,8 @@ class GraphController extends BaseController
             'start' => $start,
             'end' => $end,
             'show_breadcrumbs' => false,
-            'show_form' => true
+            'show_form' => true,
+            'user' => $user
         ]);
     }
 

@@ -6,6 +6,7 @@ namespace App\Utility;
 
 use DateInterval;
 use DateTime;
+use DateTimeZone;
 
 class DateRange
 {
@@ -163,6 +164,14 @@ class DateRange
         }
 
         return $whenTimestamp < $this->end->getTimestamp();
+    }
+
+    public function setTimezone(DateTimeZone $dateTimeZone): self
+    {
+        $this->start->setTimezone($dateTimeZone);
+        $this->end->setTimezone($dateTimeZone);
+
+        return $this;
     }
 
     public static function containsDate(DateTime $start, ?DateTime $end, DateTime $when, bool $includeEnd = true): bool
