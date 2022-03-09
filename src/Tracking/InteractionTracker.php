@@ -6,6 +6,8 @@ use App\Entity\Event;
 use App\Entity\Interaction;
 use App\Entity\User;
 use App\Repository\ElementRepository;
+use App\Utility\DateUtil;
+use App\Utility\ElementReference;
 use DateTime;
 use DateTimeZone;
 use Doctrine\ORM\EntityManagerInterface;
@@ -39,19 +41,19 @@ class InteractionTracker
 
         if (null === $when) {
             $when = new DateTime();
-            $when->setTimezone(new DateTimeZone('America/Los_Angeles'));
         }
 
-        $element = $this->elementRepository->find(248);
+        $element = $this->elementRepository->find(ElementReference::buttonShowProgress);
 
         $interaction = new Interaction();
         $interaction->setUser($user);
         $interaction->setElement($element);
         $interaction->setTimestampLocal($when);
-        $interaction->setTimestampUtcOffset('-0700');
+        $interaction->setTimestampUtcOffset(DateUtil::formatAppTimezone($when));
         $interaction->setInteraction(Interaction::INTERACTION_TAP);
         $interaction->setToken($graphType);
         $interaction->setType('track');
+        $interaction->setSource('web');
 
         $this->entityManager->persist($interaction);
         $this->entityManager->flush();
