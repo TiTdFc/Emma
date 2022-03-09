@@ -100,6 +100,13 @@ class ApexGraph
         return $this;
     }
 
+    public function ceilingMax(): self
+    {
+        $this->max = ceil($this->max);
+
+        return $this;
+    }
+
     public function considerMax(float $max): self
     {
         if ($this->max < $max) {

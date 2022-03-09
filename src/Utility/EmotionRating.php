@@ -52,7 +52,7 @@ class EmotionRating
             case 'optimism':
                 return '#FF8000';
             case 'distress':
-                return 'red';
+                return '#FF0000';
             case 'loneliness':
                 return '#00b507';
             case 'other':
