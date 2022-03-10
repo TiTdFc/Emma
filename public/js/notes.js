@@ -170,6 +170,7 @@ class FolderNotes {
 
         this.$modal.find('.js-close')[0].dataset.token = folder.token;
         createTapInteraction(this.elements.elementViewNote, folder.token, 'folder');
+        createPresentationInteraction(this.elements.elementViewNoteFolderEntry, folder.token, 'folder');
 
         this.$modal.modal('show');
     }

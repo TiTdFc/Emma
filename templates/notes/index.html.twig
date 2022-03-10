@@ -4,10 +4,11 @@
 
 {% block body %}
 <div id="notes-index"
+     data-element-view-note-folder-entry="{{ elements.viewViewNoteFolderEntry }}"
     {% if app.user.davisProgram %}
-     data-element-view-note="{{ elements.buttonViewNoteWellbeing }}"
-     data-element-view-folder="{{ elements.buttonViewFolderWellbeing }}"
-     data-element-select-folder="{{ elements.buttonSelectFolderWellbeing }}"
+     data-element-view-note="{{ elements.buttonViewNote }}"
+     data-element-view-folder="{{ elements.buttonViewFolder }}"
+     data-element-select-folder="{{ elements.buttonSelectFolder }}"
     {% else %}
      data-element-view-note="{{ elements.buttonViewNote }}"
      data-element-view-folder="{{ elements.buttonViewFolder }}"

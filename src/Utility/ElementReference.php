@@ -524,6 +524,12 @@ class ElementReference
         return self::fieldMainNotesSearchNotes;
     }
 
+    // 58
+    public function getViewViewNoteFolderEntry(): int
+    {
+        return self::viewViewNoteFolderEntry;
+    }
+
     // 63
     public function getButtonViewNoteFolderEntryClose(): int
     {

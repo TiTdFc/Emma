@@ -30,10 +30,6 @@ function setUpInteractionListener(element) {
     const listenEvent = dataset.event || 'click';
 
     $(element).on(listenEvent, (event) => {
-        console.log({
-            dataset,
-            event
-        });
         createInteraction(dataset.element, dataset.interaction || 'tap', dataset.token || '', dataset.type || '');
     })
 }
