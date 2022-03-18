@@ -43,7 +43,7 @@ class HomeController extends BaseController
         FormFactoryInterface $formFactory): Response
 	{
         // Note: we don't do this in the AppCustomAuthenticator because we always want to redirect admin
-        // users to admin_home if they somehow go to the home route. An admin should not be ablt to go there.
+        // users to admin_home if they somehow go to the home route. An admin should not be able to go to the regular home route.
         if ($this->isGranted('ROLE_ADMIN')) {
             return $this->redirectToRoute("admin_home");
         }
