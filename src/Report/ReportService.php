@@ -641,16 +641,9 @@ class ReportService
             $graph->addData($fakeSeries);
         }
 
-        $graph->setTicks(5);
         $graph->setMin(0);
-        $graph->ceilingMax();
-        if ($graph->getMax() < 1) {
-            $graph->setMax(1);
-        }
-        if ($graph->getMax() < 5) {
-            $graph->setTicks(intval($graph->getMax()));
-        }
-
+        $graph->setMax(5);
+        $graph->setTicks(5);
         $graph->setYAxisTitle('Rating (average)');
         $graph->setShowXAxisLabels(true);
 
@@ -717,15 +710,8 @@ class ReportService
         }
 
         $graph->setMin(0.0);
+        $graph->setMax(5);
         $graph->setTicks(5);
-        $graph->ceilingMax();
-        if ($graph->getMax() < 1) {
-            $graph->setMax(1);
-        }
-        if ($graph->getMax() < 5) {
-            $graph->setTicks(intval($graph->getMax()));
-        }
-
         $graph->setYAxisTitle('Rating (average)');
         $graph->setShowXAxisLabels(true);
 
