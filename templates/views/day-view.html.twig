@@ -422,11 +422,66 @@
                   <div>High</div>
                </div>
                <div class="d-flex w-100 rating-control mt-1">
-                  <div class="flex-grow-1 rating-item br w-100 text-center js-rating-item" data-value="0" data-element="{{ elements.buttonSurveyLevel1 }}">1</div>
-                  <div class="flex-grow-1 rating-item br w-100 text-center js-rating-item" data-value="1" data-element="{{ elements.buttonSurveyLevel2 }}">2</div>
-                  <div class="flex-grow-1 rating-item br w-100 text-center js-rating-item" data-value="2" data-element="{{ elements.buttonSurveyLevel3 }}">3</div>
-                  <div class="flex-grow-1 rating-item br w-100 text-center js-rating-item" data-value="3" data-element="{{ elements.buttonSurveyLevel4 }}">4</div>
-                  <div class="flex-grow-1 rating-item w-100 text-center js-rating-item" data-value="4" data-element="{{ elements.buttonSurveyLevel5 }}">5</div>
+                  <div class="flex-grow-1 rating-item br w-100 text-center js-rating-item" data-value="0" data-element="{{ elements.buttonSurveyLevel1Health }}">1</div>
+                  <div class="flex-grow-1 rating-item br w-100 text-center js-rating-item" data-value="1" data-element="{{ elements.buttonSurveyLevel2Health }}">2</div>
+                  <div class="flex-grow-1 rating-item br w-100 text-center js-rating-item" data-value="2" data-element="{{ elements.buttonSurveyLevel3Health }}">3</div>
+                  <div class="flex-grow-1 rating-item br w-100 text-center js-rating-item" data-value="3" data-element="{{ elements.buttonSurveyLevel4Health }}">4</div>
+                  <div class="flex-grow-1 rating-item w-100 text-center js-rating-item" data-value="4" data-element="{{ elements.buttonSurveyLevel5Health }}">5</div>
+               </div>
+            </div>
+            <div class="modal-footer d-flex flex-column align-items-stretch align-items-md-baseline flex-md-row  pt-1">
+               <button
+                       type="button"
+                       class="btn btn-primary app-bs-btn app-bs-btn-primary font-weight-bold"
+                       data-dismiss="modal"
+                       data-controller="interaction"
+                       data-element="{{ elements.buttonSurveyCancel }}">
+                  Cancel
+               </button>
+               <button
+                       type="button"
+                       class="btn btn-primary app-bs-btn app-bs-btn-primary flex-grow-1 font-weight-bold js-save-and-view-graph"
+                       data-controller="interaction"
+                       data-element="{{ elements.buttonSurveySaveAndViewGraph }}">
+                  <span class="spinner-border spinner-border-sm js-loader d-none" role="status" aria-hidden="true"></span>
+                  Save and View Graph
+               </button>
+               <button
+                       type="button"
+                       class="btn btn-primary app-bs-btn app-bs-btn-primary font-weight-bold js-save"
+                       data-controller="interaction"
+                       data-element="{{ elements.buttonSurveySave }}">
+                  <span class="spinner-border spinner-border-sm js-loader d-none" role="status" aria-hidden="true"></span>
+                  Save
+               </button>
+            </div>
+         </div>
+      </div>
+   </div>
+
+   <div
+           id="emotion-tracking-complete-rating"
+           class="modal fade show"
+           tabindex="-1"
+           aria-labelledby="emotion-tracking-complete-rating"
+           aria-hidden="true">
+      <div class="modal-dialog modal-dialog-centered app-bs-modal app-bs-modal-fullscreen p-3">
+         <div class="modal-content">
+            <div class="modal-header">
+               <h5 class="modal-title font-medium w-100 text-center font-weight-bold"></h5>
+            </div>
+            <div class="modal-body d-flex flex-wrap flex-column align-items-center justify-content-center">
+               <div class="keypad-input-label js-keypad-input-label p-2"></div>
+               <div class="d-flex justify-content-between w-100">
+                  <div>Low</div>
+                  <div>High</div>
+               </div>
+               <div class="d-flex w-100 rating-control mt-1">
+                  <div class="flex-grow-1 rating-item br w-100 text-center js-rating-item" data-value="0" data-element="{{ elements.buttonSurveyLevel1Emotion }}">1</div>
+                  <div class="flex-grow-1 rating-item br w-100 text-center js-rating-item" data-value="1" data-element="{{ elements.buttonSurveyLevel2Emotion }}">2</div>
+                  <div class="flex-grow-1 rating-item br w-100 text-center js-rating-item" data-value="2" data-element="{{ elements.buttonSurveyLevel3Emotion }}">3</div>
+                  <div class="flex-grow-1 rating-item br w-100 text-center js-rating-item" data-value="3" data-element="{{ elements.buttonSurveyLevel4Emotion }}">4</div>
+                  <div class="flex-grow-1 rating-item w-100 text-center js-rating-item" data-value="4" data-element="{{ elements.buttonSurveyLevel5Emotion }}">5</div>
                </div>
             </div>
             <div class="modal-footer d-flex flex-column align-items-stretch align-items-md-baseline flex-md-row  pt-1">
@@ -1177,6 +1232,7 @@
       let healthTrackingCompleteModal = null;
       let healthTrackingCompleteBloodPressureModal = null;
       let healthTrackingCompleteRatingModal = null;
+      let emotionTrackingCompleteRatingModal = null;
       let healthTrackingCompleteMedicationModal = null;
 
       function openEventViewPopup(event)
@@ -1210,8 +1266,10 @@
       {
          if (data.healthTrackType === 'bp') {
             healthTrackingCompleteBloodPressureModal.open(data);
-         } else if(data.healthTrackType === 'ert' || data.healthTrackType === 'hrt') {
+         } else if(data.healthTrackType === 'hrt') {
             healthTrackingCompleteRatingModal.open(data);
+         } else if(data.healthTrackType === 'ert') {
+            emotionTrackingCompleteRatingModal.open(data);
          } else if(data.healthTrackType === 'meds') {
             healthTrackingCompleteMedicationModal.open(data);
          }  else {
@@ -1236,6 +1294,7 @@
          healthTrackingCompleteModal = new HealthTrackingModal(document.getElementById('health-tracking-complete'), healthTrackingInputModal);
          healthTrackingCompleteBloodPressureModal = new BloodPressureHealthTrackingModal(document.getElementById('health-tracking-complete-blood-pressure'), healthTrackingInputModal);
          healthTrackingCompleteRatingModal = new HealthRatingTrackingModal(document.getElementById('health-tracking-complete-rating'));
+         emotionTrackingCompleteRatingModal = new HealthRatingTrackingModal(document.getElementById('emotion-tracking-complete-rating'));
          healthTrackingCompleteMedicationModal = new MedicationTrackingModal(document.getElementById('health-tracking-complete-medication'));
 
          const timelineContainer = document.getElementById('timeline-container');

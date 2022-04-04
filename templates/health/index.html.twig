@@ -35,7 +35,11 @@
             href="{{ path('notes', {'category': 'medical'}) }}"
             class="w-100 h-100 flex-grow-1 strong-border text-center bg-orange big-text center-child no-rounded-border ml-1"
             data-controller="interaction"
-            data-element="{{ elements.buttonWellbeingJournal }}"
+           {% if app.user.emmaProgram %}
+              data-element="{{ elements.buttonMedicalInformation }}"
+           {% else %}
+              data-element="{{ elements.buttonWellbeingJournal }}"
+           {% endif %}
          >
             {% if app.user.emmaProgram %}
                Medical Information
