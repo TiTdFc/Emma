@@ -403,6 +403,24 @@ class ElementReference
     const buttonGraphTwoCloseCognitiveTesting = 447;
     const buttonGraphTwoCloseHealthRating = 448;
     const buttonGraphTwoCloseEmotionRating = 449;
+    const buttonLogOut = 450;
+
+    const buttonConfirmNoteDeleteConfirm = 451;
+    // The element below was added earlier. It is commented out below
+    // so you can see all of these elements as a group
+//    const buttonConfirmDeleteNoteCancel = 420
+    const buttonConfirmNoteDeleteDelete = 452;
+
+    const buttonConfirmFolderDeleteConfirm = 453;
+    const buttonConfirmFolderDeleteCancel = 454;
+    const buttonConfirmFolderDeleteDelete = 455;
+
+    const buttonCognitiveExerciseTestClose = 456;
+
+    const buttonMedicationEditTitle = 457;
+    const buttonMedicationEditDescription = 458;
+    const buttonMedicationEditToggleOn = 459;
+    const buttonMedicationEditToggleOff = 460;
 
     // 8
     public function getButtonMainToday(): int
@@ -1599,6 +1617,12 @@ class ElementReference
     public function getButtonGraphTwoCloseEmotionRating(): int
     {
         return self::buttonGraphTwoCloseEmotionRating;
+    }
+
+    // 450
+    public function getButtonLogOut(): int
+    {
+        return self::buttonLogOut;
     }
 
     public function getSelectEventRepeatPopUpDay(int $dayOfWeek): int
