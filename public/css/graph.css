@@ -212,12 +212,14 @@
 
 .day-row .day-blank {
     width: 100px;
+    flex-shrink: 0;
 }
 
 .day-row .day-value {
     width: 121px;
     font-size: 18px;
     font-weight: bold;
+    flex-shrink: 0;
 }
 
 .calendar-box {
@@ -298,14 +300,16 @@
         line-height: 52px;
     }
 
-    .day-row .day-blank {
-        width: 90px;
-    }
+    /*.day-row .day-blank {*/
+    /*    width: 90px;*/
+    /*    flex-shrink: 0;*/
+    /*}*/
 
-    .day-row .day-value {
-        width: 81px;
-        font-size: 18px;
-    }
+    /*.day-row .day-value {*/
+    /*    width: 81px;*/
+    /*    font-size: 18px;*/
+    /*    flex-shrink: 0;*/
+    /*}*/
 }
 
 @media (max-width: 576px) {
@@ -336,21 +340,22 @@
         line-height: 36px;
     }
 
-    .day-row .day-blank {
-        width: 70px;
-    }
+    /*.day-row .day-blank {*/
+    /*    width: 70px;*/
+    /*    flex-shrink: 0;*/
+    /*}*/
 
-    .day-row .day-value {
-        width: 61px;
-        font-size: 18px;
-    }
+    /*.day-row .day-value {*/
+    /*    width: 61px;*/
+    /*    font-size: 18px;*/
+    /*    flex-shrink: 0;*/
+    /*}*/
 }
-
-
 
 .category-single-week-graph {
     border-left: 1px solid black;
     border-bottom: 1px solid black;
+    overflow-x: scroll;
 }
 
 .category-single-week-graph .category-row {
@@ -364,6 +369,7 @@
     font-size: 18px;
     font-weight: bold;
     text-align: center;
+    flex-shrink: 0;
 
     display: flex;
     justify-content: center;
