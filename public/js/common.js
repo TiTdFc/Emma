@@ -525,10 +525,14 @@ class Timeline {
         let largestLabelWidth = context.measureText(largestLabelText).width + 1;
 
         // render events:
-        for(let event of this.events){
+        for(let event of this.events) {
+            let title = event.taskTitle;
+            if (event.healthTrackType === "meds") {
+                title += " Medications";
+            }
             this.renderEvent(
                 context,
-                event.taskTitle,
+                title,
                 largestLabelWidth + 3,
                 topMargin + parseFloat(event.startMinutesFromMidnight) * yScale,
                 topMargin + parseFloat(event.endMinutesFromMidnight) * yScale,
