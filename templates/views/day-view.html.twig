@@ -347,12 +347,12 @@
                   <div class="d-flex flex-column flex-grow-1 align-items-center">
                      <div class="font-medium font-weight-bold">Systolic</div>
                      <div
-                             id="input-blood-pressure-systolic"
-                             class="mt-2 keypad-input-control black-gray-text flex-grow-1 w-100 js-input js-input-container"
-                             data-controller="interaction"
-                             data-element="{{ elements.buttonBpTrackSpecifyS }}"
-                             data-value-key="systolic"
-                             data-value="0">
+                          id="input-blood-pressure-systolic"
+                          class="mt-2 keypad-input-control black-gray-text flex-grow-1 w-100 js-input js-input-container"
+                          data-controller="interaction"
+                          data-element="{{ elements.buttonBpTrackSpecifyS }}"
+                          data-value-key="systolic"
+                          data-value="0">
                         0
                      </div>
                   </div>
@@ -823,7 +823,6 @@
 
             const $exerciseTypeMessage = $element.find('.js-keypad-input-label');
 
-
             // TODO TODAY
             switch(data.healthTrackType) {
                case 'phex':
@@ -1246,6 +1245,15 @@
             $eventViewPopup.find('.js-health-track-type').text(event.healthTrackTypeDisplay);
          } else {
             $eventViewPopup.find('.js-health-tracking').addClass('d-none');
+         }
+
+         if (event.healthTrackType === 'meds') {
+            $('#eventViewEdit').attr('disabled', true);
+            $('#eventViewEdit').addClass('disabled');
+            $eventViewPopup.find('.js-health-track-graph-link').attr('href', '#');
+         } else {
+            $('#eventViewEdit').attr('disabled', false);
+            $('#eventViewEdit').removeClass('disabled');
          }
 
          $("#eventTitle").html(event.taskTitle);
