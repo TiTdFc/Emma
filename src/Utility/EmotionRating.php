@@ -16,6 +16,14 @@ class EmotionRating
         'Other' => 4
     ];
 
+    public const valueToName = [
+        0 => 'Happiness',
+        2 => 'Stress',
+        1 => 'Optimism',
+        3 => 'Loneliness',
+        4 => 'Other'
+    ];
+
     public const categories = [
         'motivation',
         'optimism',

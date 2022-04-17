@@ -18,6 +18,14 @@ class HealthRating
         'Other' => 4
     ];
 
+    public const valueToName = [
+        0 => 'Quality Sleep',
+        1 => 'Healthy Eating',
+        2 => 'Fatigue',
+        3 => 'Pain',
+        4 => 'Other'
+    ];
+
     public const categories = [
         'mental alertness',
         'healthy eating',

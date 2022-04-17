@@ -627,7 +627,11 @@ class ReportService
         $splitData = GraphDataFormatter::splitForHealthCategoryValue($events);
         foreach($splitData as $category => $data) {
             $color = HealthRating::colorFromString($category);
-            $series = new ApexSeries($category, GraphDataFormatter::processAverageStartOfWeek($data));
+
+            $categoryValue = HealthRating::valueFromString($category);
+            $categoryName = HealthRating::valueToName[$categoryValue];
+
+            $series = new ApexSeries($categoryName, GraphDataFormatter::processAverageStartOfWeek($data));
             if (!$series->isEmpty()) {
                 $series->setColor($color);
                 $graph->addData($series);
@@ -695,7 +699,11 @@ class ReportService
         $splitData = GraphDataFormatter::splitForEmotionCategoryValue($events);
         foreach($splitData as $category => $data) {
             $color = EmotionRating::colorFromString($category);
-            $series = new ApexSeries($category, GraphDataFormatter::processAverageStartOfWeek($data));
+
+            $categoryValue = EmotionRating::valueFromString($category);
+            $categoryName = EmotionRating::valueToName[$categoryValue];
+
+            $series = new ApexSeries($categoryName, GraphDataFormatter::processAverageStartOfWeek($data));
             if (!$series->isEmpty()) {
                 $series->setColor($color);
                 $graph->addData($series);
