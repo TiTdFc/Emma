@@ -5,12 +5,9 @@ declare(strict_types=1);
 namespace App\Api;
 
 use Exception;
-use Symfony\Component\Form\Form;
-use Symfony\Component\Form\FormErrorIterator;
 use Symfony\Component\Form\FormInterface;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpKernel\Exception\HttpException;
-use Symfony\Component\PropertyAccess\PropertyAccessor;
 use Symfony\Component\Validator\ConstraintViolation;
 
 class ApiException extends HttpException

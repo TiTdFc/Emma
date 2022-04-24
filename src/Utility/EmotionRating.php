@@ -25,9 +25,9 @@ class EmotionRating
     ];
 
     public const categories = [
-        'motivation',
+        'motivation', // Renamed to happiness
         'optimism',
-        'distress',
+        'distress', // Renamed to stress
         'loneliness',
         'other'
     ];

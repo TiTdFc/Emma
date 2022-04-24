@@ -5,6 +5,9 @@ declare(strict_types=1);
 namespace App\Controller;
 
 use App\Api\ApiException;
+use App\Api\ApiInvalidAppTokenException;
+use App\Api\ApiInvalidPasswordException;
+use App\Api\ApiInvalidUsernameException;
 use App\Api\ApiUser;
 use App\Form\ApiUpdateUserFormType;
 use App\Form\Model\ApiUpdateUserModel;
@@ -38,26 +41,17 @@ class ApiUserController extends BaseApiController
 
         // Validate appToken
         if ($incomingAppToken !== $appToken) {
-            throw new ApiException(
-                Response::HTTP_BAD_REQUEST,
-                "Invalid app token $incomingAppToken <> $appToken"
-            );
+            throw new ApiInvalidAppTokenException($incomingAppToken, $appToken);
         }
 
         $user = $userRepository->findOneBy(['username' => $userName]);
         if (!$user) {
-            throw new ApiException(
-                Response::HTTP_BAD_REQUEST,
-                "Invalid User '$userName'"
-            );
+            throw new ApiInvalidUsernameException($userName);
         }
 
         $verified = $userPasswordEncoder->isPasswordValid($user, $password);
         if (!$verified) {
-            throw new ApiException(
-                Response::HTTP_UNAUTHORIZED,
-                'Authentication Failed'
-            );
+            throw new ApiInvalidPasswordException();
         }
 
         $accessLog = $accessLogTracker->trackApp($user, 'login', 'Login from app ' . $user->getUserIdentifier());
