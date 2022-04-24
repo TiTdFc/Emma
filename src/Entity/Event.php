@@ -621,6 +621,26 @@ class Event
 	{
 		return $this->eventDate;
 	}
+
+    public function getEventDateTimeFormatted(): string
+    {
+        $result = $this->getEventDate()->format("F j, Y");
+        if ($this->eventType === self::EVENT_TYPE_SCHEDULED) {
+            if ($this->getStartTime() || $this->getEndTime()) {
+                $result .= ":";
+            }
+
+            if ($this->getStartTime()) {
+                $result .= " " . $this->getStartTime()->format("g:i A");
+            }
+
+            if ($this->getEndTime()) {
+                $result .= " - " . $this->getEndTime()->format("g:i A");
+            }
+        }
+
+        return $result;
+    }
 	
 	public function setEventDate(DateTime $val): void
 	{
