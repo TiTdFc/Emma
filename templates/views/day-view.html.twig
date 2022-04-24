@@ -86,6 +86,7 @@
         data-health-goal="{{ app.user.goalHealth }}"
         data-emotion-goal="{{ app.user.goalEmotion }}"
         data-date="{{ when|date('Y-m-d') }}"
+        data-date-formatted="{{ when | date('F j, Y')}}"
         data-element-checkbox-check-health-tracking-event="{{ elements.checkboxCheckHealthTrackingEvent }}"
         data-element-physical-tracking="{{ elements.buttonPexTrackSpecify }}"
         data-element-physical-save="{{ elements.buttonPexTrackSave }}"
@@ -1258,7 +1259,12 @@
 
          $("#eventTitle").html(event.taskTitle);
          $("#eventDesc").html(event.description);
-         $("#eventDate").html(event.eventDate);
+
+         let eventDateString = document.getElementById("day-view").dataset.dateFormatted;
+         if (event.eventTimeRange && event.eventTimeRange !== "") {
+            eventDateString += event.eventTimeRange;
+         }
+         $("#eventDate").html(eventDateString);
 
          const dateString = $('#day-view').data('date');
          const editUrl = editUrlBase.replace('_EVENT_ID_', event.eventId) + '?when=' + dateString;

@@ -641,6 +641,21 @@ class Event
 
         return $result;
     }
+
+    public function getTimeRangeString(): string
+    {
+        $result = "";
+
+        if ($this->getStartTime()) {
+            $result .= " " . $this->getStartTime()->format("g:i A");
+        }
+
+        if ($this->getEndTime()) {
+            $result .= " - " . $this->getEndTime()->format("g:i A");
+        }
+
+        return $result;
+    }
 	
 	public function setEventDate(DateTime $val): void
 	{
