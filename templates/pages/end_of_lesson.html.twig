@@ -1,0 +1,47 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}MHC{% endblock %}
+
+{% block stylesheets %}
+    <link rel="stylesheet" href="/css/webforms.css">
+    <link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css" integrity="sha384-JcKb8q3iqJ61gNV9KGb8thSsNjpSL0n8PARn9HuZOnIxN0hoP+VmmDGMN5t9UJ0Z" crossorigin="anonymous">
+    <link rel="stylesheet" href="/css/goalsetting.css">
+{% endblock %}
+
+{% block body %}
+
+    <div class="padding-top-40">
+
+        <div class="title">
+            <h1>Goal Setting/Problem Solving 1</h1>
+        </div>
+
+        <div class="font18 text-center padding-top-80">
+            End of lesson!
+        </div>
+
+    </div>
+
+{% endblock %}
+
+{% block javascripts %}
+    <script src="/js/jquery-2.1.1.js"></script>
+    <script src="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/js/bootstrap.min.js" integrity="sha384-B4gt1jrGC7Jh4AgTPSdUtOBvfO8shuf57BaghqFfPlYxofvL8/KUEfYiJOMMV+rV" crossorigin="anonymous"></script>
+
+
+    <script type="application/javascript">
+        $(document).ready(function() {
+            logClick('end of lesson: ' + {{ page.getLessonId }}, 'page-load');
+        });
+
+        function logClick(activity, action) {
+            var path = "/api/user-log/add?page={{ page.getId() }}&object=" + activity + "&action=" + action;
+
+            $.post(path, null, function(data){
+                console.log($.parseJSON(data));
+            });
+        }
+
+    </script>
+
+{% endblock %}

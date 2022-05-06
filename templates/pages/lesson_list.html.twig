@@ -1,0 +1,56 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}MHC{% endblock %}
+
+{% block stylesheets %}
+    <link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css" integrity="sha384-JcKb8q3iqJ61gNV9KGb8thSsNjpSL0n8PARn9HuZOnIxN0hoP+VmmDGMN5t9UJ0Z" crossorigin="anonymous">
+    <link rel="stylesheet" href="/css/webforms.css">
+
+    <style>
+        body {
+            background-color: white;
+        }
+    </style>
+
+{% endblock %}
+
+{% block body %}
+
+    <div class="center width-20 padding-top-160">
+        <h1>Lessons</h1>
+
+        <ul>
+            <li><a href="/pages/load/10">Lesson 2</a></li>
+            <li><a href="/pages/load/104">Lesson 3</a></li>
+        </ul>
+        
+        <h1>iPad App</h1>
+        <ul>
+            <li>
+                <a href="itms-services://?action=download-manifest&amp;url=https://emma.mse.psych.wsu.edu/bin/manifest.plist">
+                    Install iPad App</a>
+            </li>
+        </ul>
+
+        <h1>Admin</h1>
+        <ul>
+            <li>
+                <a href="/admin">Login</a>
+            </li>
+        </ul>
+
+    </div>
+
+{% endblock %}
+
+{% block javascripts %}
+    <script src="/js/jquery-2.1.1.js"></script>
+    <script src="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/js/bootstrap.min.js" integrity="sha384-B4gt1jrGC7Jh4AgTPSdUtOBvfO8shuf57BaghqFfPlYxofvL8/KUEfYiJOMMV+rV" crossorigin="anonymous"></script>
+
+    <script type="application/javascript">
+        $(document).ready(function() {
+
+        });
+    </script>
+
+{% endblock %}

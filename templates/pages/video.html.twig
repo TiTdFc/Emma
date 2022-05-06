@@ -1,0 +1,66 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}MHC{% endblock %}
+
+{% block stylesheets %}
+    <link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css" integrity="sha384-JcKb8q3iqJ61gNV9KGb8thSsNjpSL0n8PARn9HuZOnIxN0hoP+VmmDGMN5t9UJ0Z" crossorigin="anonymous">
+    <link rel="stylesheet" href="/css/webforms.css">
+    <link rel="stylesheet" href="/css/plyr.css">
+
+    <style>
+        body {
+            background-color: black;
+        }
+
+    </style>
+{% endblock %}
+
+{% block body %}
+
+    <div class="">
+
+        <video id="videoId" width="100%" controls="true" playsinline autoplay="autoplay">
+            <source src="{{ model.getLink() }}" type="video/mp4">
+        </video>
+
+    </div>
+
+{% endblock %}
+
+{% block javascripts %}
+    <script src="/js/jquery-2.1.1.js"></script>
+    <script src="/js/plyr.js"></script>
+
+    <script type="application/javascript">
+        $(document).ready(function()
+            {
+                document.getElementById('videoId').play();
+
+                logClick('video', 'page-load');
+
+                const player = new Plyr('video', {captions: {active: true}});
+
+                // Expose player so it can be used from the console
+                window.player = player;
+            }
+        );
+
+        var vid = document.getElementById("videoId");
+        vid.onended = function()
+        {
+            // go to next page
+            window.location.href = "/pages/load/{{ page.getNextId() }}";
+        };
+
+        function logClick(activity, action) {
+
+            var path = "/api/user-log/add?page={{ page.getId() }}&object=" + activity + "&action=" + action;
+            $.post(path, null, function(data){
+
+                console.log($.parseJSON(data))
+            });
+        }
+
+    </script>
+
+{% endblock %}

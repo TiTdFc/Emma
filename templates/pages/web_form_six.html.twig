@@ -1,0 +1,67 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}MHC{% endblock %}
+
+{% block stylesheets %}
+    <link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css" integrity="sha384-JcKb8q3iqJ61gNV9KGb8thSsNjpSL0n8PARn9HuZOnIxN0hoP+VmmDGMN5t9UJ0Z" crossorigin="anonymous">
+    <link rel="stylesheet" href="/css/webforms.css">
+{% endblock %}
+
+{% block body %}
+
+    <div class="padding-top-160">
+
+        <div class="darkblue-border text-center padding-5 font15 question clearfix">
+            {{ model.question }}
+        </div>
+
+        <div class="padding-top-40 clearfix center width-80">
+
+            <div id="previous" class="float-left left-arrow-bg" onclick="logClick('back for comprehensive review', 'click')"></div>
+            <div id="next" class="float-right right-arrow-bg" onclick="logClick('continue with next lesson', 'click')"></div>
+
+            <div id="review" class="width-25 black-border padding-25 text-center font15 center clearfix" style="margin-top: 43px;">{{ model.breakText }}</div>
+        </div>
+
+    </div>
+
+{% endblock %}
+
+{% block javascripts %}
+    <script src="/js/jquery-2.1.1.js"></script>
+    <script src="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/js/bootstrap.min.js" integrity="sha384-B4gt1jrGC7Jh4AgTPSdUtOBvfO8shuf57BaghqFfPlYxofvL8/KUEfYiJOMMV+rV" crossorigin="anonymous"></script>
+
+    <script type="application/javascript">
+        $(document).ready(function() {
+
+            logClick('web form: would you like to review', 'page-load');
+
+            jQuery('#next').click(function ()
+            {
+                window.location.href = "/pages/load/{{ page.getNextId() }}";
+            });
+
+            jQuery('#previous').click(function ()
+            {
+                window.location.href = "/pages/load/{{ model.getPreviousLesson() }}"; //go back to the beginning of previous lesson
+            });
+
+            jQuery('#review').click(function ()
+            {
+                window.location.href = "/pages/load/{{ model.getBackId() }}";
+            });
+
+        });
+
+
+        function logClick(activity, action) {
+
+            var path = "/api/user-log/add?page={{ page.getId() }}&object=" + activity + "&action=" + action;
+            $.post(path, null, function(data){
+
+                console.log($.parseJSON(data))
+            });
+        }
+    </script>
+
+{% endblock %}

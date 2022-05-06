@@ -1,0 +1,40 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}MHC{% endblock %}
+
+{% block stylesheets %}
+    <link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css" integrity="sha384-JcKb8q3iqJ61gNV9KGb8thSsNjpSL0n8PARn9HuZOnIxN0hoP+VmmDGMN5t9UJ0Z" crossorigin="anonymous">
+    <link rel="stylesheet" href="/css/webforms.css">
+{% endblock %}
+
+{% block body %}
+
+    <div class="padding-top-160">
+
+        <div class="darkblue-border text-center padding-10 font15 question clearfix">
+            The experimenter will direct you what to choose next. Please let them know if you'd like to take a short break.
+        </div>
+
+        <div class="padding-top-40 clearfix center width-40">
+            <div class="width-30 float-left">
+                ID Number:
+            </div>
+            <div class="width-70 float-right">
+                <input class="form-control" type="number" placeholder="">
+            </div>
+        </div>
+
+        <div class="padding-top-40 clearfix center width-60">
+
+            <div class="width-40 black-border padding-25 text-center font15 float-left">A</div>
+            <div class="width-40 black-border padding-25 text-center font15 float-right">B</div>
+        </div>
+
+    </div>
+
+{% endblock %}
+
+{% block javascripts %}
+    <script src="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/js/bootstrap.min.js" integrity="sha384-B4gt1jrGC7Jh4AgTPSdUtOBvfO8shuf57BaghqFfPlYxofvL8/KUEfYiJOMMV+rV" crossorigin="anonymous"></script>
+
+{% endblock %}

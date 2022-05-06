@@ -1,0 +1,44 @@
+{% extends 'portal_base.html.twig' %}
+
+{% block title %}Decision Point Files{% endblock %}
+
+{% block body %}
+
+    <div class="">
+        <h1 class="text-center">Decision Point Files</h1>
+
+        <a href="/admin" class="btn btn-success pull-right">List Users</a>
+        <a href="/logout" class="btn btn-info pull-left">Logout</a><br/><br/>
+
+        <hr />
+        <div>
+            <h2 class="text-center">Files:</h2>
+            <br />
+            <table class="centered" cellspacing="0" cellpadding="10" style="width: 100%;">
+                <tr>
+                    <td><b>Filename</b></td>
+                </tr>
+                {% for file in finder %}
+                    {% if loop.index % 2 == 1 %}
+                        <tr class="lightblue-bg">
+                    {% else %}
+                        <tr>
+                    {% endif %}
+                        <td class="padding-top-5"><a href="/csv/{{ file.getRelativePathname() }}">{{ file.getRelativePathname() }}</a></td>
+                    </tr>
+                {% else %}
+                    <tr><td colspan="2">No Results Currently Found</td></tr>
+                {% endfor %}
+            </table>
+        </div>
+
+        <br />
+        <br />
+        <br />
+        <br />
+    </div>
+{% endblock %}
+
+
+
+
