@@ -11,8 +11,12 @@ namespace App\Controller;
 use App\Api\ApiEvent;
 use App\Api\ApiFormError;
 use App\Entity\Event;
+use App\Entity\GoalSettingData;
+use App\Entity\GoalSettingStrategies;
 use App\Entity\Interaction;
 use App\Entity\User;
+use App\Entity\UserLog;
+use App\Entity\WebFormOneData;
 use App\Form\ApiIndexEventFormType;
 use App\Form\ApiTimestampFormType;
 use App\Form\Model\ApiIndexEventModel;
@@ -1039,6 +1043,415 @@ class APIController extends AbstractController
 		if ($priorEvent["recurringHide"] != $event["recurringHide"]) return FALSE;
 		return TRUE;
 	}
+
+    /**
+     * @Route("/user-log/add", name="api_user_log_add", methods={"GET", "POST"})
+     * @param Request|null $request
+     * @return Response
+     */
+    public function userLogAdd(Request $request)
+    {
+        $message = "Success";
+        try {
+
+            $user = $this->getUser();
+            $entityManager = $this->getDoctrine()->getManager();
+            $userLog = new UserLog();
+
+            $userLog->setAction($request->query->get("action"));
+            $userLog->setObjectClicked($request->query->get("object"));
+            $userLog->setPageId($request->query->get("page"));
+            $userLog->setUserId($user->getId());
+
+            $entityManager->persist($userLog);
+            $entityManager->flush();
+
+        } catch (\Exception $e) {
+
+            $message = "Fail";
+        }
+
+        return new Response(json_encode($message));
+    }
+
+    /**
+     * @Route("/wf1-data/add", name="api_wf1_data", methods={"GET", "POST"})
+     * @param Request|null $request
+     * @return Response
+     */
+    public function webFormOneDataAdd(Request $request)
+    {
+        $message = "Success";
+        try {
+
+            $user = $this->getUser();
+            $entityManager = $this->getDoctrine()->getManager();
+            $wf1Data = new WebFormOneData();
+
+            $gsLesson = $request->query->get("lesson");
+            $wf1Data->setOptionOne($request->query->get("option1"));
+            $wf1Data->setOptionTwo($request->query->get("option2"));
+            $wf1Data->setOptionThree($request->query->get("option3"));
+            $wf1Data->setOptionFour($request->query->get("option4"));
+            $wf1Data->setLessonId($gsLesson);
+            $wf1Data->setUserId($user->getId());
+
+            $entityManager->persist($wf1Data);
+            $entityManager->flush();
+
+        } catch (\Exception $e) {
+
+            $message = "Fail";
+        }
+
+        return new Response(json_encode($message));
+    }
+
+    /**
+     * @Route("/gs-data/add/when", name="api_gs_data_when", methods={"GET", "POST"})
+     * @param Request|null $request
+     * @return Response
+     */
+    public function goalSettingDataAddWhen(Request $request)
+    {
+        $message = "Success";
+        try {
+
+            $user = $this->getUser();
+            $entityManager = $this->getDoctrine()->getManager();
+            $doctrine = $this->getDoctrine();
+
+            $gsRepo = $doctrine->getRepository(GoalSettingData::class);
+            $gsLesson = $request->query->get("lesson");
+            $gsData = $gsRepo->findBy(array('userId' => $user->getId(), 'lessonId' => $gsLesson), array('id' => 'DESC'), 1);
+
+            if ($gsData) {
+                $gsData = $gsData[0];
+            }
+
+            if (!$gsData) {
+                $gsData = new GoalSettingData();
+                $gsData->setUserId($user->getId());
+                $gsData->setLessonId($gsLesson);
+
+                if ($gsLesson == 2) {
+                    $gsData->setGoal("Use EMMA app 6-8 times daily");
+                }
+                if ($gsLesson == 3) {
+                    $gsData->setGoal("Plan to use my EMMA app to create a daily To Do List.");
+                }
+            }
+
+            $gsData->setWhen($request->query->get("when"));
+
+            $entityManager->persist($gsData);
+            $entityManager->flush();
+
+        } catch (\Exception $e) {
+
+            $message = "Fail";
+        }
+
+        return new Response(json_encode($message));
+    }
+
+
+    /**
+     * @Route("/gs-data/add/where", name="api_gs_data_where", methods={"GET", "POST"})
+     * @param Request|null $request
+     * @return Response
+     */
+    public function goalSettingDataAddWhere(Request $request)
+    {
+        $message = "Success";
+        try {
+
+            $user = $this->getUser();
+            $entityManager = $this->getDoctrine()->getManager();
+            $doctrine = $this->getDoctrine();
+
+            $gsLesson = $request->query->get("lesson");
+            $gsRepo = $doctrine->getRepository(GoalSettingData::class);
+            $gsData = $gsRepo->findOneBy(array('userId' => $user->getId(), 'lessonId' => $gsLesson));
+
+            if (!$gsData) {
+                $gsData = new GoalSettingData();
+                $gsData->setUserId($user->getId());
+                $gsData->setLessonId($gsLesson);
+
+                if ($gsLesson == 2) {
+                    $gsData->setGoal("Use EMMA app 6-8 times daily");
+                }
+                if ($gsLesson == 3) {
+                    $gsData->setGoal("Plan to use my EMMA app to create a daily To Do List.");
+                }
+            }
+
+            $gsData->setWhere($request->query->get("where"));
+
+            $entityManager->persist($gsData);
+            $entityManager->flush();
+
+        } catch (\Exception $e) {
+
+            $message = "Fail";
+        }
+
+        return new Response(json_encode($message));
+    }
+
+    /**
+     * @Route("/gs-data/add/whom", name="api_gs_data_whom", methods={"GET", "POST"})
+     * @param Request|null $request
+     * @return Response
+     */
+    public function goalSettingDataAddWithWhom(Request $request)
+    {
+        $message = "Success";
+        try {
+
+            $user = $this->getUser();
+            $entityManager = $this->getDoctrine()->getManager();
+            $doctrine = $this->getDoctrine();
+
+            $gsLesson = $request->query->get("lesson");
+            $gsRepo = $doctrine->getRepository(GoalSettingData::class);
+            $gsData = $gsRepo->findOneBy(array('userId' => $user->getId(), 'lessonId' => $gsLesson));
+
+            $gsData->setWithWhom($request->query->get("whom"));
+
+            $entityManager->persist($gsData);
+            $entityManager->flush();
+
+        } catch (\Exception $e) {
+
+            $message = "Fail";
+        }
+
+        return new Response(json_encode($message));
+    }
+
+    /**
+     * @Route("/gs-data/add/barriers-alternatives", name="api_gs_data_barriers_alternatives", methods={"GET", "POST"})
+     * @param Request|null $request
+     * @return Response
+     */
+    public function goalSettingDataAddBarriersAlternatives(Request $request)
+    {
+        $message = "Success";
+        try {
+
+            $user = $this->getUser();
+            $entityManager = $this->getDoctrine()->getManager();
+            $doctrine = $this->getDoctrine();
+
+            $gsLesson = $request->query->get("lesson");
+            $gsRepo = $doctrine->getRepository(GoalSettingData::class);
+            $gsData = $gsRepo->findOneBy(array('userId' => $user->getId(), 'lessonId' => $gsLesson));
+
+            $gsData->setBarriers($request->query->get("barriers"));
+            $gsData->setAlternatives($request->query->get("alternatives"));
+
+            $entityManager->persist($gsData);
+            $entityManager->flush();
+
+        } catch (\Exception $e) {
+
+            $message = "Fail";
+        }
+
+        return new Response(json_encode($message));
+    }
+
+    /**
+     * @Route("/gs-data/add/how", name="api_gs_data_how", methods={"GET", "POST"})
+     * @param Request|null $request
+     * @return Response
+     */
+    public function goalSettingDataAddHow(Request $request)
+    {
+        $message = "Success";
+        try {
+
+            $user = $this->getUser();
+            $entityManager = $this->getDoctrine()->getManager();
+            $doctrine = $this->getDoctrine();
+
+            $gsLesson = $request->query->get("lesson");
+            $gsRepo = $doctrine->getRepository(GoalSettingData::class);
+            $gsData = $gsRepo->findOneBy(array('userId' => $user->getId(), 'lessonId' => $gsLesson));
+
+            $gsData->setHowOne($request->query->get("how1"));
+            $gsData->setHowTwo($request->query->get("how2"));
+            $gsData->setHowThree($request->query->get("how3"));
+            $gsData->setHowFour($request->query->get("how4"));
+            $gsData->setHowFive($request->query->get("how5"));
+            $gsData->setHowSix($request->query->get("how6"));
+
+            $entityManager->persist($gsData);
+            $entityManager->flush();
+
+        } catch (\Exception $e) {
+
+            $message = "Fail";
+        }
+
+        return new Response(json_encode($message));
+    }
+
+    /**
+     * @Route("/gs-data/add/motivation", name="api_gs_data_motivation", methods={"GET", "POST"})
+     * @param Request|null $request
+     * @return Response
+     */
+    public function goalSettingDataAddMotivation(Request $request)
+    {
+        $message = "Success";
+        try {
+
+            $user = $this->getUser();
+            $entityManager = $this->getDoctrine()->getManager();
+            $doctrine = $this->getDoctrine();
+
+            $gsLesson = $request->query->get("lesson");
+            $gsRepo = $doctrine->getRepository(GoalSettingData::class);
+            $gsData = $gsRepo->findOneBy(array('userId' => $user->getId(), 'lessonId' => $gsLesson));
+
+            $gsData->setMotivation($request->query->get("motivation"));
+
+            $entityManager->persist($gsData);
+            $entityManager->flush();
+
+        } catch (\Exception $e) {
+
+            $message = "Fail";
+        }
+
+        return new Response(json_encode($message));
+    }
+
+    /**
+     * @Route("/gs-data/add/confidence", name="api_gs_data_confidence", methods={"GET", "POST"})
+     * @param Request|null $request
+     * @return Response
+     */
+    public function goalSettingDataAddConfidence(Request $request)
+    {
+        $message = "Success";
+        try {
+
+            $user = $this->getUser();
+            $entityManager = $this->getDoctrine()->getManager();
+            $doctrine = $this->getDoctrine();
+
+            $gsLesson = $request->query->get("lesson");
+            $gsRepo = $doctrine->getRepository(GoalSettingData::class);
+            $gsData = $gsRepo->findOneBy(array('userId' => $user->getId(), 'lessonId' => $gsLesson));
+
+            $gsData->setConfidence($request->query->get("confidence"));
+
+            $entityManager->persist($gsData);
+            $entityManager->flush();
+
+        } catch (\Exception $e) {
+
+            $message = "Fail";
+        }
+
+        return new Response(json_encode($message));
+    }
+
+    /**
+     * @Route("/gs-data/add/strategies", name="api_gs_data_strategies", methods={"GET", "POST"})
+     * @param Request|null $request
+     * @return Response
+     */
+    public function goalSettingDataAddStrategies(Request $request)
+    {
+        $message = "Success";
+        try {
+
+            $user = $this->getUser();
+            $entityManager = $this->getDoctrine()->getManager();
+
+            $gsData = new GoalSettingStrategies();
+
+            $gsData->setUserId($user->getId());
+            $gsData->setStrategyOne($request->query->get("option1"));
+            $gsData->setStrategyTwo($request->query->get("option2"));
+            $gsData->setStrategyThree($request->query->get("option3"));
+            $gsData->setLessonId($request->query->get("lesson"));
+
+            $entityManager->persist($gsData);
+            $entityManager->flush();
+
+        } catch (\Exception $e) {
+
+            $message = "Fail";
+        }
+
+        return new Response(json_encode($message));
+    }
+
+    /**
+     * @Route("/gs-data/add/main-strategy", name="api_gs_data_main_strategy", methods={"GET", "POST"})
+     * @param Request|null $request
+     * @return Response
+     */
+    public function goalSettingDataAddMainStrategy(Request $request)
+    {
+        $message = "Success";
+        try {
+
+            $user = $this->getUser();
+            $entityManager = $this->getDoctrine()->getManager();
+            $doctrine = $this->getDoctrine();
+
+            // Set main strategy
+            $gsLesson = $request->query->get("lesson");
+            $gsRepo = $doctrine->getRepository(GoalSettingStrategies::class);
+            $gsStrat = $gsRepo->findBy(array('userId' => $user->getId(), 'lessonId' => $gsLesson), array('id' => 'DESC'), 1);
+            $gsStrat = $gsStrat[0];
+
+            $gsStrat->setStrategyMain($request->query->get("strategy"));
+
+            $entityManager->persist($gsStrat);
+            $entityManager->flush();
+
+            // Add strategy to goal setting data
+            $gsRepo = $doctrine->getRepository(GoalSettingData::class);
+            $gsData = $gsRepo->findOneBy(array('userId' => $user->getId(), 'lessonId' => $gsLesson));
+
+            if (!$gsData) {
+                $gsData = new GoalSettingData();
+                $gsData->setUserId($user->getId());
+                $gsData->setLessonId($gsLesson);
+
+                if ($gsLesson == 2) {
+                    $gsData->setGoal("Use EMMA app 6-8 times daily");
+                    $gsData->setStrategy($request->query->get("strategy"));
+                }
+                if ($gsLesson == 3) {
+                    $gsData->setGoal("Plan to use my EMMA app to create a daily To Do List.");
+                    $gsData->setStrategy($request->query->get("strategy"));
+                }
+            } else {
+                $gsData->setStrategy($request->query->get("strategy"));
+            }
+
+            $entityManager->persist($gsData);
+            $entityManager->flush();
+
+
+        } catch (\Exception $e) {
+
+            $message = "Fail";
+        }
+
+        return new Response(json_encode($message));
+    }
+
+
 }
 
 class ResponsePack
