@@ -3,11 +3,13 @@
 
 // Timer functions 
 function startTimer(elem_id) {
-    timeOut = window.setTimeout(function(){ // wait 10 seconds before showing hint
+    timeOut = window.setTimeout(function(){ // wait 30 seconds before showing hint
         $("#enjoyhint_label").addClass("enjoyhint_hide");
         $("#enjoyhint_label").addClass("enjoyhint_show");
         $("#" + elem_id).addClass("highlight");
-    }, 10000);
+        logClick("Skills Quiz 30 second Hint", '30time');
+        //$("#enjoyhint_label").textContent
+    }, 30000);
 }
 
 function clearTimer() {
@@ -30,20 +32,33 @@ function incorrectClick(elem_id, step_num, quiz_num) { // immediately loads hint
     var status; // holds whether the click was correct or incorrect
 
     $("body").on("click." + step_num, function(event) {
-        if (event.target.id == elem_id) {
+        // Sometimes the target is a generated element like a <path> for an svg
+        // in that case, the parent has the id, not the element.
+        var targetId = event.target.id;
+        if (!targetId) {
+            targetId = $(event.target).parent().attr('id');
+        }
+
+        console.log(targetId);
+        let innerText = event.target.innerText;
+        if (!innerText) {
+            innerText = targetId;
+        }
+
+        if (targetId == elem_id) {
             $("body").off("click." + step_num);
             $("#" + elem_id).removeClass("highlight");
             status = "Correct";
-            logClick("Skills Quiz-" + quiz_num + " Step-" + step_num + " " + status, event.target.innerText);
+            logClick("Skills Quiz-" + quiz_num + " Step-" + step_num + " " + status, innerText);
             return;
-        } else if (event.target.id != elem_id) {
+        } else if (targetId != elem_id) {
             event.preventDefault();
             clearTimer();
             $("#" + elem_id).addClass("highlight");
             $("#enjoyhint_label").removeClass("enjoyhint_hide");
             $("#enjoyhint_label").addClass("enjoyhint_show");
             status = "Incorrect";
-            logClick("Skills Quiz-" + quiz_num + " Step-" + step_num + " " + status, event.target.innerText);
+            logClick("Skills Quiz-" + quiz_num + " Step-" + step_num + " " + status, innerText);
         } else {
             alert("Something went wrong, please reload the page");
         }
@@ -157,6 +172,12 @@ function dayView(quiz_num) {
                     // Step 1
                     onBeforeStart: function() {
                         $(document).ready(function() {
+                            $("#day-a-1").removeAttr("onclick");
+                            $("#day-a-2").removeAttr("onclick");
+                            $("#day-a-3").removeAttr("onclick");
+                            $("#day-a-4").removeAttr("onclick");
+                            $("#day-help").removeAttr("onclick");
+                            $("#new-event-link").removeAttr("onclick");
                             $(".enjoyhint_next_btn").addClass("enjoyhint_hide");
                             $(".enjoyhint_next_btn").css("cssText", "pointer-events: none !important;");
                             $(".enjoyhint_next_btn").css("cssText", "display: none !important;");
@@ -189,6 +210,12 @@ function dayView(quiz_num) {
                     // Step 1
                     onBeforeStart: function() {
                         $(document).ready(function() {
+                            $("#day-a-1").removeAttr("onclick");
+                            $("#day-a-2").removeAttr("onclick");
+                            $("#day-a-3").removeAttr("onclick");
+                            $("#day-a-4").removeAttr("onclick");
+                            $("#day-help").removeAttr("onclick");
+                            $("#new-event-link").removeAttr("onclick");
                             $(".enjoyhint_next_btn").addClass("enjoyhint_hide");
                             $(".enjoyhint_next_btn").css("cssText", "pointer-events: none !important;");
                             $(".enjoyhint_next_btn").css("cssText", "display: none !important;");
@@ -221,6 +248,12 @@ function dayView(quiz_num) {
                     // Step 1
                     onBeforeStart: function() {
                         $(document).ready(function() {
+                            $("#day-a-1").removeAttr("onclick");
+                            $("#day-a-2").removeAttr("onclick");
+                            $("#day-a-3").removeAttr("onclick");
+                            $("#day-a-4").removeAttr("onclick");
+                            $("#day-help").removeAttr("onclick");
+                            $("#new-event-link").removeAttr("onclick");
                             $(".enjoyhint_next_btn").addClass("enjoyhint_hide");
                             $(".enjoyhint_next_btn").css("cssText", "pointer-events: none !important;");
                             $(".enjoyhint_next_btn").css("cssText", "display: none !important;");
@@ -254,6 +287,12 @@ function dayView(quiz_num) {
                     // Step 1
                     onBeforeStart: function() {
                         $(document).ready(function() {
+                            $("#day-a-1").removeAttr("onclick");
+                            $("#day-a-2").removeAttr("onclick");
+                            $("#day-a-3").removeAttr("onclick");
+                            $("#day-a-4").removeAttr("onclick");
+                            $("#day-help").removeAttr("onclick");
+                            $("#new-event-link").removeAttr("onclick");
                             $(".enjoyhint_next_btn").addClass("enjoyhint_hide");
                             $(".enjoyhint_next_btn").css("cssText", "pointer-events: none !important;");
                             $(".enjoyhint_next_btn").css("cssText", "display: none !important;");
@@ -303,6 +342,12 @@ function dayView2(quiz_num) {
                     // Step 4
                     onBeforeStart: function() {
                         $(document).ready(function() {
+                            $("#day-a-1").removeAttr("onclick");
+                            $("#day-a-2").removeAttr("onclick");
+                            $("#day-a-3").removeAttr("onclick");
+                            $("#day-a-4").removeAttr("onclick");
+                            $("#new-event-link").removeAttr("onclick");
+                            $("#day-help").removeAttr("onclick");
                             $(".enjoyhint_next_btn").addClass("enjoyhint_hide");
                             $(".enjoyhint_next_btn").css("cssText", "pointer-events: none !important;");
                             $(".enjoyhint_next_btn").css("cssText", "display: none !important;");
@@ -380,6 +425,11 @@ function dayView3(quiz_num) {
                     // Step 12
                     onBeforeStart: function() {
                         $(document).ready(function() {
+                            $("#day-a-1").removeAttr("onclick");
+                            $("#day-a-3").removeAttr("onclick");
+                            $("#day-a-4").removeAttr("onclick");
+                            $("#new-event-link").removeAttr("onclick");
+                            $("#day-help").removeAttr("onclick");
                             $(".enjoyhint_next_btn").addClass("enjoyhint_hide");
                             $(".enjoyhint_next_btn").css("cssText", "pointer-events: none !important;");
                             $(".enjoyhint_next_btn").css("cssText", "display: none !important;");
@@ -412,6 +462,11 @@ function dayView3(quiz_num) {
                     // Step 12
                     onBeforeStart: function() {
                         $(document).ready(function() {
+                            $("#day-a-1").removeAttr("onclick");
+                            $("#day-a-3").removeAttr("onclick");
+                            $("#day-a-4").removeAttr("onclick");
+                            $("#new-event-link").removeAttr("onclick");
+                            $("#day-help").removeAttr("onclick");
                             $(".enjoyhint_next_btn").addClass("enjoyhint_hide");
                             $(".enjoyhint_next_btn").css("cssText", "pointer-events: none !important;");
                             $(".enjoyhint_next_btn").css("cssText", "display: none !important;");
@@ -504,6 +559,11 @@ function dayView5(quiz_num) {
                     // Step 26
                     onBeforeStart: function() {
                         $(document).ready(function() {
+                            $("#day-a-1").removeAttr("onclick");
+                            $("#day-a-3").removeAttr("onclick");
+                            $("#day-a-4").removeAttr("onclick");
+                            $("#new-event-link").removeAttr("onclick");
+                            $("#day-help").removeAttr("onclick");
                             $(".enjoyhint_next_btn").addClass("enjoyhint_hide");
                             $(".enjoyhint_next_btn").css("cssText", "pointer-events: none !important;");
                             $(".enjoyhint_next_btn").css("cssText", "display: none !important;");
@@ -538,6 +598,11 @@ function dayView5(quiz_num) {
                     // Step 26
                     onBeforeStart: function() {
                         $(document).ready(function() {
+                            $("#day-a-1").removeAttr("onclick");
+                            $("#day-a-3").removeAttr("onclick");
+                            $("#day-a-4").removeAttr("onclick");
+                            $("#new-event-link").removeAttr("onclick");
+                            $("#day-help").removeAttr("onclick");
                             $(".enjoyhint_next_btn").addClass("enjoyhint_hide");
                             $(".enjoyhint_next_btn").css("cssText", "pointer-events: none !important;");
                             $(".enjoyhint_next_btn").css("cssText", "display: none !important;");
@@ -1148,10 +1213,10 @@ function createEvent(quiz_num) { // requires parameter to determine which steps 
                             $("#l-apAM").css("cssText", "pointer-events: none !important;");
                             $("#l-apPM").css("cssText", "pointer-events: none !important;");
                         })
-                        resetTimer("hourCol7");
+                        resetTimer("l-hourCol7");
                     },
                     //selector: '#hour-2 td:nth-child(3)',
-                    selector: '#hourCol7',
+                    selector: '#l-hourCol7',
                     event: 'click',
                     description: 'Select the 7 box under Hour to indicate the event starts at 7',
                     shape: 'rectangle',
@@ -1168,10 +1233,10 @@ function createEvent(quiz_num) { // requires parameter to determine which steps 
                             $("#twelve-hour").css("cssText", "pointer-events: none !important;");
                             $("#twelve-minute").css("cssText", "pointer-events: auto !important;");
                         })
-                        resetTimer("minuteCol1");
+                        resetTimer("l-minuteCol1");
                     },
                     //selector: '#min-1 td:nth-child(1)',
-                    selector: '#minuteCol1',
+                    selector: '#l-minuteCol1',
                     event: 'click',
                     description: 'Select the 00 box under Minute to indicate the event starts at 7:00 on the dot',
                     shape: 'rectangle',
@@ -1250,10 +1315,10 @@ function createEvent(quiz_num) { // requires parameter to determine which steps 
                             $("#l-apAM").css("cssText", "pointer-events: none !important;");
                             $("#l-apPM").css("cssText", "pointer-events: none !important;");
                         });
-                        resetTimer("hourCol10");
+                        resetTimer("l-hourCol10");
                     },
                     //selector: '#hour-3 td:nth-child(2)',
-                    selector: '#hourCol10',
+                    selector: '#l-hourCol10',
                     event: 'click',
                     description: 'Select the 10 box under Hour to indicate the event ends at 10',
                     shape: 'rectangle',
@@ -1270,10 +1335,10 @@ function createEvent(quiz_num) { // requires parameter to determine which steps 
                             $("#twelve-hour").css("cssText", "pointer-events: none !important;");
                             $("#twelve-minute").css("cssText", "pointer-events: auto !important;");
                         });
-                        resetTimer("minuteCol7");
+                        resetTimer("l-minuteCol7");
                     },
                     //selector: '#min-2 td:nth-child(3)',
-                    selector: '#minuteCol7',
+                    selector: '#l-minuteCol7',
                     event: 'click',
                     description: 'Select the 30 box under Minute to indicate the event ends at 10:30',
                     shape: 'rectangle',
@@ -1610,10 +1675,10 @@ function createEvent(quiz_num) { // requires parameter to determine which steps 
                             $("#l-apAM").css("cssText", "pointer-events: none !important;");
                             $("#l-apPM").css("cssText", "pointer-events: none !important;");
                         })
-                        resetTimer("hourCol3");
+                        resetTimer("l-hourCol3");
                     },
                     //selector: '#hour-1 td:nth-child(3)',
-                    selector: '#hourCol3',
+                    selector: '#l-hourCol3',
                     event: 'click',
                     description: 'Select the 3 box under Hour to indicate the event starts at 3',
                     shape: 'rectangle',
@@ -1630,10 +1695,10 @@ function createEvent(quiz_num) { // requires parameter to determine which steps 
                             $("#twelve-hour").css("cssText", "pointer-events: none !important;");
                             $("#twelve-minute").css("cssText", "pointer-events: auto !important;");
                         })
-                        resetTimer("minuteCol1");
+                        resetTimer("l-minuteCol1");
                     },
                     //selector: '#min-1 td:nth-child(1)',
-                    selector: '#minuteCol1',
+                    selector: '#l-minuteCol1',
                     event: 'click',
                     description: 'Select the 00 box under Minute to indicate the event starts at 3:00 on the dot',
                     shape: 'rectangle',
@@ -1712,10 +1777,10 @@ function createEvent(quiz_num) { // requires parameter to determine which steps 
                             $("#l-apAM").css("cssText", "pointer-events: none !important;");
                             $("#l-apPM").css("cssText", "pointer-events: none !important;");
                         });
-                        resetTimer("hourCol5");
+                        resetTimer("l-hourCol5");
                     },
                     //selector: '#hour-2 td:nth-child(1)',
-                    selector: '#hourCol5',
+                    selector: '#l-hourCol5',
                     event: 'click',
                     description: 'Select the 5 box under Hour to indicate the event ends at 5',
                     shape: 'rectangle',
@@ -1732,10 +1797,10 @@ function createEvent(quiz_num) { // requires parameter to determine which steps 
                             $("#twelve-hour").css("cssText", "pointer-events: none !important;");
                             $("#twelve-minute").css("cssText", "pointer-events: auto !important;");
                         });
-                        resetTimer("minuteCol7");
+                        resetTimer("l-minuteCol7");
                     },
                     //selector: '#min-2 td:nth-child(3)',
-                    selector: '#minuteCol7',
+                    selector: '#l-minuteCol7',
                     event: 'click',
                     description: 'Select the 30 box under Minute to indicate the event ends at 5:30',
                     shape: 'rectangle',
@@ -2706,9 +2771,9 @@ function createEvent(quiz_num) { // requires parameter to determine which steps 
                             $("#l-apAM").css("cssText", "pointer-events: none !important;");
                             $("#l-apPM").css("cssText", "pointer-events: none !important;");
                         })
-                        resetTimer("hourCol9");
+                        resetTimer("l-hourCol9");
                     },
-                    selector: '#hourCol9',
+                    selector: '#l-hourCol9',
                     event: 'click',
                     description: 'Select the 9 box under Hour to indicate the event starts at 9',
                     shape: 'rectangle',
@@ -2726,9 +2791,9 @@ function createEvent(quiz_num) { // requires parameter to determine which steps 
                             $("#twelve-hour").css("cssText", "pointer-events: none !important;");
                             $("#twelve-minute").css("cssText", "pointer-events: auto !important;");
                         })
-                        resetTimer("minuteCol1");
+                        resetTimer("l-minuteCol1");
                     },
-                    selector: '#minuteCol1',
+                    selector: '#l-minuteCol1',
                     event: 'click',
                     description: 'Select the 00 box under Minute to indicate the event starts at 9:00 on the dot',
                     shape: 'rectangle',
@@ -2812,9 +2877,9 @@ function createEvent(quiz_num) { // requires parameter to determine which steps 
                             $("#l-apAM").css("cssText", "pointer-events: none !important;");
                             $("#l-apPM").css("cssText", "pointer-events: none !important;");
                         });
-                        resetTimer("hourCol11");
+                        resetTimer("l-hourCol11");
                     },
-                    selector: '#hourCol11',
+                    selector: '#l-hourCol11',
                     event: 'click',
                     description: 'Select the 11 box under Hour to indicate the event ends at 11',
                     shape: 'rectangle',
@@ -2833,9 +2898,9 @@ function createEvent(quiz_num) { // requires parameter to determine which steps 
                             $("#twelve-minute").css("cssText", "pointer-events: auto !important;");
                             $("#td-minuteCol1").css("cssText", "pointer-events: auto !important;");
                         });
-                        resetTimer("minuteCol1");
+                        resetTimer("l-minuteCol1");
                     },
-                    selector: '#minuteCol1',
+                    selector: '#l-minuteCol1',
                     event: 'click',
                     description: 'Select the 00 box under Minute to indicate the event ends at 11:00',
                     shape: 'rectangle',
@@ -2858,7 +2923,7 @@ function createEvent(quiz_num) { // requires parameter to determine which steps 
                     },
                     selector: '#apAM',
                     event: 'click',
-                    description: 'Select the AM box to indicate the event starts at 9:00AM',
+                    description: 'Select the AM box to indicate the event ends at 11:00',
                     shape: 'rectangle',
                     timeout: 0,
                     showSkip: false,
@@ -2972,9 +3037,9 @@ function createEvent(quiz_num) { // requires parameter to determine which steps 
                             $("#l-apAM").css("cssText", "pointer-events: none !important;");
                             $("#l-apPM").css("cssText", "pointer-events: none !important;");
                         })
-                        resetTimer("hourCol10");
+                        resetTimer("l-hourCol10");
                     },
-                    selector: '#hourCol10',
+                    selector: '#l-hourCol10',
                     event: 'click',
                     description: 'Select the 10 box under Hour to indicate the event starts at 10',
                     shape: 'rectangle',
@@ -2992,9 +3057,9 @@ function createEvent(quiz_num) { // requires parameter to determine which steps 
                             $("#twelve-hour").css("cssText", "pointer-events: none !important;");
                             $("#twelve-minute").css("cssText", "pointer-events: auto !important;");
                         })
-                        resetTimer("minuteCol1");
+                        resetTimer("l-minuteCol1");
                     },
-                    selector: '#minuteCol1',
+                    selector: '#l-minuteCol1',
                     event: 'click',
                     description: 'Select the 00 box under Minute to indicate the event starts at 10:00 on the dot',
                     shape: 'rectangle',
@@ -3079,9 +3144,9 @@ function createEvent(quiz_num) { // requires parameter to determine which steps 
                             $("#l-apAM").css("cssText", "pointer-events: none !important;");
                             $("#l-apPM").css("cssText", "pointer-events: none !important;");
                         });
-                        resetTimer("hourCol10");
+                        resetTimer("l-hourCol10");
                     },
-                    selector: '#hourCol10',
+                    selector: '#l-hourCol10',
                     event: 'click',
                     description: 'Select the 10 box under Hour to indicate the event ends at 10',
                     shape: 'rectangle',
@@ -3099,9 +3164,9 @@ function createEvent(quiz_num) { // requires parameter to determine which steps 
                             $("#twelve-hour").css("cssText", "pointer-events: none !important;");
                             $("#twelve-minute").css("cssText", "pointer-events: auto !important;");
                         });
-                        resetTimer("minuteCol7");
+                        resetTimer("l-minuteCol7");
                     },
-                    selector: '#minuteCol7',
+                    selector: '#l-minuteCol7',
                     event: 'click',
                     description: 'Select the 30 box under Minute to indicate the event ends at 10:30',
                     shape: 'rectangle',
@@ -3319,9 +3384,9 @@ function createEvent2(quiz_num) {
                             $("#l-apAM").css("cssText", "pointer-events: none !important;");
                             $("#l-apPM").css("cssText", "pointer-events: none !important;");
                         })
-                        resetTimer("hourCol12");
+                        resetTimer("l-hourCol12");
                     },
-                    selector: '#hourCol12',
+                    selector: '#l-hourCol12',
                     event: 'click',
                     description: 'Select the 12 box under Hour to indicate the event starts at 12',
                     shape: 'rectangle',
@@ -3339,9 +3404,9 @@ function createEvent2(quiz_num) {
                             $("#twelve-hour").css("cssText", "pointer-events: none !important;");
                             $("#twelve-minute").css("cssText", "pointer-events: auto !important;");
                         })
-                        resetTimer("minuteCol1");
+                        resetTimer("l-minuteCol1");
                     },
-                    selector: '#minuteCol1',
+                    selector: '#l-minuteCol1',
                     event: 'click',
                     description: 'Select the 00 box under Minute to indicate the event starts at 12:00 on the dot',
                     shape: 'rectangle',
@@ -3425,9 +3490,9 @@ function createEvent2(quiz_num) {
                             $("#l-apAM").css("cssText", "pointer-events: none !important;");
                             $("#l-apPM").css("cssText", "pointer-events: none !important;");
                         });
-                        resetTimer("hourCol1");
+                        resetTimer("l-hourCol1");
                     },
-                    selector: '#hourCol1',
+                    selector: '#l-hourCol1',
                     event: 'click',
                     description: 'Select the 1 box under Hour to indicate the event ends at 1',
                     shape: 'rectangle',
@@ -3446,9 +3511,9 @@ function createEvent2(quiz_num) {
                             $("#twelve-hour").css("cssText", "pointer-events: none !important;");
                             $("#twelve-minute").css("cssText", "pointer-events: auto !important;");
                         });
-                        resetTimer("minuteCol1");
+                        resetTimer("l-minuteCol1");
                     },
-                    selector: '#minuteCol1',
+                    selector: '#l-minuteCol1',
                     event: 'click',
                     description: 'Select the 00 box under Minute to indicate the event ends at 1:00',
                     shape: 'rectangle',
@@ -3653,9 +3718,9 @@ function createEvent2(quiz_num) {
                             $("#l-apAM").css("cssText", "pointer-events: none !important;");
                             $("#l-apPM").css("cssText", "pointer-events: none !important;");
                         })
-                        resetTimer("hourCol11");
+                        resetTimer("l-hourCol11");
                     },
-                    selector: '#hourCol11',
+                    selector: '#l-hourCol11',
                     event: 'click',
                     description: 'Select the 11 box under Hour to indicate the event starts at 11',
                     shape: 'rectangle',
@@ -3673,9 +3738,9 @@ function createEvent2(quiz_num) {
                             $("#twelve-hour").css("cssText", "pointer-events: none !important;");
                             $("#twelve-minute").css("cssText", "pointer-events: auto !important;");
                         })
-                        resetTimer("minuteCol1");
+                        resetTimer("l-minuteCol1");
                     },
-                    selector: '#minuteCol1',
+                    selector: '#l-minuteCol1',
                     event: 'click',
                     description: 'Select the 00 box under Minute to indicate the event starts at 11:00 on the dot',
                     shape: 'rectangle',
@@ -3759,9 +3824,9 @@ function createEvent2(quiz_num) {
                             $("#l-apAM").css("cssText", "pointer-events: none !important;");
                             $("#l-apPM").css("cssText", "pointer-events: none !important;");
                         });
-                        resetTimer("hourCol12");
+                        resetTimer("l-hourCol12");
                     },
-                    selector: '#hourCol12',
+                    selector: '#l-hourCol12',
                     event: 'click',
                     description: 'Select the 12 box under Hour to indicate the event ends at 12',
                     shape: 'rectangle',
@@ -3780,9 +3845,9 @@ function createEvent2(quiz_num) {
                             $("#twelve-hour").css("cssText", "pointer-events: none !important;");
                             $("#twelve-minute").css("cssText", "pointer-events: auto !important;");
                         });
-                        resetTimer("minuteCol1");
+                        resetTimer("l-minuteCol1");
                     },
-                    selector: '#minuteCol1',
+                    selector: '#l-minuteCol1',
                     event: 'click',
                     description: 'Select the 00 box under Minute to indicate the event ends at 12:00',
                     shape: 'rectangle',
