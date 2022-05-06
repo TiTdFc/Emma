@@ -820,10 +820,13 @@
             this.setValue('');
 
             const $element = $(this.element);
+            const $modalTitle = $element.find('.modal-title');
             $element.find('.js-health-tracking-exercise-type').text(data.healthTrackTypeDisplay);
 
             const $exerciseTypeMessage = $element.find('.js-keypad-input-label');
 
+            $modalTitle.removeClass('d-none');
+            this.$element.find('.js-input').removeClass('d-none');
             // TODO TODAY
             switch(data.healthTrackType) {
                case 'phex':
@@ -854,6 +857,10 @@
                   this.$element.find('.js-save-and-view-graph')[0].dataset.element = this.rootDataset.elementWeightSaveAndViewGraph;
                   this.$element.find('.js-cancel')[0].dataset.element = this.rootDataset.elementWeightCancel;
                   break;
+               case 'cogt':
+                  $exerciseTypeMessage.text('Complete this event on your iPad');
+                  this.$element.find('.js-input').addClass('d-none');
+                  $modalTitle.addClass('d-none');
             }
 
             $element.find('[health-tracking-type]').val(data.healthTrackType);
