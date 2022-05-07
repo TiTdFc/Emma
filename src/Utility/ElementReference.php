@@ -421,6 +421,11 @@ class ElementReference
     const buttonMedicationEditDescription = 458;
     const buttonMedicationEditToggleOn = 459;
     const buttonMedicationEditToggleOff = 460;
+    const buttonCognitiveExeriseSaveAndViewGraph = 461;
+    const buttonCognitiveExerciseSave = 462;
+    const buttonCognitiveExerciseViewGraph = 463;
+    const buttonGraphTwoStartDateSelected = 464;
+    const buttonGraphTwoEndDateSelected = 465;
 
     // 8
     public function getButtonMainToday(): int
@@ -1623,6 +1628,16 @@ class ElementReference
     public function getButtonLogOut(): int
     {
         return self::buttonLogOut;
+    }
+
+    // 464
+    public function buttonGraphTwoStartDateSelected(): int {
+        return self::buttonGraphTwoStartDateSelected;
+    }
+
+    // 465
+    public function buttonGraphTwoEndDateSelected(): int {
+        return self::buttonGraphTwoEndDateSelected;
     }
 
     public function getSelectEventRepeatPopUpDay(int $dayOfWeek): int
