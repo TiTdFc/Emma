@@ -402,11 +402,64 @@ class ReportService
     }
 
     public function medicationSingleWeekReport(User $user, DateTime $start, DateTime $end): MedicationsReport {
-        $report = new MedicationsReport($user->getMedicationCategories(), $start, $end);
+        // Note: We do not set a constraint on the recurringEndDate, because
+        // it gets tricky. Something that starts 1/1/2020 might end on 2/1/2020 with a DELETE event
+        // but you have to select both in the query and start will have NULL for the recurringEndDate value.
+        // we perform some checking after the query to filter results
+        $queryBuilder = $this->eventRepository->createDefaultQueryBuilder();
+        $events = $queryBuilder
+            ->andWhere('event.user = :user')
+            ->andWhere('event.healthTrackType = :healthTrackType')
+            ->andWhere('event.recurringStartDate < :end')
+            ->andWhere('event.action IN (:actions)')
+            ->setParameters([
+                'user' => $user,
+                'healthTrackType' => Event::TRACK_TYPE_MEDICATION,
+                'actions' => [Event::ACTION_CREATE, Event::ACTION_DELETE, Event::ACTION_EDIT],
+                'end' => $end
+            ])
+            ->getQuery()
+            ->getResult()
+        ;
+
+        EventCollection::sortByCreation($events);
+
+        $targetMedications = [];
+
+        $weekRange = new OpenDateRange($start, $end);
+
+        // We set the most recent event. In the case of medications, this can give us a recurring end date
+        // in addition to a recurring start date
+        /** @var Event $event */
+        foreach($events as $event) {
+            $targetMedications[$event->getToken()] = $event;
+        }
+
+        $final = [];
+        /** @var Event $event */
+        foreach($targetMedications as $token => $event) {
+            $eventRange = new OpenDateRange($event->getRecurringStartDate(), $event->getRecurringEndDate());
+            if ($eventRange->getEndTimestamp() < $weekRange->getStartTimestamp()) {
+                continue;
+            }
+
+            $final[] = $event;
+        }
+
+        $categories = [];
+        $counter = 0;
+        foreach($final as $finum) {
+            $categories[$finum->getMedicationSlot()] = $counter;
+            $counter++;
+        }
+
+        $report = new MedicationsReport($categories, $start, $end);
 
         $events = $this->eventRepository->getMedicationsQueryBuilder($user, $start, $end)
-                                        ->getQuery()
-                                        ->getResult()
+            ->andWhere('event.action = :action')
+            ->setParameter('action', Event::ACTION_COMPLETE)
+            ->getQuery()
+            ->getResult()
         ;
 
         foreach($events as $event) {
@@ -452,7 +505,7 @@ class ReportService
             ->setParameters([
                                 'user' => $user,
                                 'healthTrackType' => Event::TRACK_TYPE_MEDICATION,
-                                'actions' => [Event::ACTION_CREATE, Event::ACTION_DELETE],
+                                'actions' => [Event::ACTION_CREATE, Event::ACTION_DELETE, Event::ACTION_EDIT],
                                 'end' => $range->getEnd()
                             ])
             ->getQuery()

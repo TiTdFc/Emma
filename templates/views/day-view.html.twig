@@ -1258,7 +1258,7 @@
          if (event.healthTrackType === 'meds') {
             $('#eventViewEdit').attr('disabled', true);
             $('#eventViewEdit').addClass('disabled');
-            $eventViewPopup.find('.js-health-track-graph-link').attr('href', '#');
+            $eventViewPopup.find('.js-health-track-graph-link').attr('href', event.graphUrl);
          } else {
             $('#eventViewEdit').attr('disabled', false);
             $('#eventViewEdit').removeClass('disabled');

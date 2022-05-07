@@ -883,12 +883,12 @@ class Event
 
                 $newData = [
                     'slot' => $slot,
-                    'value' => boolval($healthTrackData)
+                    'value' => strtolower($healthTrackData) === "true"
                 ];
 
                 $healthTrackData = json_encode($newData);
             } else {
-                $healthTrackData = boolval($healthTrackData);
+                $healthTrackData = strtolower($healthTrackData) === "true";
             }
         }
 

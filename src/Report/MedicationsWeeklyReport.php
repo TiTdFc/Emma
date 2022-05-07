@@ -48,7 +48,7 @@ class MedicationsWeeklyReport extends DateRangeReport
         $key = self::keyDate($event->getEventDate());
 
         if (!array_key_exists($key, $this->dayData)) {
-            $this->dayData[$key] = new MedicationDay($event->getEventDate(), 4, new DateTime());
+            $this->dayData[$key] = new MedicationDay($event->getEventDate(), new DateTime());
         }
 
         $this->dayData[$key]->addEvent($event);
