@@ -1,0 +1,159 @@
+{% extends 'mobileframe_base.html.twig' %}
+
+{% block title %}Skills Quiz POC{% endblock %}
+
+{% block body %}
+	
+	{#  TODO: {% for button in buttons %} {% endfor %}  #}
+
+
+
+<table class="bisect">
+	<tr>
+		<td class="auto-layout bisect">
+			<span id='ct' class="fat-and-center"></span>
+		</td>
+		<td class="auto-layout bisect">
+			<span class="fat-and-center">Cross-frame Interaction Prototype</span>
+		</td>
+	</tr>
+	<tr class="bisect">
+		<td class="auto-layout bisect">
+			<span id='si' class="fat-and-center"></span>
+		</td>
+		<td class="auto-layout bisect">
+			<iframe class="framed" src="/frame/content"></iframe>
+		</td>
+	</tr>
+</table>
+   
+   
+   <script type="text/javascript">
+	
+		let months =
+			[  "January",
+				"February",
+				"March",
+				"April",
+				"May",
+				"June",
+				"July",
+				"August",
+				"September",
+				"October",
+				"November",
+				"December"];
+		
+		let days =
+			[  "Sunday",
+				"Monday",
+				"Tuesday",
+				"Wednesday",
+				"Thursday",
+				"Friday",
+				"Saturday"];
+	
+		function display_c()
+      {
+         var refresh = 1000; // Refresh rate in milliseconds
+         
+         mytime=setTimeout('display_ct()',refresh)
+      }
+		
+		function showit(clicked)
+		{
+			document.getElementById('si').innerHTML =
+				"Clicked: " + clicked;
+		}
+		
+		function display_ct()
+		{
+         var timeline = 0;
+         
+         var x = new Date();
+
+         var hours = x.getHours();
+         
+         timeline += hours * 60;
+         
+         var suffix = "AM";
+   
+         var minutes = x.getMinutes();
+   
+         timeline += minutes;
+   
+         if (minutes < 10)
+         {
+            minutes = "0" + minutes;
+         }
+   
+         var seconds = x.getSeconds();
+   
+         // resolution does not show seconds:
+         //timeline += seconds;
+   
+         if (seconds < 10)
+         {
+            seconds = "0" + seconds;
+         }
+   
+         var prefix = "0";
+         
+         if (hours == 0)
+         {
+            prefix = "12";
+         }
+         else if (hours < 12)
+         {
+            prefix = hours;
+         }
+         else if (hours == 12)
+         {
+            prefix = hours;
+   
+            suffix = "PM";
+         }
+         else
+         {
+            prefix = (hours - 12);
+   
+            suffix = "PM";
+         }
+   
+         let fullYear = x.getFullYear();
+         let yearString =  fullYear.toString();
+   
+         let month = x.getMonth() + 1;
+         let monthString = ((month < 10) ? "0" : "") + month.toString();
+   
+         let date = x.getDate();
+         let dateString = ((date < 10) ? "0" : "") + date.toString();
+   
+         let hour = x.getHours();
+         let hourString = ((hour < 10) ? "0" : "") + hour.toString();
+   
+         let minute = x.getMinutes();
+         let minuteString = ((minute < 10) ? "0" : "") + minute.toString();
+
+         document.getElementById('ct').innerHTML =
+               days[x.getDay()] + " " +
+               months[x.getMonth()] + " " +
+               x.getDate()  + " " +
+               prefix + ":" +
+               minutes + ":" +
+               seconds + " " +
+               suffix;
+         
+         display_c();
+      }
+      
+      jQuery(document).ready(function ()
+      {
+         // start time display:
+         display_ct();
+      });
+      
+      
+   </script>
+
+{% endblock %}

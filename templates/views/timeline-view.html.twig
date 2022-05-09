@@ -1,0 +1,258 @@
+{% extends 'training_base.html.twig' %}
+
+{% block title %}Home{% endblock %}
+
+{% block body %}
+	
+	{#  TODO: {% for button in buttons %} {% endfor %}  #}
+
+   <canvas id="cal-canvas">
+   </canvas>
+
+   <script type="text/javascript">
+   var mytime = 0;
+   
+   // values of each item on the graph
+   var labels =
+         [
+            "12:00 AM",
+            "1:00 AM",
+            "2:00 AM",
+            "3:00 AM",
+            "4:00 AM",
+            "5:00 AM",
+            "6:00 AM",
+            "7:00 AM",
+            "8:00 AM",
+            "9:00 AM",
+            "10:00 AM",
+            "11:00 AM",
+            "12:00 PM",
+            "1:00 PM",
+            "2:00 PM",
+            "3:00 PM",
+            "4:00 PM",
+            "5:00 PM",
+            "6:00 PM",
+            "7:00 PM",
+            "8:00 PM",
+            "9:00 PM",
+            "10:00 PM",
+            "11:00 PM"
+         ];
+      
+   function renderClock(timeline, seconds)
+   {
+      var canvas;
+      var context;
+      var Val_Max;
+      var Val_Min;
+      var sections;
+      var xScale;
+      var yScale;
+      var y;
+
+      // sections = itemValue.length;
+      let slots = labels.length;
+      var rowSize = 60;
+      var topMargin = 12;
+   
+      canvas = document.getElementById("cal-canvas");
+      context = canvas.getContext("2d");
+      canvas.height = (rowSize * slots) + topMargin;
+      canvas.width = (window.innerWidth);
+      context.fillStyle = "#000000";
+   
+      yScale = 1; //(canvas.height - topMargin) / (slots);
+      xScale = 1; //(canvas.width) / 60;
+
+      var secondsX = seconds * xScale;
+   
+      context.font = "bolder 24px Helvetica";
+      context.textBaseline = "middle";
+      context.fillStyle = "#000000FF"; // black text
+
+      // draw lines in the background
+      for (count = 0; count < slots; count++)
+      {
+         context.beginPath();
+         context.strokeStyle = "#000000FF"; // background black lines
+         
+         y = topMargin + (rowSize * count);
+      
+         // "adjusted y" - move y to nearest 0.5 boundary to keep lines crisp:
+         let ty = ((y * 10) - 10);
+         var ay = (ty - (ty % 10) + 5) / 10;
+         let labelText = labels[count];
+         let labelWidth = context.measureText(labelText).width + 1;
+      
+         context.fillText(labelText, 0, y);
+         context.moveTo(labelWidth, ay);
+         context.lineTo(canvas.width, ay);
+   
+         context.stroke();
+         context.closePath();
+
+         // draw quarter hour lines:
+         context.beginPath();
+         context.strokeStyle = "#DFDFDFFF"; // background light gray lines
+         for (var quarter = 0; quarter < 3; quarter++)
+         {
+            ay += 15;
+            
+            context.moveTo(0, ay);
+            context.lineTo(canvas.width, ay);
+         }
+         context.stroke();
+         context.closePath();
+      }
+   
+      let largestLabelText = "12:00 PM";
+      let largestLabelWidth = context.measureText(largestLabelText).width + 1;
+   
+      // render events:
+      {% for e in events %}
+      renderEvent(context, "{{ e.title | escape('js') }}", largestLabelWidth + 3, (topMargin + {{ e.start }}), (topMargin + {{ e.end }}), (canvas.width - largestLabelWidth - 6), 12);
+      {% endfor %}
+   
+      renderTimeline(context, secondsX, topMargin,  timeline, canvas);
+   }
+
+   function renderTimeline(context, secondsX, topMargin,  timeline, canvas)
+   {
+      context.fillStyle = "#00FF00FF"; // green time line
+      context.fillRect(0, timeline + topMargin - 2, canvas.width, 1.5);
+   }
+   
+   function renderEvent(c, t, x, y, z, w, r)
+   {
+      let h = z - y;
+      c.beginPath();
+      c.strokeStyle = "#000000FF";
+      c.fillStyle = "#ffa500FF";
+      c.lineWidth = 3;
+      c.moveTo(x + r, y);
+      c.lineTo(x + w - r, y);
+      c.quadraticCurveTo(x + w, y, x + w, y + r);
+      c.lineTo( x + w, y + h - r);
+      c.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+      c.lineTo( x + r, y + h);
+      c.quadraticCurveTo(x, y + h, x, y + h - r);
+      c.lineTo(x, y + r);
+      c.quadraticCurveTo(x, y, x + r, y);
+      c.fill();
+      c.stroke();
+      c.closePath();
+   
+      c.beginPath();
+      c.font = "bolder 24px Helvetica";
+      c.textBaseline = "middle";
+      c.fillStyle = "#000000FF"; // black text
+      c.fillText(t, x + r, y + r + 3);
+      c.fill();
+      c.closePath();
+   }
+   
+   </script>
+   
+   <script type="text/javascript">
+   
+      let months =
+            [  "January",
+               "February",
+               "March",
+               "April",
+               "May",
+               "June",
+               "July",
+               "August",
+               "September",
+               "October",
+               "November",
+               "December"];
+
+
+      let days =
+            [  "Sunday",
+               "Monday",
+               "Tuesday",
+               "Wednesday",
+               "Thursday",
+               "Friday",
+               "Saturday"];
+
+      function display_ct()
+      {
+         var timeline = 0;
+   
+         let x = new Date();
+   
+         let hours = x.getHours();
+         
+         timeline += hours * 60;
+   
+         let minutes = x.getMinutes();
+   
+         timeline += minutes;
+   
+         let seconds = x.getSeconds();
+   
+         // draw the clock area:
+         renderClock(timeline, seconds);
+         
+         // set up next repeat:
+         let refresh = 10000; // Refresh rate: 10 seconds
+   
+         mytime = setTimeout('display_ct()', refresh)
+      }
+      
+      function isHit(clientY, start, end)
+      {
+         let y =  clientY + document.body.scrollTop + document.documentElement.scrollTop;
+      	let slots = labels.length;
+         let topMargin = 12;
+         let rowSize = 60;
+         let height = (rowSize * slots) + topMargin;
+         let yScale = (height - topMargin) / (slots);
+   
+         let adjStart =  (start /** yScale*/) + topMargin;
+         let adjEnd =  (end/** yScale*/) + topMargin;
+         
+         return ((y > adjStart) && (y < adjEnd));
+      }
+
+      jQuery(document).ready(function ()
+      {
+         // start timeline display:
+         display_ct();
+         
+         // scroll to timeline:
+			let topMargin = 12;
+			let x = new Date();
+			let hours = x.getHours();
+			let minutes = x.getMinutes();
+			var timeline = 0;
+			timeline += hours * 60;
+			timeline += minutes;
+			timeline += topMargin;
+			timeline += window.innerHeight / 2;
+			window.scrollTo(0, timeline);
+	
+			jQuery("#cal-canvas").click(function(canv)
+         {
+            {% for e in events %}
+            if (isHit(canv.clientY, {{ e.start }}, {{ e.end }}))
+            {
+               parent.openEventViewPopup("{{ e.title }}", "{{ e.description }}", {{ e.eventId }}, "{{ e.eventDate }}");
+               return;
+            }
+            
+            {% endfor %}
+         });
+   
+      });
+      
+      
+   </script>
+
+{% endblock %}
