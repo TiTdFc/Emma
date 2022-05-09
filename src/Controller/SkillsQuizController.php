@@ -9,7 +9,7 @@ use App\Utility\ButtonItem;
 use App\Entity\Buttons;
 use App\Entity\TimedEvent;
 use App\Entity\ToDoEvent;
-use App\Utility\EventsFilter;
+use App\Utility\TrainingEventsFilter;
 use App\Utility\GridCol;
 use App\Utility\GridRow;
 use App\Utility\GroupItem;
@@ -1295,7 +1295,7 @@ class SkillsQuizController extends AbstractController
             $eventsRepo->findBy(
                 $eventsCriteria);
 
-        $events = EventsFilter::filtered($allEvents, $datestring);
+        $events = TrainingEventsFilter::filtered($allEvents, $datestring);
 
         foreach ($events as $event)
         {

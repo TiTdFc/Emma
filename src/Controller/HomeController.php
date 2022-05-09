@@ -15,6 +15,7 @@ use App\Utility\DateUtil;
 use App\Utility\ElementReference;
 use App\Utility\EventService;
 use App\Utility\EventsFilter;
+use App\Utility\TrainingEventsFilter;
 use App\Entity\EventDate;
 use App\Utility\InteractionService;
 use App\Utility\TimeSpec;
@@ -448,7 +449,7 @@ class HomeController extends BaseController
             $eventsRepo->findBy(
                 $eventsCriteria);
 
-        $events = EventsFilter::filtered($allEvents, $datestring);
+        $events = TrainingEventsFilter::filtered($allEvents, $datestring);
 
         foreach ($events as $event)
         {
@@ -511,7 +512,7 @@ class HomeController extends BaseController
             $eventsRepo->findBy(
                 $eventsCriteria);
 
-        $events = EventsFilter::filtered($allEvents, $datestring);
+        $events = TrainingEventsFilter::filtered($allEvents, $datestring);
 
         foreach ($events as $event)
         {
