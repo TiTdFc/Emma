@@ -1,0 +1,89 @@
+{% extends 'mobileframe_base.html.twig' %}
+
+{% block title %}Folders{% endblock %}
+
+{% block body %}
+   
+   <table class="vert-answers concise">
+      {% for e in events %}
+         <tr class="todo-vert">
+            <td class="stack-item todo-body">
+               {% if e.endTime is not null%}
+                  <label for="event-{{ e.id }}-check" class="static-fat-box">
+                     <table class="concise">
+                        <tr>
+                           <td>
+                              <p class="duplet title">{{ e.title }}</p>
+                           </td>
+                        </tr>
+                        <tr>
+                           <td>
+                              <p class="duplet times">{{ e.startTime }} - {{ e.endTime }}</p>
+                           </td>
+                        </tr>
+                     </table>
+                     <input type="checkbox" name="event-{{ e.id }}-check" id="event-{{ e.id }}-check">
+                     <span class="static-fat-check"></span>
+                  </label>
+               {% else %}
+                  <label for="event-{{ e.id }}-check" class="static-fat-box">{{ e.title }}
+                     <input type="checkbox" name="event-{{ e.id }}-check" id="event-{{ e.id }}-check">
+                     <span class="static-fat-check"></span>
+                  </label>
+               {% endif %}
+            </td>
+            <td class="stack-item todo-icons">
+               <table class="concise">
+                  <tr>
+                     <td>
+                        {% if e.isHiPri %}
+                           <img class="todo-icon" src="/img/event_redflag_50x50.png">
+                        {% endif %}
+                     </td>
+                  </tr>
+                  <tr>
+                     <td>
+                        {% if e.isHealthTrack %}
+                           <img class="todo-icon" src="/img/HeartScopeIcon_50px2.png">
+                        {% endif %}
+                     </td>
+                  </tr>
+                  <tr>
+                     <td>
+                        {% if e.isRepeating %}
+                           <img class="todo-icon" src="/img/recurring_icon_100x100.png">
+                        {% endif %}
+                     </td>
+                  </tr>
+               </table>
+            </td>
+            <td class="stack-item todo-button">
+               <button type="button" id="event-{{ e.id }}-view" class="static-edition">View</button>
+            </td>
+         </tr>
+      {% endfor %}
+   </table>
+
+   <script>
+      jQuery(document).ready(function ()
+      {
+         {% for e in events %}
+         jQuery("#event-{{ e.id }}-view").click(function()
+         {
+            parent.openEventViewPopup("{{ e.title }}", "{{ e.description }}", {{ e.id }}, "{{ e.eventDate }}");
+         });
+   
+         {% endfor %}
+         
+         {% for e in events %}
+         jQuery("#event-{{ e.id }}-check").click(function()
+         {
+            select("#event-{{ e.id }}-check");
+         });
+   
+         {% endfor %}
+      });
+
+   </script>
+   
+   {% endblock %}

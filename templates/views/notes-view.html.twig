@@ -1,0 +1,106 @@
+<html>
+<head>
+   <title>Notes</title>
+   <link href="/css/common.css" rel="stylesheet" />
+   <link href="/css/buttons.css" rel="stylesheet" />
+   <link href="/css/radios.css" rel="stylesheet" />
+   <link href="/css/twelve-patch.css" rel="stylesheet" />
+   <link href="/css/popup.css" rel="stylesheet" />
+   <link href="/css/mobileframe.css" rel="stylesheet" />
+   <style>
+      body, html
+      {
+         height: 100%;
+      }
+      
+      div.bg
+      {
+         /* The image used */
+         background-image: url("/img/folders.jpeg");
+         
+         /* Full width */
+         width: 100%;
+         
+         height: calc(100% - 58px);
+         
+         /* Center and scale the image nicely */
+         background-position: center;
+         background-repeat: no-repeat;
+         background-size: contain;
+      }
+   </style>
+</head>
+<body>
+<table class="horizontal-stack">
+   <tr>
+      <td class="auto-layout" style="width: 100%;">
+         <table class="horizontal-stack">
+            <tr>
+               
+               {% for b in navs %}
+                  
+                  <td class="stack-item">
+                     <div class="button-shell {% if b.enabled %}color-cyan{% else %}color-gray{% endif %}">
+                        <a class="link-button" href="{{ b.address }}">
+                           <table class="button-comps">
+                              <tr>
+                                 <td class="button-image-cell">
+                                    <img class="icon" src="/img/{{ b.image }}.png"/>
+                                 </td>
+                                 <td class="button-text-cell">
+                                    <p>{{ b.name }}</p>
+                                 </td>
+                              </tr>
+                           </table>
+                        </a>
+                     </div>
+                  </td>
+               
+               {% endfor %}
+            
+            </tr>
+         </table>
+      </td>
+      <td class="auto-layout">
+         <table class="horizontal-stack">
+            <tr>
+               
+               {% for b in others %}
+                  
+                  <td class="stack-item no-text">
+                     <div class="button-shell color-cyan">
+                        <a class="link-button" href="{{ b.address }}">
+                           <table class="button-comps">
+                              <tr>
+                                 <td class="button-image-cell">
+                                    <img class="icon" src="/img/{{ b.image }}.png"/>
+                                 </td>
+                              </tr>
+                           </table>
+                        </a>
+                     </div>
+                  </td>
+               
+               {% endfor %}
+            
+            </tr>
+         </table>
+      </td>
+   </tr>
+</table>
+<div class="bg">
+   
+</div>
+
+<!--table class="bisect">
+   <tr class="bisect">
+      <td class="auto-layout bisect">
+         <iframe class="framed" src="/folders/list"></iframe>
+      </td>
+      <td class="auto-layout bisect">
+         <iframe class="framed" src="/notes/list"></iframe>
+      </td>
+   </tr>
+</table-->
+</body>
+</html>
