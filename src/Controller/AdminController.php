@@ -17,6 +17,7 @@ use App\Utility\AccessLogTracker;
 use App\Utility\TimeSpec;
 use App\Utility\Uuid;
 use DateTime;
+use Symfony\Component\Finder\Finder;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Annotation\Route;
@@ -40,6 +41,24 @@ class AdminController extends BaseController
         return $this->render('admin/admin_user_list.html.twig', array(
             'users'     => $users,
             'doctrine'  => $this->getDoctrine(),
+        ));
+    }
+
+    /**
+     * @Route("/view-files", name="admin_view_files")
+     */
+    public function adminViewFiles()
+    {
+        $finder = new Finder();
+
+        // find the csv directory
+        $dir = $_SERVER["DOCUMENT_ROOT"] . '/csv';
+
+        // find all files in the csv directory
+        $finder->files()->in($dir);
+
+        return $this->render('admin/admin_files_list.html.twig', array(
+            'finder'     => $finder,
         ));
     }
 
