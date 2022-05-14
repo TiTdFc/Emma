@@ -421,7 +421,7 @@ class ElementReference
     const buttonMedicationEditDescription = 458;
     const buttonMedicationEditToggleOn = 459;
     const buttonMedicationEditToggleOff = 460;
-    const buttonCognitiveExeriseSaveAndViewGraph = 461;
+    const buttonCognitiveExerciseSaveAndViewGraph = 461;
     const buttonCognitiveExerciseSave = 462;
     const buttonCognitiveExerciseViewGraph = 463;
     const buttonGraphTwoStartDateSelected = 464;

@@ -63,14 +63,16 @@
             height: 100%;
         }
 
+        @media (max-width: 800px) {
+            .event-row {
+                flex-wrap: wrap;
+            }
+        }
+
         @media (max-width: 576px) {
             .davis-button-height {
                 height: auto;
                 min-height: 150px;
-            }
-
-            .event-row {
-                flex-wrap: wrap;
             }
             .event-row .event-start {
                 width: 100%;
@@ -109,6 +111,12 @@
                 border-top-right-radius: 0 !important;
                 border-bottom-left-radius: 0.4rem !important;
                 border-bottom-right-radius: 0.4rem !important;
+            }
+        }
+
+        @media (min-width: 800px) {
+            .modal-dialog.modal-app-lg {
+                max-width: 760px;
             }
         }
     </style>
@@ -633,7 +641,7 @@
             data-end-repeat-value="{{ form.repeat.children.endRepeat.vars.id }}"
             data-hide-on-calendar-value="{{ form.repeat.children.hideOnCalendar.vars.id }}"
     >
-        <div class="modal-dialog modal-xl">
+        <div class="modal-dialog modal-lg modal-app-lg modal-xl">
             <div class="modal-content">
                 <div class="modal-header text-center border-bottom-0">
                     <h5 class="modal-title w-100 text-center" id="repeatModalLabel">Event Repeat Details</h5>
@@ -660,7 +668,7 @@
                     <div class="event-row modal-row align-items-baseline justify-content-between w-100 mt-3 js-weekdays">
                         <label class="font-medium event-start">Weekdays</label>
                         <div class="w-100 event-center">
-                            <div class="btn-group btn-group-black-white app-multi-button-list btn-group-toggle w-100 flex-wrap flex-md-nowrap" data-toggle="buttons">
+                            <div class="btn-group btn-group-black-white app-multi-button-list btn-group-toggle w-100 flex-wrap flex-lg-nowrap" data-toggle="buttons">
                                 {% for choice in form.repeat.children.daysOfWeek.vars.choices %}
                                     <label
                                             class="btn no-bs-select rounded font-medium m-1 js-weekday-repeat"
