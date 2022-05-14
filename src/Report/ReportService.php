@@ -248,6 +248,8 @@ class ReportService
     }
 
     public function weightSingleWeekReport(User $user, DateTime $start, DateTime $end): ApexGraph {
+        // Events only care about the day, not the hour/minute
+        $start = $start->setTime(0, 0);
         $events = $this->eventRepository->getWeightExercise($user, $start, $end);
         $events = $this->preProcessEvents($events);
 
@@ -637,6 +639,7 @@ class ReportService
 
     public function healthSingleWeekReport(User $user, DateTime $start, DateTime $end): WeekCategoryReport
     {
+        $start = $start->setTime(0, 0);
         $report = new WeekCategoryReport($start, $end, HealthRating::nameToValue);
 
         $events = $this->eventRepository->getGenericQueryBuilder($user, $start, $end)
@@ -709,6 +712,7 @@ class ReportService
 
     public function emotionSingleWeekReport(User $user, DateTime $start, DateTime $end): WeekCategoryReport
     {
+        $start = $start->setTime(0, 0);
         $report = new WeekCategoryReport($start, $end, EmotionRating::nameToValue);
 
         $events = $this->eventRepository->getGenericQueryBuilder($user, $start, $end)
