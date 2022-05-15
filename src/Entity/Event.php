@@ -10,6 +10,7 @@ use App\Utility\DateRange;
 use App\Utility\DateUtil;
 use App\Utility\EmotionRating;
 use App\Utility\HealthRating;
+use App\Utility\OpenDateRange;
 use App\Utility\Uuid;
 use DateTime;
 use DateTimeZone;
@@ -1277,18 +1278,21 @@ class Event
             return $eventDateString === $dateString;
         } else {
             // First check if it's within the time range.
+
+            $zeroStart = clone $this->recurringStartDate;
+            $zeroStart->setTime(0, 0, 0, 0);
+
             // startRecurringDate <= date < endRecurringDate
             if (null !== $this->recurringEndDate) {
-                $zeroStart = clone $this->recurringStartDate;
-                $zeroStart->setTime(0, 0, 0, 0);
-
                 $zeroEnd = clone $this->recurringEndDate;
                 $zeroEnd->setTime(0, 0, 0, 0);
                 $range = new DateRange($zeroStart, $zeroEnd);
+            } else {
+                $range = new OpenDateRange($zeroStart, null);
+            }
 
-                if (!$range->contains($date, false)) {
-                    return false;
-                }
+            if (!$range->contains($date, false)) {
+                return false;
             }
 
             if ($this->recurringFrequency === self::RECURRING_WEEKLY) {

@@ -198,4 +198,44 @@ class EventCollection {
 
         return $results;
     }
+
+    public function getForMonthKeyedByDay(DateTime $when): array
+    {
+        $result = [];
+
+        $range = DateRange::monthFromDateTime($when);
+        $generator = DateRange::stepThrough($range->getStart(), $range->getEnd(), new \DateInterval("P1D"));
+        foreach ($generator as $date) {
+            $key = $date->format("Y/n/j");
+            $result[$key] = $this->getForDate($date);
+        }
+
+        return $result;
+    }
+
+    /**
+     * Returns an array where each key is a date in yyyy/mm/dd format.
+     * The value is an integer representing the number of events for that date.
+     * This ignores any events that are "hidden" for that date.
+     */
+    public function getForMonthKeyedByDayCount(DateTime $when): array
+    {
+        $result = [];
+        $dayEvents = $this->getForMonthKeyedByDay($when);
+
+        foreach($dayEvents as $key => $events) {
+            $count = 0;
+            foreach($events as $dateEvent) {
+                if (!$dateEvent->basedOnRecurringEvent()) {
+                    $count++;
+                } elseif (!$dateEvent->getEvent()->getRecurringHide()) {
+                    $count++;
+                }
+            }
+
+            $result[$key] = $count;
+        }
+
+        return $result;
+    }
 }

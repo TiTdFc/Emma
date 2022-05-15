@@ -13,6 +13,7 @@ use App\Utility\ButtonItem;
 use App\Utility\Collections;
 use App\Utility\DateUtil;
 use App\Utility\ElementReference;
+use App\Utility\EventCollection;
 use App\Utility\EventService;
 use App\Utility\EventsFilter;
 use App\Utility\TrainingEventsFilter;
@@ -114,27 +115,21 @@ class HomeController extends BaseController
 
         $form->handleRequest($request);
         if ($form->isSubmitted() && !$form->isValid()) {
-            throw new BadRequestException('Bad data', 400);
+            throw new BadRequestException('Bad data', Response::HTTP_BAD_REQUEST);
         }
 
         $user = $this->getUser();
-        $eventDates = array();
-        foreach ($user->getEvents() as $event)
-        {
-            $eventDate = EventDate::fromDateTime($event->getEventDate());
-            array_push($eventDates, $eventDate);
-        }
-
+        $eventCollection = new EventCollection($user->getEvents()->toArray());
         $interaction = $interactionService->presentWeb($this->getUser(), ElementReference::viewMainCalendar);
         $this->persist($interaction, true);
 
         return $this->render(
             'views/calendar-view.html.twig',
-            array(
+            [
                 'isDateSpecified' => $clientDate->allDateFieldsSet(),
                 'specifiedDate' => $clientDate,
-                'eventDates' => $eventDates,
-            )
+                'eventDates' => $eventCollection->getForMonthKeyedByDayCount($clientDate->toDateTime())
+            ]
         );
 	}
 
@@ -173,6 +168,43 @@ class HomeController extends BaseController
         );
     }
 
+    /**
+     * @Route("/json/calendar", name="json_calendar")
+     */
+    public function jsonCalendar(
+        Request $request,
+        InteractionService $interactionService,
+        FormFactoryInterface $formFactory): Response
+    {
+        $tap = $interactionService->tapWeb($this->getUser(), ElementReference::buttonMainCalendar);
+        $this->persist($tap, true);
+
+        $clientDate = new EventDate();
+        $form = $formFactory->createNamed(
+            '',
+            DateInputFormType::class,
+            $clientDate, [
+                'method' => 'GET',
+                'csrf_protection' => false,
+            ]
+        );
+
+        $form->handleRequest($request);
+        if ($form->isSubmitted() && !$form->isValid()) {
+            throw new BadRequestException('Bad data', Response::HTTP_BAD_REQUEST);
+        }
+
+        $user = $this->getUser();
+        $eventCollection = new EventCollection($user->getEvents()->toArray());
+
+        return $this->json(
+            [
+                'isDateSpecified' => $clientDate->allDateFieldsSet(),
+                'specifiedDate' => $clientDate,
+                'eventDates' => $eventCollection->getForMonthKeyedByDayCount($clientDate->toDateTime())
+            ]
+        );
+    }
 
     /** Added from dmndod  */
 
