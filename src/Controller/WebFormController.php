@@ -3,6 +3,7 @@
 namespace App\Controller;
 
 use App\Entity\WebFormOne;
+use App\Entity\WebFormSeven;
 use App\Entity\WebFormSix;
 use App\Entity\WebFormThree;
 use App\Entity\WebFormTwo;
@@ -162,6 +163,27 @@ class WebFormController extends AbstractController
         return $this->render('web_views/web6_template.html.twig', array(
             'user'  => $user,
             'model' => $wf6,
+        ));
+    }
+
+    /**
+     * @Route("/web/form-seven/{id}", name="web_form_seven")
+     * @param $id
+     *
+     * @return Response
+     */
+    public function webFormSeven($id)
+    {
+        $user = $this->getUser();
+
+        $doctrine = $this->getDoctrine();
+
+        $webFormRepo = $doctrine->getRepository(WebFormSeven::class);
+        $wf7 = $webFormRepo->findOneBy(array('id' => $id));
+
+        return $this->render('pages/web_form_seven.html.twig', array(
+            'user'  => $user,
+            'model' => $wf7,
         ));
     }
 }
