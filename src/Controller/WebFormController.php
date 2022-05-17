@@ -172,7 +172,7 @@ class WebFormController extends AbstractController
      *
      * @return Response
      */
-    public function webFormSeven($id)
+    public function webFormSeven($id): Response
     {
         $user = $this->getUser();
 
@@ -184,6 +184,20 @@ class WebFormController extends AbstractController
         return $this->render('pages/web_form_seven.html.twig', array(
             'user'  => $user,
             'model' => $wf7,
+        ));
+    }
+
+    /**
+     * @Route("/web/tech-quiz", name="web_tech_quiz")
+     *
+     * @return Response
+     */
+    public function webTechQuiz(): Response
+    {
+        $user = $this->getUser();
+
+        return $this->render('pages/tech_comfort_1.html.twig', array(
+            'user'  => $user,
         ));
     }
 }
