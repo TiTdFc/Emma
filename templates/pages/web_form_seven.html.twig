@@ -1,0 +1,112 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}MHC{% endblock %}
+
+{% block stylesheets %}
+    <link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css" integrity="sha384-JcKb8q3iqJ61gNV9KGb8thSsNjpSL0n8PARn9HuZOnIxN0hoP+VmmDGMN5t9UJ0Z" crossorigin="anonymous">
+    <link rel="stylesheet" href="/css/webforms.css">
+    <style>
+    {# Overriding the hint box width for this template #}
+        .hint-box {
+            width: 20%;
+            text-align: center;
+        }
+    </style>
+
+{% endblock %}
+
+{% block body %}
+
+    <div class="padding-top-40">
+
+        <div class="darkblue-border text-center padding-5 font15 question clearfix">
+            {{ model.getQuestion() }}
+        </div>
+
+
+
+        <div class="options clearfix padding-top-20 font15 weight-800">
+            <button id="option1" class="option margin-top-10 width-100 clearfix black-border text-center padding-5 padding-top-bottom-15" onclick="logClick('{{ model.getOptionOne() }}', 'tracked')">
+                {{ model.getOptionOne() }}
+            </button>
+            <button id="option2" class="option margin-top-10 width-100 clearfix black-border text-center padding-5 padding-top-bottom-15" onclick="logClick('{{ model.getOptionTwo() }}', 'tracked')">
+                {{ model.getOptionTwo() }}
+            </button>
+            <button id="option3" class="option margin-top-10 width-100 clearfix black-border text-center padding-5 padding-top-bottom-15" onclick="logClick('{{ model.getOptionThree() }}', 'tracked')">
+                {{ model.getOptionThree() }}
+            </button>
+            <button id="option-correct" class="option margin-top-10 width-100 clearfix black-border text-center padding-5 padding-top-bottom-15" onclick="logClick('{{ model.getOptionFour() }}', 'tracked')">
+                {{ model.getOptionFour() }}
+            </button>
+        </div>
+
+        <div id="hint-box" class="hint-box yellow-border arrow_box padding-5 hide">
+            {{ model.getHint() }}
+        </div>
+
+        <div class="bottom-bar">
+            <div class="clearfix center width-70">
+                <div id="previous" class="float-left left-arrow-black" onclick="logClick('previous-page', 'click')">BACK</div>
+                <div id="next" class="float-right right-arrow-black" onclick="logClick('next-page', 'click')">FORWARD</div>
+
+                <div id="hint" class="hint black-border padding-10 text-center font15 weight-800" onclick="logClick('hint', 'click')">HINT</div>
+            </div>
+        </div>
+
+    </div>
+
+{% endblock %}
+
+{% block javascripts %}
+    <script src="/js/jquery-2.1.1.js"></script>
+    <script src="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/js/bootstrap.min.js" integrity="sha384-B4gt1jrGC7Jh4AgTPSdUtOBvfO8shuf57BaghqFfPlYxofvL8/KUEfYiJOMMV+rV" crossorigin="anonymous"></script>
+
+    <script type="application/javascript">
+        $(document).ready(function() {
+
+            logClick('web form: question', 'page-load');
+
+            jQuery('.option').click(function ()
+            {
+                var selected = $( ".lightblue-selected" ).length;
+
+                // if 4 items are selected only allow user to deselect
+                if (selected < 4) {
+                    $(this).toggleClass('lightblue-selected');
+                } else {
+                    if ($(this).hasClass('lightblue-selected')) {
+                        $(this).toggleClass('lightblue-selected');
+                    }
+                }
+            });
+
+            jQuery('#hint').click(function ()
+            {
+                document.getElementById("hint-box").style.display = "block";
+            });
+
+            jQuery('#next').click(function ()
+            {
+                window.location.href = "/pages/load/{{ page.getNextId() }}";
+            });
+
+            jQuery('#previous').click(function ()
+            {
+                window.location.href = "/pages/load/{{ page.getPreviousId() }}";
+            });
+
+        });
+
+
+        function logClick(activity, action) {
+
+            var path = "/api/user-log/add?page={{ page.getId() }}&object=" + activity + "&action=" + action;
+            $.post(path, null, function(data){
+
+                console.log($.parseJSON(data))
+            });
+        }
+
+    </script>
+
+{% endblock %}
