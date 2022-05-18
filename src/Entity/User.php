@@ -1342,7 +1342,7 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
         }
 
         $repository = $doctrine->getRepository(Page::class);
-        $this->page = $repository->findBy(array('id' => $this->getPageNumber()));
+        $this->page = $repository->findOneBy(array('id' => $this->getPageNumber()));
 
         return $this->page;
     }
