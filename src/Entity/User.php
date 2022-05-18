@@ -356,6 +356,13 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
     private $davisId;
 
     /**
+     * @var int|null
+     *
+     * @ORM\Column(name="pageNumber", type="integer", nullable=true)
+     */
+    private $pageNumber;
+
+    /**
      * @var string|null
      *
      * @ORM\Column(name="mtet1", type="string", length="36", nullable=true)
@@ -1301,5 +1308,21 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
         }
 
         return $this->id === $user->id;
+    }
+
+    /**
+     * @return int|null
+     */
+    public function getPageNumber(): ?int
+    {
+        return $this->pageNumber;
+    }
+
+    /**
+     * @param int|null $pageNumber
+     */
+    public function setPageNumber(?int $pageNumber): void
+    {
+        $this->pageNumber = $pageNumber;
     }
 }
