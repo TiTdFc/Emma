@@ -1,0 +1,176 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}MHC{% endblock %}
+
+{% block stylesheets %}
+    <link rel="stylesheet" href="/css/webforms.css">
+    <link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css" integrity="sha384-JcKb8q3iqJ61gNV9KGb8thSsNjpSL0n8PARn9HuZOnIxN0hoP+VmmDGMN5t9UJ0Z" crossorigin="anonymous">
+    <link rel="stylesheet" href="/css/goalsetting.css">
+
+    <style>
+        .button-large {
+            width: 90px !important;
+            /*height: 85px !important;*/
+            height: 34px !important;
+        }
+
+        .button-large-2 {
+            width: 90px !important;
+            /*height: 85px !important;*/
+            height: 34px !important;
+        }
+
+        .button-large-3 {
+            width: 90px !important;
+            /*height: 85px !important;*/
+            height: 34px !important;
+        }
+    </style>
+
+{% endblock %}
+
+{% block body %}
+
+    <div class="padding-top-40">
+
+        <div class="title">
+            <h1>Tech Comfort Quiz</h1>
+        </div>
+
+        <div class="padding-left-20">
+            Please select the most appropriate answers that best describe your feelings about technology
+        </div>
+
+        <div class="font18 padding-top-20 padding-left-20">
+            4. I believe I can operate most technology without much difficulty.
+        </div>
+
+
+        <div class="padding-top-20 width-80 display-block" role="toolbar" aria-label="Toolbar with buttons 1-7">
+            <div class="btn-group mr-2 button-row" role="group" aria-label="Button group 1-7" id="operate">
+                <button type="button" class="btn btn-secondary button-large" id="option1" value="1">1 <span class="black-text"><br/>Strongly Disagree</span></button>
+                <button type="button" class="btn btn-secondary button-large" id="option2" value="2">2 <span class="black-text"><br/><br/>Disagree</span></button>
+                <button type="button" class="btn btn-secondary button-large" id="option3" value="3">3 <span class="black-text"><br/>Somewhat Disagree</span></button>
+                <button type="button" class="btn btn-secondary button-large" id="option4" value="4">4 <span class="black-text"><br/><br/>Neutral</span></button>
+                <button type="button" class="btn btn-secondary button-large" id="option5" value="5">5 <span class="black-text"><br/>Somewhat Agree</span></button>
+                <button type="button" class="btn btn-secondary button-large" id="option6" value="6">6 <span class="black-text"><br/><br/>Agree</span></button>
+                <button type="button" class="btn btn-secondary button-large" id="option7" value="7">7 <span class="black-text"><br/>Strongly Agree</span></button>
+            </div>
+        </div>
+
+        <div class="font18 padding-top-80 padding-left-20">
+            5. I use technology.
+        </div>
+
+
+        <div class="padding-top-20 width-80 display-block" role="toolbar" aria-label="Toolbar with buttons 1-7">
+            <div class="btn-group mr-2 button-row" role="group" aria-label="Button group 1-7" id="use">
+                <button type="button" class="btn btn-secondary button-large-3" id="option8" value="1">1 <span class="black-text"><br/><br/>Never</span></button>
+                <button type="button" class="btn btn-secondary button-large-3" id="option9" value="2">2 <span class="black-text"><br/>< Once a Month</span></button>
+                <button type="button" class="btn btn-secondary button-large-3" id="option10" value="3">3 <span class="black-text"><br/>Once a Month</span></button>
+                <button type="button" class="btn btn-secondary button-large-3" id="option11" value="4">4 <span class="black-text"><br/>2 -3 Times a Month</span></button>
+                <button type="button" class="btn btn-secondary button-large-3" id="option12" value="5">5 <span class="black-text"><br/>Once a Week</span></button>
+                <button type="button" class="btn btn-secondary button-large-3" id="option13" value="6">6 <span class="black-text"><br/>3 -5 Times a Week</span></button>
+                <button type="button" class="btn btn-secondary button-large-3" id="option14" value="7">7 <span class="black-text"><br/><br />Everyday</span></button>
+            </div>
+        </div>
+
+        <div class="font18 padding-top-80 padding-left-20">
+            6. I use a touch-screen tablet.
+        </div>
+
+
+        <div class="padding-top-20 width-80 display-block" role="toolbar" aria-label="Toolbar with buttons 1-7">
+            <div class="btn-group mr-2 button-row" role="group" aria-label="Button group 1-7" id="tablet">
+                <button type="button" class="btn btn-secondary button-large-2" id="option15" value="1">1 <span class="black-text"><br/><br/>Never</span></button>
+                <button type="button" class="btn btn-secondary button-large-2" id="option16" value="2">2 <span class="black-text"><br/>< Once a Month</span></button>
+                <button type="button" class="btn btn-secondary button-large-2" id="option17" value="3">3 <span class="black-text"><br/>Once a Month</span></button>
+                <button type="button" class="btn btn-secondary button-large-2" id="option18" value="4">4 <span class="black-text"><br/>2 -3 Times a Month</span></button>
+                <button type="button" class="btn btn-secondary button-large-2" id="option19" value="5">5 <span class="black-text"><br/>Once a Week</span></button>
+                <button type="button" class="btn btn-secondary button-large-2" id="option20" value="6">6 <span class="black-text"><br/>3 -5 Times a Week</span></button>
+                <button type="button" class="btn btn-secondary button-large-2" id="option21" value="7">7 <span class="black-text"><br/><br />Everyday</span></button>
+            </div>
+        </div>
+
+
+
+        <div class="bottom-bar">
+            <div id="warning" class="red-text text-center width-100 font12 hide">You must select an option to continue.</div>
+
+            <div class="clearfix center width-70">
+                <div id="previous" class="float-left left-arrow-black" onclick="logClick('previous-page', 'click')">BACK</div>
+                <div id="next" class="float-right right-arrow-black" onclick="logClick('next-page', 'click')">FORWARD</div>
+
+{#                <div id="hint" class="hint black-border padding-10 text-center font15 weight-800" onclick="logClick('hint', 'click')">HINT</div>#}
+            </div>
+        </div>
+    </div>
+
+
+{% endblock %}
+
+{% block javascripts %}
+    <script src="/js/jquery-2.1.1.js"></script>
+    <script src="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/js/bootstrap.min.js" integrity="sha384-B4gt1jrGC7Jh4AgTPSdUtOBvfO8shuf57BaghqFfPlYxofvL8/KUEfYiJOMMV+rV" crossorigin="anonymous"></script>
+
+
+    <script type="application/javascript">
+        $(document).ready(function() {
+
+           logClick('tech comfort quiz, part two', 'page-load');
+
+            $(".button-large").on("click", function(){
+                $(".button-large").removeClass("selected");
+                $(this).addClass("selected");
+            });
+
+            $(".button-large-2").on("click", function(){
+                $(".button-large-2").removeClass("selected");
+                $(this).addClass("selected");
+            });
+
+            $(".button-large-3").on("click", function(){
+                $(".button-large-3").removeClass("selected");
+                $(this).addClass("selected");
+            });
+
+
+            jQuery('#next').click(function ()
+            {
+                if ($(".button-large").hasClass("selected")) {
+                    {#window.location.href = "/pages/load/{{ page.getNextId() }}";#}
+                } else {
+                    $('#warning').show();
+                }
+            });
+
+            jQuery('#previous').click(function ()
+            {
+                {#window.location.href = "/pages/load/{{ page.getPreviousId() }}";#}
+            });
+
+            $('#motivation button').on('click', function() {
+                let thisBtn = $(this);
+                let btnValue = thisBtn.val();
+
+                {#let path = "/api/gs-data/add/motivation?motivation=" + btnValue + "&lesson=" + {{ page.getLessonId }};#}
+
+                // $.post(path, null, function(data){
+                //     // console.log($.parseJSON(data))
+                // });
+            });
+
+        });
+
+
+        function logClick(activity, action) {
+
+            {#var path = "/api/user-log/add?page={{ page.getId() }}&object=" + activity + "&action=" + action;#}
+            {#$.post(path, null, function(data){#}
+            {#    // console.log($.parseJSON(data))#}
+            {#});#}
+        }
+
+    </script>
+
+{% endblock %}
