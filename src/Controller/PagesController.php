@@ -49,6 +49,11 @@ class PagesController extends AbstractController
 
 		if ($page) {
 
+            $entityManager = $this->getDoctrine()->getManager();
+            $user->setPageNumber($page->getId());
+            $entityManager->persist($user);
+            $entityManager->flush();
+
             $exampleRepo = $doctrine->getRepository(GoalSettingDataExample::class);
             $example = $exampleRepo->findOneBy(array('lessonId' => $page->getLessonId()));
 
