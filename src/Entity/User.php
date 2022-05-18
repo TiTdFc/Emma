@@ -362,6 +362,8 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
      */
     private $pageNumber;
 
+    private $page;
+
     /**
      * @var string|null
      *
@@ -1325,4 +1327,24 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
     {
         $this->pageNumber = $pageNumber;
     }
+
+    /**
+     * @return mixed
+     */
+    public function getPage($doctrine)
+    {
+        if ($this->page) {
+            return $this->page;
+        }
+
+        if (!$this->pageNumber) {
+            return null;
+        }
+
+        $repository = $doctrine->getRepository(Page::class);
+        $this->page = $repository->findBy(array('id' => $this->getPageNumber()));
+
+        return $this->page;
+    }
+
 }
