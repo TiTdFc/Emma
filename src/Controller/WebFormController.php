@@ -188,7 +188,7 @@ class WebFormController extends AbstractController
     }
 
     /**
-     * @Route("/web/tech-quiz", name="web_tech_quiz")
+     * @Route("/web/tech-quiz-1", name="web_tech_quiz_1")
      *
      * @return Response
      */
@@ -197,6 +197,20 @@ class WebFormController extends AbstractController
         $user = $this->getUser();
 
         return $this->render('pages/tech_comfort_1.html.twig', array(
+            'user'  => $user,
+        ));
+    }
+
+    /**
+     * @Route("/web/tech-quiz-2", name="web_tech_quiz_2")
+     *
+     * @return Response
+     */
+    public function webTechQuizTwo(): Response
+    {
+        $user = $this->getUser();
+
+        return $this->render('pages/tech_comfort_2.html.twig', array(
             'user'  => $user,
         ));
     }
