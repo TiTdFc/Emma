@@ -23,7 +23,16 @@
             <li><a href="/pages/load/10">Lesson 2</a></li>
             <li><a href="/pages/load/104">Lesson 3</a></li>
         </ul>
-        
+
+        {% if user and user.getPageNumber() %}
+            <h1>Last Page Visited</h1>
+
+            <ul>
+                <li><a href="/pages/load/{{ user.getPageNumber() }}">Lesson {{ user.getPage(doctrine).getLessonId() }}: {{ user.getPage(doctrine).getTitle() }}</a></li>
+            </ul>
+        {% endif %}
+
+
         <h1>iPad App</h1>
         <ul>
             <li>
