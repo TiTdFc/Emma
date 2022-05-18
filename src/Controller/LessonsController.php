@@ -21,8 +21,12 @@ class LessonsController extends AbstractController
      */
     public function lessonList()
     {
-        return $this->render("pages/lesson_list.html.twig", array(
+        $user = $this->getUser();
+        $doctrine = $this->getDoctrine();
 
+        return $this->render("pages/lesson_list.html.twig", array(
+            'user'      => $user,
+            'doctrine'  => $doctrine
         ));
     }
 }
