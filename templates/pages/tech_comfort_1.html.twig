@@ -13,6 +13,18 @@
             /*height: 85px !important;*/
             height: 34px !important;
         }
+
+        .button-large-2 {
+            width: 90px !important;
+            /*height: 85px !important;*/
+            height: 34px !important;
+        }
+
+        .button-large-3 {
+            width: 90px !important;
+            /*height: 85px !important;*/
+            height: 34px !important;
+        }
     </style>
 
 {% endblock %}
@@ -53,13 +65,13 @@
 
         <div class="padding-top-20 width-80 display-block" role="toolbar" aria-label="Toolbar with buttons 1-7">
             <div class="btn-group mr-2 button-row" role="group" aria-label="Button group 1-7" id="confident">
-                <button type="button" class="btn btn-secondary button-large" id="option8" value="1">1 <span class="black-text"><br/>Strongly Disagree</span></button>
-                <button type="button" class="btn btn-secondary button-large" id="option9" value="2">2 <span class="black-text"><br/><br/>Disagree</span></button>
-                <button type="button" class="btn btn-secondary button-large" id="option10" value="3">3 <span class="black-text"><br/>Somewhat Disagree</span></button>
-                <button type="button" class="btn btn-secondary button-large" id="option11" value="4">4 <span class="black-text"><br/><br/>Neutral</span></button>
-                <button type="button" class="btn btn-secondary button-large" id="option12" value="5">5 <span class="black-text"><br/>Somewhat Agree</span></button>
-                <button type="button" class="btn btn-secondary button-large" id="option13" value="6">6 <span class="black-text"><br/><br/>Agree</span></button>
-                <button type="button" class="btn btn-secondary button-large" id="option14" value="7">7 <span class="black-text"><br/>Strongly Agree</span></button>
+                <button type="button" class="btn btn-secondary button-large-2" id="option8" value="1">1 <span class="black-text"><br/>Strongly Disagree</span></button>
+                <button type="button" class="btn btn-secondary button-large-2" id="option9" value="2">2 <span class="black-text"><br/><br/>Disagree</span></button>
+                <button type="button" class="btn btn-secondary button-large-2" id="option10" value="3">3 <span class="black-text"><br/>Somewhat Disagree</span></button>
+                <button type="button" class="btn btn-secondary button-large-2" id="option11" value="4">4 <span class="black-text"><br/><br/>Neutral</span></button>
+                <button type="button" class="btn btn-secondary button-large-2" id="option12" value="5">5 <span class="black-text"><br/>Somewhat Agree</span></button>
+                <button type="button" class="btn btn-secondary button-large-2" id="option13" value="6">6 <span class="black-text"><br/><br/>Agree</span></button>
+                <button type="button" class="btn btn-secondary button-large-2" id="option14" value="7">7 <span class="black-text"><br/>Strongly Agree</span></button>
             </div>
         </div>
 
@@ -70,20 +82,15 @@
 
         <div class="padding-top-20 width-80 display-block" role="toolbar" aria-label="Toolbar with buttons 1-7">
             <div class="btn-group mr-2 button-row" role="group" aria-label="Button group 1-7" id="problem-solve">
-                <button type="button" class="btn btn-secondary button-large" id="option15" value="1">1 <span class="black-text"><br/>Strongly Disagree</span></button>
-                <button type="button" class="btn btn-secondary button-large" id="option16" value="2">2 <span class="black-text"><br/><br/>Disagree</span></button>
-                <button type="button" class="btn btn-secondary button-large" id="option17" value="3">3 <span class="black-text"><br/>Somewhat Disagree</span></button>
-                <button type="button" class="btn btn-secondary button-large" id="option18" value="4">4 <span class="black-text"><br/><br/>Neutral</span></button>
-                <button type="button" class="btn btn-secondary button-large" id="option19" value="5">5 <span class="black-text"><br/>Somewhat Agree</span></button>
-                <button type="button" class="btn btn-secondary button-large" id="option20" value="6">6 <span class="black-text"><br/><br/>Agree</span></button>
-                <button type="button" class="btn btn-secondary button-large" id="option21" value="7">7 <span class="black-text"><br/>Strongly Agree</span></button>
+                <button type="button" class="btn btn-secondary button-large-3" id="option15" value="1">1 <span class="black-text"><br/>Strongly Disagree</span></button>
+                <button type="button" class="btn btn-secondary button-large-3" id="option16" value="2">2 <span class="black-text"><br/><br/>Disagree</span></button>
+                <button type="button" class="btn btn-secondary button-large-3" id="option17" value="3">3 <span class="black-text"><br/>Somewhat Disagree</span></button>
+                <button type="button" class="btn btn-secondary button-large-3" id="option18" value="4">4 <span class="black-text"><br/><br/>Neutral</span></button>
+                <button type="button" class="btn btn-secondary button-large-3" id="option19" value="5">5 <span class="black-text"><br/>Somewhat Agree</span></button>
+                <button type="button" class="btn btn-secondary button-large-3" id="option20" value="6">6 <span class="black-text"><br/><br/>Agree</span></button>
+                <button type="button" class="btn btn-secondary button-large-3" id="option21" value="7">7 <span class="black-text"><br/>Strongly Agree</span></button>
             </div>
         </div>
-
-
-
-
-
 
 
         <div class="bottom-bar">
@@ -116,6 +123,15 @@
                 $(this).addClass("selected");
             });
 
+            $(".button-large-2").on("click", function(){
+                $(".button-large-2").removeClass("selected");
+                $(this).addClass("selected");
+            });
+
+            $(".button-large-3").on("click", function(){
+                $(".button-large-3").removeClass("selected");
+                $(this).addClass("selected");
+            });
 
 
             jQuery('#next').click(function ()
