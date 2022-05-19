@@ -1279,6 +1279,10 @@ class Event
         } else {
             // First check if it's within the time range.
 
+            // This shouldn't happen, but we have some bad data left
+            if (null === $this->recurringStartDate) {
+                return false;
+            }
             $zeroStart = clone $this->recurringStartDate;
             $zeroStart->setTime(0, 0, 0, 0);
 
