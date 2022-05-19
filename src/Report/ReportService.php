@@ -448,14 +448,7 @@ class ReportService
             $final[] = $event;
         }
 
-        $categories = [];
-        $counter = 0;
-        foreach($final as $finum) {
-            $categories[$finum->getMedicationSlot()] = $counter;
-            $counter++;
-        }
-
-        $report = new MedicationsReport($categories, $start, $end);
+        $report = new MedicationsReport($user->getMedicationCategories(), $start, $end, $final);
 
         $events = $this->eventRepository->getMedicationsQueryBuilder($user, $start, $end)
             ->andWhere('event.action = :action')
@@ -467,6 +460,8 @@ class ReportService
         foreach($events as $event) {
             $report->addEvent($event);
         }
+
+        $report->process();
 
         return $report;
     }
