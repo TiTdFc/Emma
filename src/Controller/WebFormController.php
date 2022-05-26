@@ -2,6 +2,7 @@
 
 namespace App\Controller;
 
+use App\Entity\SkillsQuizPreview;
 use App\Entity\WebFormOne;
 use App\Entity\WebFormSeven;
 use App\Entity\WebFormSix;
@@ -212,6 +213,27 @@ class WebFormController extends AbstractController
 
         return $this->render('pages/tech_comfort_2.html.twig', array(
             'user'  => $user,
+        ));
+    }
+
+    /**
+     * @Route("/web/skills-preview/{id}", name="web_skills_preview")
+     * @param $id
+     *
+     * @return Response
+     */
+    public function webSkillsQuizPreview($id): Response
+    {
+        $user = $this->getUser();
+
+        $doctrine = $this->getDoctrine();
+
+        $sqRepo = $doctrine->getRepository(SkillsQuizPreview::class);
+        $sqp = $sqRepo->findOneBy(array('id' => $id));
+
+        return $this->render('pages/skills_quiz_preview.html.twig', array(
+            'user'  => $user,
+            'model' => $sqp,
         ));
     }
 }
