@@ -8,7 +8,6 @@ use App\Entity\TimedEvent;
 use App\Entity\ToDoEvent;
 use App\Entity\TrainingEvent;
 use App\Form\DateInputFormType;
-use App\Utility\AccessLogTracker;
 use App\Utility\ButtonItem;
 use App\Utility\Collections;
 use App\Utility\DateUtil;
@@ -116,6 +115,10 @@ class HomeController extends BaseController
         $form->handleRequest($request);
         if ($form->isSubmitted() && !$form->isValid()) {
             throw new BadRequestException('Bad data', Response::HTTP_BAD_REQUEST);
+        }
+
+        if (!$clientDate->set) {
+            $clientDate = EventDate::fromDateTime(new DateTime());
         }
 
         $user = $this->getUser();
