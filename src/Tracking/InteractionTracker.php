@@ -15,6 +15,9 @@ use InvalidArgumentException;
 
 class InteractionTracker
 {
+    public const SOURCE_WEB = 'web';
+    public const SOURCE_APP = 'app';
+
     /**
      * @var EntityManagerInterface
      */
@@ -33,7 +36,14 @@ class InteractionTracker
         $this->elementRepository = $elementRepository;
     }
 
-    public function trackGraphVisit(User $user, string $graphType, DateTime $when = null): Interaction
+    /**
+     * @param User $user
+     * @param string $graphType
+     * @param string $source either 'web' or 'app'
+     * @param DateTime|null $when
+     * @return Interaction
+     */
+    public function trackGraphVisit(User $user, string $graphType, string $source = self::SOURCE_WEB, DateTime $when = null): Interaction
     {
         if (!Event::isValidTrackType($graphType)) {
             throw new InvalidArgumentException("graphType must be a valid event tracking type. '$graphType' received");
@@ -53,7 +63,7 @@ class InteractionTracker
         $interaction->setInteraction(Interaction::INTERACTION_TAP);
         $interaction->setToken($graphType);
         $interaction->setType('track');
-        $interaction->setSource('web');
+        $interaction->setSource($source);
 
         $this->entityManager->persist($interaction);
         $this->entityManager->flush();

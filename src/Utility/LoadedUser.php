@@ -40,4 +40,9 @@ class LoadedUser
     {
         return $this->source === self::SOURCE_SESSION;
     }
+
+    public function fromMobileApp(): bool
+    {
+        return $this->source !== self::SOURCE_WEB;
+    }
 }

@@ -171,6 +171,19 @@ class GraphController extends BaseController
         return new LoadedUser($this->getUser(), LoadedUser::SOURCE_WEB);
     }
 
+    private function trackGraphVisit(LoadedUser $loadedUser, string $graphType) {
+        if ($loadedUser->loadedFromSession()) {
+            return;
+        }
+
+        $user = $loadedUser->getUser();
+        if ($loadedUser->fromMobileApp()) {
+            $this->interactionTracker->trackGraphVisit($user, $graphType, InteractionTracker::SOURCE_APP);
+        } else {
+            $this->interactionTracker->trackGraphVisit($user, $graphType, InteractionTracker::SOURCE_WEB);
+        }
+    }
+
     /**
      * @Route("/downloads/graph", name="app_graph_index")
      */
@@ -403,9 +416,7 @@ class GraphController extends BaseController
 
         $report = $reportService->physicalExerciseWeeklyReport($user, $start, $end);
 
-        if (!$loadedUser->loadedFromSession()) {
-            $this->interactionTracker->trackGraphVisit($user, Event::TRACK_TYPE_PHYSICAL);
-        }
+        $this->trackGraphVisit($loadedUser, Event::TRACK_TYPE_PHYSICAL);
 
         return $this->renderForm('graph/physical-weekly.html.twig', [
             'form' => $form,
@@ -472,9 +483,7 @@ class GraphController extends BaseController
 
         $report = $reportService->mentalExerciseWeeklyReport($user, $start, $end);
 
-        if (!$loadedUser->loadedFromSession()) {
-            $this->interactionTracker->trackGraphVisit($user, Event::TRACK_TYPE_MENTAL);
-        }
+        $this->trackGraphVisit($loadedUser, Event::TRACK_TYPE_MENTAL);
 
         return $this->renderForm('graph/mental-weekly.html.twig', [
             'report' => $report,
@@ -540,9 +549,7 @@ class GraphController extends BaseController
 
         $report = $reportService->wellbeingExerciseWeeklyReport($user, $start, $end);
 
-        if (!$loadedUser->loadedFromSession()) {
-            $this->interactionTracker->trackGraphVisit($user, Event::TRACK_TYPE_WELLBEING);
-        }
+        $this->trackGraphVisit($loadedUser, Event::TRACK_TYPE_WELLBEING);
 
         return $this->renderForm('graph/wellbeing-weekly.html.twig', [
             'report' => $report,
@@ -667,9 +674,7 @@ class GraphController extends BaseController
 
         $report = $reportService->weightWeeklyReport($user, $start, $end);
 
-        if (!$loadedUser->loadedFromSession()) {
-            $this->interactionTracker->trackGraphVisit($user, Event::TRACK_TYPE_WEIGHT);
-        }
+        $this->trackGraphVisit($loadedUser, Event::TRACK_TYPE_WEIGHT);
 
         return $this->renderForm('graph/weight-weekly.html.twig', [
             'report' => $report,
@@ -792,9 +797,7 @@ class GraphController extends BaseController
 
         $report = $reportService->bloodPressureWeeklyReport($user, $start, $end);
 
-        if (!$loadedUser->loadedFromSession()) {
-            $this->interactionTracker->trackGraphVisit($user, Event::TRACK_TYPE_BLOOD_PRESSURE);
-        }
+        $this->trackGraphVisit($loadedUser, Event::TRACK_TYPE_BLOOD_PRESSURE);
 
         return $this->renderForm('graph/blood-pressure-weekly.html.twig', [
             'report' => $report,
@@ -951,9 +954,8 @@ class GraphController extends BaseController
         $end = $dateRange->getEnd();
 
         $report = $reportService->medicationMonthReport($user, $start);
-        if (!$loadedUser->loadedFromSession()) {
-            $this->interactionTracker->trackGraphVisit($user, Event::TRACK_TYPE_MEDICATION);
-        }
+
+        $this->trackGraphVisit($loadedUser, Event::TRACK_TYPE_MEDICATION);
 
         return $this->renderForm('graph/medication-month.html.twig', [
             'report' => $report,
@@ -1077,9 +1079,7 @@ class GraphController extends BaseController
 
         $report = $reportService->cognitiveDayReport($user, $start, $end);
 
-        if (!$loadedUser->loadedFromSession()) {
-            $this->interactionTracker->trackGraphVisit($user, Event::TRACK_TYPE_COGNITIVE);
-        }
+        $this->trackGraphVisit($loadedUser, Event::TRACK_TYPE_COGNITIVE);
 
         return $this->renderForm('graph/cognitive-day.html.twig', [
             'report' => $report,
@@ -1113,9 +1113,7 @@ class GraphController extends BaseController
 
         $report = $reportService->medicationWeeklyReport($user, $start, $end);
 
-        if (!$loadedUser->loadedFromSession()) {
-            $this->interactionTracker->trackGraphVisit($user, Event::TRACK_TYPE_MEDICATION);
-        }
+        $this->trackGraphVisit($loadedUser, Event::TRACK_TYPE_MEDICATION);
 
         return $this->renderForm('graph/medication-weekly.html.twig', [
             'report' => $report,
@@ -1238,9 +1236,7 @@ class GraphController extends BaseController
 
         $report = $reportService->healthWeeklyReport($user, $start, $end);
 
-        if (!$loadedUser->loadedFromSession()) {
-            $this->interactionTracker->trackGraphVisit($user, Event::TRACK_TYPE_HEALTH);
-        }
+        $this->trackGraphVisit($loadedUser, Event::TRACK_TYPE_HEALTH);
 
         return $this->renderForm('graph/health-weekly.html.twig', [
             'report' => $report,
@@ -1362,9 +1358,7 @@ class GraphController extends BaseController
 
         $report = $reportService->emotionWeeklyReport($user, $start, $end);
 
-        if (!$loadedUser->loadedFromSession()) {
-            $this->interactionTracker->trackGraphVisit($user, Event::TRACK_TYPE_EMOTION);
-        }
+        $this->trackGraphVisit($loadedUser, Event::TRACK_TYPE_EMOTION);
 
         return $this->renderForm('graph/emotion-weekly.html.twig', [
             'report' => $report,
