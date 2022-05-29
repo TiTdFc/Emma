@@ -18,10 +18,10 @@
         {% endif %}
 
         <div class="goal-title goal-box text-center">Daily Medications Adherence</div>
-        <div class="graph-header mt-3">
+        <div class="graph-header mt-3 mb-3">
             <div class="graph-title">{{ start|date('M j, Y') }} - {{ end|date('M j, Y', false) }}</div>
         </div>
-        <div class="d-flex justify-content-center w-100 mt-3">
+        <div id="medication-graph" class="d-flex justify-content-center w-100">
             <div class="medication-single-week-graph border-left border-bottom border-dark">
                 {% for segment, segmentValue in report.segmentsOfDay %}
                     <div class="segment-row">
@@ -61,4 +61,73 @@
             </div>
         </div>
     </div>
+{% endblock %}
+
+{% block javascripts %}
+    {{ parent() }}
+
+    <script>
+        function resizeTable() {
+            const rootElement = document.getElementById('medication-graph');
+            const height = window.innerHeight - rootElement.getBoundingClientRect().top;
+            // 10 px padding left and right
+            const width = document.documentElement.clientWidth - 20;
+
+            // 5 vertical
+            // subtract 5 because that is the border line height for all 4 boxes
+            const maxHeightPerBox = Math.floor( (height - 5) / 5);
+
+            // 8 boxes: label + 7 days a week wide
+            // Subtract 9 for all of the border line widths
+            let maxWidthPerBox = Math.floor( (width - 9)  / 8);
+            if (maxWidthPerBox < 50) {
+                maxWidthPerBox = Math.floor( (width - 59 ) / 7);
+            }
+
+            const length = Math.min(maxWidthPerBox, maxHeightPerBox);
+            const lengthPx = length + 'px';
+
+            $(rootElement).find('.segment-row').height(length);
+
+            $(rootElement).find('.segment-row .segment-value').css('max-height', length);
+            $(rootElement).find('.segment-row .segment-value').css('max-width', length);
+
+            $(rootElement).find('.segment-row .segment-title').height(length);
+            $(rootElement).find('.segment-row .segment-title').css('line-height', lengthPx);
+
+            const titleWidth = Math.max(50, length);
+            const titleFontSize = length < titleWidth ? Math.floor(length / 3.0) : Math.floor(length / 5);
+            $(rootElement).find('.segment-row .segment-title').width(titleWidth);
+            $(rootElement).find('.segment-row .segment-title').css('font-size', titleFontSize + 'px');
+
+            let segmentMarkPadding = length * 0.2;
+            if (segmentMarkPadding > 10) {
+                segmentMarkPadding = 10;
+            }
+
+            const segmentMarkFontsize = length < titleWidth ? Math.floor(length / 2.0) : Math.floor(length / 3.0);
+            const segmentMarkLength = length - 2 * segmentMarkPadding;
+            $(rootElement).find('.segment-row .segment-mark').height(segmentMarkLength);
+            $(rootElement).find('.segment-row .segment-mark').width(segmentMarkLength);
+            $(rootElement).find('.segment-row .segment-mark').css('font-size', segmentMarkFontsize + 'px');
+            $(rootElement).find('.segment-row .segment-mark').css('line-height', segmentMarkLength + 'px');
+            $(rootElement).find('.segment-row .segment-value').css('padding', segmentMarkPadding + 'px');
+
+
+            $(rootElement).find('.day-row').css('max-height', length);
+            $(rootElement).find('.day-row .day-blank').width(titleWidth);
+            $(rootElement).find('.day-row .day-value').css('width', length);
+
+            const dayRowValueFontSize = Math.min(length / 3, 22);
+            $(rootElement).find('.day-row .day-value').css('font-size', dayRowValueFontSize  + 'px');
+        }
+
+        $(document).ready(() => {
+            resizeTable();
+
+            $(window).on('resize', () => {
+                resizeTable();
+            })
+        })
+    </script>
 {% endblock %}
