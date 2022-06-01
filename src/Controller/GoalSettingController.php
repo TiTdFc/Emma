@@ -12,6 +12,7 @@ use App\Entity\GoalSettingData;
 use App\Entity\GoalSettingDataExample;
 use App\Entity\GoalSettingPlan;
 use App\Entity\GoalSettingStrategies;
+use App\Entity\GoalSettingTwo;
 use App\Entity\WebFormOneData;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
@@ -268,4 +269,25 @@ class GoalSettingController extends AbstractController
             'model' => $gsSummary,
         ));
     }
+
+
+	/**
+	 * @Route("/goal/form-two-dynamic/{id}", name="goal_form_two_dynamic")
+	 *
+	 * @return Response
+	 */
+	public function goalSettingTwoDynamic($id)
+	{
+		$user = $this->getUser();
+
+		$doctrine = $this->getDoctrine();
+
+		$gsRepo = $doctrine->getRepository(GoalSettingTwo::class);
+		$gs = $gsRepo->findOneBy(array('id' => $id));
+
+		return $this->render('web_views/goal_setting_two_dynamic.html.twig', array(
+			'user'  => $user,
+			'model' => $gs,
+		));
+	}
 }
