@@ -13,7 +13,7 @@
     <div class="padding-top-20">
 
         <div class="font18 padding-top-20 text-center">
-            Check the top three strategies based on how helpful you think they would be to you.
+            {{ model.getHeader() }}
         </div>
 
         <div class="strategies padding-top-20">
@@ -24,7 +24,7 @@
                             <input class="form-check-input larger-checkbox" type="checkbox" name="checkbox" value='Put sticky notes around my home that say "Interact with EMMA"' id="checkbox1">
                         </div>
                         <div class="strategy-box">
-                            Put sticky notes around my home that say "Interact with EMMA"
+                            {{ model.getOptionOne() }}
                         </div>
                     </td>
                     <td>
@@ -32,7 +32,7 @@
                             <input class="form-check-input larger-checkbox" type="checkbox" name="checkbox" value="Set a reminder in my cell phone" id="checkbox2">
                         </div>
                         <div class="strategy-box">
-                            Set a reminder in my cell phone
+                            {{ model.getOptionTwo() }}
                         </div>
                     </td>
                     <td>
@@ -40,7 +40,7 @@
                             <input class="form-check-input larger-checkbox" type="checkbox" name="checkbox" value="Interact with EMMA during all mealtimes" id="checkbox3">
                         </div>
                         <div class="strategy-box">
-                            Interact with EMMA during all mealtimes
+                            {{ model.getOptionThree() }}
                         </div>
                     </td>
                 </tr>
@@ -50,7 +50,7 @@
                             <input class="form-check-input larger-checkbox" type="checkbox" name="checkbox" value="Schedule specific times during my day to focus on interacting with EMMA" id="checkbox4">
                         </div>
                         <div class="strategy-box">
-                            Schedule specific times during my day to focus on interacting with EMMA
+                            {{ model.getOptionFour() }}
                         </div>
                     </td>
                     <td>
@@ -58,7 +58,7 @@
                             <input class="form-check-input larger-checkbox" type="checkbox" name="checkbox" value="Leave EMMA tablet out in a designated location where I will see it often" id="checkbox5">
                         </div>
                         <div class="strategy-box">
-                            Leave EMMA tablet out in a designated location where I will see it often
+                            {{ model.getOptionFive() }}
                         </div>
                     </td>
                     <td>
@@ -66,7 +66,7 @@
                             <input class="form-check-input larger-checkbox" type="checkbox" name="checkbox" value="Interact with EMMA every time I wash my hands" id="checkbox6">
                         </div>
                         <div class="strategy-box">
-                            Interact with EMMA every time I wash my hands
+                            {{ model.getOptionSix() }}
                         </div>
                     </td>
                 </tr>
@@ -78,7 +78,7 @@
                             <input class="form-check-input larger-checkbox" type="checkbox" name="checkbox" value="Pair interacting with EMMA with a part of my daily routine" id="checkbox7">
                         </div>
                         <div class="strategy-box width-50">
-                            Pair interacting with EMMA with a part of my daily routine
+                            {{ model.getOptionSeven() }}
                         </div>
                     </td>
                     <td>
@@ -103,18 +103,6 @@
         </div>
     </div>
 
-    {% if page.getLessonId() == 2 %}
-        <audio autoplay>
-            <source src="/audio/Sub-2.3-95R-Web.mp3">
-        </audio>
-    {% endif %}
-
-    {% if page.getLessonId() == 3 %}
-        <audio autoplay>
-            <source src="/audio/L3-pg45-pg-188.mp3">
-        </audio>
-    {% endif %}
-
 {% endblock %}
 
 {% block javascripts %}
@@ -125,7 +113,7 @@
     <script type="application/javascript">
         $(document).ready(function() {
 
-           logClick('goal setting: pick three strategies', 'page-load');
+           logClick('goal setting: pick one strategy', 'page-load');
 
             //update the checkbox value with whatever text is entered into it's text box
             $('#text-box').on('input', function()
@@ -144,11 +132,7 @@
                 var path = "";
 
                 if (idArray.length === 1) {
-                    path = "/api/gs-data/add/strategies?option1=" + idArray[0] + "&option2=&option3=" + "&lesson=" + {{ page.getLessonId }};
-                } else if (idArray.length === 2) {
-                    path = "/api/gs-data/add/strategies?option1=" + idArray[0] + "&option2=" + idArray[1] + "&option3=" + "&lesson=" + {{ page.getLessonId }};
-                } else {
-                    path = "/api/gs-data/add/strategies?option1=" + idArray[0] + "&option2=" + idArray[1] + "&option3=" + idArray[2] + "&lesson=" + {{ page.getLessonId }};
+                    path = "/api/gs-data/add/main-strategy?strategy=" + idArray[0] + "&lesson=" + {{ page.getLessonId }};
                 }
 
                 if (idArray.length === 0) {
@@ -173,7 +157,7 @@
 
         let $checks = $('input:checkbox').click(function(e) {
             let numChecked = $checks.filter(':checked').length;
-            if (numChecked > 3) {
+            if (numChecked > 1) {
                 lastChecked.checked = false;
             }
             lastChecked = this;
