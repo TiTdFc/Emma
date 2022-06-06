@@ -1411,7 +1411,14 @@ class APIController extends AbstractController
             $gsLesson = $request->query->get("lesson");
             $gsRepo = $doctrine->getRepository(GoalSettingStrategies::class);
             $gsStrat = $gsRepo->findBy(array('userId' => $user->getId(), 'lessonId' => $gsLesson), array('id' => 'DESC'), 1);
-            $gsStrat = $gsStrat[0];
+
+            if ($gsStrat && $gsStrat[0]) {
+                $gsStrat = $gsStrat[0];
+            } else {
+                $gsStrat = new GoalSettingStrategies();
+                $gsStrat->setUserId($user->getId());
+                $gsStrat->setLessonId($request->query->get("lesson"));
+            }
 
             $gsStrat->setStrategyMain($request->query->get("strategy"));
 
@@ -1445,6 +1452,7 @@ class APIController extends AbstractController
 
         } catch (\Exception $e) {
 
+//            $message = $e->getMessage();
             $message = "Fail";
         }
 
