@@ -21,7 +21,7 @@
                 <tr>
                     <td>
                         <div class="form-check float-left checkbox">
-                            <input class="form-check-input larger-checkbox" type="checkbox" name="checkbox" value='Put sticky notes around my home that say "Interact with EMMA"' id="checkbox1">
+                            <input class="form-check-input larger-checkbox" type="checkbox" name="checkbox" value='{{ model.getOptionOne() }}' id="checkbox1">
                         </div>
                         <div class="strategy-box">
                             {{ model.getOptionOne() }}
@@ -29,7 +29,7 @@
                     </td>
                     <td>
                         <div class="form-check float-left checkbox">
-                            <input class="form-check-input larger-checkbox" type="checkbox" name="checkbox" value="Set a reminder in my cell phone" id="checkbox2">
+                            <input class="form-check-input larger-checkbox" type="checkbox" name="checkbox" value="{{ model.getOptionTwo() }}" id="checkbox2">
                         </div>
                         <div class="strategy-box">
                             {{ model.getOptionTwo() }}
@@ -37,7 +37,7 @@
                     </td>
                     <td>
                         <div class="form-check float-left checkbox">
-                            <input class="form-check-input larger-checkbox" type="checkbox" name="checkbox" value="Interact with EMMA during all mealtimes" id="checkbox3">
+                            <input class="form-check-input larger-checkbox" type="checkbox" name="checkbox" value="{{ model.getOptionThree() }}" id="checkbox3">
                         </div>
                         <div class="strategy-box">
                             {{ model.getOptionThree() }}
@@ -47,7 +47,7 @@
                 <tr>
                     <td>
                         <div class="form-check float-left checkbox">
-                            <input class="form-check-input larger-checkbox" type="checkbox" name="checkbox" value="Schedule specific times during my day to focus on interacting with EMMA" id="checkbox4">
+                            <input class="form-check-input larger-checkbox" type="checkbox" name="checkbox" value="{{ model.getOptionFour() }}" id="checkbox4">
                         </div>
                         <div class="strategy-box">
                             {{ model.getOptionFour() }}
@@ -55,7 +55,7 @@
                     </td>
                     <td>
                         <div class="form-check float-left checkbox">
-                            <input class="form-check-input larger-checkbox" type="checkbox" name="checkbox" value="Leave EMMA tablet out in a designated location where I will see it often" id="checkbox5">
+                            <input class="form-check-input larger-checkbox" type="checkbox" name="checkbox" value="{{ model.getOptionFive() }}" id="checkbox5">
                         </div>
                         <div class="strategy-box">
                             {{ model.getOptionFive() }}
@@ -63,7 +63,7 @@
                     </td>
                     <td>
                         <div class="form-check float-left checkbox">
-                            <input class="form-check-input larger-checkbox" type="checkbox" name="checkbox" value="Interact with EMMA every time I wash my hands" id="checkbox6">
+                            <input class="form-check-input larger-checkbox" type="checkbox" name="checkbox" value="{{ model.getOptionSix() }}" id="checkbox6">
                         </div>
                         <div class="strategy-box">
                             {{ model.getOptionSix() }}
@@ -75,7 +75,7 @@
                 <tr>
                     <td>
                         <div class="form-check float-left checkbox-bottom">
-                            <input class="form-check-input larger-checkbox" type="checkbox" name="checkbox" value="Pair interacting with EMMA with a part of my daily routine" id="checkbox7">
+                            <input class="form-check-input larger-checkbox" type="checkbox" name="checkbox" value="{{ model.getOptionSeven() }}" id="checkbox7">
                         </div>
                         <div class="strategy-box width-50">
                             {{ model.getOptionSeven() }}
@@ -94,7 +94,7 @@
         </div>
 
         <div class="bottom-bar">
-            <div id="warning" class="red-text text-center width-100 font12 hide">You must select at least one option to continue.</div>
+            <div id="warning" class="red-text text-center width-100 font12 hide">You must select one option to continue.</div>
 
             <div class="clearfix center width-70">
                 <div id="previous" class="float-left left-arrow-black" onclick="logClick('previous-page', 'click')">BACK</div>
@@ -140,7 +140,7 @@
                 } else {
                     //wait until post is complete to load next page
                     $.post(path, null, function (data) {
-                        console.log($.parseJSON(data));
+                        // console.log($.parseJSON(data));
                         window.location.href = "/pages/load/{{ page.getNextId() }}";
                     });
                 }
