@@ -37,7 +37,7 @@
 
         {% if model.getIncorrectOptionThree() %}
             {# these are exceptions to the rule and can't be randomized due to their content #}
-            {% if page.id == 30 or page.id == 113 %}
+            {% if page.id == 30 or page.id == 113 or page.id == 201 %}
                 <div class="options clearfix padding-top-20 font15 weight-800">
                     <button id="option1" class="option margin-top-10 width-100 clearfix black-border text-center padding-5 padding-top-bottom-15" onclick="logClick('incorrect-option: {{ model.getIncorrectOption() }}', 'click')">
                         {{ model.getIncorrectOption() }}
