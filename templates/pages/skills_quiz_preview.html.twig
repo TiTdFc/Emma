@@ -54,20 +54,20 @@
 
             jQuery('#next').click(function ()
             {
-                {#window.location.href = "/pages/load/{{ page.getNextId() }}";#}
+                window.location.href = "/pages/load/{{ page.getNextId() }}";
             });
 
             jQuery('#previous').click(function ()
             {
-                {#window.location.href = "/pages/load/{{ page.getPreviousId() }}";#}
+                window.location.href = "/pages/load/{{ page.getPreviousId() }}";
             });
 
         });
 
 
         function logClick(activity, action) {
-            {#var path = "/api/user-log/add?page={{ page.getId() }}&object=" + activity + "&action=" + action;#}
-            {#$.post(path, null, function(data){});#}
+            var path = "/api/user-log/add?page={{ page.getId() }}&object=" + activity + "&action=" + action;
+            $.post(path, null, function(data){});
         }
 
     </script>
