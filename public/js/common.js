@@ -255,7 +255,16 @@ class Keypad {
         this.$element.modal('show');
     }
 
-    close() {
+    close(onFinish) {
+        if (onFinish) {
+            const callback = () => {
+                onFinish();
+                this.$element.off('hidden.bs.modal', callback);
+            };
+
+            this.$element.on('hidden.bs.modal', callback);
+        }
+
         this.$element.modal('hide');
     }
 }
@@ -329,12 +338,16 @@ class HealthReportUpdater {
 
         $('.js-keypad-modal-save').on('click', () => {
             goalInput.setValue(keypadModal.valueAsString);
-            keypadModal.close();
+            keypadModal.close(() => {
+                document.body.classList.add('modal-open');
+            });
             $("#healthTrackingGoalModal").removeClass('d-none');
         });
 
         $('.js-keypad-modal-cancel').on('click', () => {
-            keypadModal.close();
+            keypadModal.close(() => {
+                document.body.classList.add('modal-open');
+            });
             $("#healthTrackingGoalModal").removeClass('d-none');
         });
 
