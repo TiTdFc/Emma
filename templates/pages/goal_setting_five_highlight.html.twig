@@ -14,12 +14,12 @@
         <div class="columns">
             <div class="column-left float-left font12">
                 {% if model.getGoal() %}
-                    <div class="thin-black-border width-100">
+                    <div class="thin-black-border width-100" id="goal">
                         <b>GOAL:</b> {{ model.getGoal() }}
                     </div>
                 {% endif %}
                 {% if model.getStrategy() %}
-                    <div class="thin-black-border width-100">
+                    <div class="thin-black-border width-100" id="strategy">
                         <b>STRATEGY:</b> {{ model.getStrategy() }}
                     </div>
                 {% endif %}
@@ -29,17 +29,17 @@
                 </div>
 
                 {% if model.getWhen() %}
-                    <div class="thin-black-border width-100">
+                    <div class="thin-black-border width-100" id="when">
                         <b>WHEN:</b> {{ model.getWhen() }}
                     </div>
                 {% endif %}
                 {% if model.getWhere() %}
-                    <div class="thin-black-border width-100">
+                    <div class="thin-black-border width-100" id="where">
                         <b>WHERE:</b> {{ model.getWhere() }}
                     </div>
                 {% endif %}
                 {% if model.getWithWhom() %}
-                    <div class="thin-black-border width-100">
+                    <div class="thin-black-border width-100" id="with-whom">
                         <b>WITH WHOM:</b> {{ model.getWithWhom() }}
                     </div>
                 {% endif %}
@@ -47,7 +47,7 @@
 
             <div class="column-right float-right font12">
                 {% if model.getHowOne() %}
-                    <div class="thin-black-border width-100">
+                    <div class="thin-black-border width-100" id="how-steps">
                         <b>HOW:</b>
                         <ul>
                             <li>STEP 1: {{ model.getHowOne() }}</li>
@@ -70,18 +70,18 @@
                     </div>
                 {% endif %}
                 {% if model.getBarriers() %}
-                    <div class="thin-black-border width-100">
+                    <div class="thin-black-border width-100" id="barriers-alternatives">
                         <b>BARRIERS:</b> {{ model.getBarriers() }}<br/>
                         <b>ALTERNATIVES:</b> {{ model.getAlternatives() }}
                     </div>
                 {% endif %}
                 {% if model.getMotivation() %}
-                    <div class="thin-black-border width-49 float-left">
+                    <div class="thin-black-border width-49 float-left" id="motivation">
                         <b>MOTIVATION:</b> {{ model.getMotivation() }}/10
                     </div>
                 {% endif %}
                 {% if model.getConfidence() %}
-                    <div class="thin-black-border width-49 float-right">
+                    <div class="thin-black-border width-49 float-right" id="confidence">
                         <b>CONFIDENCE:</b> {{ model.getConfidence() }}/10
                     </div>
                 {% endif %}
@@ -96,15 +96,57 @@
         </div>
     </div>
 
-    {% if page.getLessonId() == 2 %}
+    {% if page.id == 314 %}
         <audio autoplay>
-            <source src="/audio/Sub-2.3-99-Web-Master.mp3">
+            <source src="/audio/">
         </audio>
     {% endif %}
 
-    {% if page.getLessonId() == 3 %}
+    {% if page.id == 315 %}
         <audio autoplay>
-            <source src="/audio/L3-48-pg-191.mp3">
+            <source src="/audio/">
+        </audio>
+    {% endif %}
+
+    {% if page.id == 316 %}
+        <audio autoplay>
+            <source src="/audio/">
+        </audio>
+    {% endif %}
+
+    {% if page.id == 317 %}
+        <audio autoplay>
+            <source src="/audio/">
+        </audio>
+    {% endif %}
+
+    {% if page.id == 318 %}
+        <audio autoplay>
+            <source src="/audio/">
+        </audio>
+    {% endif %}
+
+    {% if page.id == 319 %}
+        <audio autoplay>
+            <source src="/audio/">
+        </audio>
+    {% endif %}
+
+    {% if page.id == 320 %}
+        <audio autoplay>
+            <source src="/audio/">
+        </audio>
+    {% endif %}
+
+    {% if page.id == 321 %}
+        <audio autoplay>
+            <source src="/audio/">
+        </audio>
+    {% endif %}
+
+    {% if page.id == 322 %}
+        <audio autoplay>
+            <source src="/audio/">
         </audio>
     {% endif %}
 
@@ -130,14 +172,41 @@
                 window.location.href = "/pages/load/{{ page.getPreviousId() }}";
             });
 
-        });
+            {% if page.id == 315 %}
+                $('#strategy').addClass('highlight-section');
+            {% endif %}
 
+            {% if page.id == 316 %}
+                $('#when').addClass('highlight-section');
+            {% endif %}
+
+            {% if page.id == 317 %}
+                $('#where').addClass('highlight-section');
+            {% endif %}
+
+            {% if page.id == 318 %}
+                $('#with-whom').addClass('highlight-section');
+            {% endif %}
+
+            {% if page.id == 319 %}
+                $('#how-steps').addClass('highlight-section');
+            {% endif %}
+
+            {% if page.id == 320 %}
+                $('#barriers-alternatives').addClass('highlight-section');
+            {% endif %}
+
+            {% if page.id == 321 %}
+                $('#motivation').addClass('highlight-section');
+                $('#confidence').addClass('highlight-section');
+            {% endif %}
+
+        });
 
         function logClick(activity, action) {
 
             var path = "/api/user-log/add?page={{ page.getId() }}&object=" + activity + "&action=" + action;
             $.post(path, null, function(data){
-
                 console.log($.parseJSON(data))
             });
         }

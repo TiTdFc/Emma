@@ -13,6 +13,7 @@ use App\Entity\GoalSettingDataExample;
 use App\Entity\GoalSettingPlan;
 use App\Entity\GoalSettingStrategies;
 use App\Entity\GoalSettingTwo;
+use App\Entity\Page;
 use App\Entity\WebFormOneData;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
@@ -290,4 +291,29 @@ class GoalSettingController extends AbstractController
 			'model' => $gs,
 		));
 	}
+
+    /**
+     * @Route("/goal/form-five-highlight/{id}", name="goal_form_five_highlight")
+     *
+     * @return Response
+     */
+    public function goalSettingFiveHighlight($id)
+    {
+        $user = $this->getUser();
+
+        $doctrine = $this->getDoctrine();
+
+        $pageRepo = $doctrine->getRepository(Page::class);
+        $page = $pageRepo->findOneBy(array('id' => $id));
+
+        $gsRepo = $doctrine->getRepository(GoalSettingDataExample::class);
+        $gs = $gsRepo->findOneBy(array('id' => 4));
+
+        return $this->render('pages/goal_setting_five_highlight.html.twig', array(
+            'user'  => $user,
+            'model' => $gs,
+            'page'  => $page,
+        ));
+    }
+
 }
