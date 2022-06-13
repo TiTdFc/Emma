@@ -42,17 +42,17 @@ class WebFormSeven {
 	private $optionTwo;
 
 	/**
-	 * @ORM\Column(name="option_three", type="string", length=255)
+	 * @ORM\Column(name="option_three", type="string", length=255, nullable=true)
 	 */
 	private $optionThree;
 
 	/**
-	 * @ORM\Column(name="option_four", type="string", length=255)
+	 * @ORM\Column(name="option_four", type="string", length=255, nullable=true)
 	 */
 	private $optionFour;
 
     /**
-     * @ORM\Column(name="hint", type="string", length=255)
+     * @ORM\Column(name="hint", type="string", length=255, nullable=true)
      */
     private $hint;
 
