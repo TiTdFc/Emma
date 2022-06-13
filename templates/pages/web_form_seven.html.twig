@@ -23,21 +23,44 @@
             {{ model.getQuestion() }}
         </div>
 
-
+        <div class="text-center">(Select all that apply)</div>
 
         <div class="options clearfix padding-top-20 font15 weight-800">
-            <button id="option1" class="option margin-top-10 width-100 clearfix black-border text-center padding-5 padding-top-bottom-15" onclick="logClick('{{ model.getOptionOne() }}', 'tracked')">
-                {{ model.getOptionOne() }}
-            </button>
-            <button id="option2" class="option margin-top-10 width-100 clearfix black-border text-center padding-5 padding-top-bottom-15" onclick="logClick('{{ model.getOptionTwo() }}', 'tracked')">
-                {{ model.getOptionTwo() }}
-            </button>
-            <button id="option3" class="option margin-top-10 width-100 clearfix black-border text-center padding-5 padding-top-bottom-15" onclick="logClick('{{ model.getOptionThree() }}', 'tracked')">
-                {{ model.getOptionThree() }}
-            </button>
-            <button id="option-correct" class="option margin-top-10 width-100 clearfix black-border text-center padding-5 padding-top-bottom-15" onclick="logClick('{{ model.getOptionFour() }}', 'tracked')">
-                {{ model.getOptionFour() }}
-            </button>
+            {% if model.getOptionOne() %}
+                <button id="option1" class="option margin-top-10 width-100 clearfix black-border text-center padding-5 padding-top-bottom-15" onclick="logClick('{{ model.getOptionOne() }}', 'tracked')">
+                    {{ model.getOptionOne() }}
+                </button>
+                <button id="option2" class="option margin-top-10 width-100 clearfix black-border text-center padding-5 padding-top-bottom-15" onclick="logClick('{{ model.getOptionTwo() }}', 'tracked')">
+                    {{ model.getOptionTwo() }}
+                </button>
+                <button id="option3" class="option margin-top-10 width-100 clearfix black-border text-center padding-5 padding-top-bottom-15" onclick="logClick('{{ model.getOptionThree() }}', 'tracked')">
+                    {{ model.getOptionThree() }}
+                </button>
+                <button id="option-correct" class="option margin-top-10 width-100 clearfix black-border text-center padding-5 padding-top-bottom-15" onclick="logClick('{{ model.getOptionFour() }}', 'tracked')">
+                    {{ model.getOptionFour() }}
+                </button>
+            {% else %}
+                <button id="option1" class="option margin-top-10 width-100 clearfix black-border text-center padding-5 padding-top-bottom-15">
+                    <div class="input-group">
+                        <input type="text" class="form-control" aria-label="option-one" id="option-one">
+                    </div>
+                </button>
+                <button id="option2" class="option margin-top-10 width-100 clearfix black-border text-center padding-5 padding-top-bottom-15">
+                    <div class="input-group">
+                        <input type="text" class="form-control" aria-label="option-two" id="option-two">
+                    </div>
+                </button>
+                <button id="option3" class="option margin-top-10 width-100 clearfix black-border text-center padding-5 padding-top-bottom-15">
+                    <div class="input-group">
+                        <input type="text" class="form-control" aria-label="option-three" id="option-three">
+                    </div>
+                </button>
+                <button id="option-correct" class="option margin-top-10 width-100 clearfix black-border text-center padding-5 padding-top-bottom-15">
+                    <div class="input-group">
+                        <input type="text" class="form-control" aria-label="option-four" id="option-four">
+                    </div>
+                </button>
+            {% endif %}
         </div>
 
         <div id="hint-box" class="hint-box yellow-border arrow_box padding-5 hide">
@@ -87,6 +110,23 @@
 
             jQuery('#next').click(function ()
             {
+                // Need to check the text boxes and submit data if boxes aren't empty
+                if ($('#option-one').val()) {
+                    logClick($('#option-one').val(), 'tracked');
+                }
+
+                if ($('#option-two').val()) {
+                    logClick($('#option-two').val(), 'tracked');
+                }
+
+                if ($('#option-three').val()) {
+                    logClick($('#option-three').val(), 'tracked');
+                }
+
+                if ($('#option-four').val()) {
+                    logClick($('#option-four').val(), 'tracked');
+                }
+                
                 window.location.href = "/pages/load/{{ page.getNextId() }}";
             });
 
@@ -102,7 +142,6 @@
 
             var path = "/api/user-log/add?page={{ page.getId() }}&object=" + activity + "&action=" + action;
             $.post(path, null, function(data){
-
                 console.log($.parseJSON(data))
             });
         }

@@ -2,6 +2,7 @@
 
 namespace App\Controller;
 
+use App\Entity\Page;
 use App\Entity\SkillsQuizPreview;
 use App\Entity\WebFormOne;
 use App\Entity\WebFormSeven;
@@ -179,12 +180,16 @@ class WebFormController extends AbstractController
 
         $doctrine = $this->getDoctrine();
 
+        $pageRepo = $doctrine->getRepository(Page::class);
+        $page = $pageRepo->findOneBy(array('id' => 253));
+
         $webFormRepo = $doctrine->getRepository(WebFormSeven::class);
         $wf7 = $webFormRepo->findOneBy(array('id' => $id));
 
         return $this->render('pages/web_form_seven.html.twig', array(
             'user'  => $user,
             'model' => $wf7,
+            'page'  => $page,
         ));
     }
 
