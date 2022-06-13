@@ -40,6 +40,10 @@
                     {{ model.getOptionFour() }}
                 </button>
             {% else %}
+                <div class="text-center clearfix">
+                    In the space below, please add any additional difficulties you are experiencing with everyday activities of daily living.
+                </div>
+
                 <button id="option1" class="option margin-top-10 width-100 clearfix black-border text-center padding-5 padding-top-bottom-15">
                     <div class="input-group">
                         <input type="text" class="form-control" aria-label="option-one" id="option-one">
@@ -126,7 +130,7 @@
                 if ($('#option-four').val()) {
                     logClick($('#option-four').val(), 'tracked');
                 }
-                
+
                 window.location.href = "/pages/load/{{ page.getNextId() }}";
             });
 
