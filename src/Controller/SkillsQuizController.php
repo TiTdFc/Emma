@@ -1090,64 +1090,6 @@ class SkillsQuizController extends AbstractController
 		return $this->redirectToRoute('sq_home');
 	}
 
-	/**
-     * @Route("/notes", name="sq_notes")
-     *
-     * @return Response
-     */
-    public function notes()
-    {
-        $buttons = new Buttons();
-        $buttons->items = array();
-        $buttons->navs = array();
-        $buttons->others = array();
-
-        // navigation buttons:
-
-        array_push($buttons->navs, new ButtonItem(
-            'home',
-            'TODAY',
-            '/',
-            true));
-
-        array_push($buttons->navs, new ButtonItem(
-            'calendar',
-            'CALENDAR',
-            '/calendar',
-            true));
-
-        array_push($buttons->navs, new ButtonItem(
-            'heart-icon',
-            'HEALTH',
-            '/health',
-            true));
-
-        array_push($buttons->navs, new ButtonItem(
-            'note',
-            'NOTES',
-            '/notes',
-            false));
-
-        // other buttons:
-        /*
-        array_push($buttons->others, new ButtonItem(
-            'profile',
-            ''));
-        */
-        array_push($buttons->others, new ButtonItem(
-            'circle-question',
-            '',
-            '/help',
-            true));
-
-        return $this->render(
-            'skills/notes-view.html.twig',
-            array(
-                'navs' => $buttons->navs,
-                'others' => $buttons->others,
-                'items' => $buttons->items));
-    }
-
     /**
      * @Route("/calendar", name="sq_calendar")
      *

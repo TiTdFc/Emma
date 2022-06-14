@@ -1,0 +1,420 @@
+{% extends 'mobileframe_base_bootstrap.html.twig' %}
+
+{% block title %}Notes{% endblock %}
+
+{% block stylesheets %}
+    {{ parent() }}
+
+    <style>
+        .notes-navbar {
+            padding: 5px;
+            gap: 2px;
+            font-size: 27px;
+            font-weight: 700;
+            height: 70px;
+            font-family: Arial, Helvetica, sans-serif;
+        }
+
+        .notes-navbar a {
+            color: black;
+        }
+
+        img.icon {
+            height: 50px;
+            width: 50px;
+        }
+
+        a.old-link {
+            border: 3px solid black;
+            border-radius: 6px;
+            background-color: cyan;
+        }
+
+        a.old-link.active {
+            background-color: lightgray;
+        }
+
+        a.old-link .icon {
+            margin-left: 2px;
+            margin-right: 2px;
+        }
+
+        .help-link {
+            width: 60px;
+            height: 60px;
+            flex-shrink: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .help-link img {
+            width: 50px;
+            height: 50px;
+        }
+    </style>
+{% endblock %}
+
+{% block body %}
+<div id="notes-index">
+
+{#    TODO-Andrey use real links#}
+    <div class="d-flex notes-navbar">
+        <a href="#" class="flex-grow-1 w-100 old-link d-inline-flex align-items-center active">
+            <img src="{{ asset('img/home.png') }}" class="icon">
+            TODAY
+        </a>
+        <a href="#" class="flex-grow-1 w-100 old-link d-inline-flex align-items-center">
+            <img src="{{ asset('img/calendar.png') }}" class="icon">
+            CALENDAR
+        </a>
+        <a href="#" class="flex-grow-1 w-100 old-link d-inline-flex align-items-center">
+            <img src="{{ asset('img/heart-icon.png') }}" class="icon">
+            HEALTH
+        </a>
+        <a href="#" class="flex-grow-1 w-100 old-link d-inline-flex align-items-center">
+            <img src="{{ asset('img/note.png') }}" class="icon">
+            NOTES
+        </a>
+        <a href="#" class="old-link help-link">
+            <img src="{{ asset('img/circle-question.png') }}">
+        </a>
+    </div>
+
+    <div class="p-1">
+        <h1 class="h3 text-center mt-2">
+            {% if app.user.davisProgram and category == 'medical' %}
+                Well-being Journal
+            {% else %}
+                Notes
+            {% endif %}
+        </h1>
+    </div>
+
+    <div id="notes-container" class="d-flex p-1" data-category="{{ category }}">
+        <div class="d-flex align-items-center flex-grow-1 w-100">
+            <div class="font-weight-bold mr-2">Sort by:</div>
+            <button
+                    id="sort-button"
+                    type="button"
+                    class="app-input-btn text-left flex-grow-1 mr-3"
+                    data-toggle="modal"
+                    data-target="#sort-modal">Relevant</button>
+            <div class="font-weight-bold mr-2">Search</div>
+        </div>
+        <div id="entry-search" class="d-flex align-items-center flex-grow-1 w-100">
+            <div class="flex-grow-1 mr-2 ios-search">
+                <input
+                        class="w-100"
+                        type="search"
+                />
+            </div>
+            <button
+                    id="entry-search-clear"
+                    type="button"
+                    class="btn btn-tertiary app-bs-btn app-bs-btn-tertiary"
+                    disabled
+            >
+                Clear
+            </button>
+        </div>
+    </div>
+    <div class="d-flex" style="height: calc(100vh - 3.25rem - 120px);">
+        <div
+            id="folders"
+            class="d-flex flex-grow-1 w-100 flex-column"
+            data-url="{{ path('notes_partial_folders') }}"
+            data-selected-folder="{% if selectedFolder %}{{ selectedFolder.entryToken }}{% endif %}">
+            <button class="btn app-bs-btn btn-secondary app-bs-btn-secondary m-1">Folders</button>
+            <div id="folder-list" class="d-flex h-100 overflow-auto">
+                <div class="spinner-border js-loading d-none" role="status">
+                    <span class="sr-only">Loading...</span>
+                </div>
+                <div class="js-content w-100">
+                    {{ include('notes/_folders.html.twig', { entries: folders }) }}
+                </div>
+            </div>
+        </div>
+        <div
+            id="notes"
+            class="d-flex flex-grow-1 w-100 flex-column bg-manilla"
+            data-url="{{ path('notes_partial_notes', {folderToken: '_FOLDER_ID_'}) }}">
+            <button class="btn app-bs-btn btn-secondary app-bs-btn-secondary m-1">Notes</button>
+            <div id="note-list" class="d-flex h-100 overflow-auto">
+                <div class="spinner-border js-loading d-none" role="status">
+                    <span class="sr-only">Loading...</span>
+                </div>
+                <div class="js-content w-100">
+                    {{ include('notes/_notes.html.twig', { entries: notes }) }}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade show" id="note-detail-title-content" tabindex="-1" aria-labelledby="note-detail-title-content" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered app-bs-modal app-bs-modal-fullscreen p-3">
+        <div class="modal-content">
+            <div class="modal-header d-flex flex-column pb-2">
+                <h5 class="modal-title w-100 text-center font-weight-bold">Viewing Note</h5>
+                <h5 class="modal-title w-100 text-center font-weight-bold js-folder-title"></h5>
+            </div>
+            <div class="modal-body pt-0">
+                <div class="d-flex flex-column h-100 w-100">
+                    <div class="font-smaller font-weight-bold">Title:</div>
+                    <div class="app-input-btn mt-2 pl-1 js-note-title"></div>
+                    <div class="font-smaller mt-3 font-weight-bold">Content:</div>
+                    <div class="app-input-btn mt-3 flex-grow-1 pl-1 js-note-content"></div>
+                </div>
+            </div>
+            <div class="modal-footer mt-2 flex-row-reverse">
+                <button
+                        type="button"
+                        class="btn btn-primary app-bs-btn app-bs-btn-primary font-weight-bold js-close"
+                        data-dismiss="modal"
+                        data-token="dynamic-based-on-note"
+                        data-type="folder"
+                >
+                    Close
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade show" id="note-detail-doctor-information" tabindex="-1" aria-labelledby="note-detail-doctor-information" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered app-bs-modal app-bs-modal-fullscreen p-3">
+        <div class="modal-content">
+            <div class="modal-header d-flex flex-column">
+                <h5 class="modal-title w-100 text-center font-medium font-weight-bold">Viewing Doctor Note</h5>
+                <h5 class="modal-title w-100 text-center font-medium font-weight-bold mt-2">Doctors Information</h5>
+            </div>
+            <div class="modal-body pb-0 m-3">
+                <div class="row border-bottom align-items-center input-note-row no-gutters">
+                    <div class="col-4 font-weight-bold">Specialty</div>
+                    <div class="app-input-btn js-note-specialty col-8"></div>
+                </div>
+                <div class="row border-bottom align-items-center input-note-row no-gutters">
+                    <div class="col-4 font-weight-bold">Name</div>
+                    <div class="app-input-btn js-note-name col-8"></div>
+                </div>
+                <div class="row border-bottom align-items-center input-note-row no-gutters">
+                    <div class="col-4 font-weight-bold">Phone Number</div>
+                    <div class="app-input-btn js-note-phone col-8"></div>
+                </div>
+                <div class="row border-bottom align-items-center input-note-row no-gutters">
+                    <div class="col-4 font-weight-bold">Address</div>
+                    <div class="app-input-btn js-note-address col-8"></div>
+                </div>
+                <div class="row border-bottom align-items-center input-note-row no-gutters">
+                    <div class="col-4 font-weight-bold">Details</div>
+                    <div class="app-input-btn js-note-details col-8"></div>
+                </div>
+            </div>
+            <div class="modal-footer flex-row-reverse">
+                <button
+                        type="button"
+                        class="btn btn-primary app-bs-btn app-bs-btn-primary font-weight-bold js-close"
+                        data-dismiss="modal"
+                        data-token="dynamic-based-on-note"
+                        data-type="folder">
+                    Close
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade show" id="note-detail-medical-history" tabindex="-1" aria-labelledby="note-detail-medical-history" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered app-bs-modal app-bs-modal-fullscreen p-3">
+        <div class="modal-content">
+            <div class="modal-header d-flex flex-column">
+                <h5 class="modal-title w-100 text-center font-medium font-weight-bold">Viewing Immunization Note</h5>
+                <h5 class="modal-title w-100 text-center font-medium font-weight-bold mt-2">Medical History</h5>
+            </div>
+            <div class="modal-body pb-0 m-3">
+                <div class="row border-bottom align-items-center input-note-row no-gutters">
+                    <div class="col-4 font-weight-bold">Vaccine</div>
+                    <div class="app-input-btn js-note-vaccine col-8"></div>
+                </div>
+                <div class="row border-bottom align-items-center input-note-row no-gutters">
+                    <div class="col-4 font-weight-bold">Date</div>
+                    <div class="app-input-btn js-note-date col-8"></div>
+                </div>
+                <div class="row border-bottom align-items-center input-note-row no-gutters">
+                    <div class="col-4 font-weight-bold">Details</div>
+                    <div class="app-input-btn js-note-details col-8"></div>
+                </div>
+            </div>
+            <div class="modal-footer flex-row-reverse">
+                <button
+                        type="button"
+                        class="btn btn-primary app-bs-btn app-bs-btn-primary font-weight-bold js-close"
+                        data-dismiss="modal"
+                        data-token="dynamic-based-on-note"
+                        data-type="folder">
+                    Close
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade show" id="note-detail-medical-conditions" tabindex="-1" aria-labelledby="note-detail-medical-conditions" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered app-bs-modal app-bs-modal-fullscreen p-3">
+        <div class="modal-content">
+            <div class="modal-header d-flex flex-column">
+                <h5 class="modal-title w-100 text-center font-medium font-weight-bold">Viewing Condition Note</h5>
+                <h5 class="modal-title w-100 text-center font-medium font-weight-bold mt-2">Medical Conditions</h5>
+            </div>
+            <div class="modal-body pb-0 m-3">
+                <div class="row border-bottom align-items-center input-note-row no-gutters">
+                    <div class="col-4 font-weight-bold">Name</div>
+                    <div class="app-input-btn js-note-name col-8"></div>
+                </div>
+                <div class="row border-bottom align-items-center input-note-row no-gutters">
+                    <div class="col-4 font-weight-bold">Date</div>
+                    <div class="app-input-btn js-note-date col-8"></div>
+                </div>
+                <div class="row border-bottom align-items-center input-note-row no-gutters">
+                    <div class="col-4 font-weight-bold">Details</div>
+                    <div class="app-input-btn js-note-details col-8"></div>
+                </div>
+            </div>
+            <div class="modal-footer flex-row-reverse">
+                <button
+                        type="button"
+                        class="btn btn-primary app-bs-btn app-bs-btn-primary font-weight-bold js-close"
+                        data-dismiss="modal"
+                        data-token="dynamic-based-on-note"
+                        data-type="folder">
+                    Close
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade show" id="note-detail-medication-list" tabindex="-1" aria-labelledby="note-detail-medication-list" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered app-bs-modal app-bs-modal-fullscreen p-3">
+        <div class="modal-content">
+            <div class="modal-header d-flex flex-column">
+                <h5 class="modal-title w-100 text-center font-medium font-weight-bold">Viewing Medication Note</h5>
+                <h5 class="modal-title w-100 text-center font-medium font-weight-bold mt-2">Medication List</h5>
+            </div>
+            <div class="modal-body pb-0 m-3">
+                <div class="row border-bottom align-items-center input-note-row no-gutters">
+                    <div class="col-4 font-weight-bold">Name</div>
+                    <div class="app-input-btn js-note-name col-8"></div>
+                </div>
+                <div class="row border-bottom align-items-center input-note-row no-gutters">
+                    <div class="col-4 font-weight-bold">Dosage</div>
+                    <div class="app-input-btn js-note-dosage col-8"></div>
+                </div>
+                <div class="row border-bottom align-items-center input-note-row no-gutters">
+                    <div class="col-4 font-weight-bold">When</div>
+                    <div class="app-input-btn js-note-when col-8"></div>
+                </div>
+                <div class="row border-bottom align-items-center input-note-row no-gutters">
+                    <div class="col-4 font-weight-bold">Details</div>
+                    <div class="app-input-btn js-note-details col-8"></div>
+                </div>
+            </div>
+            <div class="modal-footer flex-row-reverse">
+                <button
+                        type="button"
+                        class="btn btn-primary app-bs-btn app-bs-btn-primary font-weight-bold js-close"
+                        data-dismiss="modal"
+                        data-token="dynamic-based-on-note"
+                        data-type="folder">
+                    Close
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade show" id="note-detail-appointment-details" tabindex="-1" aria-labelledby="note-detail-appointment-details" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered app-bs-modal app-bs-modal-fullscreen p-3">
+        <div class="modal-content">
+            <div class="modal-header d-flex flex-column">
+                <h5 class="modal-title w-100 text-center font-medium font-weight-bold">Viewing Appointment Note</h5>
+                <h5 class="modal-title w-100 text-center font-medium font-weight-bold mt-2">Appointment Details</h5>
+            </div>
+            <div class="modal-body pb-0 m-3">
+                <div class="row border-bottom align-items-center input-note-row no-gutters">
+                    <div class="col-4 font-weight-bold">Name</div>
+                    <div class="app-input-btn js-note-name col-8"></div>
+                </div>
+                <div class="row border-bottom align-items-center input-note-row no-gutters">
+                    <div class="col-4 font-weight-bold">Date</div>
+                    <div class="app-input-btn js-note-date col-8"></div>
+                </div>
+                <div class="row border-bottom align-items-center input-note-row no-gutters">
+                    <div class="col-4 font-weight-bold">Reason</div>
+                    <div class="app-input-btn js-note-reason col-8"></div>
+                </div>
+                <div class="row border-bottom align-items-center input-note-row no-gutters">
+                    <div class="col-4 font-weight-bold">Details</div>
+                    <div class="app-input-btn js-note-details col-8"></div>
+                </div>
+            </div>
+            <div class="modal-footer flex-row-reverse">
+                <button
+                        type="button"
+                        class="btn btn-primary app-bs-btn app-bs-btn-primary font-weight-bold js-close"
+                        data-dismiss="modal"
+                        data-token="dynamic-based-on-note"
+                        data-type="folder">
+                    Close
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade show" id="sort-modal" tabindex="-1" aria-labelledby="sort-modal" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered app-bs-modal app-bs-modal-full-height p-3">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title w-100 text-center font-medium font-weight-bold">Sort By</h5>
+            </div>
+            <div class="modal-body pb-0">
+                <div class="h-100 w-100 d-flex flex-column border-solid pl-2">
+                    <div class="border-bottom js-sort pt-1 pb-1" data-value="alphabetical" data-display="A - Z">
+                        <div class="font-smaller">A - Z</div>
+                        <div class="font-smaller-xs">Alphabetical Order</div>
+                    </div>
+                    <div class="border-bottom js-sort pt-1 pb-1" data-value="relevant" data-display="Relevant">
+                        <div class="font-smaller">Relevant</div>
+                        <div class="font-smaller-xs">Most Often Used</div>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer flex-row-reverse">
+                <button
+                        type="button"
+                        class="btn btn-primary app-bs-btn app-bs-btn-primary font-weight-bold js-close"
+                        data-dismiss="modal"
+                        data-token="dynamic-based-on-note"
+                        data-type="folder">
+                    Close
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block javascripts %}
+    {{ parent() }}
+
+    <script src="{{ asset('js/notes.js') }}"></script>
+    <script>
+        $(document).ready(() => {
+            const dataset = document.getElementById('notes-index').dataset;
+            const notesContainer = document.getElementById('notes-container');
+            const folderNotes = new FolderNotes(notesContainer.dataset.category, dataset);
+        });
+    </script>
+{% endblock %}

@@ -21,29 +21,10 @@ class TrainingEntry
 	* @ORM\GeneratedValue(strategy="IDENTITY")
 	*/
 	private $entryId;
-	
-	public function getEntryId(): int
+
+    public function getEntryId(): int
 	{
 		return $this->entryId;
-	}
-	
-	/**
-	 * @var int
-	 *
-	 * @ORM\Column(name="participantId", type="integer", nullable=false)
-	 */
-	private $participantId;
-	
-	public function getParticipantId(): int
-	{
-		return $this->participantId;
-	}
-	
-	public function setParticipantId(int $val): self
-	{
-		$this->participantId = $val;
-		
-		return $this;
 	}
 	
 	/**
@@ -71,6 +52,18 @@ class TrainingEntry
 	 * @ORM\Column(name="action", type="text", length=255, nullable=false)
 	 */
 	private $action;
+
+    /**
+     * @var User|null
+     * @ORM\ManyToOne(targetEntity=User::class, inversedBy="entries")
+     * @ORM\JoinColumn(name="participantId", nullable=true, referencedColumnName="participantId")
+     */
+    private $user;
+
+    public function __construct()
+    {
+        $this->user = null;
+    }
 	
 	public function getAction(): string
 	{
@@ -233,4 +226,18 @@ class TrainingEntry
 		
 		return $this;
 	}
+
+    public function getUser(): User
+    {
+        return $this->user;
+    }
+
+    public function isAssignedTo(User $user, bool $allowNull = true): bool
+    {
+        if (null === $this->user) {
+            return $allowNull;
+        }
+
+        return $this->getUser()->getId() === $user->getId();
+    }
 }
