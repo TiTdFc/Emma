@@ -1,0 +1,75 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}MHC Skills Quiz Preview{% endblock %}
+
+{% block stylesheets %}
+    <link rel="stylesheet" href="/css/webforms.css">
+    <link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css" integrity="sha384-JcKb8q3iqJ61gNV9KGb8thSsNjpSL0n8PARn9HuZOnIxN0hoP+VmmDGMN5t9UJ0Z" crossorigin="anonymous">
+
+    <style>
+        body {
+            background-color: #d7e7f6;
+        }
+    </style>
+
+{% endblock %}
+
+{% block body %}
+
+    <div class="padding-top-40">
+
+        <div class="title text-center">
+            <h1>{{ model.header | raw }}</h1>
+        </div>
+
+        <div class="font18 padding-top-20 padding-left-20 text-center">
+            {{ model.contentOne | raw }}
+        </div>
+
+        <div class="font18 padding-top-20 padding-left-20 text-center">
+            {{ model.contentTwo | raw }}
+        </div>
+
+
+        <div class="bottom-bar">
+            <div class="clearfix center width-70">
+                <div id="previous" class="float-left left-arrow-black" onclick="logClick('previous-page', 'click')">BACK</div>
+                <div id="next" class="float-right right-arrow-black" onclick="logClick('next-page', 'click')">FORWARD</div>
+            </div>
+        </div>
+    </div>
+
+
+{% endblock %}
+
+{% block javascripts %}
+    <script src="/js/jquery-2.1.1.js"></script>
+    <script src="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/js/bootstrap.min.js" integrity="sha384-B4gt1jrGC7Jh4AgTPSdUtOBvfO8shuf57BaghqFfPlYxofvL8/KUEfYiJOMMV+rV" crossorigin="anonymous"></script>
+
+
+    <script type="application/javascript">
+        $(document).ready(function() {
+
+            logClick('skills quiz preview', 'page-load');
+
+            jQuery('#next').click(function ()
+            {
+                window.location.href = "/pages/load/{{ page.getNextId() }}";
+            });
+
+            jQuery('#previous').click(function ()
+            {
+                window.location.href = "/pages/load/{{ page.getPreviousId() }}";
+            });
+
+        });
+
+
+        function logClick(activity, action) {
+            var path = "/api/user-log/add?page={{ page.getId() }}&object=" + activity + "&action=" + action;
+            $.post(path, null, function(data){});
+        }
+
+    </script>
+
+{% endblock %}

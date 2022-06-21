@@ -1,0 +1,73 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}MHC{% endblock %}
+
+{% block stylesheets %}
+    <link rel="stylesheet" href="/css/webforms.css">
+    <link rel="stylesheet" href="/css/skills.css">
+    <link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css" integrity="sha384-JcKb8q3iqJ61gNV9KGb8thSsNjpSL0n8PARn9HuZOnIxN0hoP+VmmDGMN5t9UJ0Z" crossorigin="anonymous">
+{% endblock %}
+
+{% block body %}
+
+    <div class="" id="frame">
+        <iframe id="skills-frame" src="{{ model.getPath() }}?{{ model.getQueryString() }}"></iframe>
+
+        <div id="skills-footer">
+            <div class="float-left width-40">
+                <div id="skills-banner" class="font12">
+                    {{ model.getBanner() | raw }}
+                </div>
+            </div>
+
+            <div class="float-right width-60">
+                <div id="hint" class="float-left hint-sq black-border padding-10 text-center font15 weight-800" onclick="logClick('skills quiz hint', 'click')">HINT</div>
+                <div id="next-step" class="float-right"><b>Please click 'Next' button above to continue when finished</b></div>
+            </div>
+        </div>
+    </div>
+
+{% endblock %}
+
+{% block javascripts %}
+    <script src="/js/jquery-2.1.1.js"></script>
+    <script src="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/js/bootstrap.min.js" integrity="sha384-B4gt1jrGC7Jh4AgTPSdUtOBvfO8shuf57BaghqFfPlYxofvL8/KUEfYiJOMMV+rV" crossorigin="anonymous"></script>
+
+
+    <script type="application/javascript">
+        $(document).ready(function() {
+            $('#next-step').hide();
+
+            jQuery('#next').click(function ()
+            {
+                window.location.href = "/pages/load/{{ page.getNextId() }}";
+            });
+
+            // clicking hint will display the hint div inside the iFrame
+            $("#hint").click(function() {
+                $("#skills-frame").contents().find("#enjoyhint_label").css('display', 'inline-block');
+                // console.log(document.getElementById("skills-frame").contentWindow.location.href);
+            });
+
+        });
+
+        function showHint() {
+            $('#next-step').show();
+        }
+
+        function hideHint() {
+            $('#next-step').hide();
+        }
+
+        function nextPage() {
+            window.location.href = "/pages/load/{{ page.getNextId() }}";
+        }
+
+        function logClick(activity, action) {
+            var path = "/api/user-log/add?page={{ page.getId() }}&object=" + activity + "&action=" + action;
+            $.post(path, null, function(data){});
+        }
+
+    </script>
+
+{% endblock %}

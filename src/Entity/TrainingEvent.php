@@ -1,0 +1,629 @@
+<?php
+
+namespace App\Entity;
+
+use DateTime;
+use Doctrine\ORM\Mapping as ORM;
+
+/**
+ * Event
+ *
+ * @ORM\Table(name="training_events")
+ * @ORM\Entity
+ */
+class TrainingEvent
+{
+	/**
+	* @var int
+	*
+	* @ORM\Column(name="eventId", type="integer", nullable=false)
+	* @ORM\Id
+	* @ORM\GeneratedValue(strategy="IDENTITY")
+	*/
+	private $eventId;
+	
+	public function getEventId(): int
+	{
+		return $this->eventId;
+	}
+	
+	/**
+	 * @var int
+	 *
+	 * @ORM\Column(name="participantId", type="integer", nullable=false)
+	 */
+	private $participantId;
+	
+	public function getParticipantId(): int
+	{
+		return $this->participantId;
+	}
+	
+	public function setParticipantId(int $val): self
+	{
+		$this->participantId = $val;
+		
+		return $this;
+	}
+	
+	/**
+	 * @var string
+	 *
+	 * @ORM\Column(name="eventToken", type="text", length=255, nullable=false)
+	 */
+	private $eventToken;
+	
+	public function getEventToken(): string
+	{
+		return $this->eventToken;
+	}
+	
+	public function setEventToken(string $val): self
+	{
+		$this->eventToken = $val;
+		
+		return $this;
+	}
+	
+	/**
+	 * @var string
+	 *
+	 * @ORM\Column(name="action", type="text", length=255, nullable=false)
+	 */
+	private $action;
+	
+	public function getAction(): string
+	{
+		return $this->action;
+	}
+	
+	public function setAction(string $val): self
+	{
+		$this->action = $val;
+		
+		return $this;
+	}
+	
+	/**
+	 * @var datetime
+	 *
+	 * @ORM\Column(name="timestamp_local", type="datetime", nullable=false)
+	 */
+	private $timestamp_local;
+	
+	public function get_timestamp_local(): DateTime
+	{
+		return $this->timestamp_local;
+	}
+	
+	public function set_timestamp_local(DateTime $val): void
+	{
+		$this->timestamp_local = $val;
+	}
+	
+	/**
+	 * @var string
+	 *
+	 * @ORM\Column(name="timestamp_utcoffset", type="text", length=5, nullable=false)
+	 */
+	private $timestamp_utcoffset;
+	
+	public function get_timestamp_utcoffset(): string
+	{
+		return $this->timestamp_utcoffset;
+	}
+	
+	public function set_timestamp_utcoffset(string $val): self
+	{
+		$this->timestamp_utcoffset = $val;
+		
+		return $this;
+	}
+	
+	/**
+	 * @var string
+	 *
+	 * @ORM\Column(name="eventType", type="text", length=255, nullable=false)
+	 */
+	private $eventType;
+	
+	public function getEventType(): string
+	{
+		return $this->eventType;
+	}
+	
+	public function setEventType(string $val): self
+	{
+		$this->eventType = $val;
+		
+		return $this;
+	}
+	
+	/**
+	 * @var datetime
+	 *
+	 * @ORM\Column(name="eventDate", type="date", nullable=false)
+	 */
+	private $eventDate;
+	
+	public function getEventDate(): DateTime
+	{
+		return $this->eventDate;
+	}
+	
+	public function setEventDate(DateTime $val): void
+	{
+		$this->eventDate = $val;
+	}
+	
+	/**
+	 * @var int
+	 *
+	 * @ORM\Column(name="noSpecifiedTime", type="integer", nullable=false)
+	 */
+	private $noSpecifiedTime;
+	
+	public function getNoSpecifiedTime(): int
+	{
+		return $this->noSpecifiedTime;
+	}
+	
+	public function setNoSpecifiedTime(int $val): self
+	{
+		$this->noSpecifiedTime = $val;
+		
+		return $this;
+	}
+	
+	/**
+	 * @var datetime
+	 *
+	 * @ORM\Column(name="startTime", type="time", nullable=true)
+	 */
+	private $startTime;
+	
+	public function getStartTime(): ?DateTime
+	{
+		return $this->startTime;
+	}
+	
+	public function setStartTime(?DateTime $val): void
+	{
+		$this->startTime = $val;
+	}
+	
+	
+	/**
+	 * @var datetime
+	 *
+	 * @ORM\Column(name="endTime", type="time", nullable=true)
+	 */
+	private $endTime;
+	
+	public function getEndTime(): ?DateTime
+	{
+		return $this->endTime;
+	}
+	
+	public function setEndTime(?DateTime $val): void
+	{
+		$this->endTime = $val;
+	}
+	
+	/**
+	 * @var string
+	 *
+	 * @ORM\Column(name="taskTitle", type="text", length=65535, nullable=false)
+	 */
+	private $taskTitle;
+	
+	public function getTaskTitle(): string
+	{
+		return $this->taskTitle;
+	}
+	
+	public function setTaskTitle(string $val): self
+	{
+		$this->taskTitle = $val;
+		
+		return $this;
+	}
+	
+	/**
+	 * @var string
+	 *
+	 * @ORM\Column(name="taskDescription", type="text", length=65535, nullable=false)
+	 */
+	private $taskDescription;
+	
+	public function getTaskDescription(): string
+	{
+		return $this->taskDescription;
+	}
+	
+	public function setTaskDescription(string $val): self
+	{
+		$this->taskDescription = $val;
+		
+		return $this;
+	}
+	
+	/**
+	 * @var int
+	 *
+	 * @ORM\Column(name="priority", type="integer", nullable=false)
+	 */
+	private $priority;
+	
+	public function getPriority(): int
+	{
+		return $this->priority;
+	}
+	
+	public function setPriority(int $val): self
+	{
+		$this->priority = $val;
+		
+		return $this;
+	}
+	
+	/**
+	 * @var int
+	 *
+	 * @ORM\Column(name="reminderPriorSixth", type="integer", nullable=false)
+	 */
+	private $reminderPriorSixth;
+	
+	public function getReminderPriorSixth(): int
+	{
+		return $this->reminderPriorSixth;
+	}
+	
+	public function setReminderPriorSixth(int $val): self
+	{
+		$this->reminderPriorSixth = $val;
+		
+		return $this;
+	}
+	
+	/**
+	 * @var int
+	 *
+	 * @ORM\Column(name="reminderPriorQuarter", type="integer", nullable=false)
+	 */
+	private $reminderPriorQuarter;
+	
+	public function getReminderPriorQuarter(): int
+	{
+		return $this->reminderPriorQuarter;
+	}
+	
+	public function setReminderPriorQuarter(int $val): self
+	{
+		$this->reminderPriorQuarter = $val;
+		
+		return $this;
+	}
+	
+	/**
+	 * @var int
+	 *
+	 * @ORM\Column(name="reminderPriorHalf", type="integer", nullable=false)
+	 */
+	private $reminderPriorHalf;
+	
+	public function getReminderPriorHalf(): int
+	{
+		return $this->reminderPriorHalf;
+	}
+	
+	public function setReminderPriorHalf(int $val): self
+	{
+		$this->reminderPriorHalf = $val;
+		
+		return $this;
+	}
+	
+	/**
+	 * @var int
+	 *
+	 * @ORM\Column(name="reminderPriorWhole", type="integer", nullable=false)
+	 */
+	private $reminderPriorWhole;
+	
+	public function getReminderPriorWhole(): int
+	{
+		return $this->reminderPriorWhole;
+	}
+	
+	public function setReminderPriorWhole(int $val): self
+	{
+		$this->reminderPriorWhole = $val;
+		
+		return $this;
+	}
+	
+	/**
+	 * @var int
+	 *
+	 * @ORM\Column(name="reminderAtEvent", type="integer", nullable=false)
+	 */
+	private $reminderAtEvent;
+	
+	public function getReminderAtEvent(): int
+	{
+		return $this->reminderAtEvent;
+	}
+	
+	public function setReminderAtEvent(int $val): self
+	{
+		$this->reminderAtEvent = $val;
+		
+		return $this;
+	}
+	
+	/**
+	 * @var int
+	 *
+	 * @ORM\Column(name="completed", type="integer", nullable=false)
+	 */
+	private $completed;
+	
+	public function getCompleted(): int
+	{
+		return $this->completed;
+	}
+	
+	public function setCompleted(int $val): self
+	{
+		$this->completed = $val;
+		
+		return $this;
+	}
+	
+	/**
+	 * @var int
+	 *
+	 * @ORM\Column(name="recurring", type="integer", nullable=false)
+	 */
+	private $recurring;
+	
+	public function getRecurring(): int
+	{
+		return $this->recurring;
+	}
+	
+	public function setRecurring(int $val): self
+	{
+		$this->recurring = $val;
+		
+		return $this;
+	}
+	
+	/**
+	 * @var datetime
+	 *
+	 * @ORM\Column(name="recurringStartDate", type="date", nullable=true)
+	 */
+	private $recurringStartDate;
+	
+	public function getRecurringStartDate(): ?DateTime
+	{
+		return $this->recurringStartDate;
+	}
+	
+	public function setRecurringStartDate(?DateTime $val): void
+	{
+		$this->recurringStartDate = $val;
+	}
+	
+	/**
+	 * @var datetime
+	 *
+	 * @ORM\Column(name="recurringEndDate", type="date", nullable=true)
+	 */
+	private $recurringEndDate;
+	
+	public function getRecurringEndDate(): ?DateTime
+	{
+		return $this->recurringEndDate;
+	}
+	
+	public function setRecurringEndDate(?DateTime $val): void
+	{
+		$this->recurringEndDate = $val;
+	}
+	
+	/**
+	 * @var string
+	 *
+	 * @ORM\Column(name="recurringFrequency", type="text", length=255, nullable=false)
+	 */
+	private $recurringFrequency;
+	
+	public function getRecurringFrequency(): string
+	{
+		return $this->recurringFrequency;
+	}
+	
+	public function setRecurringFrequency(string $val): self
+	{
+		$this->recurringFrequency = $val;
+		
+		return $this;
+	}
+	
+	
+	///
+	
+	/**
+	 * @var int
+	 *
+	 * @ORM\Column(name="recurringSunday", type="integer", nullable=false)
+	 */
+	private $recurringSunday;
+	
+	public function getRecurringSunday(): int
+	{
+		return $this->recurringSunday;
+	}
+	
+	public function setRecurringSunday(int $val): self
+	{
+		$this->recurringSunday = $val;
+		
+		return $this;
+	}
+	
+	/**
+	 * @var int
+	 *
+	 * @ORM\Column(name="recurringMonday", type="integer", nullable=false)
+	 */
+	private $recurringMonday;
+	
+	public function getRecurringMonday(): int
+	{
+		return $this->recurringMonday;
+	}
+	
+	public function setRecurringMonday(int $val): self
+	{
+		$this->recurringMonday = $val;
+		
+		return $this;
+	}
+	
+	/**
+	 * @var int
+	 *
+	 * @ORM\Column(name="recurringTuesday", type="integer", nullable=false)
+	 */
+	private $recurringTuesday;
+	
+	public function getRecurringTuesday(): int
+	{
+		return $this->recurringTuesday;
+	}
+	
+	public function setRecurringTuesday(int $val): self
+	{
+		$this->recurringTuesday = $val;
+		
+		return $this;
+	}
+	
+	/**
+	 * @var int
+	 *
+	 * @ORM\Column(name="recurringWednesday", type="integer", nullable=false)
+	 */
+	private $recurringWednesday;
+	
+	public function getRecurringWednesday(): int
+	{
+		return $this->recurringWednesday;
+	}
+	
+	public function setRecurringWednesday(int $val): self
+	{
+		$this->recurringWednesday = $val;
+		
+		return $this;
+	}
+	
+	/**
+	 * @var int
+	 *
+	 * @ORM\Column(name="recurringThursday", type="integer", nullable=false)
+	 */
+	private $recurringThursday;
+	
+	public function getRecurringThursday(): int
+	{
+		return $this->recurringThursday;
+	}
+	
+	public function setRecurringThursday(int $val): self
+	{
+		$this->recurringThursday = $val;
+		
+		return $this;
+	}
+	
+	/**
+	 * @var int
+	 *
+	 * @ORM\Column(name="recurringFriday", type="integer", nullable=false)
+	 */
+	private $recurringFriday;
+	
+	public function getRecurringFriday(): int
+	{
+		return $this->recurringFriday;
+	}
+	
+	public function setRecurringFriday(int $val): self
+	{
+		$this->recurringFriday = $val;
+		
+		return $this;
+	}
+	
+	/**
+	 * @var int
+	 *
+	 * @ORM\Column(name="recurringSaturday", type="integer", nullable=false)
+	 */
+	private $recurringSaturday;
+	
+	public function getRecurringSaturday(): int
+	{
+		return $this->recurringSaturday;
+	}
+	
+	public function setRecurringSaturday(int $val): self
+	{
+		$this->recurringSaturday = $val;
+		
+		return $this;
+	}
+	
+	/**
+	 * @var int
+	 *
+	 * @ORM\Column(name="recurringHide", type="integer", nullable=false)
+	 */
+	private $recurringHide;
+	
+	public function getRecurringHide(): int
+	{
+		return $this->recurringHide;
+	}
+	
+	public function setRecurringHide(int $val): self
+	{
+		$this->recurringHide = $val;
+		
+		return $this;
+	}
+	
+	/**
+	 * @var int
+	 *
+	 * @ORM\Column(name="isHealthTrack", type="integer", nullable=false)
+	 */
+	private $isHealthTrack;
+	
+	public function getIsHealthTrack(): int
+	{
+		return $this->isHealthTrack;
+	}
+	
+	public function setIsHealthTrack(int $val): self
+	{
+		$this->isHealthTrack = $val;
+		
+		return $this;
+	}
+}

@@ -43,7 +43,8 @@ class MedicationsMonthReport
         $oneDay = new DateInterval('P1D');
 
         $when = clone $start;
-        for($i = 1; $i <= $this->getDaysInMonth(); $i++) {
+        $daysInMonth = $this->getDaysInMonth();
+        for($i = 1; $i <= $daysInMonth; $i++) {
             $dayOfMonth = $when->format('j');
             $this->data[$dayOfMonth] = [];
 
@@ -80,8 +81,12 @@ class MedicationsMonthReport
     {
         $dayOfMonth = intval($event->getEventDate()->format('j'));
 
+        $medicationSlot = $event->getMedicationSlot();
+        if (!array_key_exists($medicationSlot, $this->data[$dayOfMonth])) {
+            return;
+        }
 
-        $this->data[$dayOfMonth][$event->getMedicationSlot()]->addEvent($event);
+        $this->data[$dayOfMonth][$medicationSlot]->addEvent($event);
     }
 
     /**
@@ -99,47 +104,52 @@ class MedicationsMonthReport
      */
     public function getFormattedData(): array
     {
+        // There are two parts to this
+        // One is where we display each cell of the calendar
+        // This has to have a blank for even spacing
+        // The other is the actual value, which can't be blank and must use data.
         $now = new DateTime();
 
         $data = [];
 
         $when = clone $this->start;
-        $startDay = intval($this->start->format('w'));
-        if ($startDay !== 0) {
-            $when->sub(new DateInterval("P{$startDay}D"));
-
-            // Add 1 to account for day 0.
-            $startDay = -$startDay + 1;
+        $startOfData = intval($this->start->format('w'));
+        if ($startOfData !== 0) {
+            $when->sub(new DateInterval("P{$startOfData}D"));
         }
 
-        $daysTillEndOfMonth = $this->getDaysInMonth() - 1;
+        $daysInMonth = $this->getDaysInMonth();
+        $daysTillEndOfMonth = $daysInMonth - 1;
         $endDay = clone $this->start;
         $endDay->add(new DateInterval("P{$daysTillEndOfMonth}D"));
         $endDay = intval($endDay->format('w'));
-        if ($endDay !== 6) {
-            $endDay = $this->getDaysInMonth() + 6 - $endDay;
-        }
+        $endDay = $startOfData + $this->getDaysInMonth() + 6 - $endDay;
 
         $oneDay = new DateInterval("P1D");
 
+        $endOfData = $startOfData + $daysInMonth - 1;
+
         $count = 0;
         $week = 0;
-        for($i = $startDay; $i <= $endDay; $i++) {
+        for($i = 0; $i <= $endDay; $i++) {
             $dayOfWeek = intval($when->format('w'));
-
             if (!array_key_exists($week, $data)) {
                 $data[$week] = [];
             }
 
-            if (array_key_exists($i, $this->data)) {
-                $record = new MedicationDay($when, $now);
-                /** @var  $medicationDay MedicationDay */
-                foreach($this->data[$i] as $slot => $medicationDay) {
-                    $record->addGoal($medicationDay->getGoal());
-                    $record->addTaken($medicationDay->getTaken());
-                }
+            if ($i >= $startOfData && $i <= $endOfData) {
+                $dayOfMonth = $i - $startOfData + 1;
+                $data[$week][$dayOfWeek] = new MedicationDay($when, $now);
 
-                $data[$week][$dayOfWeek] = $record;
+                if (array_key_exists($dayOfMonth, $this->data)) {
+                    $record = $data[$week][$dayOfWeek];
+                    /** @var  $medicationDay MedicationDay */
+                    foreach($this->data[$dayOfMonth] as $slot => $medicationDay) {
+                        $record->addGoal($medicationDay->getGoal());
+                        $record->addTaken($medicationDay->getTaken());
+                        $record->setDataSet($medicationDay->hasData());
+                    }
+                }
             } else {
                 $data[$week][$dayOfWeek] = null;
             }

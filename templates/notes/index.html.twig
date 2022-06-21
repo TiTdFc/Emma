@@ -4,10 +4,11 @@
 
 {% block body %}
 <div id="notes-index"
+     data-element-view-note-folder-entry="{{ elements.viewViewNoteFolderEntry }}"
     {% if app.user.davisProgram %}
-     data-element-view-note="{{ elements.buttonViewNoteWellbeing }}"
-     data-element-view-folder="{{ elements.buttonViewFolderWellbeing }}"
-     data-element-select-folder="{{ elements.buttonSelectFolderWellbeing }}"
+     data-element-view-note="{{ elements.buttonViewNote }}"
+     data-element-view-folder="{{ elements.buttonViewFolder }}"
+     data-element-select-folder="{{ elements.buttonSelectFolder }}"
     {% else %}
      data-element-view-note="{{ elements.buttonViewNote }}"
      data-element-view-folder="{{ elements.buttonViewFolder }}"
@@ -147,6 +148,10 @@
             </div>
             <div class="modal-body pb-0 m-3">
                 <div class="row border-bottom align-items-center input-note-row no-gutters">
+                    <div class="col-4 font-weight-bold">Specialty</div>
+                    <div class="app-input-btn js-note-specialty col-8"></div>
+                </div>
+                <div class="row border-bottom align-items-center input-note-row no-gutters">
                     <div class="col-4 font-weight-bold">Name</div>
                     <div class="app-input-btn js-note-name col-8"></div>
                 </div>
@@ -166,7 +171,7 @@
             <div class="modal-footer flex-row-reverse">
                 <button
                         type="button"
-                        class="btn btn-primary app-bs-btn app-bs-btn-primary font-weight-bold"
+                        class="btn btn-primary app-bs-btn app-bs-btn-primary font-weight-bold js-close"
                         data-dismiss="modal"
                         data-controller="interaction"
                         data-element="{{ elements.buttonViewNoteFolderEntryClose }}"
@@ -203,7 +208,7 @@
             <div class="modal-footer flex-row-reverse">
                 <button
                         type="button"
-                        class="btn btn-primary app-bs-btn app-bs-btn-primary font-weight-bold"
+                        class="btn btn-primary app-bs-btn app-bs-btn-primary font-weight-bold js-close"
                         data-dismiss="modal"
                         data-controller="interaction"
                         data-element="{{ elements.buttonViewNoteFolderEntryClose }}"
@@ -240,7 +245,7 @@
             <div class="modal-footer flex-row-reverse">
                 <button
                         type="button"
-                        class="btn btn-primary app-bs-btn app-bs-btn-primary font-weight-bold"
+                        class="btn btn-primary app-bs-btn app-bs-btn-primary font-weight-bold js-close"
                         data-dismiss="modal"
                         data-controller="interaction"
                         data-element="{{ elements.buttonViewNoteFolderEntryClose }}"
@@ -281,7 +286,7 @@
             <div class="modal-footer flex-row-reverse">
                 <button
                         type="button"
-                        class="btn btn-primary app-bs-btn app-bs-btn-primary font-weight-bold"
+                        class="btn btn-primary app-bs-btn app-bs-btn-primary font-weight-bold js-close"
                         data-dismiss="modal"
                         data-controller="interaction"
                         data-element="{{ elements.buttonViewNoteFolderEntryClose }}"
@@ -322,7 +327,7 @@
             <div class="modal-footer flex-row-reverse">
                 <button
                         type="button"
-                        class="btn btn-primary app-bs-btn app-bs-btn-primary font-weight-bold"
+                        class="btn btn-primary app-bs-btn app-bs-btn-primary font-weight-bold js-close"
                         data-dismiss="modal"
                         data-controller="interaction"
                         data-element="{{ elements.buttonViewNoteFolderEntryClose }}"
@@ -356,7 +361,7 @@
             <div class="modal-footer flex-row-reverse">
                 <button
                         type="button"
-                        class="btn btn-primary app-bs-btn app-bs-btn-primary font-weight-bold"
+                        class="btn btn-primary app-bs-btn app-bs-btn-primary font-weight-bold js-close"
                         data-dismiss="modal"
                         data-controller="interaction"
                         data-element="{{ elements.buttonViewNoteFolderEntryClose }}"

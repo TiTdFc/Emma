@@ -18,11 +18,14 @@ class DateRangeFormType extends AbstractType
         $builder
             ->add('start',DateType::class, [
                 'widget' => 'single_text',
+                'view_timezone' => $options['timezone'],
                 'required' => false,
             ])
             ->add('end',DateType::class, [
                 'widget' => 'single_text',
+                'view_timezone' => $options['timezone'],
                 'required' => false,
+
             ])
             ->add('timezone', TextType::class, [
                 'required' => false
@@ -32,5 +35,6 @@ class DateRangeFormType extends AbstractType
     public function configureOptions(OptionsResolver $resolver)
     {
         $resolver->setDefaults(['data_class' => DateRangeModel::class]);
+        $resolver->setRequired('timezone');
     }
 }

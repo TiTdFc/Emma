@@ -1,0 +1,147 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}MHC{% endblock %}
+
+{% block stylesheets %}
+    <link rel="stylesheet" href="/css/webforms.css">
+    <link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css" integrity="sha384-JcKb8q3iqJ61gNV9KGb8thSsNjpSL0n8PARn9HuZOnIxN0hoP+VmmDGMN5t9UJ0Z" crossorigin="anonymous">
+    <link rel="stylesheet" href="/css/goalsetting.css">
+{% endblock %}
+
+{% block body %}
+
+    <div class="padding-top-40">
+        <div class="columns">
+            <div class="column-left float-left font12">
+                {% if model.getGoal() %}
+                    <div class="thin-black-border width-100">
+                        <b>GOAL:</b> {{ model.getGoal() }}
+                    </div>
+                {% endif %}
+                {% if model.getStrategy() %}
+                    <div class="thin-black-border width-100">
+                        <b>STRATEGY:</b> {{ model.getStrategy() }}
+                    </div>
+                {% endif %}
+
+                <div class="width-100 text-center padding-top-10">
+                    <b>PLAN FOR REACHING GOAL</b>
+                </div>
+
+                {% if model.getWhen() %}
+                    <div class="thin-black-border width-100">
+                        <b>WHEN:</b> {{ model.getWhen() }}
+                    </div>
+                {% endif %}
+                {% if model.getWhere() %}
+                    <div class="thin-black-border width-100">
+                        <b>WHERE:</b> {{ model.getWhere() }}
+                    </div>
+                {% endif %}
+                {% if model.getWithWhom() %}
+                    <div class="thin-black-border width-100">
+                        <b>WITH WHOM:</b> {{ model.getWithWhom() }}
+                    </div>
+                {% endif %}
+            </div>
+
+            <div class="column-right float-right font12">
+                {% if model.getHowOne() %}
+                    <div class="thin-black-border width-100">
+                        <b>HOW:</b>
+                        <ul>
+                            <li>STEP 1: {{ model.getHowOne() }}​</li>
+                            {% if model.getHowTwo() %}
+                                <li>STEP 2: {{ model.getHowTwo() }}</li>
+                            {% endif %}
+                            {% if model.getHowThree() %}
+                                <li>STEP 3: {{ model.getHowThree() }}</li>
+                            {% endif %}
+                            {% if model.getHowFour() %}
+                                <li>STEP 4: {{ model.getHowFour() }}</li>
+                            {% endif %}
+                            {% if model.getHowFive() %}
+                                <li>STEP 5: {{ model.getHowFive() }}</li>
+                            {% endif %}
+                            {% if model.getHowSix() %}
+                                <li>STEP 6: {{ model.getHowSix() }}</li>
+                            {% endif %}
+                        </ul>
+                    </div>
+                {% endif %}
+                {% if model.getBarriers() %}
+                    <div class="thin-black-border width-100">
+                        <b>BARRIERS:</b> {{ model.getBarriers() }}<br/>
+                        <b>ALTERNATIVES:</b> {{ model.getAlternatives() }}
+                    </div>
+                {% endif %}
+                {% if model.getMotivation() %}
+                    <div class="thin-black-border width-49 float-left">
+                        <b>MOTIVATION:</b> {{ model.getMotivation() }}/10
+                    </div>
+                {% endif %}
+                {% if model.getConfidence() %}
+                    <div class="thin-black-border width-49 float-right">
+                        <b>CONFIDENCE:</b> {{ model.getConfidence() }}/10
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+
+        <div class="bottom-bar">
+            <div class="clearfix center width-70">
+                <div id="previous" class="float-left left-arrow-black" onclick="logClick('previous-page', 'click')">BACK</div>
+                <div id="next" class="float-right right-arrow-black" onclick="logClick('next-page', 'click')">FORWARD</div>
+            </div>
+        </div>
+    </div>
+
+    {% if page.getLessonId() == 2 and model.getConfidence() %}
+        <audio autoplay>
+            <source src="/audio/Sub-2.3-111-Web-Master.mp3">
+        </audio>
+    {% endif %}
+
+    {% if page.getLessonId() == 3 and model.getConfidence() %}
+        <audio autoplay>
+            <source src="/audio/L3-60-Pg-203.mp3">
+        </audio>
+    {% endif %}
+
+{% endblock %}
+
+{% block javascripts %}
+    <script src="/js/jquery-2.1.1.js"></script>
+    <script src="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/js/bootstrap.min.js" integrity="sha384-B4gt1jrGC7Jh4AgTPSdUtOBvfO8shuf57BaghqFfPlYxofvL8/KUEfYiJOMMV+rV" crossorigin="anonymous"></script>
+
+
+    <script type="application/javascript">
+        $(document).ready(function() {
+
+           logClick('goal setting: plan', 'page-load');
+
+            jQuery('#next').click(function ()
+            {
+                window.location.href = "/pages/load/{{ page.getNextId() }}";
+            });
+
+            jQuery('#previous').click(function ()
+            {
+                window.location.href = "/pages/load/{{ page.getPreviousId() }}";
+            });
+
+        });
+
+
+        function logClick(activity, action) {
+
+            var path = "/api/user-log/add?page={{ page.getId() }}&object=" + activity + "&action=" + action;
+            $.post(path, null, function(data){
+
+                console.log($.parseJSON(data))
+            });
+        }
+
+    </script>
+
+{% endblock %}

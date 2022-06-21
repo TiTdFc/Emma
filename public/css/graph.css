@@ -212,12 +212,14 @@
 
 .day-row .day-blank {
     width: 100px;
+    flex-shrink: 0;
 }
 
 .day-row .day-value {
     width: 121px;
     font-size: 18px;
     font-weight: bold;
+    flex-shrink: 0;
 }
 
 .calendar-box {
@@ -270,7 +272,7 @@
     font-weight: bold;
 }
 
-@media (max-width: 768px) {
+@media (max-width: 920px) {
     .medication-single-week-graph .segment-row {
         height: 80px;
     }
@@ -300,11 +302,14 @@
 
     .day-row .day-blank {
         width: 90px;
+        flex-shrink: 0;
     }
 
     .day-row .day-value {
         width: 81px;
         font-size: 18px;
+        font-weight: bold;
+        flex-shrink: 0;
     }
 }
 
@@ -338,19 +343,62 @@
 
     .day-row .day-blank {
         width: 70px;
+        flex-shrink: 0;
     }
 
     .day-row .day-value {
         width: 61px;
         font-size: 18px;
+        font-weight: bold;
+        flex-shrink: 0;
     }
 }
 
+@media (max-width: 450px) {
+    .medication-single-week-graph .segment-row {
+        height: 50px;
+    }
 
+    .medication-single-week-graph .segment-row .segment-title {
+        width: 55px;
+        height: 50px;
+        font-size: 12px;
+        line-height: 50px;
+    }
+
+    .medication-single-week-graph .segment-row .segment-value {
+        padding: 10px;
+        min-height: 50px;
+    }
+
+    .medication-single-week-graph .segment-row .segment-value .segment-mark {
+        width: 25px;
+        height: 30px;
+        line-height: 30px;
+        font-size: 32px;
+    }
+
+    .medication-single-week-graph .segment-row .segment-value .segment-mark.cross {
+        line-height: 36px;
+    }
+
+    .day-row .day-blank {
+        width: 55px;
+        flex-shrink: 0;
+    }
+
+    .day-row .day-value {
+        width: 46px;
+        font-size: 14px;
+        font-weight: bold;
+        flex-shrink: 0;
+    }
+}
 
 .category-single-week-graph {
     border-left: 1px solid black;
     border-bottom: 1px solid black;
+    overflow-x: scroll;
 }
 
 .category-single-week-graph .category-row {
@@ -364,7 +412,11 @@
     font-size: 18px;
     font-weight: bold;
     text-align: center;
-    line-height: 80px;
+    flex-shrink: 0;
+
+    display: flex;
+    justify-content: center;
+    align-items: center;
 }
 
 .category-single-week-graph .category-row .category-value {

@@ -203,7 +203,6 @@ class ElementReference
     const buttonBpGoalCancel = 270;
     const buttonBpGoalSpecifyS = 271;
     const buttonBpGoalSpecifyD = 272;
-    const buttonBpGoalSave = 273;
     const buttonBpTrackCancel = 273;
     const buttonBpTrackSpecifyS = 274;
     const buttonBpTrackSpecifyD = 275;
@@ -215,6 +214,7 @@ class ElementReference
     const buttonMexTrackSpecify = 281;
     const buttonMexTrackSave = 282;
     const buttonMexTrackSaveViewGraph = 283;
+    const buttonBpGoalSave = 284;
 
     const buttonPexGoalCancel = 288;
     const buttonPexGoalSpecify = 289;
@@ -367,6 +367,65 @@ class ElementReference
 
     const buttonPromptAlertReminderOkay = 418; // Reminder usage alert - okay click
     const reminderAlertPrompt = 419; // Shows when the "use app" reminder shows
+
+    const buttonConfirmDeleteNoteCancel = 420;
+
+    const buttonSurveyLevel1Health = 421;
+    const buttonSurveyLevel2Health = 422;
+    const buttonSurveyLevel3Health = 423;
+    const buttonSurveyLevel4Health = 424;
+    const buttonSurveyLevel5Health = 425;
+
+    const buttonSurveyLevel1Emotion = 426;
+    const buttonSurveyLevel2Emotion = 427;
+    const buttonSurveyLevel3Emotion = 428;
+    const buttonSurveyLevel4Emotion = 429;
+    const buttonSurveyLevel5Emotion = 430;
+
+    const buttonMedicalInformation = 431;
+
+    const buttonGraphOneCloseWeight = 432;
+    const buttonGraphOneCloseBloodPressure = 433;
+    const buttonGraphOneCloseDailyMedications = 434;
+    const buttonGraphOneClosePhysicalExercise = 435;
+    const buttonGraphOneCloseCognitiveExercise = 436;
+    const buttonGraphOneCloseWellbeingExercise = 437;
+    const buttonGraphOneCloseCognitiveTesting = 438;
+    const buttonGraphOneCloseHealthRating = 439;
+    const buttonGraphOneCloseEmotionRating = 440;
+
+    const buttonGraphTwoCloseWeight = 441;
+    const buttonGraphTwoCloseBloodPressure = 442;
+    const buttonGraphTwoCloseDailyMedications = 443;
+    const buttonGraphTwoClosePhysicalExercise = 444;
+    const buttonGraphTwoCloseCognitiveExercise = 445;
+    const buttonGraphTwoCloseWellbeingExercise = 446;
+    const buttonGraphTwoCloseCognitiveTesting = 447;
+    const buttonGraphTwoCloseHealthRating = 448;
+    const buttonGraphTwoCloseEmotionRating = 449;
+    const buttonLogOut = 450;
+
+    const buttonConfirmNoteDeleteConfirm = 451;
+    // The element below was added earlier. It is commented out below
+    // so you can see all of these elements as a group
+//    const buttonConfirmDeleteNoteCancel = 420
+    const buttonConfirmNoteDeleteDelete = 452;
+
+    const buttonConfirmFolderDeleteConfirm = 453;
+    const buttonConfirmFolderDeleteCancel = 454;
+    const buttonConfirmFolderDeleteDelete = 455;
+
+    const buttonCognitiveExerciseTestClose = 456;
+
+    const buttonMedicationEditTitle = 457;
+    const buttonMedicationEditDescription = 458;
+    const buttonMedicationEditToggleOn = 459;
+    const buttonMedicationEditToggleOff = 460;
+    const buttonCognitiveExerciseSaveAndViewGraph = 461;
+    const buttonCognitiveExerciseSave = 462;
+    const buttonCognitiveExerciseViewGraph = 463;
+    const buttonGraphTwoStartDateSelected = 464;
+    const buttonGraphTwoEndDateSelected = 465;
 
     // 8
     public function getButtonMainToday(): int
@@ -522,6 +581,12 @@ class ElementReference
     public function getFieldMainNotesSearchNotes(): int
     {
         return self::fieldMainNotesSearchNotes;
+    }
+
+    // 58
+    public function getViewViewNoteFolderEntry(): int
+    {
+        return self::viewViewNoteFolderEntry;
     }
 
     // 63
@@ -1398,6 +1463,181 @@ class ElementReference
     public function getButtonHelpMedInfo(): int
     {
         return self::buttonHelpMedInfo;
+    }
+
+    // 421
+    public function getButtonSurveyLevel1Health(): int
+    {
+        return self::buttonSurveyLevel1Health;
+    }
+
+    // 422
+    public function getButtonSurveyLevel2Health(): int
+    {
+        return self::buttonSurveyLevel2Health;
+    }
+
+    // 423
+    public function getButtonSurveyLevel3Health(): int
+    {
+        return self::buttonSurveyLevel3Health;
+    }
+
+    // 424
+    public function getButtonSurveyLevel4Health(): int
+    {
+        return self::buttonSurveyLevel4Health;
+    }
+
+    // 425
+    public function getButtonSurveyLevel5Health(): int
+    {
+        return self::buttonSurveyLevel5Health;
+    }
+
+    // 426
+    public function getButtonSurveyLevel1Emotion(): int
+    {
+        return self::buttonSurveyLevel1Emotion;
+    }
+
+    // 427
+    public function getButtonSurveyLevel2Emotion(): int
+    {
+        return self::buttonSurveyLevel2Emotion;
+    }
+
+    // 428
+    public function getButtonSurveyLevel3Emotion(): int {
+        return self::buttonSurveyLevel3Emotion;
+    }
+
+    // 429
+    public function getButtonSurveyLevel4Emotion(): int {
+        return self::buttonSurveyLevel4Emotion;
+    }
+
+    // 430
+    public function getButtonSurveyLevel5Emotion(): int {
+        return self::buttonSurveyLevel5Emotion;
+    }
+
+    // 431
+    public function getButtonMedicalInformation(): int {
+        return self::buttonMedicalInformation;
+    }
+
+    // 432
+    public function getButtonGraphOneCloseWeight(): int {
+        return self::buttonGraphOneCloseWeight;
+    }
+
+    // 433
+    public function getButtonGraphOneCloseBloodPressure(): int
+    {
+        return self::buttonGraphOneCloseBloodPressure;
+    }
+
+    // 434
+    public function getButtonGraphOneCloseDailyMedications(): int {
+        return self::buttonGraphOneCloseDailyMedications;
+    }
+
+    // 435
+    public function getButtonGraphOneClosePhysicalExercise(): int {
+        return self::buttonGraphOneClosePhysicalExercise;
+    }
+
+    // 436
+    public function getButtonGraphOneCloseCognitiveExercise(): int {
+        return self::buttonGraphOneCloseCognitiveExercise;
+    }
+
+    // 437
+    public function getButtonGraphOneCloseWellbeingExercise(): int {
+        return self::buttonGraphOneCloseWellbeingExercise;
+    }
+
+    // 438
+    public function getButtonGraphOneCloseCognitiveTesting(): int {
+        return self::buttonGraphOneCloseCognitiveTesting;
+    }
+
+    // 439
+    public function getButtonGraphOneCloseHealthRating(): int
+    {
+        return self::buttonGraphOneCloseHealthRating;
+    }
+
+    // 440
+    public function getButtonGraphOneCloseEmotionRating(): int {
+        return self::buttonGraphOneCloseEmotionRating;
+    }
+
+    // 441
+    public function getButtonGraphTwoCloseWeight(): int {
+        return self::buttonGraphTwoCloseWeight;
+    }
+
+    // 442
+    public function getButtonGraphTwoCloseBloodPressure(): int {
+        return self::buttonGraphTwoCloseBloodPressure;
+    }
+
+    // 443
+    public function getButtonGraphTwoCloseDailyMedications(): int
+    {
+        return self::buttonGraphTwoCloseDailyMedications;
+    }
+
+    // 444
+    public function getButtonGraphTwoClosePhysicalExercise(): int
+    {
+        return self::buttonGraphTwoClosePhysicalExercise;
+    }
+
+    // 445
+    public function getButtonGraphTwoCloseCognitiveExercise(): int {
+        return self::buttonGraphTwoCloseCognitiveExercise;
+    }
+
+    // 446
+    public function getButtonGraphTwoCloseWellbeingExercise(): int
+    {
+        return self::buttonGraphTwoCloseWellbeingExercise;
+    }
+
+    // 447
+    public function getButtonGraphTwoCloseCognitiveTesting(): int {
+        return self::buttonGraphTwoCloseCognitiveTesting;
+    }
+
+    // 448
+    public function getButtonGraphTwoCloseHealthRating(): int
+    {
+        return self::buttonGraphTwoCloseHealthRating;
+    }
+
+    // 449
+    public function getButtonGraphTwoCloseEmotionRating(): int
+    {
+        return self::buttonGraphTwoCloseEmotionRating;
+    }
+
+    // 450
+    public function getButtonLogOut(): int
+    {
+        return self::buttonLogOut;
+    }
+
+    // 464
+    public function buttonGraphTwoStartDateSelected(): int {
+        return self::buttonGraphTwoStartDateSelected;
+    }
+
+    // 465
+    public function buttonGraphTwoEndDateSelected(): int {
+        return self::buttonGraphTwoEndDateSelected;
     }
 
     public function getSelectEventRepeatPopUpDay(int $dayOfWeek): int

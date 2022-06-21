@@ -5,9 +5,26 @@ declare(strict_types=1);
 namespace App\Report;
 
 use App\Entity\Event;
+use App\Utility\DateRange;
+use App\Utility\MedicationDay;
+use DateInterval;
 use DateTime;
 use InvalidArgumentException;
 
+/**
+ * We are given a week in particular - [5/1/2022, 5/31/2022]
+ * For this week, for each day, find the number of medications they should have taken,
+ * and the number they actually took.
+ *
+ * Each medication can either be
+ *  * taken = yes
+ *  * taken = no
+ *  * no record of taken yes/no yet.
+ *
+ * If took and all yes == should have taken then display a check
+ * if took and all yes < should have taken then display empty
+ * if any took have taken == no, display a cross
+ */
 class MedicationsReport
 {
     const CHECK = 'check';
@@ -31,81 +48,92 @@ class MedicationsReport
      */
     private $end;
 
-    public function __construct($categories, DateTime $start, DateTime $end)
+    /**
+     * @param DateTime $start
+     * @param DateTime $end
+     * @param Event[] $events
+     */
+    public function __construct(array $categories, DateTime $start, DateTime $end, $events)
     {
-        $this->categories = $categories;
+        $now = new DateTime();
         $this->start = $start;
         $this->end = $end;
 
+        $this->categories = $categories;
         $this->data = [];
-        foreach ($this->getDaysOfWeek() as $dayOfWeek) {
+
+        $oneDay = new DateInterval('P1D');
+        $dayGenerator = DateRange::stepThrough($start, $end, $oneDay);
+
+        foreach($dayGenerator as $when) {
+            $dayOfWeek = intval($when->format('w'));
             $this->data[$dayOfWeek] = [];
 
-            foreach ($this->getSegmentsOfDay() as $segment) {
-                $this->data[$dayOfWeek][$segment] = self::EMPTY;
+            foreach($events as $event) {
+                $zeroStart = clone $event->getRecurringStartDate();
+                $zeroStart->setTime(0, 0, 0, 0);
+
+                $zeroEnd = null;
+                if (null !== $event->getRecurringEndDate()) {
+                    $zeroEnd = clone $event->getRecurringEndDate();
+                    $zeroEnd->setTime(0, 0, 0, 0);
+                }
+
+                if (DateRange::containsDate($zeroStart, $zeroEnd, $when)) {
+                    $slot = $event->getMedicationSlot();
+                    if (!array_key_exists($slot, $this->data[$dayOfWeek])) {
+                        $this->data[$dayOfWeek][$slot] = new MedicationDay($when,  $now);
+                    }
+
+                    $this->data[$dayOfWeek][$slot]->addEvent($event);
+                }
             }
         }
-    }
-
-    private function createFakeData() {
-        $result = [];
-        foreach($this->getDaysOfWeek() as $key => $dayOfWeek) {
-            $result[$dayOfWeek] = [];
-
-            foreach($this->getSegmentsOfDay() as $day => $segment) {
-                $rand = random_int(0, 2);
-
-                $result[$dayOfWeek][$segment] = [self::CHECK, self::CROSS, self::EMPTY][$rand];
-            }
-        }
-
-        return $result;
     }
 
     public function addEvent(Event $event)
     {
-        $day = intval($event->getEventDate()->format('w'));
-        if (array_key_exists($event->getToken(), $this->categories)) {
-            $hourValue = $this->categories[$event->getToken()];
-            $value = $event->getHealthTrackData();
-        } else {
-            $valueData = $event->getHealthTrackData();
-            if (null === $valueData) {
-                return;
-            }
+        $dayOfWeek = intval($event->getEventDate()->format('w'));
 
-            $jsonData = json_decode($valueData, true);
+        $medicationSlot = $event->getMedicationSlot();
+        if (!array_key_exists($medicationSlot, $this->data[$dayOfWeek])) {
+            return;
+        }
 
-            if (!is_array($jsonData)) {
-                return;
-            }
+        $this->data[$dayOfWeek][$medicationSlot]->addEvent($event);
+    }
 
-            if (!array_key_exists('slot', $jsonData)) {
-                return;
-            }
+    public function process() {
+        $finalData = [];
+        foreach($this->data as $dayOfWeek => $datum) {
+            $finalData[$dayOfWeek] = [
+                0 => self::EMPTY,
+                1 => self::EMPTY,
+                2 => self::EMPTY,
+                3 => self::EMPTY
+            ];
+            /**
+             * @var  $slot string
+             * @var  $medicationDay MedicationDay
+             */
+            foreach($datum as $slot => $medicationDay) {
+                $state = $medicationDay->getState();
+                if (!array_key_exists($slot, $this->categories)) {
+                    continue;
+                }
 
-            $slot = $jsonData['slot'];
-            if (!array_key_exists($slot, $this->categories)) {
-                return;
-            }
-
-            $hourValue = $this->categories[$slot];
-            if (!array_key_exists('value', $jsonData)) {
-                $value = null;
-            } else {
-                $value = $jsonData['value'] == 'true' ? '1' : '0';
+                $slotValue = $this->categories[$slot];
+                if ($state === MedicationDay::ALL_MEDICATIONS) {
+                    $finalData[$dayOfWeek][$slotValue] = self::CHECK;
+                } else if($state === MedicationDay::SOME_MEDICATIONS || $state === MedicationDay::NO_MEDICATIONS) {
+                    $finalData[$dayOfWeek][$slotValue] = self::CROSS;
+                } else {
+                    $finalData[$dayOfWeek][$slotValue] = self::EMPTY;
+                }
             }
         }
 
-        if (null === $value) {
-            $value = self::EMPTY;
-        } elseif ($value === '0') {
-            $value = self::CROSS;
-        } elseif ($value === '1') {
-            $value = self::CHECK;
-        }
-
-        $this->addData($day, $hourValue, $value);
+        $this->data = $finalData;
     }
 
     /**
@@ -150,19 +178,6 @@ class MedicationsReport
         return $this->data[$dayOfWeek][$daySegment];
     }
 
-    private function addData(int $dayOfWeek, int $daySegment, string $value)
-    {
-        if (!array_key_exists($dayOfWeek, $this->data)) {
-            $this->data[$dayOfWeek] = [];
-        }
-
-        if (!array_key_exists($daySegment, $this->data[$dayOfWeek])) {
-            $this->data[$dayOfWeek][$daySegment] = $value;
-            return;
-        }
-
-        $this->data[$dayOfWeek][$daySegment] = $value;
-    }
 
     public function getStart(): DateTime
     {

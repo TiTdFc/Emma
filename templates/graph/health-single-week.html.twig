@@ -19,7 +19,7 @@
 
         <div class="goal-title goal-box text-center">This Week's Health Rating</div>
         <div class="graph-header mt-3">
-            <div class="graph-title">{{ start|date('M j, Y') }} - {{ end|date('M j, Y') }}</div>
+            <div class="graph-title">{{ start|date('M j, Y') }} - {{ end|date('M j, Y', false) }}</div>
         </div>
         <div class="d-flex justify-content-center w-100 mt-3">
             <div class="category-single-week-graph">

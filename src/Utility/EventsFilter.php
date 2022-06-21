@@ -299,6 +299,10 @@ class EventsFilter
         foreach($entities as $entity)
         {
             $categoryValue = $entity->getHealthTrackCategoryValue();
+            if (null === $categoryValue) {
+                continue;
+            }
+
             $target = $categoryValue->getTarget();
 
             $key = $target . '_' . $entity->getEventDate()->format('n-j-Y');

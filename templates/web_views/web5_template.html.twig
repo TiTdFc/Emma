@@ -1,0 +1,56 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}MHC{% endblock %}
+
+{% block stylesheets %}
+    <link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css" integrity="sha384-JcKb8q3iqJ61gNV9KGb8thSsNjpSL0n8PARn9HuZOnIxN0hoP+VmmDGMN5t9UJ0Z" crossorigin="anonymous">
+    <link rel="stylesheet" href="/css/webforms.css">
+{% endblock %}
+
+{% block body %}
+
+    <div class="padding-top-40">
+
+        <div class="darkblue-border text-center padding-5 font15 question clearfix">
+            Please specify the types of high priority events you would like to add to EMMA.
+        </div>
+
+        <div class="lightblue-border padding-5 margin-top-60 font15 question clearfix">
+            <div class="form-group">
+                <label for="textInput">Type here:</label>
+                <textarea class="form-control" id="textInput" rows="8"></textarea>
+            </div>
+        </div>
+
+        <div id="hint-box" class="hint-box yellow-border arrow_box padding-5 hide">
+            Hint text
+        </div>
+
+        <div class="padding-top-80 clearfix center width-70">
+            <div class="float-left left-arrow-black">BACK</div>
+            <div class="float-right right-arrow-black">FORWARD</div>
+
+            <div id="hint" class="hint black-border padding-10 text-center font15 weight-800">HINT</div>
+        </div>
+
+    </div>
+
+{% endblock %}
+
+{% block javascripts %}
+    <script src="/js/jquery-2.1.1.js"></script>
+    <script src="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/js/bootstrap.min.js" integrity="sha384-B4gt1jrGC7Jh4AgTPSdUtOBvfO8shuf57BaghqFfPlYxofvL8/KUEfYiJOMMV+rV" crossorigin="anonymous"></script>
+
+    <script type="application/javascript">
+        $(document).ready(function() {
+
+            jQuery('#hint').click(function ()
+            {
+                document.getElementById("hint-box").style.display = "block";
+            });
+
+        });
+
+    </script>
+
+{% endblock %}

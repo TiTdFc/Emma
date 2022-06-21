@@ -16,6 +16,8 @@
          data-element-main-calendar-day="{{ elements.itemMainCalendarDay }}"
          data-element-button-main-calendar-previous-month="{{ elements.buttonMainCalendarPreviousMonth }}"
          data-element-button-main-calendar-next-month="{{ elements.buttonMainCalendarNextMonth }}"
+         data-event-dates="{{ eventDates|json_encode }}"
+         data-json-url="{{ path('json_calendar') }}"
         >
         {{ include('components/header.html.twig', {active: 'calendar', calendar: specifiedDate}) }}
 
@@ -60,32 +62,40 @@
                     pastDates: true,
                     availableWeekDays: [],
                     availableDates: [],
-                    date: new Date({% if isDateSpecified %}{{ specifiedDate.y }}, {{ specifiedDate.m - 1 }}, {{ specifiedDate.d }}{% endif %}),
+                    date: null,
                     todaysDate: new Date(),
-                    selectedDate: new Date({% if isDateSpecified %}{{ specifiedDate.y }}, {{ specifiedDate.m - 1 }}, {{ specifiedDate.d }}{% endif %}),
+                    eventDates: [],
+                    selectedDate: null,
                     button_prev: null,
                     button_next: null,
                     month: null,
                     month_label: null,
-                    onSelect: (data, elem) => {
-                    },
+                    jsonUrl: '',
+                    loadedYearMonths: {},
+                    onSelect: (data, elem) => {},
                     months: ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'],
                     shortWeekday: ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'],
                 }
-                for (let k in options) if (opts.hasOwnProperty(k)) opts[k] = options[k]
 
-                let element = document.querySelector(opts.selector)
-                if (!element)
-                    return
+                for (let k in options) {
+                    if (opts.hasOwnProperty(k)) {
+                        opts[k] = options[k];
+                    }
+                }
+
+                let element = document.querySelector(opts.selector);
+                if (!element) {
+                    return;
+                }
 
                 const getWeekDay = function (day) {
-                    return ['sunday', 'monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday'][day]
+                    return ['sunday', 'monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday'][day];
                 }
 
                 /**
                  * @param date { Date }
                  */
-                const createDay = function (date) {
+                const createDay = function (date, eventDates) {
                     let newDayElem = document.createElement('div');
                     let dateElem = document.createElement('span');
                     let dateLink = document.createElement('a');
@@ -133,34 +143,28 @@
                         }
                     }
 
+                    dateElem.appendChild(dateLink);
+
+                    const key = keyDate(date);
+                    const eventsForDate = eventDates[key];
+                    const mark = eventsForDate !== 0;
+
+                    if (mark) {
+                        newDayElem.classList.add('vanilla-calendar-date--events');
+                    }
+
+                    if (areEqualDayMonthYear(date, opts.selectedDate)) {
+                        // newDayElem.classList.add('vanilla-calendar-date--selected');
+                    }
+
                     if (areEqualDayMonthYear(date, opts.todaysDate)) {
                         newDayElem.classList.add('vanilla-calendar-date--today');
                         // just link to Today view:
                         dateLink.setAttribute('href', '/')
                     }
 
-                    if (areEqualDayMonthYear(date, opts.selectedDate)) {
-                        newDayElem.classList.add('vanilla-calendar-date--selected');
-                    }
-
-                    dateElem.appendChild(dateLink);
-
-                    // "___ on calendar" vars, month (moc) is 1 through 12:
-                    let yoc = date.getFullYear();
-                    let moc = date.getMonth() + 1;
-                    let doc = date.getDate();
-                    var mark = false;
-
-                    {% for dt in eventDates %}
-                     mark = (mark || (({{ dt.y }} == yoc) && ({{ dt.m }} == moc) && ({{ dt.d }} == doc)));
-                    {% endfor %}
-
-                    if (mark) {
-                        newDayElem.classList.add('vanilla-calendar-date--events');
-                    }
-
                     newDayElem.appendChild(dateElem);
-                    opts.month.appendChild(newDayElem)
+                    opts.month.appendChild(newDayElem);
                 };
 
                 const removeActiveClass = function () {
@@ -168,46 +172,105 @@
                         s.classList.remove('vanilla-calendar-date--selected')
                     })
                 };
-                /*
-                const selectDate = function () {
-                   let activeDates = element.querySelectorAll('[data-calendar-status=active]')
-                   activeDates.forEach(date => {
-                      date.addEventListener('click', function () {
-                         removeActiveClass()
-                         let datas = this.dataset
-                         let data = {}
-                         if (datas.calendarDate)
-                            data.date = datas.calendarDate
-                         if (datas.calendarData)
-                            data.data = JSON.parse(datas.calendarData)
-                         opts.onSelect(data, this)
-                         this.classList.add('vanilla-calendar-date--selected')
-                      })
-                   })
+
+                const keyDate = function(date) {
+                    const yoc = date.getFullYear();
+                    // "___ on calendar" vars, month (moc) is 1 through 12:
+                    const moc = date.getMonth() + 1;
+                    const doc = date.getDate();
+
+                    return `${yoc}/${moc}/${doc}`;
                 }
-                */
+
+                const keyDateByYearMonth = function(date) {
+                    return `${opts.date.getFullYear()}/${opts.date.getMonth()}`;
+                }
+
                 const createMonth = function () {
                     clearCalendar()
                     let currentMonth = opts.date.getMonth()
                     while (opts.date.getMonth() === currentMonth) {
-                        createDay(opts.date)
-                        opts.date.setDate(opts.date.getDate() + 1)
+                        createDay(opts.date, opts.eventDates);
+                        opts.date.setDate(opts.date.getDate() + 1);
                     }
 
                     opts.date.setDate(1)
                     opts.date.setMonth(opts.date.getMonth() - 1)
                     opts.month_label.innerHTML = opts.months[opts.date.getMonth()] + ' ' + opts.date.getFullYear()
-                    //selectDate()
+
+
+                    const yearMonth = keyDateByYearMonth(opts.date);
+                    opts.loadedYearMonths[yearMonth] = true;
+                }
+
+                const setLoading = function(loading) {
+                    const $container = $("#myCalendar");
+
+                    if (loading) {
+                        $container.append(`
+                        <div id="calendar-loading-indicator"
+                             class="position-fixed vw-100 vh-100 d-flex justify-content-center align-items-center text-light"
+                             style="top: 0; left: 0; background-color: rgba(0,0,0,0.42);">
+                            <div class="spinner-border" role="status">
+                              <span class="sr-only">Loading...</span>
+                            </div>
+                        </div>
+                        `);
+                    } else {
+                        $("#calendar-loading-indicator").remove();
+                    }
+                }
+
+                const updateEventDates = function(eventDates) {
+                    for(const dateKey in eventDates) {
+                        opts.eventDates[dateKey] = eventDates[dateKey];
+                    }
                 }
 
                 const monthPrev = function () {
                     opts.date.setMonth(opts.date.getMonth() - 1)
-                    createMonth()
+
+                    const yearMonth = keyDateByYearMonth(opts.date);
+                    if (opts.loadedYearMonths[yearMonth]) {
+                        createMonth();
+                        return;
+                    }
+
+                    setLoading(true);
+                    fetchJsonCalendarData(opts.date).then((jsonRes) => {
+                        updateEventDates(jsonRes.eventDates);
+                        createMonth();
+                        setLoading(false);
+                    });
                 }
 
                 const monthNext = function () {
                     opts.date.setMonth(opts.date.getMonth() + 1)
-                    createMonth()
+                    const yearMonth = keyDateByYearMonth(opts.date);
+                    if (opts.loadedYearMonths[yearMonth]) {
+                        createMonth();
+                        return;
+                    }
+
+                    setLoading(true);
+                    fetchJsonCalendarData(opts.date).then((jsonRes) => {
+                        updateEventDates(jsonRes.eventDates);
+                        createMonth();
+                        setLoading(false);
+                    });
+                }
+
+                const fetchJsonCalendarData = function(date) {
+                    const year = date.getFullYear();
+                    const month = date.getMonth() + 1;
+                    const day = date.getDate();
+
+                    const url = `${opts.jsonUrl}?y=${year}&m=${month}&d=${day}`;
+                    return fetch(url).then((res) => {
+                        return res.text();
+                    }).then((resText) => {
+                        return JSON.parse(resText);
+                    });
                 }
 
                 const clearCalendar = function () {
@@ -216,39 +279,45 @@
 
                 const createCalendar = function () {
                     document.querySelector(opts.selector).innerHTML = `
-        <div class="vanilla-calendar-header">
-            <button type="button" class="vanilla-calendar-btn" data-calendar-toggle="previous"><svg height="24" version="1.1" viewbox="0 0 24 24" width="24" xmlns="http://www.w3.org/2000/svg"><path d="M20,11V13H8L13.5,18.5L12.08,19.92L4.16,12L12.08,4.08L13.5,5.5L8,11H20Z"></path></svg></button>
-            <div class="vanilla-calendar-header__label" data-calendar-label="month"></div>
-            <button type="button" class="vanilla-calendar-btn" data-calendar-toggle="next"><svg height="24" version="1.1" viewbox="0 0 24 24" width="24" xmlns="http://www.w3.org/2000/svg"><path d="M4,11V13H16L10.5,18.5L11.92,19.92L19.84,12L11.92,4.08L10.5,5.5L16,11H4Z"></path></svg></button>
-        </div>
-        <div class="vanilla-calendar-week"></div>
-        <div class="vanilla-calendar-body" data-calendar-area="month"></div>
-        `
+                        <div class="vanilla-calendar-header">
+                            <button type="button" class="vanilla-calendar-btn" data-calendar-toggle="previous"><svg height="24" version="1.1" viewbox="0 0 24 24" width="24" xmlns="http://www.w3.org/2000/svg"><path d="M20,11V13H8L13.5,18.5L12.08,19.92L4.16,12L12.08,4.08L13.5,5.5L8,11H20Z"></path></svg></button>
+                            <div class="vanilla-calendar-header__label" data-calendar-label="month"></div>
+                            <button type="button" class="vanilla-calendar-btn" data-calendar-toggle="next"><svg height="24" version="1.1" viewbox="0 0 24 24" width="24" xmlns="http://www.w3.org/2000/svg"><path d="M4,11V13H16L10.5,18.5L11.92,19.92L19.84,12L11.92,4.08L10.5,5.5L16,11H4Z"></path></svg></button>
+                        </div>
+                        <div class="vanilla-calendar-week"></div>
+                        <div class="vanilla-calendar-body" data-calendar-area="month"></div>
+                    `;
                 }
                 const setWeekDayHeader = function () {
                     document.querySelector(`${opts.selector} .vanilla-calendar-week`).innerHTML = `
-            <span>${opts.shortWeekday[0]}</span>
-            <span>${opts.shortWeekday[1]}</span>
-            <span>${opts.shortWeekday[2]}</span>
-            <span>${opts.shortWeekday[3]}</span>
-            <span>${opts.shortWeekday[4]}</span>
-            <span>${opts.shortWeekday[5]}</span>
-            <span>${opts.shortWeekday[6]}</span>
-        `
+                        <span>${opts.shortWeekday[0]}</span>
+                        <span>${opts.shortWeekday[1]}</span>
+                        <span>${opts.shortWeekday[2]}</span>
+                        <span>${opts.shortWeekday[3]}</span>
+                        <span>${opts.shortWeekday[4]}</span>
+                        <span>${opts.shortWeekday[5]}</span>
+                        <span>${opts.shortWeekday[6]}</span>
+                    `;
                 }
 
                 this.init = function () {
-                    createCalendar()
-                    opts.button_prev = document.querySelector(opts.selector + ' [data-calendar-toggle=previous]')
-                    opts.button_next = document.querySelector(opts.selector + ' [data-calendar-toggle=next]')
-                    opts.month = document.querySelector(opts.selector + ' [data-calendar-area=month]')
-                    opts.month_label = document.querySelector(opts.selector + ' [data-calendar-label=month]')
+                    const data = $('.js-data')[0].dataset;
 
-                    opts.date.setDate(1)
-                    createMonth()
-                    setWeekDayHeader()
-                    addEvent(opts.button_prev, 'click', monthPrev)
-                    addEvent(opts.button_next, 'click', monthNext)
+                    createCalendar();
+                    opts.button_prev = document.querySelector(opts.selector + ' [data-calendar-toggle=previous]');
+                    opts.button_next = document.querySelector(opts.selector + ' [data-calendar-toggle=next]');
+                    opts.month = document.querySelector(opts.selector + ' [data-calendar-area=month]');
+                    opts.month_label = document.querySelector(opts.selector + ' [data-calendar-label=month]');
+                    opts.date = new Date({% if isDateSpecified %}{{ specifiedDate.y }}, {{ specifiedDate.m - 1 }}, {{ specifiedDate.d }}{% endif %});
+                    opts.selectedDate = new Date({% if isDateSpecified %}{{ specifiedDate.y }}, {{ specifiedDate.m - 1 }}, {{ specifiedDate.d }}{% endif %});
+                    opts.eventDates = JSON.parse(data.eventDates);
+                    opts.jsonUrl = data.jsonUrl;
+
+                    opts.date.setDate(1);
+                    createMonth();
+                    setWeekDayHeader();
+                    addEvent(opts.button_prev, 'click', monthPrev);
+                    addEvent(opts.button_next, 'click', monthNext);
                 }
 
                 this.destroy = function () {
@@ -265,10 +334,10 @@
 
                 this.set = function (options) {
                     for (let k in options)
-                        if (opts.hasOwnProperty(k))
-                            opts[k] = options[k]
-                    createMonth()
-//             this.reset()
+                        if (opts.hasOwnProperty(k)) {
+                            opts[k] = options[k];
+                        }
+                    createMonth();
                 }
 
                 this.init()
@@ -288,7 +357,6 @@
                     });
 
             const data = $('.js-data')[0].dataset;
-            console.log(data);
 
             $('a').on('click', () => {
                 createTapInteraction(data.elementMainCalendarDay);

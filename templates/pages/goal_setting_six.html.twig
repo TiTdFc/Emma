@@ -1,0 +1,129 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}MHC{% endblock %}
+
+{% block stylesheets %}
+    <link rel="stylesheet" href="/css/webforms.css">
+    <link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css" integrity="sha384-JcKb8q3iqJ61gNV9KGb8thSsNjpSL0n8PARn9HuZOnIxN0hoP+VmmDGMN5t9UJ0Z" crossorigin="anonymous">
+    <link rel="stylesheet" href="/css/goalsetting.css">
+{% endblock %}
+
+{% block body %}
+
+    <div class="padding-top-40">
+
+        <div class="title">
+            <h1>Goal Setting/Problem Solving 1</h1>
+        </div>
+
+        <div class="subtitle">
+            {{ model.getSubtitle() }}
+        </div>
+
+        <div class="sub-questions">
+            {{ model.getQuestionOne() }}
+        </div>
+
+        {% if model.getQuestionTwo() %}
+            <div class="sub-questions">
+                {{ model.getQuestionTwo() }}
+            </div>
+        {% endif %}
+
+        <div class="padding-top-80 user-entry">
+            <form>
+                <div class="form-group row">
+                    <label for="entry" class="col-sm-4 col-form-label underline">{{ model.getMainQuestion() }}:</label>
+                    <div class="col-sm-8">
+                        <input type="text" class="form-control form-control-lg" id="entry" value="">
+                    </div>
+                </div>
+            </form>
+        </div>
+
+        <div class="bottom-bar">
+            <div id="warning" class="red-text text-center width-100 font12 hide">Answer must be at least 6 characters to continue.</div>
+
+            <div class="clearfix center width-70">
+                <div id="previous" class="float-left left-arrow-black" onclick="logClick('previous-page', 'click')">BACK</div>
+                <div id="next" class="float-right right-arrow-black" onclick="logClick('next-page', 'click')">FORWARD</div>
+
+                <div id="hint" class="hint black-border padding-10 text-center font15 weight-800" onclick="logClick('hint', 'click')">HINT</div>
+            </div>
+        </div>
+    </div>
+
+    {% include 'gs_plan.html.twig' %}
+
+    {% if model.getAudioFile() %}
+        <audio autoplay>
+            <source src="/audio/{{ model.getAudioFile() }}">
+        </audio>
+    {% endif %}
+
+{% endblock %}
+
+{% block javascripts %}
+    <script src="/js/jquery-2.1.1.js"></script>
+    <script src="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/js/bootstrap.min.js" integrity="sha384-B4gt1jrGC7Jh4AgTPSdUtOBvfO8shuf57BaghqFfPlYxofvL8/KUEfYiJOMMV+rV" crossorigin="anonymous"></script>
+
+
+    <script type="application/javascript">
+        $(document).ready(function() {
+
+            logClick('goal setting: {{ model.getMainQuestion() | lower }}', 'page-load');
+
+            $("#hint").click(function() {
+                if ($(this).text() == "HINT") {
+                    $(this).text("CLOSE");
+                    document.getElementById("goal-setting-plan").style.display = "block";
+                } else {
+                    $(this).text("HINT");
+                    document.getElementById("goal-setting-plan").style.display = "none";
+                };
+            });
+
+            jQuery('#next').click(function ()
+            {
+                let content = $('#entry').val();
+                let path = "";
+
+                {% if model.getMainQuestion() == "WHEN" %}
+                    path = "/api/gs-data/add/when?when=" + content + "&lesson=" + {{ page.getLessonId }};
+                {% elseif model.getMainQuestion() == "WHERE" %}
+                    path = "/api/gs-data/add/where?where=" + content + "&lesson=" + {{ page.getLessonId }};
+                {% elseif model.getMainQuestion() == "WITH WHOM" %}
+                    path = "/api/gs-data/add/whom?whom=" + content + "&lesson=" + {{ page.getLessonId }};
+                {% endif %}
+
+                if (content.length < 6) {
+                    $('#warning').show();
+                } else {
+                    $.post(path, null, function(data){
+                        console.log($.parseJSON(data));
+                        window.location.href = "/pages/load/{{ page.getNextId() }}";
+                    });
+                }
+
+            });
+
+            jQuery('#previous').click(function ()
+            {
+                window.location.href = "/pages/load/{{ page.getPreviousId() }}";
+            });
+
+        });
+
+
+        function logClick(activity, action) {
+
+            var path = "/api/user-log/add?page={{ page.getId() }}&object=" + activity + "&action=" + action;
+            $.post(path, null, function(data){
+
+                console.log($.parseJSON(data))
+            });
+        }
+
+    </script>
+
+{% endblock %}

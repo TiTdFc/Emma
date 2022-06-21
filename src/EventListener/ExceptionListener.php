@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\EventListener;
 
+use App\Api\ApiAuthenticationException;
 use Exception;
 use Psr\Log\LoggerInterface;
 use Symfony\Component\HttpFoundation\Response;
@@ -83,17 +84,12 @@ class ExceptionListener
         $fullPath = $event->getRequest()->getUri();
 
         $message = "Path: " . $fullPath . "\nSource IP: " . $event->getRequest()->getClientIp();
+        $message .= "\n" . $exception->getMessage();
         $this->logger->warning($message);
 
         // If it's not a known symfony route, skip it.
         $route = $event->getRequest()->attributes->get('_route');
         if (null === $route) {
-            return true;
-        }
-
-        // This is for app user login. Don't send a slack message
-        // when they have incorrect credentials
-        if ($route === 'api_get_user' && $statusCode === 401) {
             return true;
         }
 
@@ -109,6 +105,12 @@ class ExceptionListener
             if (array_key_exists($parts[0], self::$prefixSkips)) {
                 return true;
             }
+        }
+
+        // Don't send exceptions related to failure to logging in via app
+        // Such as incorrect credentials
+        if ($exception instanceof ApiAuthenticationException) {
+            return true;
         }
 
         return false;

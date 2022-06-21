@@ -1,0 +1,95 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}MHC{% endblock %}
+
+{% block stylesheets %}
+    <link rel="stylesheet" href="/css/webforms.css">
+    <link rel="stylesheet" href="/css/webform1.css">
+    <link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css" integrity="sha384-JcKb8q3iqJ61gNV9KGb8thSsNjpSL0n8PARn9HuZOnIxN0hoP+VmmDGMN5t9UJ0Z" crossorigin="anonymous">
+{% endblock %}
+
+{% block body %}
+
+    <div class="padding-top-40">
+
+        <div class="row">
+            <div class="col-1"></div>
+            <div class="col-10 darkblue-border text-center padding-5 font15">
+                {{ question }}
+            </div>
+            <div class="col-1"></div>
+        </div>
+
+        <div class="padding-top-40 clearfix">
+            <button class="left-column lightblue-border text-center padding-5 option">
+                {{ options[1] }}
+            </button>
+            <button class="right-column lightblue-border text-center padding-5 option">
+                {{ options[2] }}
+            </button>
+        </div>
+
+        <div class="padding-top-40 clearfix">
+            <button class="left-column lightblue-border text-center padding-5 option">
+                {{ options[3] }}
+            </button>
+            <button class="right-column lightblue-border text-center padding-5 option">
+                {{ options[4] }}
+            </button>
+        </div>
+
+        <div class="padding-top-40 clearfix">
+            <button class="left-column lightblue-border text-center padding-5 option">
+                {{ options[5] }}
+            </button>
+            <button class="right-column lightblue-border text-center padding-5 option">
+                {{ options[6] }}
+            </button>
+        </div>
+
+        <div class="padding-top-40 clearfix">
+            <button class="left-column lightblue-border text-center padding-5 option">
+                {{ options[7] }}
+            </button>
+            <button class="right-column lightblue-border text-center padding-5 option">
+                {{ options[8] }}
+            </button>
+        </div>
+
+        <div id="hint-box" class="hint-box yellow-border arrow_box padding-5 hide">
+            {{ hint }}
+            {{ hint }}
+        </div>
+
+        <div class="bottom-bar">
+            <div class="clearfix center width-70">
+                <div id="previous" class="float-left left-arrow-black" onclick="logClick('previous-page', 'click')">BACK</div>
+                <div id="next" class="float-right right-arrow-black" onclick="logClick('next-page', 'click')">FORWARD</div>
+
+                <div id="hint" class="hint black-border padding-10 text-center font15 weight-800" onclick="logClick('hint', 'click')">HINT</div>
+            </div>
+        </div>
+    </div>
+
+{% endblock %}
+
+{% block javascripts %}
+    <script src="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/js/bootstrap.min.js" integrity="sha384-B4gt1jrGC7Jh4AgTPSdUtOBvfO8shuf57BaghqFfPlYxofvL8/KUEfYiJOMMV+rV" crossorigin="anonymous"></script>
+    <script src="/js/jquery-2.1.1.js"></script>
+
+    <script type="application/javascript">
+        $(document).ready(function() {
+
+            jQuery('#hint').click(function ()
+            {
+                document.getElementById("hint-box").style.display = "block";
+            });
+
+
+
+
+        });
+
+    </script>
+
+{% endblock %}

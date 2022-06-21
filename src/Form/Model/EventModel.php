@@ -99,7 +99,7 @@ class EventModel
         $this->highPriority = false;
         $this->startTime = null;
         $this->endTime = null;
-        $this->reminders = [];
+        $this->reminders = ['start'];
         $this->healthTrackType = Event::TRACK_TYPE_NONE;
         $this->repeat = new EventRepeatModel();
     }

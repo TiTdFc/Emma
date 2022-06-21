@@ -1,0 +1,177 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}MHC{% endblock %}
+
+{% block stylesheets %}
+    <link rel="stylesheet" href="/css/webforms.css">
+    <link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css" integrity="sha384-JcKb8q3iqJ61gNV9KGb8thSsNjpSL0n8PARn9HuZOnIxN0hoP+VmmDGMN5t9UJ0Z" crossorigin="anonymous">
+    <link rel="stylesheet" href="/css/goalsetting.css">
+{% endblock %}
+
+{% block body %}
+
+    <div class="padding-top-20">
+
+        <div class="font18 padding-top-20 text-center">
+            {{ model.getHeader() }}
+        </div>
+
+        <div class="strategies padding-top-20">
+            <table>
+                <tr>
+                    <td>
+                        <div class="form-check float-left checkbox">
+                            <input class="form-check-input larger-checkbox" type="checkbox" name="checkbox" value='{{ model.getOptionOne() }}' id="checkbox1">
+                        </div>
+                        <div class="strategy-box">
+                            {{ model.getOptionOne() }}
+                        </div>
+                    </td>
+                    <td>
+                        <div class="form-check float-left checkbox">
+                            <input class="form-check-input larger-checkbox" type="checkbox" name="checkbox" value="{{ model.getOptionTwo() }}" id="checkbox2">
+                        </div>
+                        <div class="strategy-box">
+                            {{ model.getOptionTwo() }}
+                        </div>
+                    </td>
+                    <td>
+                        <div class="form-check float-left checkbox">
+                            <input class="form-check-input larger-checkbox" type="checkbox" name="checkbox" value="{{ model.getOptionThree() }}" id="checkbox3">
+                        </div>
+                        <div class="strategy-box">
+                            {{ model.getOptionThree() }}
+                        </div>
+                    </td>
+                </tr>
+                <tr>
+                    <td>
+                        <div class="form-check float-left checkbox">
+                            <input class="form-check-input larger-checkbox" type="checkbox" name="checkbox" value="{{ model.getOptionFour() }}" id="checkbox4">
+                        </div>
+                        <div class="strategy-box">
+                            {{ model.getOptionFour() }}
+                        </div>
+                    </td>
+                    <td>
+                        <div class="form-check float-left checkbox">
+                            <input class="form-check-input larger-checkbox" type="checkbox" name="checkbox" value="{{ model.getOptionFive() }}" id="checkbox5">
+                        </div>
+                        <div class="strategy-box">
+                            {{ model.getOptionFive() }}
+                        </div>
+                    </td>
+                    <td>
+                        <div class="form-check float-left checkbox">
+                            <input class="form-check-input larger-checkbox" type="checkbox" name="checkbox" value="{{ model.getOptionSix() }}" id="checkbox6">
+                        </div>
+                        <div class="strategy-box">
+                            {{ model.getOptionSix() }}
+                        </div>
+                    </td>
+                </tr>
+            </table>
+            <table>
+                <tr>
+                    <td>
+                        <div class="form-check float-left checkbox-bottom">
+                            <input class="form-check-input larger-checkbox" type="checkbox" name="checkbox" value="{{ model.getOptionSeven() }}" id="checkbox7">
+                        </div>
+                        <div class="strategy-box width-50">
+                            {{ model.getOptionSeven() }}
+                        </div>
+                    </td>
+                    <td>
+                        <div class="form-check float-left checkbox-bottom">
+                            <input class="form-check-input larger-checkbox" type="checkbox" name="checkbox" value="" id="checkbox8">
+                        </div>
+                        <div class="strategy-box width-50">
+                            Other: <input class="form-control" type="text" id="text-box" placeholder="">
+                        </div>
+                    </td>
+                </tr>
+            </table>
+        </div>
+
+        <div class="bottom-bar">
+            <div id="warning" class="red-text text-center width-100 font12 hide">You must select one option to continue.</div>
+
+            <div class="clearfix center width-70">
+                <div id="previous" class="float-left left-arrow-black" onclick="logClick('previous-page', 'click')">BACK</div>
+                <div id="next" class="float-right right-arrow-black" onclick="logClick('next-page', 'click')">FORWARD</div>
+            </div>
+        </div>
+    </div>
+
+{% endblock %}
+
+{% block javascripts %}
+    <script src="/js/jquery-2.1.1.js"></script>
+    <script src="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/js/bootstrap.min.js" integrity="sha384-B4gt1jrGC7Jh4AgTPSdUtOBvfO8shuf57BaghqFfPlYxofvL8/KUEfYiJOMMV+rV" crossorigin="anonymous"></script>
+
+
+    <script type="application/javascript">
+        $(document).ready(function() {
+
+           logClick('goal setting: pick one strategy', 'page-load');
+
+            //update the checkbox value with whatever text is entered into it's text box
+            $('#text-box').on('input', function()
+            {
+                $('#checkbox8').val($(this).val());
+            });
+
+            jQuery('#next').click(function ()
+            {
+                var idArray = [];
+                // get the values of the three selected checkboxes
+                $('input[name="checkbox"]:checked').each(function() {
+                    idArray.push(this.value);
+                });
+
+                var path = "";
+
+                if (idArray.length === 1) {
+                    path = "/api/gs-data/add/main-strategy?strategy=" + idArray[0] + "&lesson=" + {{ page.getLessonId }};
+                }
+
+                if (idArray.length === 0) {
+                    $('#warning').show();
+                } else {
+                    //wait until post is complete to load next page
+                    $.post(path, null, function (data) {
+                        // console.log($.parseJSON(data));
+                        window.location.href = "/pages/load/{{ page.getNextId() }}";
+                    });
+                }
+            });
+
+            jQuery('#previous').click(function ()
+            {
+                window.location.href = "/pages/load/{{ page.getPreviousId() }}";
+            });
+
+        });
+
+        let lastChecked;
+
+        let $checks = $('input:checkbox').click(function(e) {
+            let numChecked = $checks.filter(':checked').length;
+            if (numChecked > 1) {
+                lastChecked.checked = false;
+            }
+            lastChecked = this;
+        });
+
+        function logClick(activity, action) {
+
+            let path = "/api/user-log/add?page={{ page.getId() }}&object=" + activity + "&action=" + action;
+            $.post(path, null, function(data){
+
+                console.log($.parseJSON(data))
+            });
+        }
+
+    </script>
+
+{% endblock %}

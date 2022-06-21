@@ -6,6 +6,8 @@ use App\Entity\Event;
 use App\Entity\Interaction;
 use App\Entity\User;
 use App\Repository\ElementRepository;
+use App\Utility\DateUtil;
+use App\Utility\ElementReference;
 use DateTime;
 use DateTimeZone;
 use Doctrine\ORM\EntityManagerInterface;
@@ -13,6 +15,9 @@ use InvalidArgumentException;
 
 class InteractionTracker
 {
+    public const SOURCE_WEB = 'web';
+    public const SOURCE_APP = 'app';
+
     /**
      * @var EntityManagerInterface
      */
@@ -31,7 +36,14 @@ class InteractionTracker
         $this->elementRepository = $elementRepository;
     }
 
-    public function trackGraphVisit(User $user, string $graphType, DateTime $when = null): Interaction
+    /**
+     * @param User $user
+     * @param string $graphType
+     * @param string $source either 'web' or 'app'
+     * @param DateTime|null $when
+     * @return Interaction
+     */
+    public function trackGraphVisit(User $user, string $graphType, string $source = self::SOURCE_WEB, DateTime $when = null): Interaction
     {
         if (!Event::isValidTrackType($graphType)) {
             throw new InvalidArgumentException("graphType must be a valid event tracking type. '$graphType' received");
@@ -39,19 +51,19 @@ class InteractionTracker
 
         if (null === $when) {
             $when = new DateTime();
-            $when->setTimezone(new DateTimeZone('America/Los_Angeles'));
         }
 
-        $element = $this->elementRepository->find(248);
+        $element = $this->elementRepository->find(ElementReference::buttonShowProgress);
 
         $interaction = new Interaction();
         $interaction->setUser($user);
         $interaction->setElement($element);
         $interaction->setTimestampLocal($when);
-        $interaction->setTimestampUtcOffset('-0700');
+        $interaction->setTimestampUtcOffset(DateUtil::formatAppTimezone($when));
         $interaction->setInteraction(Interaction::INTERACTION_TAP);
         $interaction->setToken($graphType);
         $interaction->setType('track');
+        $interaction->setSource($source);
 
         $this->entityManager->persist($interaction);
         $this->entityManager->flush();

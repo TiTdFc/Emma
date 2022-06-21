@@ -140,7 +140,6 @@ class FolderNotes {
 
     onNoteSelected(folder, note)
     {
-
         switch (folder.noteViewType) {
             case 'title_content':
                 this.$modal = $('#note-detail-title-content');
@@ -170,6 +169,7 @@ class FolderNotes {
 
         this.$modal.find('.js-close')[0].dataset.token = folder.token;
         createTapInteraction(this.elements.elementViewNote, folder.token, 'folder');
+        createPresentationInteraction(this.elements.elementViewNoteFolderEntry, folder.token, 'folder');
 
         this.$modal.modal('show');
     }
@@ -259,6 +259,7 @@ class FolderNotes {
     setDoctorInformationContentModal($element, folder, note) {
         const data = JSON.parse(note.content);
 
+        $element.find('.js-note-specialty').text(data.specialty);
         $element.find('.js-note-name').text(data.name);
         $element.find('.js-note-phone').text(data.phone);
         $element.find('.js-note-address').text(data.address);

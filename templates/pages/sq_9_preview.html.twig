@@ -1,0 +1,90 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}MHC{% endblock %}
+
+{% block stylesheets %}
+    <link rel="stylesheet" href="/css/webforms.css">
+    <link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css" integrity="sha384-JcKb8q3iqJ61gNV9KGb8thSsNjpSL0n8PARn9HuZOnIxN0hoP+VmmDGMN5t9UJ0Z" crossorigin="anonymous">
+    <link rel="stylesheet" href="/css/goalsetting.css">
+
+    <style>
+        body {
+            background-color: #d7e7f6 !important;
+        }
+    </style>
+
+{% endblock %}
+
+{% block body %}
+
+    <div class="padding-top-40">
+
+        <div class="title">
+            <h1>Final: Skills Quiz 9</h1>
+        </div>
+
+        <div class="padding-top-80 padding-25 font15">
+            For the final skills quiz, pretend today’s date is Monday June 10th and this is your current To Do List. Please update and edit this to do list as follows:
+            <br/>
+            <br/>
+
+            <ol>
+                <li>Specify time for Laundry event to be 9am-11am</li>
+                <li>Next, check your to do list from yesterday, Sunday Aug 15th. You got busy and didn’t have time to mail a letter. Move this event from yesterday’s To Do List to your To Do list for today, Aug 16th. Schedule this event for 12pm-1pm and set a reminder to complete the task."</li>
+                <li>Finally, add additional details and a reminder to the event: Bake Apple Pie</li>
+            </ol>
+
+            <ul>
+                <li>Add details: Take pie crust of the freezer to thaw</li>
+                <li>Set reminder for 60 minutes prior to event</li>
+            </ul>
+        </div>
+
+        <div class="bottom-bar">
+            <div class="clearfix center width-70">
+                <div id="previous" class="float-left left-arrow-black" onclick="logClick('previous-page', 'click')">BACK</div>
+                <div id="next" class="float-right right-arrow-black" onclick="logClick('next-page', 'click')">FORWARD</div>
+            </div>
+        </div>
+    </div>
+
+    <audio autoplay>
+        <source src="/audio/Page-137.mp3">
+    </audio>
+
+{% endblock %}
+
+{% block javascripts %}
+    <script src="/js/jquery-2.1.1.js"></script>
+    <script src="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/js/bootstrap.min.js" integrity="sha384-B4gt1jrGC7Jh4AgTPSdUtOBvfO8shuf57BaghqFfPlYxofvL8/KUEfYiJOMMV+rV" crossorigin="anonymous"></script>
+
+
+    <script type="application/javascript">
+        $(document).ready(function() {
+
+            logClick('skills quiz 10: preview', 'page-load');
+
+            jQuery('#next').click(function ()
+            {
+                window.location.href = "/pages/load/{{ page.getNextId() }}";
+            });
+
+            jQuery('#previous').click(function ()
+            {
+                window.location.href = "/pages/load/{{ page.getPreviousId() }}";
+            });
+
+        });
+
+        function logClick(activity, action) {
+
+            var path = "/api/user-log/add?page={{ page.getId() }}&object=" + activity + "&action=" + action;
+            $.post(path, null, function(data){
+
+                console.log($.parseJSON(data))
+            });
+        }
+
+    </script>
+
+{% endblock %}

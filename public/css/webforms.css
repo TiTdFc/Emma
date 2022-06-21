@@ -20,6 +20,10 @@ body {
     background-color: white;
 }
 
+.black-text {
+    color: black;
+}
+
 .green-border {
     border-radius: 20px;
     border: #9fcd62 solid 5px;
@@ -88,6 +92,10 @@ body {
 
 .padding-25 {
     padding: 25px;
+}
+
+.padding-left-20 {
+    padding-left: 20px;
 }
 
 .margin-top-10 {

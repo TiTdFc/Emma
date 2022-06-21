@@ -1,0 +1,78 @@
+<div class="padding-top-40" id="goal-setting-plan">
+    <div class="columns">
+        <div class="column-left float-left font12">
+            {% if example.getGoal() %}
+                <div class="thin-black-border width-100">
+                    <b>GOAL:</b> {{ example.getGoal() }}
+                </div>
+            {% endif %}
+            {% if example.getStrategy() %}
+                <div class="thin-black-border width-100">
+                    <b>STRATEGY:</b> {{ example.getStrategy() }}
+                </div>
+            {% endif %}
+
+            <div class="width-100 text-center padding-top-10">
+                <b>PLAN FOR REACHING GOAL</b>
+            </div>
+
+            {% if example.getWhen() %}
+                <div class="thin-black-border width-100">
+                    <b>WHEN:</b> {{ example.getWhen() }}
+                </div>
+            {% endif %}
+            {% if example.getWhere() %}
+                <div class="thin-black-border width-100">
+                    <b>WHERE:</b> {{ example.getWhere() }}
+                </div>
+            {% endif %}
+            {% if example.getWithWhom() %}
+                <div class="thin-black-border width-100">
+                    <b>WITH WHOM:</b> {{ example.getWithWhom() }}
+                </div>
+            {% endif %}
+        </div>
+
+        <div class="column-right float-right font12">
+            {% if example.getHowOne() %}
+                <div class="thin-black-border width-100">
+                    <b>HOW:</b>
+                    <ul>
+                        <li>STEP 1: {{ example.getHowOne() }}​</li>
+                        {% if example.getHowTwo() %}
+                            <li>STEP 2: {{ example.getHowTwo() }}</li>
+                        {% endif %}
+                        {% if example.getHowThree() %}
+                            <li>STEP 3: {{ example.getHowThree() }}</li>
+                        {% endif %}
+                        {% if example.getHowFour() %}
+                            <li>STEP 4: {{ example.getHowFour() }}</li>
+                        {% endif %}
+                        {% if example.getHowFive() %}
+                            <li>STEP 5: {{ example.getHowFive() }}</li>
+                        {% endif %}
+                        {% if example.getHowSix() %}
+                            <li>STEP 6: {{ example.getHowSix() }}</li>
+                        {% endif %}
+                    </ul>
+                </div>
+            {% endif %}
+            {% if example.getBarriers() %}
+                <div class="thin-black-border width-100">
+                    <b>BARRIERS:</b> {{ example.getBarriers() }}<br/>
+                    <b>ALTERNATIVES:</b> {{ example.getAlternatives() }}
+                </div>
+            {% endif %}
+            {% if example.getMotivation() %}
+                <div class="thin-black-border width-49 float-left">
+                    <b>MOTIVATION:</b> {{ example.getMotivation() }}/10
+                </div>
+            {% endif %}
+            {% if example.getConfidence() %}
+                <div class="thin-black-border width-49 float-right">
+                    <b>CONFIDENCE:</b> {{ example.getConfidence() }}/10
+                </div>
+            {% endif %}
+        </div>
+    </div>
+</div>

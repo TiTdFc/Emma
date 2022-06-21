@@ -10,6 +10,7 @@ use App\Utility\DateRange;
 use App\Utility\DateUtil;
 use App\Utility\EmotionRating;
 use App\Utility\HealthRating;
+use App\Utility\OpenDateRange;
 use App\Utility\Uuid;
 use DateTime;
 use DateTimeZone;
@@ -621,6 +622,41 @@ class Event
 	{
 		return $this->eventDate;
 	}
+
+    public function getEventDateTimeFormatted(): string
+    {
+        $result = $this->getEventDate()->format("F j, Y");
+        if ($this->eventType === self::EVENT_TYPE_SCHEDULED) {
+            if ($this->getStartTime() || $this->getEndTime()) {
+                $result .= ":";
+            }
+
+            if ($this->getStartTime()) {
+                $result .= " " . $this->getStartTime()->format("g:i A");
+            }
+
+            if ($this->getEndTime()) {
+                $result .= " - " . $this->getEndTime()->format("g:i A");
+            }
+        }
+
+        return $result;
+    }
+
+    public function getTimeRangeString(): string
+    {
+        $result = "";
+
+        if ($this->getStartTime()) {
+            $result .= " " . $this->getStartTime()->format("g:i A");
+        }
+
+        if ($this->getEndTime()) {
+            $result .= " - " . $this->getEndTime()->format("g:i A");
+        }
+
+        return $result;
+    }
 	
 	public function setEventDate(DateTime $val): void
 	{
@@ -848,12 +884,12 @@ class Event
 
                 $newData = [
                     'slot' => $slot,
-                    'value' => boolval($healthTrackData)
+                    'value' => strtolower($healthTrackData) === "true"
                 ];
 
                 $healthTrackData = json_encode($newData);
             } else {
-                $healthTrackData = boolval($healthTrackData);
+                $healthTrackData = strtolower($healthTrackData) === "true";
             }
         }
 
@@ -1242,18 +1278,25 @@ class Event
             return $eventDateString === $dateString;
         } else {
             // First check if it's within the time range.
+
+            // This shouldn't happen, but we have some bad data left
+            if (null === $this->recurringStartDate) {
+                return false;
+            }
+            $zeroStart = clone $this->recurringStartDate;
+            $zeroStart->setTime(0, 0, 0, 0);
+
             // startRecurringDate <= date < endRecurringDate
             if (null !== $this->recurringEndDate) {
-                $zeroStart = clone $this->recurringStartDate;
-                $zeroStart->setTime(0, 0, 0, 0);
-
                 $zeroEnd = clone $this->recurringEndDate;
                 $zeroEnd->setTime(0, 0, 0, 0);
                 $range = new DateRange($zeroStart, $zeroEnd);
+            } else {
+                $range = new OpenDateRange($zeroStart, null);
+            }
 
-                if (!$range->contains($date, false)) {
-                    return false;
-                }
+            if (!$range->contains($date, false)) {
+                return false;
             }
 
             if ($this->recurringFrequency === self::RECURRING_WEEKLY) {
@@ -1344,6 +1387,6 @@ class Event
             return false;
         }
 
-        return boolval($jsonData['slot']);
+        return boolval($jsonData['value']);
     }
 }

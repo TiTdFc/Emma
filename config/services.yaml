@@ -9,6 +9,8 @@ parameters:
     api.db.name: '%env(DB_NAME)%'
     api.db.user: '%env(DB_USER)%'
     api.db.pass: '%env(DB_PASS)%'
+    pythonPath: '%env(PYTHON_PATH)%'
+    mlScriptPath: '%env(ML_SCRIPT_PATH)%'
 
 services:
     # default configuration for services in *this* file

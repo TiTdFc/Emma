@@ -12,6 +12,7 @@ use App\Repository\UserRepository;
 use App\Tracking\InteractionTracker;
 use App\Utility\DateRange;
 use App\Utility\DateUtil;
+use App\Utility\LoadedUser;
 use App\Utility\UserService;
 use DateTime;
 use LogicException;
@@ -65,7 +66,7 @@ class GraphController extends BaseController
         return $form;
     }
 
-    private function createDateRangeForm(FormFactoryInterface $formFactory, string $method = 'POST', string $action = null): FormInterface {
+    private function createDateRangeForm(FormFactoryInterface $formFactory, string $method = 'POST', ?string $action = null, ?string $timezone = null): FormInterface {
         $options = [
             'csrf_protection' => false,
             'method' => $method,
@@ -76,6 +77,12 @@ class GraphController extends BaseController
             $options['action'] = $action;
         }
 
+        if (null === $timezone) {
+            $timezone = 'America/Los_Angeles';
+        }
+
+        $options['timezone'] = $timezone;
+
         return $formFactory->createNamed(
             '',
             DateRangeFormType::class,
@@ -84,14 +91,15 @@ class GraphController extends BaseController
         );
     }
 
-    private function createAndSubmitDateRangeForm(Request $request, ?string $route = null): FormInterface
+    private function createAndSubmitDateRangeForm(Request $request, ?string $route = null, ?string $timezone = null): FormInterface
     {
         $action = null === $route ? null : $this->generateUrl($route, [], UrlGeneratorInterface::ABSOLUTE_URL);
 
         $form = $this->createDateRangeForm(
             $this->formFactory,
             $request->getMethod(),
-            $action
+            $action,
+            $timezone
         );
 
         if ($request->getContentType() === 'json') {
@@ -118,9 +126,10 @@ class GraphController extends BaseController
             }
         }
 
-        $now = new DateTime();
-        if (null !== $timezone) {
-            $now = DateUtil::dateTimeWithTimezoneOffset($now, $timezone);
+        if (null === $timezone) {
+            $now = new DateTime();
+        } else {
+            $now = new DateTime('now', new \DateTimeZone($timezone));
         }
 
         if (null === $timeRange) {
@@ -136,7 +145,7 @@ class GraphController extends BaseController
         throw new LogicException("Unknown state or time range '{$timeRange}'");
     }
 
-    private function getUserFromPostOrCurrentUser(Request $request): User
+    private function getUserFromPostOrCurrentUser(Request $request): LoadedUser
     {
         $session = $request->getSession();
 
@@ -147,7 +156,7 @@ class GraphController extends BaseController
             // so we do not get the credentials again. To keep the same user, we store the token in the session
             // and recall it when needed if there is no post data
             $session->set('api_user', $user->getToken());
-            return $user;
+            return new LoadedUser($user, LoadedUser::SOURCE_POST);
         }
 
         $apiUserToken = $session->get('api_user');
@@ -155,11 +164,24 @@ class GraphController extends BaseController
             // No POST data, but we do have a user stored in the session, use it.
             $user = $this->userService->getUserByToken($apiUserToken);
             if (null !== $user) {
-                return $user;
+                return new LoadedUser($user, LoadedUser::SOURCE_SESSION);
             }
         }
 
-        return $this->getUser();
+        return new LoadedUser($this->getUser(), LoadedUser::SOURCE_WEB);
+    }
+
+    private function trackGraphVisit(LoadedUser $loadedUser, string $graphType) {
+        if ($loadedUser->loadedFromSession()) {
+            return;
+        }
+
+        $user = $loadedUser->getUser();
+        if ($loadedUser->fromMobileApp()) {
+            $this->interactionTracker->trackGraphVisit($user, $graphType, InteractionTracker::SOURCE_APP);
+        } else {
+            $this->interactionTracker->trackGraphVisit($user, $graphType, InteractionTracker::SOURCE_WEB);
+        }
     }
 
     /**
@@ -213,7 +235,7 @@ class GraphController extends BaseController
         $start = $dateRange->getStart();
         $end = $dateRange->getEnd();
 
-        $user = $this->getUserFromPostOrCurrentUser($request);
+        $user = $this->getUserFromPostOrCurrentUser($request)->getUser();
 
         $report = $reportService->physicalExerciseReport($user, $start, $end);
 
@@ -270,7 +292,7 @@ class GraphController extends BaseController
         $start = $dateRange->getStart();
         $end = $dateRange->getEnd();
 
-        $user = $this->getUserFromPostOrCurrentUser($request);
+        $user = $this->getUserFromPostOrCurrentUser($request)->getUser();
 
         $report = $reportService->mentalExerciseReport($user, $start, $end);
 
@@ -327,7 +349,7 @@ class GraphController extends BaseController
         $start = $dateRange->getStart();
         $end = $dateRange->getEnd();
 
-        $user = $this->getUserFromPostOrCurrentUser($request);
+        $user = $this->getUserFromPostOrCurrentUser($request)->getUser();
         $report = $reportService->wellbeingExerciseReport($user, $start, $end);
 
         return $this->renderForm('graph/wellbeing.html.twig', [
@@ -381,7 +403,8 @@ class GraphController extends BaseController
     {
         $form = $this->createAndSubmitDateRangeForm($request, 'app_api_graph_physical_weekly');
         $dateRange = $this->getDateRangeFromForm($form);
-        $user = $this->getUserFromPostOrCurrentUser($request);
+        $loadedUser = $this->getUserFromPostOrCurrentUser($request);
+        $user = $loadedUser->getUser();
 
         if (null === $dateRange) {
             $newStart = $eventRepository->getFirstActivity($user, Event::TRACK_TYPE_PHYSICAL);
@@ -393,7 +416,7 @@ class GraphController extends BaseController
 
         $report = $reportService->physicalExerciseWeeklyReport($user, $start, $end);
 
-        $this->interactionTracker->trackGraphVisit($user, Event::TRACK_TYPE_PHYSICAL);
+        $this->trackGraphVisit($loadedUser, Event::TRACK_TYPE_PHYSICAL);
 
         return $this->renderForm('graph/physical-weekly.html.twig', [
             'form' => $form,
@@ -447,7 +470,8 @@ class GraphController extends BaseController
     {
         $form = $this->createAndSubmitDateRangeForm($request, 'app_api_graph_mental_weekly');
         $dateRange = $this->getDateRangeFromForm($form);
-        $user = $this->getUserFromPostOrCurrentUser($request);
+        $loadedUser = $this->getUserFromPostOrCurrentUser($request);
+        $user = $loadedUser->getUser();
 
         if (null === $dateRange) {
             $newStart = $eventRepository->getFirstActivity($user, Event::TRACK_TYPE_MENTAL);
@@ -459,7 +483,7 @@ class GraphController extends BaseController
 
         $report = $reportService->mentalExerciseWeeklyReport($user, $start, $end);
 
-        $this->interactionTracker->trackGraphVisit($user, Event::TRACK_TYPE_MENTAL);
+        $this->trackGraphVisit($loadedUser, Event::TRACK_TYPE_MENTAL);
 
         return $this->renderForm('graph/mental-weekly.html.twig', [
             'report' => $report,
@@ -473,7 +497,6 @@ class GraphController extends BaseController
 
     /**
      * @Route("/downloads/graph/{userId}/wellbeing/weekly", name="app_graph_wellbeing_weekly")
-     * @return Response
      */
     public function weeklyWellbeingReport(
         Request $request,
@@ -513,7 +536,8 @@ class GraphController extends BaseController
     {
         $form = $this->createAndSubmitDateRangeForm($request, 'app_api_graph_wellbeing_weekly');
         $dateRange = $this->getDateRangeFromForm($form);
-        $user = $this->getUserFromPostOrCurrentUser($request);
+        $loadedUser = $this->getUserFromPostOrCurrentUser($request);
+        $user = $loadedUser->getUser();
 
         if (null === $dateRange) {
             $newStart = $eventRepository->getFirstActivity($user, Event::TRACK_TYPE_WELLBEING);
@@ -525,7 +549,7 @@ class GraphController extends BaseController
 
         $report = $reportService->wellbeingExerciseWeeklyReport($user, $start, $end);
 
-        $this->interactionTracker->trackGraphVisit($user, Event::TRACK_TYPE_WELLBEING);
+        $this->trackGraphVisit($loadedUser, Event::TRACK_TYPE_WELLBEING);
 
         return $this->renderForm('graph/wellbeing-weekly.html.twig', [
             'report' => $report,
@@ -555,7 +579,6 @@ class GraphController extends BaseController
         $end = $dateRange->getEnd();
 
         $report = $reportService->weightSingleWeekReport($user, $start, $end);
-        $this->interactionTracker->trackGraphVisit($user, Event::TRACK_TYPE_WEIGHT);
 
         return $this->renderForm('graph/weight-single-week.html.twig', [
             'report' => $report,
@@ -568,7 +591,6 @@ class GraphController extends BaseController
         ]);
     }
 
-
     /**
      * @Route("/api/graph/weight/graph", name="app_api_graph_weight_graph", methods={"GET", "POST"})
      * @Route("/api/graph/weight/single_week", name="app_api_graph_weight_single_week", methods={"GET", "POST"})
@@ -579,13 +601,12 @@ class GraphController extends BaseController
     {
         $form = $this->createAndSubmitDateRangeForm($request, 'app_api_graph_weight_single_week');
         $dateRange = $this->getDateRangeFromForm($form, 'week');
-        $user = $this->getUserFromPostOrCurrentUser($request);
+        $user = $this->getUserFromPostOrCurrentUser($request)->getUser();
 
         $start = $dateRange->getStart();
         $end = $dateRange->getEnd();
 
         $report = $reportService->weightSingleWeekReport($user, $start, $end);
-        $this->interactionTracker->trackGraphVisit($user, Event::TRACK_TYPE_WEIGHT);
 
         return $this->renderForm('graph/weight-single-week.html.twig', [
             'report' => $report,
@@ -601,7 +622,6 @@ class GraphController extends BaseController
     /**
      * @Route("/downloads/graph/{userId}/weight/progress", name="app_graph_weight_progress")
      * @Route("/downloads/graph/{userId}/weight/weekly", name="app_graph_weight_weekly")
-     * @return Response
      */
     public function weeklyWeightReport(
         Request $request,
@@ -641,7 +661,8 @@ class GraphController extends BaseController
     {
         $form = $this->createAndSubmitDateRangeForm($request, 'app_api_graph_weight_weekly');
         $dateRange = $this->getDateRangeFromForm($form);
-        $user = $this->getUserFromPostOrCurrentUser($request);
+        $loadedUser = $this->getUserFromPostOrCurrentUser($request);
+        $user = $loadedUser->getUser();
 
         if (null === $dateRange) {
             $newStart = $eventRepository->getFirstActivity($user, Event::TRACK_TYPE_WEIGHT);
@@ -653,7 +674,7 @@ class GraphController extends BaseController
 
         $report = $reportService->weightWeeklyReport($user, $start, $end);
 
-        $this->interactionTracker->trackGraphVisit($user, Event::TRACK_TYPE_WEIGHT);
+        $this->trackGraphVisit($loadedUser, Event::TRACK_TYPE_WEIGHT);
 
         return $this->renderForm('graph/weight-weekly.html.twig', [
             'report' => $report,
@@ -684,8 +705,6 @@ class GraphController extends BaseController
 
         $report = $reportService->bloodPressureSingleWeekReport($user, $start, $end);
 
-        $this->interactionTracker->trackGraphVisit($user, Event::TRACK_TYPE_BLOOD_PRESSURE);
-
         return $this->renderForm('graph/blood-pressure-single-week.html.twig', [
             'report' => $report,
             'form' => $form,
@@ -706,13 +725,12 @@ class GraphController extends BaseController
     {
         $form = $this->createAndSubmitDateRangeForm($request, 'app_api_graph_blood_pressure_single_week');
         $dateRange = $this->getDateRangeFromForm($form, 'week');
-        $user = $this->getUserFromPostOrCurrentUser($request);
+        $user = $this->getUserFromPostOrCurrentUser($request)->getUser();
 
         $start = $dateRange->getStart();
         $end = $dateRange->getEnd();
 
         $report = $reportService->bloodPressureSingleWeekReport($user, $start, $end);
-        $this->interactionTracker->trackGraphVisit($user, Event::TRACK_TYPE_BLOOD_PRESSURE);
 
         return $this->renderForm('graph/blood-pressure-single-week.html.twig', [
             'report' => $report,
@@ -766,7 +784,8 @@ class GraphController extends BaseController
     {
         $form = $this->createAndSubmitDateRangeForm($request, 'app_api_graph_blood_pressure_weekly');
         $dateRange = $this->getDateRangeFromForm($form);
-        $user = $this->getUserFromPostOrCurrentUser($request);
+        $loadedUser = $this->getUserFromPostOrCurrentUser($request);
+        $user = $loadedUser->getUser();
 
         if (null === $dateRange) {
             $newStart = $eventRepository->getFirstActivity($user, Event::TRACK_TYPE_BLOOD_PRESSURE);
@@ -778,7 +797,7 @@ class GraphController extends BaseController
 
         $report = $reportService->bloodPressureWeeklyReport($user, $start, $end);
 
-        $this->interactionTracker->trackGraphVisit($user, Event::TRACK_TYPE_BLOOD_PRESSURE);
+        $this->trackGraphVisit($loadedUser, Event::TRACK_TYPE_BLOOD_PRESSURE);
 
         return $this->renderForm('graph/blood-pressure-weekly.html.twig', [
             'report' => $report,
@@ -810,8 +829,6 @@ class GraphController extends BaseController
 
         $report = $reportService->medicationSingleWeekReport($user, $start, $end);
 
-        $this->interactionTracker->trackGraphVisit($user, Event::TRACK_TYPE_MEDICATION);
-
         return $this->renderForm('graph/medication-single-week.html.twig', [
             'report' => $report,
             'form' => $form,
@@ -832,13 +849,12 @@ class GraphController extends BaseController
     {
         $form = $this->createAndSubmitDateRangeForm($request, 'app_api_graph_medication_single_week');
         $dateRange = $this->getDateRangeFromForm($form, 'week');
-        $user = $this->getUserFromPostOrCurrentUser($request);
+        $user = $this->getUserFromPostOrCurrentUser($request)->getUser();
 
         $start = $dateRange->getStart();
         $end = $dateRange->getEnd();
 
         $report = $reportService->medicationSingleWeekReport($user, $start, $end);
-        $this->interactionTracker->trackGraphVisit($user, Event::TRACK_TYPE_MEDICATION);
 
         return $this->renderForm('graph/medication-single-week.html.twig', [
             'report' => $report,
@@ -876,14 +892,14 @@ class GraphController extends BaseController
             'start' => $start,
             'end' => $end,
             'show_breadcrumbs' => true,
-            'show_form' => true
+            'show_form' => true,
+            'user' => $user
         ]);
     }
 
     /**
      * @Route("/downloads/graph/{userId}/medication/progress", name="app_graph_medication_progress")
      * @Route("/downloads/graph/{userId}/medication/weekly", name="app_graph_medication_weekly")
-     * @return Response
      */
     public function medicationWeeklyReport(
         Request $request,
@@ -914,7 +930,7 @@ class GraphController extends BaseController
     }
 
     /**
-     * // This name was changed to /weekly from /month to accomodate a request - it should be switched back eventually.
+     * // This name was changed to /weekly from /month to accommodate a request - it should be switched back eventually.
      * @Route("/api/graph/medication/progress", name="app_api_graph_medication_progress", methods={"GET", "POST"})
      * @Route("/api/graph/medication/weekly", name="app_api_graph_medication_month", methods={"GET", "POST"})
      */
@@ -922,15 +938,24 @@ class GraphController extends BaseController
         Request $request,
         ReportService $reportService): Response
     {
-        $form = $this->createAndSubmitDateRangeForm($request, 'app_api_graph_medication_month');
+        $loadedUser = $this->getUserFromPostOrCurrentUser($request);
+        $user = $loadedUser->getUser();
+        $data = json_decode($request->getContent(), true);
+        if (null !== $data && array_key_exists('timezone', $data)) {
+            $timezone = $data['timezone'];
+        } elseif($user) {
+            $timezone = $user->getRegisteredUtcOffset();
+        }
+
+        $form = $this->createAndSubmitDateRangeForm($request, 'app_api_graph_medication_month', $timezone);
         $dateRange = $this->getDateRangeFromForm($form, 'month');
-        $user = $this->getUserFromPostOrCurrentUser($request);
 
         $start = $dateRange->getStart();
         $end = $dateRange->getEnd();
 
         $report = $reportService->medicationMonthReport($user, $start);
-        $this->interactionTracker->trackGraphVisit($user, Event::TRACK_TYPE_MEDICATION);
+
+        $this->trackGraphVisit($loadedUser, Event::TRACK_TYPE_MEDICATION);
 
         return $this->renderForm('graph/medication-month.html.twig', [
             'report' => $report,
@@ -939,6 +964,7 @@ class GraphController extends BaseController
             'end' => $end,
             'show_breadcrumbs' => false,
             'show_form' => true,
+            'user' => $user
         ]);
     }
 
@@ -992,8 +1018,6 @@ class GraphController extends BaseController
 
         $report = $reportService->cognitiveSingleWeekReport($user, $start, $end);
 
-        $this->interactionTracker->trackGraphVisit($user, Event::TRACK_TYPE_COGNITIVE);
-
         return $this->renderForm('graph/cognitive-single-week.html.twig', [
             'report' => $report,
             'form' => $form,
@@ -1014,13 +1038,12 @@ class GraphController extends BaseController
     {
         $form = $this->createAndSubmitDateRangeForm($request, 'app_api_graph_cognitive_testing_single_week');
         $dateRange = $this->getDateRangeFromForm($form, 'week');
-        $user = $this->getUserFromPostOrCurrentUser($request);
+        $user = $this->getUserFromPostOrCurrentUser($request)->getUser();
 
         $start = $dateRange->getStart();
         $end = $dateRange->getEnd();
 
         $report = $reportService->cognitiveSingleWeekReport($user, $start, $end);
-        $this->interactionTracker->trackGraphVisit($user, Event::TRACK_TYPE_COGNITIVE);
 
         return $this->renderForm('graph/cognitive-single-week.html.twig', [
             'report' => $report,
@@ -1043,7 +1066,8 @@ class GraphController extends BaseController
     {
         $form = $this->createAndSubmitDateRangeForm($request, 'app_api_graph_cognitive_testing_progress');
         $dateRange = $this->getDateRangeFromForm($form);
-        $user = $this->getUserFromPostOrCurrentUser($request);
+        $loadedUser = $this->getUserFromPostOrCurrentUser($request);
+        $user = $loadedUser->getUser();
 
         if (null === $dateRange) {
             $newStart = $eventRepository->getFirstActivity($user, Event::TRACK_TYPE_COGNITIVE);
@@ -1055,7 +1079,7 @@ class GraphController extends BaseController
 
         $report = $reportService->cognitiveDayReport($user, $start, $end);
 
-        $this->interactionTracker->trackGraphVisit($user, Event::TRACK_TYPE_COGNITIVE);
+        $this->trackGraphVisit($loadedUser, Event::TRACK_TYPE_COGNITIVE);
 
         return $this->renderForm('graph/cognitive-day.html.twig', [
             'report' => $report,
@@ -1075,7 +1099,8 @@ class GraphController extends BaseController
         ReportService $reportService,
         EventRepository $eventRepository): Response
     {
-        $user = $this->getUserFromPostOrCurrentUser($request);
+        $loadedUser = $this->getUserFromPostOrCurrentUser($request);
+        $user = $loadedUser->getUser();
         $form = $this->createAndSubmitDateRangeForm($request, 'app_api_graph_medication_weekly');
         $dateRange = $this->getDateRangeFromForm($form);
         if (null === $dateRange) {
@@ -1088,7 +1113,7 @@ class GraphController extends BaseController
 
         $report = $reportService->medicationWeeklyReport($user, $start, $end);
 
-        $this->interactionTracker->trackGraphVisit($user, Event::TRACK_TYPE_MEDICATION);
+        $this->trackGraphVisit($loadedUser, Event::TRACK_TYPE_MEDICATION);
 
         return $this->renderForm('graph/medication-weekly.html.twig', [
             'report' => $report,
@@ -1096,7 +1121,8 @@ class GraphController extends BaseController
             'start' => $start,
             'end' => $end,
             'show_breadcrumbs' => false,
-            'show_form' => true
+            'show_form' => true,
+            'user' => $user
         ]);
     }
 
@@ -1119,8 +1145,6 @@ class GraphController extends BaseController
 
         $report = $reportService->healthSingleWeekReport($user, $start, $end);
 
-        $this->interactionTracker->trackGraphVisit($user, Event::TRACK_TYPE_HEALTH);
-
         return $this->renderForm('graph/health-single-week.html.twig', [
             'report' => $report,
             'form' => $form,
@@ -1139,15 +1163,13 @@ class GraphController extends BaseController
         Request $request,
         ReportService $reportService): Response
     {
-        $user = $this->getUserFromPostOrCurrentUser($request);
+        $user = $this->getUserFromPostOrCurrentUser($request)->getUser();
         $form = $this->createAndSubmitDateRangeForm($request, 'app_api_graph_health_graph');
         $dateRange = $this->getDateRangeFromForm($form, 'week');
         $start = $dateRange->getStart();
         $end = $dateRange->getEnd();
 
         $report = $reportService->healthSingleWeekReport($user, $start, $end);
-
-        $this->interactionTracker->trackGraphVisit($user, Event::TRACK_TYPE_HEALTH);
 
         return $this->renderForm('graph/health-single-week.html.twig', [
             'report' => $report,
@@ -1201,7 +1223,8 @@ class GraphController extends BaseController
     ): Response {
         $form = $this->createAndSubmitDateRangeForm($request, 'app_api_graph_health_progress');
         $dateRange = $this->getDateRangeFromForm($form);
-        $user = $this->getUserFromPostOrCurrentUser($request);
+        $loadedUser = $this->getUserFromPostOrCurrentUser($request);
+        $user = $loadedUser->getUser();
 
         if (null === $dateRange) {
             $newStart = $eventRepository->getFirstActivity($user, Event::TRACK_TYPE_HEALTH);
@@ -1213,7 +1236,7 @@ class GraphController extends BaseController
 
         $report = $reportService->healthWeeklyReport($user, $start, $end);
 
-        $this->interactionTracker->trackGraphVisit($user, Event::TRACK_TYPE_HEALTH);
+        $this->trackGraphVisit($loadedUser, Event::TRACK_TYPE_HEALTH);
 
         return $this->renderForm('graph/health-weekly.html.twig', [
             'report' => $report,
@@ -1243,8 +1266,6 @@ class GraphController extends BaseController
 
         $report = $reportService->emotionSingleWeekReport($user, $start, $end);
 
-        $this->interactionTracker->trackGraphVisit($user, Event::TRACK_TYPE_EMOTION);
-
         return $this->renderForm('graph/emotion-single-week.html.twig', [
             'report' => $report,
             'form' => $form,
@@ -1263,7 +1284,7 @@ class GraphController extends BaseController
         Request $request,
         ReportService $reportService): Response
     {
-        $user = $this->getUserFromPostOrCurrentUser($request);
+        $user = $this->getUserFromPostOrCurrentUser($request)->getUser();
         $form = $this->createAndSubmitDateRangeForm($request, 'app_api_graph_emotion_graph');
         $dateRange = $this->getDateRangeFromForm($form, 'week');
 
@@ -1271,8 +1292,6 @@ class GraphController extends BaseController
         $end = $dateRange->getEnd();
 
         $report = $reportService->emotionSingleWeekReport($user, $start, $end);
-
-        $this->interactionTracker->trackGraphVisit($user, Event::TRACK_TYPE_EMOTION);
 
         return $this->renderForm('graph/emotion-single-week.html.twig', [
             'report' => $report,
@@ -1326,7 +1345,8 @@ class GraphController extends BaseController
     ): Response {
         $form = $this->createAndSubmitDateRangeForm($request, 'app_api_graph_emotion_progress');
         $dateRange = $this->getDateRangeFromForm($form);
-        $user = $this->getUserFromPostOrCurrentUser($request);
+        $loadedUser = $this->getUserFromPostOrCurrentUser($request);
+        $user = $loadedUser->getUser();
 
         if (null === $dateRange) {
             $newStart = $eventRepository->getFirstActivity($user, Event::TRACK_TYPE_EMOTION);
@@ -1338,7 +1358,7 @@ class GraphController extends BaseController
 
         $report = $reportService->emotionWeeklyReport($user, $start, $end);
 
-        $this->interactionTracker->trackGraphVisit($user, Event::TRACK_TYPE_EMOTION);
+        $this->trackGraphVisit($loadedUser, Event::TRACK_TYPE_EMOTION);
 
         return $this->renderForm('graph/emotion-weekly.html.twig', [
             'report' => $report,

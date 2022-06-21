@@ -1,0 +1,164 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}MHC{% endblock %}
+
+{% block stylesheets %}
+    <link rel="stylesheet" href="/css/webforms.css">
+    <link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css" integrity="sha384-JcKb8q3iqJ61gNV9KGb8thSsNjpSL0n8PARn9HuZOnIxN0hoP+VmmDGMN5t9UJ0Z" crossorigin="anonymous">
+    <link rel="stylesheet" href="/css/goalsetting.css">
+{% endblock %}
+
+{% block body %}
+
+    <div class="padding-top-40">
+
+        <div class="title">
+            <h1>Goal Setting/Problem Solving 1</h1>
+        </div>
+
+        <div class="subtitle margin-top-20">
+            PLAN FOR REACHING GOAL
+        </div>
+
+        <div class="sub-questions">
+            {{ example.getHowText() }}
+        </div>
+
+        <div class="sub-questions">
+            Remember to break down your plan into the smallest steps!
+        </div>
+
+        <div class="padding-top-20 multi-entry">
+            <table>
+                <tr>
+                    <td>
+                        <label for="entry1" class="col-form-label underline">HOW 1:</label>
+                        <div class="">
+                            <input type="text" class="form-control form-control-lg" id="how1" value="">
+                        </div>
+                    </td>
+                    <td>
+                        <label for="entry2" class="col-form-label underline">HOW 2:</label>
+                        <div class="">
+                            <input type="text" class="form-control form-control-lg" id="how2" value="">
+                        </div>
+                    </td>
+                    <td>
+                        <label for="entry3" class="col-form-label underline">HOW 3:</label>
+                        <div class="">
+                            <input type="text" class="form-control form-control-lg" id="how3" value="">
+                        </div>
+                    </td>
+                </tr>
+                <tr>
+                    <td>
+                        <label for="entry4" class="col-form-label underline">HOW 4:</label>
+                        <div class="">
+                            <input type="text" class="form-control form-control-lg" id="how4" value="">
+                        </div>
+                    </td>
+                    <td>
+                        <label for="entry5" class="col-form-label underline">HOW 5:</label>
+                        <div class="">
+                            <input type="text" class="form-control form-control-lg" id="how5" value="">
+                        </div>
+                    </td>
+                    <td>
+                        <label for="entry6" class="col-form-label underline">HOW 6:</label>
+                        <div class="">
+                            <input type="text" class="form-control form-control-lg" id="how6" value="">
+                        </div>
+                    </td>
+                </tr>
+            </table>
+        </div>
+
+        <div class="bottom-bar">
+            <div id="warning" class="red-text text-center width-100 font12 hide">First step must be at least 6 characters to continue.</div>
+
+            <div class="clearfix center width-70">
+                <div id="previous" class="float-left left-arrow-black" onclick="logClick('previous-page', 'click')">BACK</div>
+                <div id="next" class="float-right right-arrow-black" onclick="logClick('next-page', 'click')">FORWARD</div>
+
+                <div id="hint" class="hint black-border padding-10 text-center font15 weight-800" onclick="logClick('hint', 'click')">HINT</div>
+            </div>
+        </div>
+    </div>
+
+    {% include 'gs_plan.html.twig' %}
+
+    {% if page.getLessonId() == 2 %}
+        <audio autoplay>
+            <source src="/audio/Sub-2.3-106R-Web-Master.mp3">
+        </audio>
+    {% endif %}
+
+    {% if page.getLessonId() == 3 %}
+        <audio autoplay>
+            <source src="/audio/L3-55-pg-198.mp3">
+        </audio>
+    {% endif %}
+
+{% endblock %}
+
+{% block javascripts %}
+    <script src="/js/jquery-2.1.1.js"></script>
+    <script src="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/js/bootstrap.min.js" integrity="sha384-B4gt1jrGC7Jh4AgTPSdUtOBvfO8shuf57BaghqFfPlYxofvL8/KUEfYiJOMMV+rV" crossorigin="anonymous"></script>
+
+
+    <script type="application/javascript">
+        $(document).ready(function() {
+
+           logClick('goal setting: how', 'page-load');
+
+            $("#hint").click(function() {
+                if ($(this).text() == "HINT") {
+                    $(this).text("CLOSE");
+                    document.getElementById("goal-setting-plan").style.display = "block";
+                } else {
+                    $(this).text("HINT");
+                    document.getElementById("goal-setting-plan").style.display = "none";
+                };
+            });
+
+            jQuery('#next').click(function ()
+            {
+                let how1 = $('#how1').val();
+                let how2 = $('#how2').val();
+                let how3 = $('#how3').val();
+                let how4 = $('#how4').val();
+                let how5 = $('#how5').val();
+                let how6 = $('#how6').val();
+
+                let path = "/api/gs-data/add/how?how1=" + how1 + "&how2=" + how2 + "&how3=" + how3 + "&how4=" + how4 + "&how5=" + how5 + "&how6=" + how6 + "&lesson=" + {{ page.getLessonId }};
+
+                if (how1.length < 6) {
+                    $('#warning').show();
+                } else {
+                    $.post(path, null, function(data){
+                        // console.log($.parseJSON(data));
+                        window.location.href = "/pages/load/{{ page.getNextId() }}";
+                    });
+                }
+
+            });
+
+            jQuery('#previous').click(function ()
+            {
+                window.location.href = "/pages/load/{{ page.getPreviousId() }}";
+            });
+
+        });
+
+
+        function logClick(activity, action) {
+
+            var path = "/api/user-log/add?page={{ page.getId() }}&object=" + activity + "&action=" + action;
+            $.post(path, null, function(data){
+                // console.log($.parseJSON(data))
+            });
+        }
+
+    </script>
+
+{% endblock %}

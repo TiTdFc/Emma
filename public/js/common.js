@@ -30,10 +30,6 @@ function setUpInteractionListener(element) {
     const listenEvent = dataset.event || 'click';
 
     $(element).on(listenEvent, (event) => {
-        console.log({
-            dataset,
-            event
-        });
         createInteraction(dataset.element, dataset.interaction || 'tap', dataset.token || '', dataset.type || '');
     })
 }
@@ -259,7 +255,16 @@ class Keypad {
         this.$element.modal('show');
     }
 
-    close() {
+    close(onFinish) {
+        if (onFinish) {
+            const callback = () => {
+                onFinish();
+                this.$element.off('hidden.bs.modal', callback);
+            };
+
+            this.$element.on('hidden.bs.modal', callback);
+        }
+
         this.$element.modal('hide');
     }
 }
@@ -333,12 +338,16 @@ class HealthReportUpdater {
 
         $('.js-keypad-modal-save').on('click', () => {
             goalInput.setValue(keypadModal.valueAsString);
-            keypadModal.close();
+            keypadModal.close(() => {
+                document.body.classList.add('modal-open');
+            });
             $("#healthTrackingGoalModal").removeClass('d-none');
         });
 
         $('.js-keypad-modal-cancel').on('click', () => {
-            keypadModal.close();
+            keypadModal.close(() => {
+                document.body.classList.add('modal-open');
+            });
             $("#healthTrackingGoalModal").removeClass('d-none');
         });
 
@@ -529,10 +538,14 @@ class Timeline {
         let largestLabelWidth = context.measureText(largestLabelText).width + 1;
 
         // render events:
-        for(let event of this.events){
+        for(let event of this.events) {
+            let title = event.taskTitle;
+            if (event.healthTrackType === "meds") {
+                title += " Medications";
+            }
             this.renderEvent(
                 context,
-                event.taskTitle,
+                title,
                 largestLabelWidth + 3,
                 topMargin + parseFloat(event.startMinutesFromMidnight) * yScale,
                 topMargin + parseFloat(event.endMinutesFromMidnight) * yScale,

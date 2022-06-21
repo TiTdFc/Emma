@@ -18,6 +18,7 @@ use App\Utility\HealthRating;
 use App\Utility\OpenDateRange;
 use DateInterval;
 use DateTime;
+use DateTimeZone;
 
 class ReportService
 {
@@ -173,6 +174,11 @@ class ReportService
         $graph->setMin(0);
         $graph->setShowXAxisLabels(true);
 
+        if ($graph->getMax() > 30) {
+            $graph->setMax(30);
+            $graph->setTicks(6);
+        }
+
         return $graph;
     }
 
@@ -242,6 +248,8 @@ class ReportService
     }
 
     public function weightSingleWeekReport(User $user, DateTime $start, DateTime $end): ApexGraph {
+        // Events only care about the day, not the hour/minute
+        $start = $start->setTime(0, 0);
         $events = $this->eventRepository->getWeightExercise($user, $start, $end);
         $events = $this->preProcessEvents($events);
 
@@ -396,16 +404,64 @@ class ReportService
     }
 
     public function medicationSingleWeekReport(User $user, DateTime $start, DateTime $end): MedicationsReport {
-        $report = new MedicationsReport($user->getMedicationCategories(), $start, $end);
+        // Note: We do not set a constraint on the recurringEndDate, because
+        // it gets tricky. Something that starts 1/1/2020 might end on 2/1/2020 with a DELETE event
+        // but you have to select both in the query and start will have NULL for the recurringEndDate value.
+        // we perform some checking after the query to filter results
+        $queryBuilder = $this->eventRepository->createDefaultQueryBuilder();
+        $events = $queryBuilder
+            ->andWhere('event.user = :user')
+            ->andWhere('event.healthTrackType = :healthTrackType')
+            ->andWhere('event.recurringStartDate < :end')
+            ->andWhere('event.action IN (:actions)')
+            ->setParameters([
+                'user' => $user,
+                'healthTrackType' => Event::TRACK_TYPE_MEDICATION,
+                'actions' => [Event::ACTION_CREATE, Event::ACTION_DELETE, Event::ACTION_EDIT],
+                'end' => $end
+            ])
+            ->getQuery()
+            ->getResult()
+        ;
+
+        EventCollection::sortByCreation($events);
+
+        $targetMedications = [];
+
+        $weekRange = new OpenDateRange($start, $end);
+
+        // We set the most recent event. In the case of medications, this can give us a recurring end date
+        // in addition to a recurring start date
+        /** @var Event $event */
+        foreach($events as $event) {
+            $targetMedications[$event->getToken()] = $event;
+        }
+
+        $final = [];
+        /** @var Event $event */
+        foreach($targetMedications as $token => $event) {
+            $eventRange = new OpenDateRange($event->getRecurringStartDate(), $event->getRecurringEndDate());
+            if ($eventRange->getEndTimestamp() < $weekRange->getStartTimestamp()) {
+                continue;
+            }
+
+            $final[] = $event;
+        }
+
+        $report = new MedicationsReport($user->getMedicationCategories(), $start, $end, $final);
 
         $events = $this->eventRepository->getMedicationsQueryBuilder($user, $start, $end)
-                                        ->getQuery()
-                                        ->getResult()
+            ->andWhere('event.action = :action')
+            ->setParameter('action', Event::ACTION_COMPLETE)
+            ->getQuery()
+            ->getResult()
         ;
 
         foreach($events as $event) {
             $report->addEvent($event);
         }
+
+        $report->process();
 
         return $report;
     }
@@ -431,6 +487,7 @@ class ReportService
 
     public function medicationMonthReport(User $user, DateTime $start): MedicationsMonthReport {
         $range = DateRange::monthFromDateTime($start);
+        $range->setTimezone(new DateTimeZone('UTC'));
 
         // Note: We do not set a constraint on the recurringEndDate, because
         // it gets tricky. Something that starts 1/1/2020 might end on 2/1/2020 with a DELETE event
@@ -445,7 +502,7 @@ class ReportService
             ->setParameters([
                                 'user' => $user,
                                 'healthTrackType' => Event::TRACK_TYPE_MEDICATION,
-                                'actions' => [Event::ACTION_CREATE, Event::ACTION_DELETE],
+                                'actions' => [Event::ACTION_CREATE, Event::ACTION_DELETE, Event::ACTION_EDIT],
                                 'end' => $range->getEnd()
                             ])
             ->getQuery()
@@ -524,7 +581,7 @@ class ReportService
         // is off
         $average = $yValues[count($yValues) - 1];
         if (null !== $average) {
-            $yValues[count($yValues) - 1] = number_format($average, 2);
+            $yValues[count($yValues) - 1] = number_format($average, 0);
         }
 
         $miscData->addRow($yValues);
@@ -577,6 +634,7 @@ class ReportService
 
     public function healthSingleWeekReport(User $user, DateTime $start, DateTime $end): WeekCategoryReport
     {
+        $start = $start->setTime(0, 0);
         $report = new WeekCategoryReport($start, $end, HealthRating::nameToValue);
 
         $events = $this->eventRepository->getGenericQueryBuilder($user, $start, $end)
@@ -616,25 +674,31 @@ class ReportService
 
         $graph = new ApexGraph();
 
+        $hasData = false;
         $splitData = GraphDataFormatter::splitForHealthCategoryValue($events);
         foreach($splitData as $category => $data) {
             $color = HealthRating::colorFromString($category);
-            $series = new ApexSeries($category, GraphDataFormatter::processAverageStartOfWeek($data));
+
+            $categoryValue = HealthRating::valueFromString($category);
+            $categoryName = HealthRating::valueToName[$categoryValue];
+
+            $series = new ApexSeries($categoryName, GraphDataFormatter::processAverageStartOfWeek($data));
             if (!$series->isEmpty()) {
                 $series->setColor($color);
                 $graph->addData($series);
+                $hasData = true;
             }
         }
 
-        $fakeSeries = new ApexSeries('', GraphDataFormatter::fakeData($start, $end, null));
-        $fakeSeries->makeInvisible();
-        $graph->addData($fakeSeries);
-
-        $graph->setTicks(5);
-        $graph->setMin(0);
-        if ($graph->getMax() < 1) {
-            $graph->setMax(1);
+        if ($hasData) {
+            $fakeSeries = new ApexSeries('', GraphDataFormatter::fakeData($start, $end, null));
+            $fakeSeries->makeInvisible();
+            $graph->addData($fakeSeries);
         }
+
+        $graph->setMin(0);
+        $graph->setMax(5);
+        $graph->setTicks(5);
         $graph->setYAxisTitle('Rating (average)');
         $graph->setShowXAxisLabels(true);
 
@@ -643,6 +707,7 @@ class ReportService
 
     public function emotionSingleWeekReport(User $user, DateTime $start, DateTime $end): WeekCategoryReport
     {
+        $start = $start->setTime(0, 0);
         $report = new WeekCategoryReport($start, $end, EmotionRating::nameToValue);
 
         $events = $this->eventRepository->getGenericQueryBuilder($user, $start, $end)
@@ -682,25 +747,31 @@ class ReportService
 
         $graph = new ApexGraph();
 
+        $hasData = false;
         $splitData = GraphDataFormatter::splitForEmotionCategoryValue($events);
         foreach($splitData as $category => $data) {
             $color = EmotionRating::colorFromString($category);
-            $series = new ApexSeries($category, GraphDataFormatter::processAverageStartOfWeek($data));
+
+            $categoryValue = EmotionRating::valueFromString($category);
+            $categoryName = EmotionRating::valueToName[$categoryValue];
+
+            $series = new ApexSeries($categoryName, GraphDataFormatter::processAverageStartOfWeek($data));
             if (!$series->isEmpty()) {
-                $series->setData(GraphDataFormatter::goal($start, $end, 0));
                 $series->setColor($color);
                 $graph->addData($series);
+                $hasData = true;
             }
         }
 
-        $fakeSeries = new ApexSeries('', GraphDataFormatter::fakeData($start, $end, null));
-        $fakeSeries->makeInvisible();
-        $graph->addData($fakeSeries);
-        $graph->setTicks(5);
-        $graph->setMin(0);
-        if ($graph->getMax() < 1) {
-            $graph->setMax(1);
+        if ($hasData) {
+            $fakeSeries = new ApexSeries('', GraphDataFormatter::fakeData($start, $end, null));
+            $fakeSeries->makeInvisible();
+            $graph->addData($fakeSeries);
         }
+
+        $graph->setMin(0.0);
+        $graph->setMax(5);
+        $graph->setTicks(5);
         $graph->setYAxisTitle('Rating (average)');
         $graph->setShowXAxisLabels(true);
 

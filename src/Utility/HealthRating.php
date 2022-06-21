@@ -11,11 +11,19 @@ class HealthRating
     const CATEGORY_OTHER = 'other';
 
     public const nameToValue = [
-        'Alertness' => 0,
-        'Eating' => 1,
+        'Quality Sleep' => 0,
+        'Healthy Eating' => 1,
         'Fatigue' => 2,
         'Pain' => 3,
         'Other' => 4
+    ];
+
+    public const valueToName = [
+        0 => 'Quality Sleep',
+        1 => 'Healthy Eating',
+        2 => 'Fatigue',
+        3 => 'Pain',
+        4 => 'Other'
     ];
 
     public const categories = [
@@ -54,7 +62,7 @@ class HealthRating
             case 'healthy eating':
                 return '#FF8000';
             case 'fatigue':
-                return 'red';
+                return '#FF0000';
             case 'pain':
                 return '#00b507';
             case 'other':

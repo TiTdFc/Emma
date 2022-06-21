@@ -1,0 +1,123 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}MHC{% endblock %}
+
+{% block stylesheets %}
+    <link rel="stylesheet" href="/css/webforms.css">
+    <link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css" integrity="sha384-JcKb8q3iqJ61gNV9KGb8thSsNjpSL0n8PARn9HuZOnIxN0hoP+VmmDGMN5t9UJ0Z" crossorigin="anonymous">
+    <link rel="stylesheet" href="/css/goalsetting.css">
+{% endblock %}
+
+{% block body %}
+
+    <div class="padding-top-40">
+
+        <div class="title">
+            <h1>Goal Setting/Problem Solving 1</h1>
+        </div>
+
+        <div class="sub-questions padding-top-40">
+            Here are your top three strategy choices.
+        </div>
+
+        <div class="sub-questions">
+            {{ example.getTopThreeText() }}
+        </div>
+
+        <div class="strategies padding-top-60">
+            <table class="width-100">
+                <tr>
+                    <td>
+                        <div class="strategy-box option">{{ model.getStrategyOne() }}</div>
+                    </td>
+                    <td>
+                        <div class="strategy-box option">{{ model.getStrategyTwo() }}</div>
+                    </td>
+                    <td>
+                        <div class="strategy-box option">{{ model.getStrategyThree() }}</div>
+                    </td>
+                </tr>
+            </table>
+        </div>
+
+        <div class="bottom-bar">
+            <div id="warning" class="red-text text-center width-100 font12 hide">You must select at least one option to continue.</div>
+
+            <div class="clearfix center width-70">
+                <div id="previous" class="float-left left-arrow-black" onclick="logClick('previous-page', 'click')">BACK</div>
+                <div id="next" class="float-right right-arrow-black" onclick="logClick('next-page', 'click')">FORWARD</div>
+            </div>
+        </div>
+    </div>
+
+    {% if page.getLessonId() == 2 %}
+        <audio autoplay>
+            <source src="/audio/Sub-2.3-96-Web-Master.mp3">
+        </audio>
+    {% endif %}
+
+    {% if page.getLessonId() == 3 %}
+        <audio autoplay>
+            <source src="/audio/L3-p46-pg-189.mp3">
+        </audio>
+    {% endif %}
+
+{% endblock %}
+
+{% block javascripts %}
+    <script src="/js/jquery-2.1.1.js"></script>
+    <script src="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/js/bootstrap.min.js" integrity="sha384-B4gt1jrGC7Jh4AgTPSdUtOBvfO8shuf57BaghqFfPlYxofvL8/KUEfYiJOMMV+rV" crossorigin="anonymous"></script>
+
+
+    <script type="application/javascript">
+        $(document).ready(function() {
+
+           logClick('goal setting: pick top strategy', 'page-load');
+
+            jQuery('#next').click(function ()
+            {
+                var idArray = [];
+
+                $('.lightblue-selected').each(function(i, obj) {
+                    idArray.push(obj.textContent);
+                });
+
+                let path = "/api/gs-data/add/main-strategy?strategy=" + idArray[0] + "&lesson=" + {{ page.getLessonId }};
+
+                if (idArray.length === 0) {
+                    $('#warning').show();
+                } else {
+                    $.post(path, null, function(data){
+                        console.log($.parseJSON(data));
+                        window.location.href = "/pages/load/{{ page.getNextId() }}";
+                    });
+                }
+            });
+
+            jQuery('#previous').click(function ()
+            {
+                window.location.href = "/pages/load/{{ page.getPreviousId() }}";
+            });
+
+        });
+
+
+        // on option click, remove lightblue from all buttons and add it to the last clicked
+        $('.option').click(function(e) {
+            $('.option').removeClass('lightblue-selected');
+
+            $(this).toggleClass('lightblue-selected');
+        });
+
+        function logClick(activity, action) {
+
+            var path = "/api/user-log/add?page={{ page.getId() }}&object=" + activity + "&action=" + action;
+            $.post(path, null, function(data){
+
+                console.log($.parseJSON(data))
+            });
+        }
+
+    </script>
+
+{% endblock %}

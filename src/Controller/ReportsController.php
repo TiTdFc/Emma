@@ -63,12 +63,23 @@ class ReportsController extends AbstractController
                                               ->setParameter('user', $user)
         ;
 
+        // Add a default sort by id DESC
+        if (!$request->query->has('sort')) {
+            $queryBuilder->addOrderBy('interaction.interactionId', 'DESC');
+        }
+
         $pagination = $paginator->paginate(
             $queryBuilder,
             $request->query->getInt('page', 1),
             30
         );
 
+        // For a default sort, make sure the $pagination object knows what we are using
+        // so it can display it correctly in the twig template
+        if (!$request->query->has('sort')) {
+            $pagination->setParam('sort', 'interaction.interactionId');
+            $pagination->setParam('direction', 'DESC');
+        }
 
         $doctrine = $this->getDoctrine();
 

@@ -1,0 +1,138 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}MHC{% endblock %}
+
+{% block stylesheets %}
+    <link rel="stylesheet" href="/css/webforms.css">
+    <link rel="stylesheet" href="/css/webform1.css">
+    <link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css" integrity="sha384-JcKb8q3iqJ61gNV9KGb8thSsNjpSL0n8PARn9HuZOnIxN0hoP+VmmDGMN5t9UJ0Z" crossorigin="anonymous">
+{% endblock %}
+
+{% block body %}
+
+    <div class="padding-top-40">
+
+        <div class="row">
+            <div class="col-1"></div>
+            <div class="col-10 darkblue-border text-center padding-5 font15">
+                {{ model.question }}
+            </div>
+            <div class="col-1"></div>
+        </div>
+
+        <div class="padding-top-40 clearfix">
+            <button id="option1" class="left-column black-border text-center padding-5 option" onclick="logClick('{{ model.options[1] }}', 'tracked')">{{ model.options[1] }}</button>
+            <button id="option2" class="right-column black-border text-center padding-5 option" onclick="logClick('{{ model.options[2] }}', 'tracked')">{{ model.options[2] }}</button>
+        </div>
+
+        <div class="padding-top-40 clearfix">
+            <button id="option3" class="left-column black-border text-center padding-5 option" onclick="logClick('{{ model.options[3] }}', 'tracked')">{{ model.options[3] }}</button>
+            <button id="option4" class="right-column black-border text-center padding-5 option" onclick="logClick('{{ model.options[4] }}', 'tracked')">{{ model.options[4] }}</button>
+        </div>
+
+        <div class="padding-top-40 clearfix">
+            <button id="option5" class="left-column black-border text-center padding-5 option" onclick="logClick('{{ model.options[5] }}', 'tracked')">{{ model.options[5] }}</button>
+            <button id="option6" class="right-column black-border text-center padding-5 option" onclick="logClick('{{ model.options[6] }}', 'tracked')">{{ model.options[6] }}</button>
+        </div>
+
+        <div class="padding-top-40 clearfix">
+            <button id="option7" class="left-column black-border text-center padding-5 option" onclick="logClick('{{ model.options[7] }}', 'tracked')">{{ model.options[7] }}</button>
+            <button id="option8" class="right-column black-border text-center padding-5 option" onclick="logClick('{{ model.options[8] }}', 'tracked')">{{ model.options[8] }}</button>
+        </div>
+
+        <div id="hint-box" class="hint-box yellow-border arrow_box padding-5 hide">
+            {{ model.hint }}
+        </div>
+
+        <div class="bottom-bar">
+            <div id="warning" class="red-text text-center width-100 font12 hide">You must select at least one option to continue.</div>
+
+            <div class="clearfix center width-70">
+                <div id="previous" class="float-left left-arrow-black" onclick="logClick('previous-page', 'click')">BACK</div>
+                <div id="next" class="float-right right-arrow-black" onclick="logClick('next-page', 'click')">FORWARD</div>
+
+                <div id="hint" class="hint black-border padding-10 text-center font15 weight-800" onclick="logClick('hint', 'click')">HINT</div>
+            </div>
+        </div>
+    </div>
+
+{% endblock %}
+
+{% block javascripts %}
+    <script src="/js/jquery-2.1.1.js"></script>
+    <script src="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/js/bootstrap.min.js" integrity="sha384-B4gt1jrGC7Jh4AgTPSdUtOBvfO8shuf57BaghqFfPlYxofvL8/KUEfYiJOMMV+rV" crossorigin="anonymous"></script>
+
+
+    <script type="application/javascript">
+        $(document).ready(function() {
+            logClick('web form: scheduling choices', 'page-load');
+
+            jQuery('#hint').click(function ()
+            {
+                document.getElementById("hint-box").style.display = "block";
+            });
+
+            jQuery('.option').click(function ()
+            {
+                var selected = $( ".lightblue-selected" ).length;
+
+                // if 4 items are selected only allow user to deselect
+                if (selected < 4) {
+                    $(this).toggleClass('lightblue-selected');
+                } else {
+                    if ($(this).hasClass('lightblue-selected')) {
+                        $(this).toggleClass('lightblue-selected');
+                    }
+                }
+            });
+
+        });
+
+        jQuery('#next').click(function ()
+        {
+            var idArray = [];
+            // need to get the values of the four selected buttons and pass them to a class to be stored
+            $('.lightblue-selected').each(function(i, obj) {
+                idArray.push(obj.textContent);
+            });
+
+            var path = "";
+
+            if (idArray.length === 1) {
+                path = "/api/wf1-data/add?option1=" + idArray[0] + "&option2=&option3=&option4=" + "&lesson=" + {{ page.getLessonId }};
+            } else if (idArray.length === 2) {
+                path = "/api/wf1-data/add?option1=" + idArray[0] + "&option2=" + idArray[1] + "&option3=&option4=" + "&lesson=" + {{ page.getLessonId }};
+            } else if (idArray.length === 3) {
+                path = "/api/wf1-data/add?option1=" + idArray[0] + "&option2=" + idArray[1] + "&option3=" + idArray[2] + "&option4=" + "&lesson=" + {{ page.getLessonId }};
+            } else {
+                path = "/api/wf1-data/add?option1=" + idArray[0] + "&option2=" + idArray[1] + "&option3=" + idArray[2] + "&option4=" + idArray[3] + "&lesson=" + {{ page.getLessonId }};
+            }
+
+            if (idArray.length === 0) {
+                $('#warning').show();
+            } else {
+                $.post(path, null, function(data){
+                    console.log($.parseJSON(data));
+                    window.location.href = "/pages/load/{{ page.getNextId() }}";
+                });
+            }
+
+        });
+
+        jQuery('#previous').click(function ()
+        {
+            window.location.href = "/pages/load/{{ page.getPreviousId() }}";
+        });
+
+        function logClick(activity, action) {
+
+            var path = "/api/user-log/add?page={{ page.getId() }}&object=" + activity + "&action=" + action;
+            $.post(path, null, function(data){
+
+                console.log($.parseJSON(data))
+            });
+        }
+
+    </script>
+
+{% endblock %}

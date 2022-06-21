@@ -1,10 +1,12 @@
 {% extends 'help/help-page-base.html.twig' %}
 
-{% block title %}High Priority and Repeating Events{% endblock %}
-{% block body_title %}High Priority and Repeating Events{% endblock %}
+{% block title %}High Priority, Reminders and Repeating Events{% endblock %}
+{% block body_title %}High Priority, Reminders and Repeating Events{% endblock %}
 
 {% block body_content %}
     {% if app.user.emmaProgram %}
+    <h2 class="h4 mb-4">From the Add Entry/Event Page</h2>
+
     <h2 class="h4">High Priority</h2>
     <p>You can designate an event as high priority by selecting “YES” for the question: Is this event high priority? This will add a red flag next to the event on the “To Do List” and on the Calendar on the date(s) on which the event occurs.<p>
 

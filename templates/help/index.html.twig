@@ -18,7 +18,9 @@
             <div class="big-text font-weight-bold flex-grow-1 w-100 m-1 p-1 text-center">Help</div>
             <a
                 href="{{ path('app_logout') }}"
-                class="btn btn-primary app-bs-btn app-bs-btn-primary fle-grow-1 font-weight-bold w-100 flex-grow-1 m-1 p-1">
+                class="btn btn-primary app-bs-btn app-bs-btn-primary fle-grow-1 font-weight-bold w-100 flex-grow-1 m-1 p-1"
+                data-controller="interaction"
+                data-element="{{ elements.buttonLogOut }}">
                 Log out
             </a>
         </div>
@@ -64,7 +66,7 @@
               class="{{ button_classes }}"
               data-controller="interaction"
               data-element="{{ elements.buttonHelpRepeatingEvents }}">
-                High Priority and Repeating Events
+                High Priority, Reminders and Repeating Events
             </a>
             <a
                href="{{ path('help-calendar-page') }}"

@@ -1,0 +1,1354 @@
+{% extends 'mobileframe_base.html.twig' %}
+
+{% block title %}Event{% endblock %}
+
+{% block stylesheets %}
+   {{ parent() }}
+
+   <link rel="stylesheet" type="text/css" href="//fonts.googleapis.com/css?family=Open+Sans" />
+   <link rel="stylesheet" href="/css/vanilla-calendar.css">
+   <link rel="stylesheet" href="/css/skills.css">
+
+    <!-- From external libraries -->
+  <script src="https://code.jquery.com/jquery-3.5.1.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/kineticjs/5.2.0/kinetic.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery-scrollTo/2.1.2/jquery.scrollTo.min.js"></script>
+
+   <!-- Enjoyhint library -->
+  <link href="/css/enjoyhint/enjoyhint.css" rel="stylesheet">
+  <script src="/css/enjoyhint/enjoyhint.min.js"></script>
+
+  <!-- Skills Quizes -->
+  <script src="/js/skills/skills-quiz-1.js"></script>
+
+  <style>
+
+     .vanilla-calendar .vanilla-calendar-date {
+        height: 50px;
+     }
+
+     .vanilla-calendar .vanilla-calendar-header {
+        height: 50px;
+     }
+
+     .vanilla-calendar .vanilla-calendar-btn {
+        height: 50px;
+     }
+
+     @media (min-width: 992px) {
+        .border-box-adjust {
+           box-sizing: border-box;
+        }
+
+        .border-box-adjust * {
+           box-sizing: border-box;
+        }
+
+        .big-screen-popup {
+           padding: 1vw;
+        }
+
+        .big-screen-popup .popup-container {
+           margin: 0 !important;
+           width: 100%;
+           height: 100%;
+           overflow: scroll;
+        }
+
+        .big-screen-popup .popup-container .js-save {
+           float: right;
+        }
+
+        .unset-position {
+           position: unset !important;
+        }
+     }
+  </style>
+
+{% endblock %}
+
+{% block body %}
+   <form name="form" method="post" {# action="" #} id="myForm">
+      <h1>{% if action == 'create' %}Add Entry/Event for {{ nowDate }}{% else %}Edit Event{% endif %}</h1>
+      <h4>Tap inside any of the boxes to make changes</h4>
+
+      <table class="titled-rows"  cellpadding="0" cellspacing="0">
+         <tbody>
+            <tr>
+               <td>
+                  <label id="l-event-date" for="event-date" class="fielder">Date</label>
+               </td>
+               <td>
+                  <button id="event-date" class="time-box" type="button">{{ nowDate }}</button>
+                  <input type="hidden" id="event-date-field" name="event-date" value="{{ initDate }}">
+                  <input type="hidden" id="end-repeat-date-field" name="end-repeat-date" value="">
+                  <input type="hidden" id="repeat-frequency-field" name="repeat-frequency" value="">
+                  <input type="hidden" id="repeat-hide-field" name="repeat-hide" value="">
+                  <input type="hidden" id="day-sun-field" name="day-sun" value="">
+                  <input type="hidden" id="day-mon-field" name="day-mon" value="">
+                  <input type="hidden" id="day-tue-field" name="day-tue" value="">
+                  <input type="hidden" id="day-wed-field" name="day-wed" value="">
+                  <input type="hidden" id="day-thu-field" name="day-thu" value="">
+                  <input type="hidden" id="day-fri-field" name="day-fri" value="">
+                  <input type="hidden" id="day-sat-field" name="day-sat" value="">
+               </td>
+               <td>
+                  <div id="green-check-date" class="green-check"></div>
+               </td>
+            </tr>
+         </tbody>
+      </table>
+      
+      {#titled-rows-five#}
+      <table class="titled-rows-five"  cellpadding="0" cellspacing="0">
+         <tbody>
+         <tr>
+            <td>
+               <label id="l-start-time" for="start-time" class="fielder">Start Time</label>
+            </td>
+            <td>
+               <button id="start-time" class="time-box {% if action == 'create' %}tap-here{% endif %}" type="button">{% if action == 'edit' %}{% if startTime is not null %}{{ startTime.getSimpleTimeString() }}{% endif %}{% else %}Tap Here{% endif %}</button>
+               <input type="hidden" id="start-hour"      value="{% if startTime is not null %}{{ startTime.getHour12() }}{% endif %}">
+               <input type="hidden" id="start-minute"    value="{% if startTime is not null %}{{ startTime.getMinuteString() }}{% endif %}">
+               <input type="hidden" id="start-meridian"  value="{% if startTime is not null %}{% if startTime.getIsPm() %}P{% else %}A{% endif %}{% endif %}">
+               <input type="hidden" id="start-time-field" name="start-time" value="">
+            </td>
+            <td>
+               <label id="l-end-time" for="end-time" class="fielder">End Time</label>
+            </td>
+            <td>
+               <button id="end-time" class="time-box {% if action == 'create' %}tap-here{% endif %}" type="button">{% if action == 'edit' %}{% if endTime is not null %}{{ endTime.getSimpleTimeString() }}{% endif %}{% else %}Tap Here{% endif %}</button>
+               <input type="hidden" id="end-hour"     value="{% if endTime is not null %}{{ endTime.getHour12() }}{% endif %}">
+               <input type="hidden" id="end-minute"   value="{% if endTime is not null %}{{ endTime.getMinuteString() }}{% endif %}">
+               <input type="hidden" id="end-meridian" value="{% if endTime is not null %}{% if endTime.getIsPm() %}P{% else %}A{% endif %}{% endif %}">
+               <input type="hidden" id="end-time-field" name="end-time" value="">
+            </td>
+            <td id="nst-box">
+               <label for="nos-time" class="container">No Specific Time
+                  <input type="checkbox" name="nos-time" id="nos-time" {% if nostime is defined %}{% if nostime %}checked="checked"{% endif %}{% endif %}>
+                  <span id="nos-time-check" class="checkmark"></span>
+               </label>
+            </td>
+            <td>
+               <div id="green-check-time" class="green-check"></div>
+            </td>
+         </tr>
+         </tbody>
+      </table>
+   
+      <table class="titled-rows"  cellpadding="0" cellspacing="0">
+         <tbody>
+         <tr>
+            <td>
+               <label id="l-event-title" for="event-title" class="fielder">Title</label>
+            </td>
+            <td>
+               <input type="text" id="event-title" name="event-title" class="box-car" placeholder="Tap Here" {% if title is defined %}value="{{ title }}"{% endif %}>
+            </td>
+            <td>
+               <div id="green-check-title" class="green-check hidden"></div>
+            </td>
+         </tr>
+         </tbody>
+      </table>
+   
+      <table class="titled-rows"  cellpadding="0" cellspacing="0">
+         <tbody>
+         <tr>
+            <td>
+               <label id="l-event-description" for="event-description" class="fielder">Description</label>
+            </td>
+            <td>
+               <textarea
+                     placeholder="Be sure to write a detailed description of the event (consider WHO, WHAT, WHERE, WHY, and HOW)."
+                     id="event-description"
+                     name="event-description"
+                     class="blockhead" rows="" cols="">{% if description is defined %}{{ description }}{% endif %}</textarea>
+            <td>
+               <div id="green-check-descr" class="green-check hidden"></div>
+            </td>
+            </td>
+         </tr>
+         </tbody>
+      </table>
+   
+      <table class="long-winded-rows"  cellpadding="0" cellspacing="0">
+         <tbody>
+         <tr>
+            <td>
+               <label class="fielder">Is this event high priority?</label>
+            </td>
+            <td>
+               <table class="segmented pair" cellpadding="0" cellspacing="0">
+                  <tr>
+                     {% for i in hpg.options %}
+                        <td class="stripped">
+                           <input
+                                 {% if i.default == true %}
+                                    checked="true"
+                                 {% endif %}
+                                 type="radio"
+                                 {# radio items group-named: #}
+                                 name="{{ hpg.uname }}"
+                                 id="{{ i.uid }}"
+                                 value="{{ i.value }}">
+                           <label id="l-{{ i.uid }}" for="{{ i.uid }}">
+                              <p id="p-{{ i.uid }}">{{ i.content }}</p>
+                           </label>
+                        </td>
+                     {% endfor %}
+                  </tr>
+               </table>
+            </td>
+         </tr>
+         </tbody>
+      </table>
+   
+      <table class="titled-rows"  cellpadding="0" cellspacing="0">
+         <tbody>
+         <tr>
+            <td>
+               <label class="fielder">Reminder(s)</label>
+            </td>
+            <td>
+               <table id="reminder-options" class="isolated six" cellpadding="0" cellspacing="0">
+                  <tr>
+                     {% for i in rmsg.options %}
+                        <td id="td-{{ loop.index}}" class="stripped">
+                           <input
+                                 {% if i.default == true %}
+                                    checked="true"
+                                 {% endif %}
+                                 type="checkbox"
+                                 onclick="parent.childAction()"
+                                 {# checkbox items individually named: #}
+                                 name="{{ i.uid }}"
+                                 id="{{ i.uid }}"
+                                 value="{{ i.value }}">
+                           <label id="l-{{ i.uid }}" for="{{ i.uid }}">
+                              <p id="p-{{ i.uid }}">{{ i.content }}</p>
+                           </label>
+                        </td>
+                     {% endfor %}
+                  </tr>
+               </table>
+            </td>
+         </tr>
+         </tbody>
+      </table>
+   
+      <table class="titled-rows"  cellpadding="0" cellspacing="0">
+         <tbody>
+         <tr>
+            <td>
+               <label class="fielder">Repeat</label>
+            </td>
+            <td id="repeat-options">
+               <table class="segmented five" cellpadding="0" cellspacing="0">
+                  <tr>
+                     {% for i in rptg.options %}
+                        <td class="stripped">
+                           <input
+                                 {% if i.default == true %}
+                                    checked="true"
+                                 {% endif %}
+                                 type="radio"
+                                 {# radio items group-named: #}
+                                 name="{{ rptg.uname }}"
+                                 id="{{ i.uid }}"
+                                 value="{{ i.value }}">
+                           <label id="l-{{ i.uid }}" for="{{ i.uid }}">
+                              <p id="p-{{ i.uid }}">{{ i.content }}</p>
+                           </label>
+                        </td>
+                     {% endfor %}
+                  </tr>
+               </table>
+            </td>
+         </tr>
+         </tbody>
+      </table>
+   
+      <table class="long-winded-rows"  cellpadding="0" cellspacing="0">
+         <tbody>
+         <tr>
+            <td>
+               <label class="fielder">Is this event for health tracking?</label>
+            </td>
+            <td id="health-options">
+               <table class="segmented pair" cellpadding="0" cellspacing="0">
+                  <tr>
+                     {% for i in htg.options %}
+                        <td class="stripped">
+                           <input
+                                 {% if i.default == true %}
+                                    checked="true"
+                                 {% endif %}
+                                 type="radio"
+                                 {# radio items group-named: #}
+                                 name="{{ htg.uname }}"
+                                 id="{{ i.uid }}"
+                                 value="{{ i.value }}">
+                           <label id="l-{{ i.uid }}" for="{{ i.uid }}">
+                              <p id="p-{{ i.uid }}">{{ i.content }}</p>
+                           </label>
+                        </td>
+                     {% endfor %}
+                  </tr>
+               </table>
+            </td>
+         </tr>
+         </tbody>
+      </table>
+   
+      <table class="horizontal-stack full-out">
+         <tbody>
+            <tr>
+               <td class="stack-item">
+                  <button class="six-cyan float-left fifteen" id="event-cancel" type="button" onclick="window.location.href='/';">Cancel</button>
+               </td>
+               <td class="stack-item">
+                  <button class="six-cyan float-right fifteen" id="event-save" type="submit">Save</button>
+               </td>
+            </tr>
+         </tbody>
+      </table>
+      
+   </form>
+
+   {# time edit popup form #}
+   <form class="popup big-screen-popup border-box-adjust" id="timeEditPopup">
+      <div class="popup-container">
+         <h1 id="timeFormTitle"></h1>
+         <p class="chunky">Selected Time:</p>
+         <table class="temporal-triplet">
+            <tr>
+               <td class="chunky">Hour</td>
+               <td>&nbsp;</td>
+               <td class="chunky">Minute</td>
+               <td>&nbsp;</td>
+               <td>&nbsp;</td>
+            </tr>
+            <tr>
+               <td class="stripped">
+                  <table class="twelve-patch" id="twelve-hour">
+                     {% for row in sthg.rows %}
+                        <tr id="hour-{{loop.index}}">
+                           {% for col in row.cols %}
+                              <td id="td-{{col.uid}}">
+                                 <input type="radio" name="{{ sthg.uname }}" id="{{ col.uid }}" value="{{ col.value }}" onclick="selectedHour({{ col.value }})">
+                                 <label id="l-{{col.uid}}" for="{{ col.uid }}"><p id="p-{{col.uid}}">{{ col.content }}</p></label>
+                              </td>
+                           {% endfor %}
+                        </tr>
+                     {% endfor %}
+                  </table>
+               </td>
+               <td id="vertical-separator">&nbsp;</td>
+               <td class="stripped">
+                  <table class="twelve-patch" id="twelve-minute">
+                     {% for row in stmg.rows %}
+                        <tr id="min-{{loop.index}}">
+                           {% for col in row.cols %}
+                              <td id="td-{{col.uid}}">
+                                 <input type="radio" name="{{ stmg.uname }}" id="{{ col.uid }}" value="{{ col.value }}" onclick="selectedMinute({{ col.value }})">
+                                 <label id="l-{{col.uid}}" for="{{ col.uid }}"><p id="p-{{col.uid}}">{{ col.content }}</p></label>
+                              </td>
+                           {% endfor %}
+                        </tr>
+                     {% endfor %}
+                  </table>
+               </td>
+               <td id="vertical-separator">&nbsp;</td>
+               <td class="stripped">
+                  <table class="segmented two thinner blubak" cellpadding="0" cellspacing="0">
+                     <tr>
+                        {% for i in apg.options %}
+                           <td>
+                              <input
+                                 type="radio"
+                                 {# radio items group-named: #}
+                                 name="{{ apg.uname }}"
+                                 id="{{ i.uid }}"
+                                 value="{{ i.value }}"
+                                 onclick="selectedMeridian('{{ i.value }}')">
+                              <label id="l-{{i.uid}}" for="{{ i.uid }}">
+                                 <p id="p-{{i.uid}}">{{ i.content }}</p>
+                              </label>
+                           </td>
+                        {% endfor %}
+                     </tr>
+                  </table>
+               </td>
+            </tr>
+         </table>
+         <button class="pos-southwest six-cyan unset-position" type="button" id="timeEditCancel">Cancel</button>
+         <button class="pos-southeast six-cyan unset-position js-save" type="button" id="timeEditSave">Save</button>
+      </div>
+   </form>
+   
+   {# repeat edit popup form #}
+   <form class="popup" id="repeat-edit-popup">
+      <div class="popup-container">
+   
+         <h1>Repeat Event Options</h1>
+   
+         <table class="titled-rows"  cellpadding="0" cellspacing="0">
+            <tbody>
+            <tr>
+               <td>
+                  <label class="fielder">Repeat</label>
+               </td>
+               <td>
+                  <table class="segmented pup-four" cellpadding="0" cellspacing="0">
+                     <tr>
+                        {% for i in rptgPop.options %}
+                           <td class="stripped">
+                              <input
+                                    {% if i.default == true %}
+                                       checked="true"
+                                    {% endif %}
+                                    type="radio"
+                                    {# radio items group-named: #}
+                                    name="{{ rptgPop.uname }}"
+                                    id="{{ i.uid }}"
+                                    value="{{ i.value }}">
+                              <label for="{{ i.uid }}">
+                                 <p>{{ i.content }}</p>
+                              </label>
+                           </td>
+                        {% endfor %}
+                     </tr>
+                  </table>
+               </td>
+            </tr>
+            </tbody>
+         </table>
+
+         <table class="titled-rows"  cellpadding="0" cellspacing="0">
+            <tbody>
+            <tr>
+               <td>
+                  <label class="fielder">Weekdays</label>
+               </td>
+               <td>
+                  <table id="weekdaysPopupGroup" class="isolated pup-seven disabled" cellpadding="0" cellspacing="0">
+                     <tr>
+                        {% for i in rpdg.options %}
+                           <td class="stripped">
+                              <input
+                                    {% if i.default == true %}
+                                       checked="true"
+                                    {% endif %}
+                                    type="checkbox"
+                                    {# onclick="parent.childAction()" #}
+                                    {# checkbox items individually named: #}
+                                    name="{{ i.uid }}"
+                                    id="{{ i.uid }}"
+                                    value="{{ i.value }}">
+                              <label id="l-{{ i.uid }}" for="{{ i.uid }}">
+                                 <p id="p-{{ i.uid }}">{{ i.content }}</p>
+                              </label>
+                           </td>
+                        {% endfor %}
+                     </tr>
+                  </table>
+               </td>
+            </tr>
+            </tbody>
+         </table>
+   
+         <table class="titled-rows"  cellpadding="0" cellspacing="0">
+            <tbody>
+            <tr>
+               <td>
+                  <label for="repeat-end-date" class="fielder">Stop Repeat</label>
+               </td>
+               <td>
+                  <button id="repeat-end-date" class="time-box" type="button">{% if endDate is defined %}{% if endDate is null %}Repeat Forever (tap to change){% else %}{{ endDate.getLongDateString() }}{% endif %}{% else %}Repeat Forever (tap to change){% endif %}</button>
+                  <input type="hidden" id="repeat-end-date-field" name="repeat-end-date" value="{% if endDate is defined %}{% if endDate is not null %}{{ endDate.getDateString() }}{% endif %}{% endif %}">
+               </td>
+            </tr>
+            </tbody>
+         </table>
+
+         <table class="long-winded-rows"  cellpadding="0" cellspacing="0">
+            <tbody>
+            <tr>
+               <td>
+                  <label class="fielder">Hide Repeated Event from Calendar?</label>
+               </td>
+               <td>
+                  <table class="segmented pair" cellpadding="0" cellspacing="0">
+                     <tr>
+                        {% for i in repCalHidePop.options %}
+                           <td class="stripped">
+                              <input
+                                    {% if i.default == true %}
+                                       checked="true"
+                                    {% endif %}
+                                    type="radio"
+                                    {# radio items group-named: #}
+                                    name="{{ repCalHidePop.uname }}"
+                                    id="{{ i.uid }}"
+                                    value="{{ i.value }}">
+                              <label id="l-{{ i.uid }}" for="{{ i.uid }}">
+                                 <p id="p-{{ i.uid }}">{{ i.content }}</p>
+                              </label>
+                           </td>
+                        {% endfor %}
+                     </tr>
+                  </table>
+               </td>
+            </tr>
+            </tbody>
+         </table>
+   
+         <button id="repeat-popup-cancel" class="pos-southwest six-cyan" type="button" onclick="closeRepeatForm(false)">Cancel</button>
+         <button id="repeat-popup-save" class="pos-southeast six-cyan" type="button" onclick="closeRepeatForm(true)">Save</button>
+      </div>
+   </form>
+   
+   <div class="popup" id="calendar-container">
+      <div class="content modal">
+         Please choose a Date for the Task
+         <div id="myCalendar" class="vanilla-calendar"></div>
+         <a href="#" id="calendar-cancel" class="btn float-left">Cancel</a>
+         <a href="#" id="calendar-ok" class="btn float-right">OK</a>
+      </div>
+   </div>
+
+   <div class="popup" id="repeat-end-container">
+      <div class="content modal">
+         Please choose a Date to Stop Repeating
+         <div id="endCalendar" class="vanilla-calendar"></div>
+         <a href="#" id="end-calendar-cancel" class="btn float-left">Cancel</a>
+         <a href="#" id="end-calendar-ok" class="btn float-right">OK</a>
+      </div>
+   </div>
+   
+   
+   <script src="/js/jquery-2.1.1.js"></script>
+  {# <script src="/js/skills/skills-quiz-1.js"></script> #}
+
+   <script src="/js/vanilla-calendar-skills.js"></script>
+   <script src="/js/end-vanilla-calendar.js"></script>
+   <script type="application/javascript">
+
+      $('#myForm').on('submit', function(e) {
+         e.preventDefault();
+
+         $.ajax({
+            url : $(this).attr('action') || window.location.pathname,
+            type: "POST",
+            data: $(this).serialize(),
+            success: function (data) {
+               window.location.href = "/skills/?y="+ year + "&m=" + newMonth + "&d=" + day + "&sq=" + sq + "&rc=" + rc;
+            },
+            error: function (jXHR, textStatus, errorThrown) {
+               console.log(errorThrown);
+            }
+         });
+
+         return false;
+      });
+
+      // Getting year, month, date from query string
+      function getQueryDate(d) {
+         var url = window.location.search.substring(1);
+         var qArray = url.split('&');
+         for (var i = 0; i < qArray.length; i++) {
+            var pArr = qArray[i].split('=');
+            if (pArr[0] == d)
+               return pArr[1];
+         }
+      }
+      var year = parseInt(getQueryDate("y"));
+      var month = parseInt(getQueryDate("m"));
+      var newMonth = month - 1;
+      var day = parseInt(getQueryDate("d"));
+      $(document).ready(function()
+      {
+         greenCheckTime();
+         
+         let myCalendar = new VanillaCalendar({
+            selector: "#myCalendar",
+            pastDates: true,
+            date: new Date(year, newMonth, day),
+            todaysDate: new Date(year, newMonth, day)
+         });
+   
+         let endCalendar = new endVanillaCalendar({
+            selector: "#endCalendar",
+            pastDates: true,
+            date: new Date(year, newMonth, day),
+            todaysDate: new Date(year, newMonth, day)
+         });
+   
+      });
+   </script>
+
+
+
+   <script>
+      // time markers, for normalizing hours and determining AM or PM
+      let timeMarkerMidnight  = 0;
+      let timeMarkerMorning   = 1;
+      let timeMarkerNoon      = 2;
+      let timeMarkerAfternoon = 3;
+      
+      // general use constants:
+      let pseudoClassChecked = ":checked";
+      let attributeChecked = "checked";
+      let styleDisplay = "display";
+      let styleDisplayNone = "none";
+      let styleDisplayBlock = "block";
+      let inputRadio = " input[type=radio]";
+      
+      // repeat-edit form constants:
+      let repeatEditPopup = "#repeat-edit-popup";
+      
+      // time-edit form constants:
+      let timeEditHourGroup = "#{{ sthg.uname }}";
+      let timeEditMinuteGroup = "#{{ stmg.uname }}";
+      let timeEditMeridian = "#{{ apg.uname }}";
+      let timeEditPopup = "#timeEditPopup";
+      let timeEditSave = "#timeEditSave";
+      let timeEditCancel = "#timeEditCancel";
+      let aM = "A";
+      let pM = "P";
+      
+      // time-edit-launcher constants:
+      let startTimeButton =    "#start-time";
+      let endTimeButton =      "#end-time";
+      let startTimeField =     "#start-time-field";
+      let endTimeField =       "#end-time-field";
+      let startHourField =     "#start-hour";
+      let startMinuteField =   "#start-minute";
+      let startMeridianField = "#start-meridian";
+      let endHourField =       "#end-hour";
+      let endMinuteField =     "#end-minute";
+      let endMeridianField =   "#end-meridian";
+      
+      // time-edit-relational variables:
+      var timeDisplayTarget = "";
+      var timeFieldTarget = "";
+      var hourTarget = "";
+      var minuteTarget = "";
+      var meridianTarget = "";
+      var hourSelected = 12;
+      var minuteSelected = 45;
+      var meridianSelected = pM;
+
+      function hide(item)
+      {
+         setDisplay(item, styleDisplayNone);
+      }
+
+      function show(item)
+      {
+         setDisplay(item, styleDisplayBlock);
+      }
+
+      function setDisplay(item, setting)
+      {
+         $(item).css(styleDisplay, setting);
+      }
+
+      function selected(item)
+      {
+         // return 'is checked' state:
+         return ($(item).is(pseudoClassChecked));
+      }
+
+      function select(item)
+      {
+         // set the check on the item:
+         $(item).prop(attributeChecked, true);
+      }
+
+      function enable(item)
+      {
+         const sd = 'disabled';
+         const st = document.querySelector(item);
+         st.classList.remove([sd]);
+      }
+
+      function disable(item)
+      {
+         const sd = 'disabled';
+         const st = document.querySelector(item);
+         st.classList.add(sd);
+      }
+
+      function deselect(item)
+      {
+         // set the check on the item:
+         $(item).prop(attributeChecked, false);
+      }
+
+      function marker(hour)
+      {
+         if (hour == 0)
+         {
+            return timeMarkerMidnight;
+         }
+         else if (hour < 12)
+         {
+            return timeMarkerMorning;
+         }
+         else if (hour == 12)
+         {
+            return timeMarkerNoon;
+         }
+         else
+         {
+            return timeMarkerAfternoon;
+         }
+      }
+
+      function isPM(marker)
+      {
+         switch (marker)
+         {
+            case timeMarkerMidnight:
+            case timeMarkerMorning:
+            {
+               return false;
+            }
+            case timeMarkerNoon:
+            case timeMarkerAfternoon:
+            {
+               return true;
+            }
+         }
+      }
+
+      function normalize(hour, marker)
+      {
+         switch (marker)
+         {
+            case timeMarkerMidnight:
+            {
+               return 12;
+            }
+            case timeMarkerMorning:
+            case timeMarkerNoon:
+            {
+               return hour;
+            }
+            case timeMarkerAfternoon:
+            {
+               return (hour - 12);
+            }
+         }
+      }
+
+      function TapHereStart()
+      {
+         const th = "tap-here";
+         const tf = document.querySelector("#start-time");
+   
+         let hasValue = $('#start-time-field').val() != '';
+   
+         if (hasValue)
+         {
+            tf.classList.remove([th]);
+         }
+         else
+         {
+            tf.classList.add(th);
+         }
+      }
+
+      function TapHereEnd()
+      {
+         const th = "tap-here";
+         const tf = document.querySelector("#end-time");
+   
+         let hasValue = $('#end-time-field').val() != '';
+   
+         if (hasValue)
+         {
+            tf.classList.remove([th]);
+         }
+         else
+         {
+            tf.classList.add(th);
+         }
+      }
+
+      function openTimeForm()
+      {
+         // init fields:
+         let hour = parseInt($(hourTarget).val());
+         let minute = parseInt($(minuteTarget).val());
+         let meridian = $(meridianTarget).val();
+   
+         hourSelected = hour;
+         
+         hourSelectinator(hourSelected);
+         
+         minuteSelected = minute;
+         
+         minuteSelectinator(minuteSelected);
+   
+         meridianSelected = meridian;
+         
+         meridianSelectinator(meridianSelected);
+
+         show(timeEditPopup);
+      }
+
+      function selectIf(value, match, item)
+      {
+         if (value == match)
+         {
+            select(item);
+         }
+      }
+
+      function hourSelectinator(value)
+      {
+         // clear all possibly cached selections:
+         {% for row in sthg.rows %}{% for col in row.cols %}deselect("#{{ col.uid }}");
+         {% endfor %}{% endfor %}
+
+         // Selects the button corresponding to the value:
+{#         {% for row in sthg.rows %}{% for col in row.cols %}selectIf(value, {{ col.value }}, "#{{ col.uid }}");#}
+{#         {% endfor %}{% endfor %}#}
+      }
+
+      function minuteSelectinator(value)
+      {
+         // clear all possibly cached selections:
+         {% for row in stmg.rows %}{% for col in row.cols %}deselect("#{{ col.uid }}");
+         {% endfor %}{% endfor %}
+   
+         // Selects the button corresponding to the value:
+{#         {% for row in stmg.rows %}{% for col in row.cols %}selectIf(value, {{ col.value }}, "#{{ col.uid }}");#}
+{#         {% endfor %}{% endfor %}#}
+      }
+
+      function meridianSelectinator(value)
+      {
+         // clear all possibly cached selections:
+         {% for i in apg.options %}deselect("#{{ i.uid }}");
+         {% endfor %}
+   
+         // Selects the button corresponding to the state:
+{#         {% for i in apg.options %}selectIf(value, "{{ i.value }}", "#{{ i.uid }}");#}
+{#         {% endfor %}#}
+      }
+
+      function greenCheckTime()
+      {
+         const hd = "hidden";
+         const gt = document.querySelector("#green-check-time");
+   
+         let hasStart = $(startTimeField).val() != '';
+         let hasEnd = $(endTimeField).val() != '';
+   
+         if (hasStart && hasEnd)
+         {
+            gt.classList.remove([hd]);
+         }
+         else
+         {
+            gt.classList.add(hd);
+         }
+      }
+
+      function greenCheckTitle()
+      {
+         const hd = "hidden";
+         const gt = document.querySelector("#green-check-title");
+   
+         let hasStart = $('#event-title').val() != '';
+   
+         if (hasStart)
+         {
+            gt.classList.remove([hd]);
+         }
+         else
+         {
+            gt.classList.add(hd);
+         }
+      }
+
+      function greenCheckDescr()
+      {
+         const hd = "hidden";
+         const gt = document.querySelector("#green-check-descr");
+   
+         let hasStart = $('#event-description').val() != '';
+   
+         if (hasStart)
+         {
+            gt.classList.remove([hd]);
+         }
+         else
+         {
+            gt.classList.add(hd);
+         }
+      }
+
+      function closeTimeForm(save)
+      {
+         if (save === undefined)
+         {
+            save = false;
+         }
+         
+         if (save)
+         {
+            let isStart = (hourTarget == startHourField);
+
+            let minuteString = ((minuteSelected < 10) ? "0" : "") + minuteSelected.toString();
+            let entireString = (hourSelected + ":" + minuteString + " " + meridianSelected + "M");
+
+            // save the selected values:
+            $(hourTarget).val(hourSelected);
+            $(minuteTarget).val(minuteSelected);
+            $(meridianTarget).val(meridianSelected);
+            $(timeDisplayTarget).text(entireString);
+            $(timeFieldTarget).val(entireString);
+            
+            // if the start time was edited, set the end time to 1 hour later:
+            if (isStart)
+            {
+               let isAM = (meridianSelected == "A");
+               let is11 = (hourSelected == 11);
+               let is12 = (hourSelected == 12);
+               
+               var nextHour = hourSelected + 1;
+               var nextMeridian = meridianSelected;
+               
+               if (is11 && isAM)
+               {
+                  nextMeridian = "P";
+               }
+               
+               if (is12 && (!isAM))
+               {
+                  nextHour = 1;
+               }
+   
+               let endTimeString = (nextHour + ":" + minuteString + " " + nextMeridian + "M");
+   
+               // $(endHourField).val(nextHour);
+               // $(endMeridianField).val(nextMeridian);
+               // $(endTimeButton).text(endTimeString);
+               // $(endTimeField).val(endTimeString);
+            }
+   
+            greenCheckTime();
+         }
+   
+         // greenCheckTime();
+         
+         hide(timeEditPopup);
+   
+         TapHereStart();
+         
+         TapHereEnd();
+      }
+
+      function openRepeatForm()
+      {
+         document.getElementById("repeat-edit-popup").style.display = "block";
+      }
+
+      function closeRepeatForm(save)
+      {
+         if (save)
+         {
+            $('#day-sun-field').val(selected('#repeatDaysSu'));
+            $('#day-mon-field').val(selected('#repeatDaysMo'));
+            $('#day-tue-field').val(selected('#repeatDaysTu'));
+            $('#day-wed-field').val(selected('#repeatDaysWe'));
+            $('#day-thu-field').val(selected('#repeatDaysTh'));
+            $('#day-fri-field').val(selected('#repeatDaysFr'));
+            $('#day-sat-field').val(selected('#repeatDaysSa'));
+   
+            if (selected('#repeatTypePopupDay'))
+            {
+               $('#repeat-frequency-field').val('day');
+            }
+            else if (selected('#repeatTypePopupWeek'))
+            {
+               $('#repeat-frequency-field').val('week');
+            }
+            else if (selected('#repeatTypePopupMonth'))
+            {
+               $('#repeat-frequency-field').val('month');
+            }
+            else if (selected('#repeatTypePopupYear'))
+            {
+               $('#repeat-frequency-field').val('year');
+            }
+            else
+            {
+               $('#repeat-frequency-field').val('');
+            }
+
+            if (selected('#calendarHideYes'))
+            {
+               $('#repeat-hide-field').val('1');
+            }
+            else
+            {
+               $('#repeat-hide-field').val('');
+            }
+         }
+         
+         document.getElementById("repeat-edit-popup").style.display = "none";
+      }
+
+      function selectedHour(hour)
+      {
+         hourSelected = hour;
+      }
+
+      function selectedMinute(minute)
+      {
+         minuteSelected = minute;
+      }
+
+      function selectedMeridian(meridian)
+      {
+         meridianSelected = meridian;
+      }
+
+      jQuery(document).ready(function ()
+      {
+         jQuery('#event-title').keyup(function ()
+         {
+            greenCheckTitle();
+         });
+   
+         jQuery('#event-description').keyup(function ()
+         {
+            greenCheckDescr();
+         });
+   
+         // respond to click on start-time-edit button:
+         jQuery(startTimeButton).click(function ()
+         {
+            if (!selected("#nos-time"))
+            {
+               timeDisplayTarget =  startTimeButton;
+               hourTarget =         startHourField;
+               minuteTarget =       startMinuteField;
+               meridianTarget =     startMeridianField;
+               timeFieldTarget =     startTimeField;
+   
+               document.getElementById('timeFormTitle').innerHTML =
+                  'Please Choose a Start Time';
+
+               openTimeForm();
+            }
+         });
+   
+         // respond to click on end-time-edit button:
+         jQuery(endTimeButton).click(function ()
+         {
+            if (!selected("#nos-time"))
+            {
+      
+               timeDisplayTarget =  endTimeButton;
+               hourTarget =         endHourField;
+               minuteTarget =       endMinuteField;
+               meridianTarget =     endMeridianField;
+               timeFieldTarget =    endTimeField;
+   
+               document.getElementById('timeFormTitle').innerHTML =
+                     'Please Choose an End Time';
+   
+               openTimeForm();
+            }
+         });
+   
+         // respond to click on time-edit save button:
+         jQuery(timeEditSave).click(function ()
+         {
+            closeTimeForm(true);
+         });
+   
+         // respond to click on time-edit cancel button:
+         jQuery(timeEditCancel).click(function ()
+         {
+            closeTimeForm(false);
+         });
+
+
+          jQuery('#event-date').click(function ()
+          {
+              document.getElementById("calendar-container").style.display = "block";
+          });
+
+          jQuery('#calendar-cancel').click(function ()
+          {
+              document.getElementById("calendar-container").style.display = "none";
+          });
+
+          jQuery('#calendar-ok').click(function ()
+          {
+             // copy the selected date from calendar to the event date field
+             let input = document.getElementsByClassName("vanilla-calendar-date--selected");
+             let dateText = input[0].getAttribute("data-calendar-date");
+             let dateValue = input[0].getAttribute("data-calendar-date-field");
+              document.getElementById("event-date").innerHTML = dateText;
+             $('#event-date-field').val(dateValue);
+
+              document.getElementById("calendar-container").style.display = "none";
+          });
+          
+          // repeat-end-container
+         jQuery('#repeat-end-date').click(function ()
+         {
+            document.getElementById("repeat-end-container").style.display = "block";
+         });
+   
+         jQuery('#calendar-cancel').click(function ()
+         {
+            document.getElementById("repeat-end-container").style.display = "none";
+         });
+   
+         jQuery('#end-calendar-ok').click(function ()
+         {
+            // copy the selected date from calendar to the event date field
+            let input = document.getElementsByClassName("vanilla-calendar-date--selected");
+            let dateText = input[0].getAttribute("data-calendar-date");
+            let dateValue = input[0].getAttribute("data-calendar-date-field");
+            document.getElementById("repeat-end-date").innerHTML = dateText;
+            $('#end-repeat-date-field').val(dateValue);
+      
+            document.getElementById("repeat-end-container").style.display = "none";
+         });
+
+         jQuery('#reminderSpanNone').click(function ()
+         {
+            if (selected("#reminderSpanNone"))
+            {
+               deselect("#reminderSpanStart");
+               deselect("#reminderSpanTen");
+               deselect("#reminderSpanFifteen");
+               deselect("#reminderSpanThirty");
+               deselect("#reminderSpanSixty");
+            }
+         });
+   
+         jQuery('#reminderSpanStart').click(function ()
+         {
+            if (selected("#reminderSpanStart"))
+            {
+               deselect("#reminderSpanNone");
+            }
+         });
+   
+         jQuery('#reminderSpanTen').click(function ()
+         {
+            if (selected("#reminderSpanTen"))
+            {
+               deselect("#reminderSpanNone");
+            }
+         });
+   
+         jQuery('#reminderSpanFifteen').click(function ()
+         {
+            if (selected("#reminderSpanFifteen"))
+            {
+               deselect("#reminderSpanNone");
+            }
+         });
+   
+         jQuery('#reminderSpanThirty').click(function ()
+         {
+            if (selected("#reminderSpanThirty"))
+            {
+               deselect("#reminderSpanNone");
+            }
+         });
+   
+         jQuery('#reminderSpanSixty').click(function ()
+         {
+            if (selected("#reminderSpanSixty"))
+            {
+               deselect("#reminderSpanNone");
+            }
+         });
+   
+         jQuery('#nos-time').click(function ()
+         {
+            const sd = "disabled";
+            const st = document.querySelector("#start-time");
+            const et = document.querySelector("#end-time");
+            const ro = document.querySelector("#reminder-options");
+   
+            if (selected("#nos-time"))
+            {
+               st.classList.add(sd);
+               et.classList.add(sd);
+               ro.classList.add(sd);
+            }
+            else
+            {
+               st.classList.remove([sd]);
+               et.classList.remove([sd]);
+               ro.classList.remove([sd]);
+            }
+         });
+   
+         jQuery('#repeatTypeDay').click(function ()
+         {
+            select('#repeatTypePopupDay');
+            
+            openRepeatForm();
+         });
+   
+         jQuery('#repeatTypeWeek').click(function ()
+         {
+            select('#repeatTypePopupWeek');
+   
+            enable('#weekdaysPopupGroup');
+   
+            openRepeatForm();
+         });
+   
+   
+         jQuery('#repeatTypePopupDay').click(function ()
+         {
+            select('#repeatTypeDay');
+   
+            if (selected('#repeatTypePopupWeek'))
+            {
+               enable('#weekdaysPopupGroup');
+            }
+            else
+            {
+               disable('#weekdaysPopupGroup');
+            }
+         });
+   
+         jQuery('#repeatTypePopupWeek').click(function ()
+         {
+            select('#repeatTypeWeek');
+   
+            if (selected('#repeatTypePopupWeek'))
+            {
+               enable('#weekdaysPopupGroup');
+            }
+            else
+            {
+               disable('#weekdaysPopupGroup');
+            }
+         });
+   
+         jQuery('#repeatTypePopupMonth').click(function ()
+         {
+            select('#repeatTypeMonth');
+   
+            if (selected('#repeatTypePopupWeek'))
+            {
+               enable('#weekdaysPopupGroup');
+            }
+            else
+            {
+               disable('#weekdaysPopupGroup');
+            }
+         });
+   
+         jQuery('#repeatTypePopupYear').click(function ()
+         {
+            select('#repeatTypeYear');
+   
+            if (selected('#repeatTypePopupWeek'))
+            {
+               enable('#weekdaysPopupGroup');
+            }
+            else
+            {
+               disable('#weekdaysPopupGroup');
+            }
+         });
+   
+         jQuery('#repeatTypeMonth').click(function ()
+         {
+            select('#repeatTypePopupMonth');
+   
+            openRepeatForm();
+         });
+   
+         jQuery('#repeatTypeYear').click(function ()
+         {
+            select('#repeatTypePopupYear');
+   
+            openRepeatForm();
+         });
+      });
+
+   </script>
+   
+{# script to call walkthough step functions #}
+<script>
+   // Reference: https://stackoverflow.com/questions/28295870/how-to-pass-parameters-through-iframe-from-parent-html?noredirect=1&lq=1
+      function getRunCount(runCount) {
+         var url = window.location.search.substring(1);
+         var qArray = url.split('&');
+         for (var i = 0; i < qArray.length; i++) {
+            var pArr = qArray[i].split('=');
+            if (pArr[0] == runCount)
+               return pArr[1];
+         }
+      }
+      var old_rc = parseInt(getRunCount("rc"));  //rc = run count: how many times a page has been run to determine the steps needed
+      var rc = old_rc + 1;
+
+      if (old_rc == 4) {
+         // Get Skills Quiz number from query string
+         function getSkillsQuiz(quizNum) {
+            var url = window.location.search.substring(1);
+            var qArray = url.split('&');
+            for (var i = 0; i < qArray.length; i++) {
+               var pArr = qArray[i].split('=');
+               if (pArr[0] == quizNum)
+                  return pArr[1];
+            }
+         }
+         var sq = parseInt(getSkillsQuiz("sq"));
+         createEvent3(sq); // sq = skills quiz id num
+      }  else if (old_rc == 2) { // run the second set of steps from SQ
+         // Get Skills Quiz number from query string
+         function getSkillsQuiz(quizNum) {
+            var url = window.location.search.substring(1);
+            var qArray = url.split('&');
+            for (var i = 0; i < qArray.length; i++) {
+               var pArr = qArray[i].split('=');
+               if (pArr[0] == quizNum)
+                  return pArr[1];
+            }
+         }
+         var sq = parseInt(getSkillsQuiz("sq"));
+         createEvent2(sq); // sq = skills quiz id num
+      }  else { // run the first set of steps from SQ or SQ from lesson 2
+         // Get Skills Quiz number from query string 
+         function getSkillsQuiz(quizNum) {
+            var url = window.location.search.substring(1);
+            var qArray = url.split('&');
+            for (var i = 0; i < qArray.length; i++) {
+               var pArr = qArray[i].split('=');
+               if (pArr[0] == quizNum)
+                  return pArr[1];
+            }
+         }
+         
+         var sq = parseInt(getSkillsQuiz("sq"));
+         createEvent(sq); // sq = skills quiz id num
+      }
+      
+</script>
+ 
+{% endblock %}
+
+

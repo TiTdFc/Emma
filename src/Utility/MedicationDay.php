@@ -50,7 +50,9 @@ class MedicationDay
     public function addEvent(Event $event): self
     {
         if($event->getAction() === Event::ACTION_COMPLETE) {
-            $this->taken++;
+            if ($event->isMedicationTaken()) {
+                $this->taken++;
+            }
             $this->dataSet = true;
         } else { // for CREATE/DELETE events
             $this->goal++;
@@ -81,6 +83,11 @@ class MedicationDay
         return $this;
     }
 
+    public function setDataSet(bool $dataSet)
+    {
+        $this->dataSet = $dataSet;
+    }
+
     public function goalMet(): bool
     {
         return $this->goal <= $this->taken;
@@ -108,8 +115,7 @@ class MedicationDay
 
     public function getState(): string
     {
-        $nowPastDay = ($this->now->getTimestamp() - $this->when->getTimestamp()) > 0;
-        if (!$this->dataSet && !$nowPastDay) {
+        if (!$this->dataSet) {
             return self::BLANK;
         }
 

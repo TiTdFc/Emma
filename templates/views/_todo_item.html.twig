@@ -26,7 +26,8 @@
     data-event-id="{{ event.id }}"
     data-task-title="{{ event.taskTitle }}"
     data-description="{{ event.taskDescription }}"
-    data-event-date="{{ event.eventDate|date('F j, Y') }}"
+    data-event-date="{{ event.eventDate|date("F j, Y") }}"
+    data-event-time-range="{{event.timeRangeString}}"
     data-graph-url="{{ graphUrl }}"
     data-is-health-track="{{ event.isHealthTrack }}"
     data-health-track-type="{{ event.healthTrackType }}"
@@ -43,7 +44,7 @@
     <div class="ml-2">
         <div class="font-small">{{ event.taskTitle }} {% if event.healthTrackType == 'meds' %}Medications{% endif %}</div>
         {% if event.endTime is not null %}
-        <div class="font-small mt-1">{{ event.startTime|date('g:ia') }} - {{ event.endTime|date('g:ia') }}</div>
+        <div class="font-small mt-1">{{ event.startTime|date('g:i A') }} - {{ event.endTime|date('g:i A') }}</div>
         {% endif %}
     </div>
     <div class="flex-grow-1"></div>
