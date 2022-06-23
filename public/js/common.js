@@ -138,6 +138,12 @@ class LoadingButton {
         this.disableOnLoad = disableOnLoad;
     }
 
+    setText(value) {
+        this.$element.find('.js-action-text').text(value);
+
+        return this;
+    }
+
     startLoading() {
         this.loading = true;
         this.$loader.removeClass('d-none');
@@ -162,6 +168,10 @@ class LoadingButton {
 
     on(event, callback) {
         this.$element.on(event, callback);
+    }
+
+    off(event) {
+        this.$element.off(event);
     }
 }
 

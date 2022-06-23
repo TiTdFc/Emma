@@ -5,9 +5,13 @@ declare(strict_types=1);
 namespace App\Controller;
 
 use App\Entity\Entry;
+use App\Entity\TrainingEntry;
 use App\Repository\TrainingEntryRepository;
 use App\Utility\EntityFilter;
 use App\Utility\SkillsNoteService;
+use App\Utility\Uuid;
+use Doctrine\ORM\EntityManagerInterface;
+use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Annotation\Route;
@@ -18,7 +22,7 @@ use Symfony\Component\Routing\Annotation\Route;
 class SkillsNotesController extends BaseController
 {
     /**
-     * @Route("/notes", name="sq_notes")
+     * @Route("/notes", name="sq_notes", methods={"GET"})
      */
     public function notes(
         Request $request,
@@ -111,5 +115,116 @@ class SkillsNotesController extends BaseController
         return $this->render('skills/notes/_notes.html.twig', [
             'entries' => $entries
         ]);
+    }
+
+    /**
+     * @Route("/notes/folder", name="sq_notes_create_folder", methods={"POST"})
+     */
+    public function createFolder(
+        Request $request,
+        EntityManagerInterface $entityManager): JsonResponse {
+        $data = json_decode($request->getContent(), true);
+        if (null === $data) {
+            return $this->json(['error' => 'Invalid JSON'], Response::HTTP_BAD_REQUEST);
+        }
+
+        // TODO try empty blank values for each
+        $title = $data['title'];
+
+        $entry = new TrainingEntry();
+        $entry->setUser($this->getUser());
+        $entry->setTitle($title);
+        $entry->setEntryType(Entry::TYPE_FOLDER);
+        $entry->setEntryToken(Uuid::guidv4());
+
+        $this->persist($entry, true);
+
+        return $this->json(['message' => 'success'], Response::HTTP_CREATED);
+    }
+
+    /**
+     * @Route("/notes/note", name="sq_notes_create_note", methods={"POST"})
+     */
+    public function createNote(
+        Request $request,
+        EntityManagerInterface $entityManager): JsonResponse {
+        $data = json_decode($request->getContent(), true);
+        if (null === $data) {
+            return $this->json(['error' => 'Invalid JSON'], Response::HTTP_BAD_REQUEST);
+        }
+
+        // TODO try empty blank values for each
+        $title = $data['title'];
+        $content = $data['content'];
+        $folderToken = $data['folderToken'];
+        // TODO - you also need the folder
+
+        $note = new TrainingEntry();
+        $note->setUser($this->getUser());
+        $note->setTitle($title);
+        $note->setContent($content);
+        $note->setEntryToken(Uuid::guidv4());
+        $note->setFolderToken($folderToken);
+
+        $this->persist($note, true);
+
+        return $this->json(['message' => 'success'], Response::HTTP_CREATED);
+    }
+
+    /**
+     * @Route("/notes/note", name="sq_notes_update_note", methods={"PUT"})
+     */
+    public function updateNote(
+        Request $request,
+        TrainingEntryRepository $trainingEntryRepository): JsonResponse {
+        $data = json_decode($request->getContent(), true);
+        if (null === $data) {
+            return $this->json(['error' => 'Invalid JSON'], Response::HTTP_BAD_REQUEST);
+        }
+
+        // TODO try empty blank values for each
+        $noteToken = $data['token'];
+
+        $note = $trainingEntryRepository->findOneBy(['entryToken' => $noteToken]);
+
+        $title = $data['title'];
+        $content = $data['content'];
+        $folderToken = $data['folderToken'];
+
+        $note->setTitle($title);
+        $note->setContent($content);
+        $note->setEntryToken(Uuid::guidv4());
+        $note->setFolderToken($folderToken);
+
+        $this->flush();
+
+        return $this->json(['message' => 'success'], Response::HTTP_OK);
+    }
+
+    /**
+     * @Route("/notes/folder", name="sq_notes_update_folder", methods={"PUT"})
+     */
+    public function updateFolder(
+        Request $request,
+        TrainingEntryRepository $trainingEntryRepository,
+        EntityManagerInterface $entityManager): JsonResponse {
+        $data = json_decode($request->getContent(), true);
+        if (null === $data) {
+            return $this->json(['error' => 'Invalid JSON'], Response::HTTP_BAD_REQUEST);
+        }
+
+        // TODO try empty blank values for each
+        $folderToken = $data['token'];
+        $folder = $trainingEntryRepository->findOneBy(['entryToken' => $folderToken]);
+
+        $title = $data['title'];
+
+        $folder->setUser($this->getUser());
+        $folder->setTitle($title);
+        $folder->setEntryToken(Uuid::guidv4());
+
+        $this->flush();
+
+        return $this->json(['message' => 'success'], Response::HTTP_OK);
     }
 }

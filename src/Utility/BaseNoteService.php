@@ -13,7 +13,7 @@ abstract class BaseNoteService
     {
         if ($sortType === 'relevant') {
             // Sort by entryId ASC
-            usort($entries, function(Entry $a, Entry $b) {
+            usort($entries, function($a, $b) {
                 if ($a->isStatic() && !$b->isStatic()) {
                     return -1;
                 }
@@ -26,7 +26,7 @@ abstract class BaseNoteService
             });
         } else {
             // Sort by title ASC
-            usort($entries, function(Entry $a, Entry $b) {
+            usort($entries, function($a, $b) {
                 return strcmp($a->getTitle(), $b->getTitle());
             });
         }
@@ -93,7 +93,7 @@ abstract class BaseNoteService
         return $queryBuilder->getQuery()->getResult();
     }
 
-    public function findNotesForFolder(User $user, Entry $folder, ?string $query = null)
+    public function findNotesForFolder(User $user, $folder, ?string $query = null)
     {
         $repository = $this->getRepository();
 

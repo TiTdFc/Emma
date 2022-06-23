@@ -1296,4 +1296,19 @@ class SkillsQuizController extends AbstractController
 
     }
 
+    /**
+     * @Route("/health", name="sq_health")
+     */
+    public function health()
+    {
+        return new Response('');
+    }
+
+    /**
+     * @Route("/help", name="sq_help")
+     */
+    public function help()
+    {
+        return new Response('');
+    }
 }
