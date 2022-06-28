@@ -62,6 +62,10 @@
             width: 30px;
             height: 30px;
         }
+
+        .js-note-title-button {
+            min-height: 42px;
+        }
     </style>
 {% endblock %}
 
@@ -139,10 +143,10 @@
             data-url="{{ path('sq_notes_partial_folders') }}"
             data-selected-folder="{% if selectedFolder %}{{ selectedFolder.entryToken }}{% endif %}">
             <button class="btn app-bs-btn btn-secondary app-bs-btn-secondary m-1 js-add-new-folder">
-                <div class="d-flex align-items-center justify-content-center add-resource">
+                <span class="d-flex align-items-center justify-content-center add-resource">
                     <img class="mr-1" src="{{ asset('img/FolderPlus50.png') }}"/>
                     Add New Folder
-                </div>
+                </span>
             </button>
             <div id="folder-list" class="d-flex h-100 overflow-auto">
                 <div class="spinner-border js-loading d-none" role="status">
@@ -161,10 +165,10 @@
                     class="btn app-bs-btn btn-secondary app-bs-btn-secondary m-1 js-add-new-note"
                     {% if folders|length == 0 %}disabled{% endif %}
             >
-                <div class="d-flex align-items-center justify-content-center add-resource">
+                <span class="d-flex align-items-center justify-content-center add-resource">
                     <img class="mr-1" src="{{ asset('img/NotePlus50.png') }}"/>
                     Add New Note
-                </div>
+                </span>
             </button>
             <div id="note-list" class="d-flex h-100 overflow-auto">
                 <div class="spinner-border js-loading d-none" role="status">
@@ -191,15 +195,21 @@
                 <div class="font-smaller mt-3 font-weight-bold">Content:</div>
                 <div class="app-input-btn mt-1 flex-grow-1 pl-1 js-note-content flex-grow-1"></div>
             </div>
-            <div class="modal-footer mt-2 flex-row-reverse">
+            <div class="modal-footer mt-2 d-flex justify-content-between">
                 <button
                         type="button"
                         class="btn btn-primary app-bs-btn app-bs-btn-primary font-weight-bold js-close"
                         data-dismiss="modal"
-                        data-token="dynamic-based-on-note"
                         data-type="folder"
                 >
                     Close
+                </button>
+                <button
+                        type="button"
+                        class="btn btn-primary app-bs-btn app-bs-btn-primary font-weight-bold js-action"
+                        data-type="folder">
+                    <span class="spinner-border spinner-border-sm d-none js-loader" role="status" aria-hidden="true"></span>
+                    <span class="js-action-text">Save</span>
                 </button>
             </div>
         </div>
@@ -468,15 +478,24 @@
     <div class="modal-dialog modal-dialog-centered app-bs-modal app-bs-modal-fullscreen p-3">
         <div class="modal-content">
             <div class="modal-header d-flex flex-column pb-2">
-                <h5 class="modal-title w-100 text-center font-weight-bold js-title"></h5>
+                <div class="d-flex w-100">
+                    <div class="flex-grow-1 w-100 text-danger js-edit-label invisible">Press Edit</div>
+                    <h5 class="modal-title w-100 text-center font-weight-bold js-title"></h5>
+                    <div class="flex-grow-1 w-100"></div>
+                </div>
+
                 <h5 class="modal-title w-100 text-center font-weight-bold js-subtitle"></h5>
             </div>
             <div class="modal-body pt-0 d-flex flex-column">
                 <div class="font-weight-bold">Title</div>
                 <input class="app-input js-note-title mt-1 w-100" />
+                <button class="app-input-btn text-left js-note-title-button mt-1 w-100 d-none"></button>
 
                 <div class="font-weight-bold mt-3">Content</div>
                 <textarea class="app-input mt-1 w-100 js-note-content flex-grow-1"></textarea>
+                <div class="app-input-btn text-left js-note-content-button mt-1 w-100 flex-grow-1 h-100 d-none">
+                    <span class="pt-2 js-content"></span>
+                </div>
             </div>
             <div class="modal-footer d-flex justify-content-between">
                 <button
@@ -534,8 +553,8 @@
                 this.actionButton.off();
 
                 this.$title.text('New Folder');
-                this.$title.removeClass('note-title-danger');
-                this.$title.removeClass('note-title-success');
+                this.$title.removeClass('text-danger');
+                this.$title.removeClass('text-success');
                 this.$titleInput.val('');
                 this.$titleInput.removeClass('d-none');
                 this.$titleInputButton.addClass('d-none');
@@ -552,11 +571,15 @@
                 this.$title.text('Viewing Folder');
                 this.$title.removeClass('text-danger');
                 this.$title.removeClass('text-success');
+
                 this.$editLabel.removeClass('invisible');
+
                 this.$titleInput.addClass('d-none');
                 this.$titleInput.val(dataset.title);
+
                 this.$titleInputButton.text(dataset.title);
                 this.$titleInputButton.removeClass('d-none');
+
                 this.actionButton.off('click');
                 this.actionButton.on('click', () => {
                     this.#transitionToEditMode(dataset);
@@ -595,7 +618,7 @@
                 const title = this.#getTitleValue();
 
                 if (title.length === 0) {
-                    this.$title.addClass('note-title-danger');
+                    this.$title.addClass('text-danger');
                     this.$title.text('Please give the folder a title');
                     return;
                 }
@@ -615,7 +638,7 @@
                         const token = res.token;
                         const title = res.title;
 
-                        this.$title.addClass('note-title-success');
+                        this.$title.addClass('text-success');
                         this.$title.text('Folder Saved');
                         this.mode = 'edit';
 
@@ -722,10 +745,16 @@
                 this.updateUrl = updateUrl;
 
                 this.$modal = $("#note-create-edit");
+                this.$editLabel = this.$modal.find('.js-edit-label');
                 this.$title = this.$modal.find('.js-title');
                 this.$subtitle = this.$modal.find('.js-subtitle');
+
                 this.$noteTitleInput = this.$modal.find('.js-note-title');
+                this.$noteTitleInputButton = this.$modal.find('.js-note-title-button');
+
                 this.$noteContentInput = this.$modal.find('.js-note-content');
+                this.$noteContentInputButton = this.$modal.find('.js-note-content-button');
+                this.$noteContentInputButtonContent = this.$noteContentInputButton.find('.js-content');
 
                 this.actionButton = new LoadingButton(this.$modal.find('.js-action')[0], true);
 
@@ -734,6 +763,7 @@
                 });
 
                 this.onAdd = () => {};
+                this.onUpdate = () => {};
             }
 
             #getTitleValue() {
@@ -748,19 +778,68 @@
                 this.actionButton.off();
 
                 this.$title.text('New Note');
-                this.$title.removeClass('note-title-danger');
-                this.$title.removeClass('note-title-success');
+                this.$title.removeClass('text-danger');
+                this.$title.removeClass('text-success');
                 this.$subtitle.text(this.folder.title);
+
                 this.$noteTitleInput.val('');
+                this.$noteTitleInput.removeClass('d-none');
+                this.$noteTitleInputButton.addClass('d-none');
+                this.$noteTitleInputButton.text('');
+
                 this.$noteContentInput.val('');
+                this.$noteContentInput.removeClass('d-none');
+                this.$noteContentInputButtonContent.text('');
+                this.$noteContentInputButton.addClass('d-none');
+
                 this.actionButton.setText('SAVE');
                 this.actionButton.on('click', () => {
-                    this.save();
+                    this.#createNote();
                 });
             }
 
-            #openEditNote() {
+            #transitionToEditMode(dataset) {
+                this.$editLabel.addClass('invisible');
+                this.$title.text('Editing Note');
+                this.$title.addClass('text-danger');
+                this.$noteTitleInput.removeClass('d-none');
+                this.$noteContentInput.removeClass('d-none');
 
+                this.$noteTitleInputButton.addClass('d-none');
+                this.$noteContentInputButton.addClass('d-none');
+
+                this.actionButton.off('click');
+                this.actionButton.setText('SAVE');
+                this.actionButton.on('click', () => {
+                    this.#update(dataset.token);
+                })
+            }
+
+            #openViewNote(dataset) {
+                this.actionButton.stopLoading();
+                this.actionButton.off();
+
+                this.$editLabel.removeClass('invisible');
+                this.$title.text('Viewing Note');
+                this.$title.removeClass('text-danger');
+                this.$title.removeClass('text-success');
+
+                this.$subtitle.text(this.folder.title);
+
+                this.$noteTitleInput.val(dataset.title);
+                this.$noteTitleInputButton.text(dataset.title);
+                this.$noteTitleInputButton.removeClass('d-none');
+                this.$noteTitleInput.addClass('d-none');
+
+                this.$noteContentInput.val(dataset.content);
+                this.$noteContentInputButtonContent.text(dataset.content);
+                this.$noteContentInput.addClass('d-none');
+                this.$noteContentInputButton.removeClass('d-none');
+
+                this.actionButton.setText('EDIT');
+                this.actionButton.on('click', () => {
+                    this.#transitionToEditMode(dataset);
+                });
             }
 
             #isCreatingNote() {
@@ -771,12 +850,16 @@
                 return this.mode === 'edit';
             }
 
+            #isViewingNote() {
+                return this.mode === 'view';
+            }
+
             #createNote() {
                 const title = this.#getTitleValue();
                 const content = this.#getContentValue();
 
                 if (title.length === 0) {
-                    this.$title.addClass('note-title-danger');
+                    this.$title.addClass('text-danger');
                     this.$title.text('Please give the note a title');
                     return;
                 }
@@ -795,12 +878,11 @@
                     contentType: 'application/json',
                     data: JSON.stringify(body),
                     success: (res, data) => {
-                        this.$title.addClass('note-title-success');
+                        console.log(res);
+                        this.mode = 'view';
+                        this.#openViewNote(res);
+                        this.$title.addClass('text-success');
                         this.$title.text('Note Saved');
-                        this.mode = 'edit';
-
-                        this.actionButton.setText('Edit');
-                        this.actionButton.stopLoading();
 
                         this.onAdd();
                     },
@@ -808,25 +890,45 @@
                 });
             }
 
-            #updateNote() {
+            #update(noteToken) {
+                const title = this.#getTitleValue();
+                const content = this.#getContentValue();
 
-            }
-
-            save() {
-                if (this.#isCreatingNote()) {
-                    this.#createNote();
-                } else if (this.#isEditingNote()) {
-                    this.#updateNote();
-                } else {
-                    throw new Error('Unsupported state ' + this.mode);
+                if (title.length === 0) {
+                    this.$title.addClass('text-danger');
+                    this.$title.text('Please give the note a title');
+                    return;
                 }
+
+                this.actionButton.startLoading();
+
+                const body = {
+                    title: title,
+                    content: content,
+                    token: noteToken
+                };
+
+                $.ajax({
+                    type: "PUT",
+                    url: this.updateUrl,
+                    contentType: 'application/json',
+                    data: JSON.stringify(body),
+                    success: (res, data) => {
+                        this.mode = 'view';
+                        this.#openViewNote(res);
+
+                        this.onUpdate();
+                    },
+                    dataType: 'json'
+                });
             }
 
             /**
-             * @param mode {string} either "create" or "edit"
+             * @param mode {string} one of {"create", "edit", "view"}
              * @param folder
+             * @param dataset
              */
-            open(mode, folder) {
+            open(mode, folder, dataset) {
                 this.mode = mode;
                 this.folder = folder;
 
@@ -834,10 +936,11 @@
                     return;
                 }
 
+
                 if (mode === 'create') {
                     this.#openNewNote();
-                } else {
-                    this.#openEditNote();
+                } else if(mode === 'view') {
+                    this.#openViewNote(dataset);
                 }
 
                 this.$modal.modal('show');
@@ -880,6 +983,14 @@
                     folderNotes.loadFolders();
                 }
             });
+
+            folderNotes.onNoteSelected = (folder, dataset) => {
+                addEditNoteModal.open('view', folder, dataset);
+                addEditNoteModal.onUpdate = () => {
+                    console.log("Updated");
+                    folderNotes.onFolderSelected(folderNotes.selectedFolder, true);
+                }
+            };
         });
     </script>
 {% endblock %}

@@ -117,6 +117,8 @@ class FolderNotes {
             this.onSearch(query);
         }
 
+        this.onNoteSelected = this.#onNoteSelected;
+
         $('#note-list').on('click', '.js-note', (event) => {
             this.onNoteSelected(this.selectedFolder, event.currentTarget.dataset);
         });
@@ -139,7 +141,7 @@ class FolderNotes {
         $('.js-folder').removeClass('bg-manilla');
     }
 
-    onNoteSelected(folder, note)
+    #onNoteSelected(folder, note)
     {
         switch (folder.noteViewType) {
             case 'title_content':

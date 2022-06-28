@@ -154,11 +154,9 @@ class SkillsNotesController extends BaseController
             return $this->json(['error' => 'Invalid JSON'], Response::HTTP_BAD_REQUEST);
         }
 
-        // TODO try empty blank values for each
         $title = $data['title'];
         $content = $data['content'];
         $folderToken = $data['folderToken'];
-        // TODO - you also need the folder
 
         $note = new TrainingEntry();
         $note->setUser($this->getUser());
@@ -169,7 +167,13 @@ class SkillsNotesController extends BaseController
 
         $this->persist($note, true);
 
-        return $this->json(['message' => 'success'], Response::HTTP_CREATED);
+        $data = [
+            'title' => $note->getTitle(),
+            'content' => $note->getContent(),
+            'token' => $note->getToken()
+        ];
+
+        return $this->json($data, Response::HTTP_CREATED);
     }
 
     /**
@@ -194,7 +198,7 @@ class SkillsNotesController extends BaseController
         $copy->setTitle($title);
         $copy->setContent($content);
 
-        $this->flush();
+        $this->persist($copy, true);
 
         $data = [
           'title' => $copy->getTitle(),
