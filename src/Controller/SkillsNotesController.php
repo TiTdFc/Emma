@@ -120,15 +120,12 @@ class SkillsNotesController extends BaseController
     /**
      * @Route("/notes/folder", name="sq_notes_create_folder", methods={"POST"})
      */
-    public function createFolder(
-        Request $request,
-        EntityManagerInterface $entityManager): JsonResponse {
+    public function createFolder(Request $request): JsonResponse {
         $data = json_decode($request->getContent(), true);
         if (null === $data) {
             return $this->json(['error' => 'Invalid JSON'], Response::HTTP_BAD_REQUEST);
         }
 
-        // TODO try empty blank values for each
         $title = $data['title'];
 
         $entry = new TrainingEntry();
@@ -139,7 +136,11 @@ class SkillsNotesController extends BaseController
 
         $this->persist($entry, true);
 
-        return $this->json(['message' => 'success'], Response::HTTP_CREATED);
+        $data = [
+            'title' => $title,
+            'token' => $entry->getToken()
+        ];
+        return $this->json($data, Response::HTTP_CREATED);
     }
 
     /**
@@ -182,23 +183,26 @@ class SkillsNotesController extends BaseController
             return $this->json(['error' => 'Invalid JSON'], Response::HTTP_BAD_REQUEST);
         }
 
-        // TODO try empty blank values for each
         $noteToken = $data['token'];
 
         $note = $trainingEntryRepository->findOneBy(['entryToken' => $noteToken]);
+        $copy = $note->edit();
 
         $title = $data['title'];
         $content = $data['content'];
-        $folderToken = $data['folderToken'];
 
-        $note->setTitle($title);
-        $note->setContent($content);
-        $note->setEntryToken(Uuid::guidv4());
-        $note->setFolderToken($folderToken);
+        $copy->setTitle($title);
+        $copy->setContent($content);
 
         $this->flush();
 
-        return $this->json(['message' => 'success'], Response::HTTP_OK);
+        $data = [
+          'title' => $copy->getTitle(),
+          'content' => $copy->getContent(),
+          'token' => $copy->getToken()
+        ];
+
+        return $this->json($data, Response::HTTP_OK);
     }
 
     /**
@@ -206,25 +210,28 @@ class SkillsNotesController extends BaseController
      */
     public function updateFolder(
         Request $request,
-        TrainingEntryRepository $trainingEntryRepository,
-        EntityManagerInterface $entityManager): JsonResponse {
+        TrainingEntryRepository $trainingEntryRepository
+    ): JsonResponse {
         $data = json_decode($request->getContent(), true);
         if (null === $data) {
             return $this->json(['error' => 'Invalid JSON'], Response::HTTP_BAD_REQUEST);
         }
 
-        // TODO try empty blank values for each
         $folderToken = $data['token'];
         $folder = $trainingEntryRepository->findOneBy(['entryToken' => $folderToken]);
+        $copy = $folder->edit();
 
         $title = $data['title'];
 
-        $folder->setUser($this->getUser());
         $folder->setTitle($title);
-        $folder->setEntryToken(Uuid::guidv4());
 
-        $this->flush();
+        $this->persist($copy, true);
 
-        return $this->json(['message' => 'success'], Response::HTTP_OK);
+        $data = [
+            'title' => $title,
+            'token' => $folder->getToken()
+        ];
+
+        return $this->json($data, Response::HTTP_OK);
     }
 }

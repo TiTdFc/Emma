@@ -2,6 +2,7 @@
 
 namespace App\Entity;
 
+use App\Traits\LocalTimestampableTrait;
 use App\Utility\DateUtil;
 use DateTime;
 use Doctrine\ORM\Mapping as ORM;
@@ -14,6 +15,8 @@ use Doctrine\ORM\Mapping as ORM;
  */
 class TrainingEntry
 {
+    use LocalTimestampableTrait;
+
 	/**
 	* @var int
 	*
@@ -303,5 +306,46 @@ class TrainingEntry
     public function isStatic(): bool
     {
         return false;
+    }
+
+    public function getTimestampLocal(): DateTime
+    {
+        return $this->timestamp_local;
+    }
+
+    public function setTimestampLocal(DateTime $val): void
+    {
+        $this->timestamp_local = $val;
+    }
+
+    public function getTimestampUtcOffset(): string
+    {
+        return $this->timestamp_utcoffset;
+    }
+
+    public function setTimestampUtcOffset(string $val): self
+    {
+        $this->timestamp_utcoffset = $val;
+        return $this;
+    }
+
+    public function copy(): self
+    {
+        $when = new DateTime();
+
+        $copy = clone $this;
+        $copy->entryId = null;
+        $copy->set_timestamp_local($when);
+        $copy->set_timestamp_utcoffset(DateUtil::formatAppTimezone($when));
+
+        return $copy;
+    }
+
+    public function edit(): self
+    {
+        $copy = $this->copy();
+        $copy->action = Event::ACTION_EDIT;
+
+        return $copy;
     }
 }
