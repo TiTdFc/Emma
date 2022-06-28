@@ -98,6 +98,7 @@ class FolderNotes {
         this.notes = new FileContent(document.getElementById('note-list'));
         this.folders = new FileContent(document.getElementById('folder-list'));
         this.sort = 'relevant';
+        this.interactions = true;
 
         const folderToken = $('#folders').data('selectedFolder');
         if (folderToken) {
@@ -116,6 +117,8 @@ class FolderNotes {
             this.onSearch(query);
         }
 
+        this.onNoteSelected = this.#onNoteSelected;
+
         $('#note-list').on('click', '.js-note', (event) => {
             this.onNoteSelected(this.selectedFolder, event.currentTarget.dataset);
         });
@@ -123,7 +126,7 @@ class FolderNotes {
         $('.js-sort').on('click', (event) => {
             const dataset = event.currentTarget.dataset;
             this.onSortSelected(dataset.value, dataset.display);
-        })
+        });
     }
 
     getLoadFilesUrl(folderId) {
@@ -138,7 +141,7 @@ class FolderNotes {
         $('.js-folder').removeClass('bg-manilla');
     }
 
-    onNoteSelected(folder, note)
+    #onNoteSelected(folder, note)
     {
         switch (folder.noteViewType) {
             case 'title_content':
@@ -168,8 +171,11 @@ class FolderNotes {
         }
 
         this.$modal.find('.js-close')[0].dataset.token = folder.token;
-        createTapInteraction(this.elements.elementViewNote, folder.token, 'folder');
-        createPresentationInteraction(this.elements.elementViewNoteFolderEntry, folder.token, 'folder');
+
+        if (this.interactions) {
+            createTapInteraction(this.elements.elementViewNote, folder.token, 'folder');
+            createPresentationInteraction(this.elements.elementViewNoteFolderEntry, folder.token, 'folder');
+        }
 
         this.$modal.modal('show');
     }
@@ -195,7 +201,9 @@ class FolderNotes {
             this.notes.stopLoadingUI();
         })
 
-        createTapInteraction(this.elements.elementSelectFolder, folder.token, 'folder');
+        if (this.interactions) {
+            createTapInteraction(this.elements.elementSelectFolder, folder.token, 'folder');
+        }
     }
 
     onSearch(query) {

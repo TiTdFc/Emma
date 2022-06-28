@@ -1,0 +1,16 @@
+<div
+    class="d-flex align-items-center justify-content-between border-bottom p-2 js-folder"
+    data-id="{{ entry.entryId }}"
+    data-token="{{ entry.entryToken }}"
+    data-title="{{ entry.title }}"
+    data-note-view-type="{{ entry.noteViewType }}">
+    <div class="d-flex align-items-center">
+        <img alt="folder" src="{{ asset('img/Folder512.png') }}" width="30" height="30" class="mr-2">
+        <div>{{ entry.title }}</div>
+    </div>
+    <button
+            type="button"
+            class="btn btn-primary app-bs-btn app-bs-btn-primary js-edit-folder">
+        Edit
+    </button>
+</div>

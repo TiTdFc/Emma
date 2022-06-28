@@ -2,6 +2,8 @@
 
 namespace App\Entity;
 
+use App\Traits\LocalTimestampableTrait;
+use App\Utility\DateUtil;
 use DateTime;
 use Doctrine\ORM\Mapping as ORM;
 
@@ -13,6 +15,8 @@ use Doctrine\ORM\Mapping as ORM;
  */
 class TrainingEntry
 {
+    use LocalTimestampableTrait;
+
 	/**
 	* @var int
 	*
@@ -21,30 +25,13 @@ class TrainingEntry
 	* @ORM\GeneratedValue(strategy="IDENTITY")
 	*/
 	private $entryId;
-	
-	public function getEntryId(): int
-	{
-		return $this->entryId;
-	}
-	
-	/**
-	 * @var int
-	 *
-	 * @ORM\Column(name="participantId", type="integer", nullable=false)
-	 */
-	private $participantId;
-	
-	public function getParticipantId(): int
-	{
-		return $this->participantId;
-	}
-	
-	public function setParticipantId(int $val): self
-	{
-		$this->participantId = $val;
-		
-		return $this;
-	}
+
+    /**
+     * @var datetime
+     *
+     * @ORM\Column(name="timestamp_local", type="time", nullable=false)
+     */
+    private $timestamp_local;
 	
 	/**
 	 * @var string
@@ -53,25 +40,96 @@ class TrainingEntry
 	 */
 	private $entryToken;
 	
-	public function getEntryToken(): string
-	{
-		return $this->entryToken;
-	}
-	
-	public function setEntryToken(string $val): self
-	{
-		$this->entryToken = $val;
-		
-		return $this;
-	}
-	
 	/**
 	 * @var string
 	 *
 	 * @ORM\Column(name="action", type="text", length=255, nullable=false)
 	 */
 	private $action;
-	
+
+    /**
+     * @var string
+     *
+     * @ORM\Column(name="timestamp_utcoffset", type="text", length=5, nullable=false)
+     */
+    private $timestamp_utcoffset;
+
+    /**
+     * @var string
+     *
+     * @ORM\Column(name="entryType", type="text", length=255, nullable=false)
+     */
+    private $entryType;
+
+    /**
+     * @var int
+     *
+     * @ORM\Column(name="imageSaved", type="integer", nullable=false)
+     */
+    private $imageSaved;
+
+    /**
+     * @var string
+     *
+     * @ORM\Column(name="content", type="text", length=65535, nullable=false)
+     */
+    private $content;
+
+    /**
+     * @var int
+     *
+     * @ORM\Column(name="frequency", type="integer", nullable=true)
+     */
+    private $frequency;
+
+    /**
+     * @var int
+     *
+     * @ORM\Column(name="folderEntryId", type="integer", nullable=true)
+     */
+    private $folderEntryId;
+
+    /**
+     * @var string|null
+     *
+     * @ORM\Column(name="folderToken", type="text", nullable=true)
+     */
+    private $folderToken;
+
+    /**
+     * @var string
+     *
+     * @ORM\Column(name="title", type="text", length=65535, nullable=false)
+     */
+    private $title;
+
+    /**
+     * @var User|null
+     * @ORM\ManyToOne(targetEntity=User::class, inversedBy="entries")
+     * @ORM\JoinColumn(name="participantId", nullable=true, referencedColumnName="participantId")
+     */
+    private $user;
+
+    public function __construct()
+    {
+        $this->user = null;
+        $this->timestamp_local = new DateTime();
+        $this->timestamp_utcoffset = DateUtil::formatAppTimezone($this->timestamp_local);
+        $this->entryType = Entry::TYPE_NOTE;
+        $this->action = Entry::ACTION_CREATE;
+        $this->entryToken = '';
+        $this->title = '';
+        $this->content = '';
+        $this->imageSaved = false;
+        $this->frequency = 0;
+        $this->folderEntryId = 1;
+    }
+
+    public function getEntryId(): int
+    {
+        return $this->entryId;
+    }
+
 	public function getAction(): string
 	{
 		return $this->action;
@@ -83,13 +141,18 @@ class TrainingEntry
 		
 		return $this;
 	}
-	
-	/**
-	 * @var datetime
-	 *
-	 * @ORM\Column(name="timestamp_local", type="time", nullable=false)
-	 */
-	private $timestamp_local;
+
+    public function getEntryToken(): string
+    {
+        return $this->entryToken;
+    }
+
+    public function setEntryToken(string $val): self
+    {
+        $this->entryToken = $val;
+
+        return $this;
+    }
 	
 	public function get_timestamp_local(): DateTime
 	{
@@ -100,13 +163,6 @@ class TrainingEntry
 	{
 		$this->timestamp_local = $val;
 	}
-	
-	/**
-	 * @var string
-	 *
-	 * @ORM\Column(name="timestamp_utcoffset", type="text", length=5, nullable=false)
-	 */
-	private $timestamp_utcoffset;
 	
 	public function get_timestamp_utcoffset(): string
 	{
@@ -120,13 +176,6 @@ class TrainingEntry
 		return $this;
 	}
 	
-	/**
-	 * @var string
-	 *
-	 * @ORM\Column(name="entryType", type="text", length=255, nullable=false)
-	 */
-	private $entryType;
-	
 	public function getEntryType(): string
 	{
 		return $this->entryType;
@@ -138,13 +187,6 @@ class TrainingEntry
 		
 		return $this;
 	}
-	
-	/**
-	 * @var string
-	 *
-	 * @ORM\Column(name="title", type="text", length=65535, nullable=false)
-	 */
-	private $title;
 	
 	public function getTitle(): string
 	{
@@ -158,13 +200,6 @@ class TrainingEntry
 		return $this;
 	}
 	
-	/**
-	 * @var string
-	 *
-	 * @ORM\Column(name="content", type="text", length=65535, nullable=false)
-	 */
-	private $content;
-	
 	public function getContent(): string
 	{
 		return $this->content;
@@ -176,13 +211,6 @@ class TrainingEntry
 		
 		return $this;
 	}
-	
-	/**
-	 * @var int
-	 *
-	 * @ORM\Column(name="imageSaved", type="integer", nullable=false)
-	 */
-	private $imageSaved;
 	
 	public function getImageSaved(): int
 	{
@@ -196,13 +224,6 @@ class TrainingEntry
 		return $this;
 	}
 	
-	/**
-	 * @var int
-	 *
-	 * @ORM\Column(name="folderEntryId", type="integer", nullable=true)
-	 */
-	private $folderEntryId;
-	
 	public function getFolderEntryId(): ?int
 	{
 		return $this->folderEntryId;
@@ -215,13 +236,6 @@ class TrainingEntry
 		return $this;
 	}
 	
-	/**
-	 * @var int
-	 *
-	 * @ORM\Column(name="frequency", type="integer", nullable=true)
-	 */
-	private $frequency;
-	
 	public function getFrequency(): ?int
 	{
 		return $this->frequency;
@@ -233,4 +247,105 @@ class TrainingEntry
 		
 		return $this;
 	}
+
+    public function getFolderToken(): ?string
+    {
+        return $this->folderToken;
+    }
+
+    public function setFolderToken(?string $folderToken): void
+    {
+        $this->folderToken = $folderToken;
+    }
+
+    public function getToken(): string
+    {
+        return $this->entryToken;
+    }
+
+    public function getUser(): User
+    {
+        return $this->user;
+    }
+
+    public function setUser(User $user)
+    {
+        $this->user = $user;
+
+        return $this;
+    }
+
+    public function isAssignedTo(User $user, bool $allowNull = true): bool
+    {
+        if (null === $this->user) {
+            return $allowNull;
+        }
+
+        return $this->getUser()->getId() === $user->getId();
+    }
+
+    public function getNoteViewType(): string
+    {
+        switch ($this->entryToken)
+        {
+            case 'BE3D7B47-50CE-42F2-B97F-E325FF011DB0':
+                return 'doctor_information';
+            case '1B584326-1541-4D75-8D08-4E424D401C73':
+                return 'medical_history';
+            case '0AF67EC0-8A51-4FAD-B1ED-5E791FFFDF1C':
+                return 'medical_conditions';
+            case 'A94471A9-A6E2-4C62-98A5-46A16AADB812':
+                return 'medication_list';
+            case '828720CE-A732-490F-B181-257B18B96E43':
+                return 'appointment_details';
+        }
+
+        return 'title_content';
+    }
+
+    public function isStatic(): bool
+    {
+        return false;
+    }
+
+    public function getTimestampLocal(): DateTime
+    {
+        return $this->timestamp_local;
+    }
+
+    public function setTimestampLocal(DateTime $val): void
+    {
+        $this->timestamp_local = $val;
+    }
+
+    public function getTimestampUtcOffset(): string
+    {
+        return $this->timestamp_utcoffset;
+    }
+
+    public function setTimestampUtcOffset(string $val): self
+    {
+        $this->timestamp_utcoffset = $val;
+        return $this;
+    }
+
+    public function copy(): self
+    {
+        $when = new DateTime();
+
+        $copy = clone $this;
+        $copy->entryId = null;
+        $copy->set_timestamp_local($when);
+        $copy->set_timestamp_utcoffset(DateUtil::formatAppTimezone($when));
+
+        return $copy;
+    }
+
+    public function edit(): self
+    {
+        $copy = $this->copy();
+        $copy->action = Event::ACTION_EDIT;
+
+        return $copy;
+    }
 }
