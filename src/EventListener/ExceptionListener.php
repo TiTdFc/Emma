@@ -5,8 +5,10 @@ declare(strict_types=1);
 namespace App\EventListener;
 
 use App\Api\ApiAuthenticationException;
+use App\Repository\UserRepository;
 use Exception;
 use Psr\Log\LoggerInterface;
+use Symfony\Component\HttpFoundation\RequestStack;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpKernel\Event\ExceptionEvent;
 use Symfony\Component\HttpKernel\Exception\HttpExceptionInterface;
@@ -36,6 +38,16 @@ class ExceptionListener
      */
     private $logger;
 
+    /**
+     * @var RequestStack
+     */
+    private $requestStack;
+
+    /**
+     * @var UserRepository
+     */
+    private $userRepository;
+
     /** @var array key => bool where key is a path to skip */
     private static $skipList = [
         '.env' => true,
@@ -53,11 +65,42 @@ class ExceptionListener
         'vendor' => true,
     ];
 
-    public function __construct(Security $security, ChatterInterface $chatter, LoggerInterface $logger)
+    public function __construct(
+        Security $security,
+        ChatterInterface $chatter,
+        LoggerInterface $logger,
+        RequestStack $requestStack,
+        UserRepository $userRepository)
     {
         $this->chatter = $chatter;
         $this->security = $security;
         $this->logger = $logger;
+        $this->requestStack = $requestStack;
+        $this->userRepository = $userRepository;
+    }
+
+    private function getUser() {
+        $user = $this->security->getUser();
+        if (null !== $user) {
+            return $user;
+        }
+
+        $data = json_decode($this->requestStack->getCurrentRequest()->getContent(), true);
+        if (array_key_exists('user', $data)) {
+            $userId = $data['user']['participantId'];
+            $userToken = $data['user']['token'];
+
+            return $this->userRepository->findOneBy(['id' => $userId, 'token' => $userToken]);
+        }
+
+        if (array_key_exists('participantId', $data)) {
+            $userId = $data['participantId'];
+            $userToken = $data['token'];
+
+            return $this->userRepository->findOneBy(['id' => $userId, 'token' => $userToken]);
+        }
+
+        return null;
     }
 
     private function shouldSkip(ExceptionEvent $event): bool
@@ -175,7 +218,7 @@ class ExceptionListener
         }
 
         $userId = "none";
-        $user = $this->security->getUser();
+        $user = $this->getUser();
         if (null !== $user) {
             $userId = $user->getId();
         }
