@@ -550,6 +550,7 @@
             }
 
             #openCreate() {
+                this.mode = 'create';
                 this.actionButton.off();
 
                 this.$title.text('New Folder');
@@ -566,6 +567,7 @@
             }
 
             #openView(dataset) {
+                this.mode = 'view';
                 this.actionButton.setText('EDIT');
 
                 this.$title.text('Viewing Folder');
@@ -638,17 +640,14 @@
                         const token = res.token;
                         const title = res.title;
 
-                        this.$title.addClass('text-success');
-                        this.$title.text('Folder Saved');
-                        this.mode = 'edit';
-
-                        this.actionButton.setText('Edit');
-                        this.actionButton.stopLoading();
-
                         this.#openView({
                             title: title,
                             token: token
                         });
+
+                        this.$title.addClass('text-success');
+                        this.$title.text('Folder Saved');
+                        this.actionButton.stopLoading();
 
                         this.onAdd();
                     },
@@ -878,7 +877,6 @@
                     contentType: 'application/json',
                     data: JSON.stringify(body),
                     success: (res, data) => {
-                        console.log(res);
                         this.mode = 'view';
                         this.#openViewNote(res);
                         this.$title.addClass('text-success');
@@ -967,6 +965,10 @@
                     folderNotes.loadFolders();
                     $('.js-add-new-note').removeAttr('disabled');
                 };
+
+                addEditFolderModal.onUpdate = () => {
+                    folderNotes.loadFolders();
+                }
             })
 
             $('.js-add-new-note').on('click', () => {
@@ -987,7 +989,6 @@
             folderNotes.onNoteSelected = (folder, dataset) => {
                 addEditNoteModal.open('view', folder, dataset);
                 addEditNoteModal.onUpdate = () => {
-                    console.log("Updated");
                     folderNotes.onFolderSelected(folderNotes.selectedFolder, true);
                 }
             };

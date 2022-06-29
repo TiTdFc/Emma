@@ -227,13 +227,13 @@ class SkillsNotesController extends BaseController
 
         $title = $data['title'];
 
-        $folder->setTitle($title);
+        $copy->setTitle($title);
 
         $this->persist($copy, true);
 
         $data = [
-            'title' => $title,
-            'token' => $folder->getToken()
+            'title' => $copy->getTitle(),
+            'token' => $copy->getToken()
         ];
 
         return $this->json($data, Response::HTTP_OK);
