@@ -75,29 +75,267 @@ function incorrectClick(elem_id, step_num, quiz_num) { // immediately loads hint
 // NOTES VIEW PAGE
 function notesView(quiz_num) { 
     // array of step(s)
-    var enjoyhint_script_data = [
-        {
-            // Step 1
-            onBeforeStart: function() {
-                $(document).ready(function(){
-                    $("#a-2").removeAttr("onClick");
-                    $("#a-3").removeAttr("onClick");
-                    $("#a-4").removeAttr("onClick");
-                })
-                startTimer("p-1");
-                setTimeout( function() {
-                    incorrectClick("p-1", 1, quiz_num);
-                }, 10);
-            },
-            selector: '#table-1',
-            event: 'click',
-            description: 'We need to access the Today Page in order to add an event. This step allows you to add an event.',
-            shape: 'rectangle',
-            timeout: 0,
-            showSkip: false,
-            arrowColor: 'transparent',
-        }
-    ];
+
+    switch (quiz_num) {
+        case 1: case 2: case 3: case 4: // SKILLS QUIZ 1,2,3,4 -----------------------------------------------------------------------------------------------------------------
+            var enjoyhint_script_data = [
+                {
+                    // Step 1
+                    onBeforeStart: function() {
+                        $(document).ready(function(){
+                            $("#calendar-link").removeAttr("onClick");
+                            $("#health-link").removeAttr("onClick");
+                            $("#notes-link").removeAttr("onClick");
+                            $("#help-link").removeAttr("onClick");
+                        })
+                        startTimer("today-link");
+                        setTimeout( function() {
+                            incorrectClick("today-link", 1, quiz_num);
+                        }, 10);
+                    },
+                    selector: '#today-link',
+                    event: 'click',
+                    description: 'We need to access the Today Page in order to add an event. This step allows you to add an event.',
+                    shape: 'rectangle',
+                    timeout: 0,
+                    showSkip: false,
+                    arrowColor: 'transparent',
+                }
+            ];
+        break;
+        case 11:
+            var enjoyhint_script_data = [
+                {
+                    // Step 1
+                    onBeforeStart: function() {
+                        $(document).ready(function(){
+                            $("#today-link").removeAttr("onClick");
+                            $("#calendar-link").removeAttr("onClick");
+                            $("#health-link").removeAttr("onClick");
+                            $("#notes-link").removeAttr("onClick");
+                            $("#help-link").removeAttr("onClick");
+                            $("#add-new-note").removeAttr("onClick");
+                        })
+                        startTimer("add-new-folder");
+                        setTimeout( function() {
+                            incorrectClick("add-new-folder", 1, quiz_num);
+                        }, 10);
+                    },
+                    selector: '#add-new-folder',
+                    event: 'click',
+                    description: 'We need to click on the Add New Folder button.',
+                    shape: 'rectangle',
+                    timeout: 0,
+                    showSkip: false,
+                    arrowColor: 'transparent',
+                },
+                {
+                    //step 2
+                    onBeforeStart: function() {
+                        $(document).ready(function(){
+                            $("#today-link").removeAttr("onClick");
+                            // Need to disable save and close
+                        })
+                        startTimer("modal-folder-title");
+                        setTimeout( function() {
+                            incorrectClick("modal-folder-title", 1, quiz_num);
+                        }, 10);
+                    },
+                    selector: '#modal-folder-title',
+                    event: 'click',
+                    description: 'We need to click in the title field.',
+                    shape: 'rectangle',
+                    timeout: 0,
+                    showSkip: false,
+                    arrowColor: 'transparent',
+                },
+                {   // Step 3
+                    onBeforeStart: function(){
+                        // i = 0;
+                        $(document).ready(function(){
+                            parent.showHint();
+                            $("#enjoyhint_label").addClass("enjoyhint_hide");
+                            $("#modal-folder-title").on("input", function() {
+                                if (this.value.length < 5){
+                                    $(".enjoyhint_next_btn").css("cssText", "pointer-events: none !important;");
+                                    $(".enjoyhint_next_btn").css("cssText", "display: none !important;");
+                                } else {
+                                    $(".enjoyhint_next_btn").css("cssText", "pointer-events: auto !important;");
+                                    $(".enjoyhint_next_btn").css("cssText", "display: inline-block !important;");
+                                }
+                            });
+                        });
+                        resetTimer("modal-folder-title");
+                    },
+                    selector: '#modal-folder-title',
+                    event: 'next',
+                    event_type: 'next',
+                    description:'Enter the title for this folder and then press the Next button to the right',
+                    shape: 'rectangle',
+                    timeout: 0,
+                    showSkip: false,
+                    showPrev: false,
+                    showNext: true,
+                    arrowColor: 'transparent',
+                },
+                {
+                    //step 4
+                    onBeforeStart: function() {
+                        $(document).ready(function(){
+                            $("#today-link").removeAttr("onClick");
+                        })
+                        startTimer("modal-folder-save");
+                        setTimeout( function() {
+                            incorrectClick("modal-folder-save", 1, quiz_num);
+                        }, 10);
+                    },
+                    selector: '#modal-folder-save',
+                    event: 'click',
+                    description: 'We need to click save to store the data.',
+                    shape: 'rectangle',
+                    timeout: 0,
+                    showSkip: false,
+                    arrowColor: 'transparent',
+                },
+                {
+                    //step 5
+                    onBeforeStart: function() {
+                        $(document).ready(function(){
+                            $("#today-link").removeAttr("onClick");
+                        })
+                        startTimer("modal-folder-close");
+                        setTimeout( function() {
+                            incorrectClick("modal-folder-close", 1, quiz_num);
+                        }, 10);
+                    },
+                    selector: '#modal-folder-close',
+                    event: 'click',
+                    description: 'We need to click close.',
+                    shape: 'rectangle',
+                    timeout: 0,
+                    showSkip: false,
+                    arrowColor: 'transparent',
+                },
+            ];
+        break;
+        case 12:
+            var enjoyhint_script_data = [
+                {
+                    // Step 1
+                    onBeforeStart: function() {
+                        $(document).ready(function(){
+                            $("#today-link").removeAttr("onClick");
+                            $("#calendar-link").removeAttr("onClick");
+                            $("#health-link").removeAttr("onClick");
+                            $("#notes-link").removeAttr("onClick");
+                            $("#help-link").removeAttr("onClick");
+                            $("#add-new-note").removeAttr("onClick");
+                        })
+                        startTimer("add-new-folder");
+                        setTimeout( function() {
+                            incorrectClick("add-new-folder", 1, quiz_num);
+                        }, 10);
+                    },
+                    selector: '#add-new-folder',
+                    event: 'click',
+                    description: 'We need to click on the Add New Folder button.',
+                    shape: 'rectangle',
+                    timeout: 0,
+                    showSkip: false,
+                    arrowColor: 'transparent',
+                },
+                {
+                    //step 2
+                    onBeforeStart: function() {
+                        $(document).ready(function(){
+                            $("#today-link").removeAttr("onClick");
+                            // Need to disable save and close
+                        })
+                        startTimer("modal-folder-title");
+                        setTimeout( function() {
+                            incorrectClick("modal-folder-title", 1, quiz_num);
+                        }, 10);
+                    },
+                    selector: '#modal-folder-title',
+                    event: 'click',
+                    description: 'We need to click in the title field.',
+                    shape: 'rectangle',
+                    timeout: 0,
+                    showSkip: false,
+                    arrowColor: 'transparent',
+                },
+                {   // Step 3
+                    onBeforeStart: function(){
+                        // i = 0;
+                        $(document).ready(function(){
+                            parent.showHint();
+                            $("#enjoyhint_label").addClass("enjoyhint_hide");
+                            $("#modal-folder-title").on("input", function() {
+                                if (this.value.length < 5){
+                                    $(".enjoyhint_next_btn").css("cssText", "pointer-events: none !important;");
+                                    $(".enjoyhint_next_btn").css("cssText", "display: none !important;");
+                                } else {
+                                    $(".enjoyhint_next_btn").css("cssText", "pointer-events: auto !important;");
+                                    $(".enjoyhint_next_btn").css("cssText", "display: inline-block !important;");
+                                }
+                            });
+                        });
+                        resetTimer("modal-folder-title");
+                    },
+                    selector: '#modal-folder-title',
+                    event: 'next',
+                    event_type: 'next',
+                    description:'Enter the title for this folder and then press the Next button to the right',
+                    shape: 'rectangle',
+                    timeout: 0,
+                    showSkip: false,
+                    showPrev: false,
+                    showNext: true,
+                    arrowColor: 'transparent',
+                },
+                {
+                    //step 4
+                    onBeforeStart: function() {
+                        $(document).ready(function(){
+                            $("#today-link").removeAttr("onClick");
+                        })
+                        startTimer("modal-folder-save");
+                        setTimeout( function() {
+                            incorrectClick("modal-folder-save", 1, quiz_num);
+                        }, 10);
+                    },
+                    selector: '#modal-folder-save',
+                    event: 'click',
+                    description: 'We need to click save to store the data.',
+                    shape: 'rectangle',
+                    timeout: 0,
+                    showSkip: false,
+                    arrowColor: 'transparent',
+                },
+                {
+                    //step 5
+                    onBeforeStart: function() {
+                        $(document).ready(function(){
+                            $("#today-link").removeAttr("onClick");
+                        })
+                        startTimer("modal-folder-close");
+                        setTimeout( function() {
+                            incorrectClick("modal-folder-close", 1, quiz_num);
+                        }, 10);
+                    },
+                    selector: '#modal-folder-close',
+                    event: 'click',
+                    description: 'We need to click close.',
+                    shape: 'rectangle',
+                    timeout: 0,
+                    showSkip: false,
+                    arrowColor: 'transparent',
+                },
+            ];
+        default:
+            break;
+    }
+
     // run the array of step(s)
     $(document).ready(function() {
     enjoyhint_instance = new EnjoyHint({});
