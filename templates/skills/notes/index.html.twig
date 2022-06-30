@@ -143,7 +143,7 @@
             class="d-flex flex-grow-1 w-100 flex-column"
             data-url="{{ path('sq_notes_partial_folders') }}"
             data-selected-folder="{% if selectedFolder %}{{ selectedFolder.entryToken }}{% endif %}">
-            <button class="btn app-bs-btn btn-secondary app-bs-btn-secondary m-1 js-add-new-folder">
+            <button class="btn app-bs-btn btn-secondary app-bs-btn-secondary m-1 js-add-new-folder" id="add-new-folder">
                 <span class="d-flex align-items-center justify-content-center add-resource">
                     <img class="mr-1" src="{{ asset('img/FolderPlus50.png') }}"/>
                     Add New Folder
@@ -163,7 +163,7 @@
             class="d-flex flex-grow-1 w-100 flex-column bg-manilla"
             data-url="{{ path('sq_notes_partial_notes', {folderToken: '_FOLDER_ID_'}) }}">
             <button
-                    class="btn app-bs-btn btn-secondary app-bs-btn-secondary m-1 js-add-new-note"
+                    class="btn app-bs-btn btn-secondary app-bs-btn-secondary m-1 js-add-new-note" id="add-new-note"
                     {% if folders|length == 0 %}disabled{% endif %}
             >
                 <span class="d-flex align-items-center justify-content-center add-resource">
@@ -453,20 +453,22 @@
             </div>
             <div class="modal-body pb-0">
                 <div class="font-weight-bold">Title:</div>
-                <input class="app-input js-folder-title mt-1 w-100" />
+                <input class="app-input js-folder-title mt-1 w-100" id="modal-folder-title" />
                 <button class="app-input-btn text-left js-folder-title-button mt-1 w-100 d-none"></button>
             </div>
             <div class="modal-footer d-flex justify-content-between">
                 <button
                         type="button"
                         class="btn btn-primary app-bs-btn app-bs-btn-primary font-weight-bold js-close"
-                        data-type="folder">
+                        data-type="folder"
+                        id="modal-folder-close">
                     Close
                 </button>
                 <button
                         type="button"
                         class="btn btn-primary app-bs-btn app-bs-btn-primary font-weight-bold js-action"
-                        data-type="folder">
+                        data-type="folder"
+                        id="modal-folder-save">
                     <span class="spinner-border spinner-border-sm d-none js-loader" role="status" aria-hidden="true"></span>
                     <span class="js-action-text">Save</span>
                 </button>
@@ -489,11 +491,11 @@
             </div>
             <div class="modal-body pt-0 d-flex flex-column">
                 <div class="font-weight-bold">Title</div>
-                <input class="app-input js-note-title mt-1 w-100" />
+                <input class="app-input js-note-title mt-1 w-100" id="modal-note-title" />
                 <button class="app-input-btn text-left js-note-title-button mt-1 w-100 d-none"></button>
 
                 <div class="font-weight-bold mt-3">Content</div>
-                <textarea class="app-input mt-1 w-100 js-note-content flex-grow-1"></textarea>
+                <textarea class="app-input mt-1 w-100 js-note-content flex-grow-1" id="modal-note-content"></textarea>
                 <div class="app-input-btn text-left js-note-content-button mt-1 w-100 flex-grow-1 h-100 d-none">
                     <span class="pt-2 js-content"></span>
                 </div>
@@ -502,13 +504,15 @@
                 <button
                         type="button"
                         class="btn btn-primary app-bs-btn app-bs-btn-primary font-weight-bold js-close"
-                        data-type="folder">
+                        data-type="folder"
+                        id="modal-note-close">
                     Close
                 </button>
                 <button
                         type="button"
                         class="btn btn-primary app-bs-btn app-bs-btn-primary font-weight-bold js-action"
-                        data-type="folder">
+                        data-type="folder"
+                        id="modal-note-save">
                     <span class="spinner-border spinner-border-sm d-none js-loader" role="status" aria-hidden="true"></span>
                     <span class="js-action-text">Save</span>
                 </button>
