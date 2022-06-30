@@ -154,6 +154,8 @@ function notesView(quiz_num) {
                         // i = 0;
                         $(document).ready(function(){
                             parent.showHint();
+                            $("#modal-folder-save").removeAttr("onclick");
+                            $("#modal-folder-close").removeAttr("onclick");
                             $("#enjoyhint_label").addClass("enjoyhint_hide");
                             $("#modal-folder-title").on("input", function() {
                                 if (this.value.length < 5){
@@ -217,7 +219,7 @@ function notesView(quiz_num) {
                     arrowColor: 'transparent',
                 },
             ];
-        break;
+            break;
         case 12:
             var enjoyhint_script_data = [
                 {
@@ -269,6 +271,7 @@ function notesView(quiz_num) {
                         // i = 0;
                         $(document).ready(function(){
                             parent.showHint();
+                            $("#modal-folder-save").removeAttr("onclick");
                             $("#enjoyhint_label").addClass("enjoyhint_hide");
                             $("#modal-folder-title").on("input", function() {
                                 if (this.value.length < 5){
@@ -332,6 +335,7 @@ function notesView(quiz_num) {
                     arrowColor: 'transparent',
                 },
             ];
+            break;
         default:
             break;
     }
