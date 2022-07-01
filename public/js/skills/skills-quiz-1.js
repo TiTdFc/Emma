@@ -83,10 +83,10 @@ function notesView(quiz_num) {
                     // Step 1
                     onBeforeStart: function() {
                         $(document).ready(function(){
-                            $("#calendar-link").removeAttr("onClick");
-                            $("#health-link").removeAttr("onClick");
-                            $("#notes-link").removeAttr("onClick");
-                            $("#help-link").removeAttr("onClick");
+                            $("#calendar-link").removeAttr("onclick");
+                            $("#health-link").removeAttr("onclick");
+                            $("#notes-link").removeAttr("onclick");
+                            $("#help-link").removeAttr("onclick");
                         })
                         startTimer("today-link");
                         setTimeout( function() {
@@ -109,12 +109,12 @@ function notesView(quiz_num) {
                     // Step 1
                     onBeforeStart: function() {
                         $(document).ready(function(){
-                            $("#today-link").removeAttr("onClick");
-                            $("#calendar-link").removeAttr("onClick");
-                            $("#health-link").removeAttr("onClick");
-                            $("#notes-link").removeAttr("onClick");
-                            $("#help-link").removeAttr("onClick");
-                            $("#add-new-note").removeAttr("onClick");
+                            $("#today-link").removeAttr("onclick");
+                            $("#calendar-link").removeAttr("onclick");
+                            $("#health-link").removeAttr("onclick");
+                            $("#notes-link").removeAttr("onclick");
+                            $("#help-link").removeAttr("onclick");
+                            $("#add-new-note").removeAttr("onclick");
                         })
                         startTimer("add-new-folder");
                         setTimeout( function() {
@@ -133,12 +133,12 @@ function notesView(quiz_num) {
                     //step 2
                     onBeforeStart: function() {
                         $(document).ready(function(){
-                            $("#today-link").removeAttr("onClick");
+                            $("#today-link").removeAttr("onclick");
                             // Need to disable save and close
                         })
                         startTimer("modal-folder-title");
                         setTimeout( function() {
-                            incorrectClick("modal-folder-title", 1, quiz_num);
+                            incorrectClick("modal-folder-title", 2, quiz_num);
                         }, 10);
                     },
                     selector: '#modal-folder-title',
@@ -184,11 +184,11 @@ function notesView(quiz_num) {
                     //step 4
                     onBeforeStart: function() {
                         $(document).ready(function(){
-                            $("#today-link").removeAttr("onClick");
+                            $("#today-link").removeAttr("onclick");
                         })
                         startTimer("modal-folder-save");
                         setTimeout( function() {
-                            incorrectClick("modal-folder-save", 1, quiz_num);
+                            incorrectClick("modal-folder-save", 4, quiz_num);
                         }, 10);
                     },
                     selector: '#modal-folder-save',
@@ -203,11 +203,11 @@ function notesView(quiz_num) {
                     //step 5
                     onBeforeStart: function() {
                         $(document).ready(function(){
-                            $("#today-link").removeAttr("onClick");
+                            $("#today-link").removeAttr("onclick");
                         })
                         startTimer("modal-folder-close");
                         setTimeout( function() {
-                            incorrectClick("modal-folder-close", 1, quiz_num);
+                            incorrectClick("modal-folder-close", 5, quiz_num);
                         }, 10);
                     },
                     selector: '#modal-folder-close',
@@ -226,12 +226,12 @@ function notesView(quiz_num) {
                     // Step 1
                     onBeforeStart: function() {
                         $(document).ready(function(){
-                            $("#today-link").removeAttr("onClick");
-                            $("#calendar-link").removeAttr("onClick");
-                            $("#health-link").removeAttr("onClick");
-                            $("#notes-link").removeAttr("onClick");
-                            $("#help-link").removeAttr("onClick");
-                            $("#add-new-note").removeAttr("onClick");
+                            $("#today-link").removeAttr("onclick");
+                            $("#calendar-link").removeAttr("onclick");
+                            $("#health-link").removeAttr("onclick");
+                            $("#notes-link").removeAttr("onclick");
+                            $("#help-link").removeAttr("onclick");
+                            $("#add-new-note").removeAttr("onclick");
                         })
                         startTimer("add-new-folder");
                         setTimeout( function() {
@@ -250,12 +250,12 @@ function notesView(quiz_num) {
                     //step 2
                     onBeforeStart: function() {
                         $(document).ready(function(){
-                            $("#today-link").removeAttr("onClick");
+                            $("#today-link").removeAttr("onclick");
                             // Need to disable save and close
                         })
                         startTimer("modal-folder-title");
                         setTimeout( function() {
-                            incorrectClick("modal-folder-title", 1, quiz_num);
+                            incorrectClick("modal-folder-title", 2, quiz_num);
                         }, 10);
                     },
                     selector: '#modal-folder-title',
@@ -300,11 +300,11 @@ function notesView(quiz_num) {
                     //step 4
                     onBeforeStart: function() {
                         $(document).ready(function(){
-                            $("#today-link").removeAttr("onClick");
+                            $("#today-link").removeAttr("onclick");
                         })
                         startTimer("modal-folder-save");
                         setTimeout( function() {
-                            incorrectClick("modal-folder-save", 1, quiz_num);
+                            incorrectClick("modal-folder-save", 4, quiz_num);
                         }, 10);
                     },
                     selector: '#modal-folder-save',
@@ -319,11 +319,11 @@ function notesView(quiz_num) {
                     //step 5
                     onBeforeStart: function() {
                         $(document).ready(function(){
-                            $("#today-link").removeAttr("onClick");
+                            $("#today-link").removeAttr("onclick");
                         })
                         startTimer("modal-folder-close");
                         setTimeout( function() {
-                            incorrectClick("modal-folder-close", 1, quiz_num);
+                            incorrectClick("modal-folder-close", 5, quiz_num);
                         }, 10);
                     },
                     selector: '#modal-folder-close',
