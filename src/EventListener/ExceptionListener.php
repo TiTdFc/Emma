@@ -100,6 +100,10 @@ class ExceptionListener
             return $this->userRepository->findOneBy(['id' => $userId, 'token' => $userToken]);
         }
 
+        if (array_key_exists('username', $data)) {
+            return $this->userRepository->findOneBy(['username' => $data['username']]);
+        }
+
         return null;
     }
 
