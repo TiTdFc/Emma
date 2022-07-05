@@ -114,7 +114,11 @@ function notesView(quiz_num) {
                             $("#health-link").removeAttr("onclick");
                             $("#notes-link").removeAttr("onclick");
                             $("#help-link").removeAttr("onclick");
-                            $("#add-new-note").removeAttr("onclick");
+                            $("#add-new-note").prop("disabled",true);
+                            $("#sort-button").prop("disabled",true);
+                            $("#note-search").prop("disabled",true);
+                            $("#folder-1").prop("disabled",true);
+                            $("#folder-2").prop("disabled",true);
                         })
                         startTimer("add-new-folder");
                         setTimeout( function() {
@@ -133,9 +137,8 @@ function notesView(quiz_num) {
                     //step 2
                     onBeforeStart: function() {
                         $(document).ready(function(){
-                            $("#today-link").removeAttr("onclick");
-                            $("#modal-folder-close").removeAttr("onclick");
-                            $("#modal-folder-save").removeAttr("onclick");
+                            $("#modal-folder-close").prop("disabled",true);
+                            $("#modal-folder-save").prop("disabled",true);
                         })
                         startTimer("modal-folder-title");
                         setTimeout( function() {
@@ -155,11 +158,11 @@ function notesView(quiz_num) {
                         // i = 0;
                         $(document).ready(function(){
                             parent.showHint();
-                            $("#modal-folder-save").removeAttr("onclick");
-                            $("#modal-folder-close").removeAttr("onclick");
+                            $("#modal-folder-save").prop("disabled",true);
+                            $("#modal-folder-close").prop("disabled",true);
                             $("#enjoyhint_label").addClass("enjoyhint_hide");
                             $("#modal-folder-title").on("input", function() {
-                                if (this.value.length < 5){
+                                if (this.value.length < 8){
                                     // $(".enjoyhint_next_btn").css("cssText", "pointer-events: none !important;");
                                     $(".enjoyhint_next_btn").css("cssText", "display: none !important;");
                                 } else {
@@ -173,7 +176,7 @@ function notesView(quiz_num) {
                     selector: '#modal-folder-title',
                     event: 'next',
                     event_type: 'next',
-                    description:'Enter the title for this folder and then press the Next button to the right',
+                    description:'Enter the title ("Book List") and then press the Next button to the right',
                     shape: 'rectangle',
                     timeout: 0,
                     showSkip: false,
@@ -185,8 +188,9 @@ function notesView(quiz_num) {
                     //step 4
                     onBeforeStart: function() {
                         $(document).ready(function(){
-                            $("#today-link").removeAttr("onclick");
-                            $("#enjoyhint_label").addClass("enjoyhint_hide");
+                            $("#modal-folder-save").prop("disabled", false);
+                            $("#modal-folder-close").prop("disabled",true);
+                            $("#modal-folder-title").prop("disabled",true);
                         })
                         startTimer("modal-folder-save");
                         setTimeout( function() {
@@ -205,7 +209,9 @@ function notesView(quiz_num) {
                     //step 5
                     onBeforeStart: function() {
                         $(document).ready(function(){
-                            $("#today-link").removeAttr("onclick");
+                            $("#modal-folder-close").prop("disabled", false);
+                            $("#modal-folder-title").prop("disabled",true);
+                            $("#modal-folder-save").prop("disabled",true);
                         })
                         startTimer("modal-folder-close");
                         setTimeout( function() {
@@ -220,12 +226,8 @@ function notesView(quiz_num) {
                     showSkip: false,
                     arrowColor: 'transparent',
                 },
-            ];
-            break;
-        case 12:
-            var enjoyhint_script_data = [
                 {
-                    // Step 1
+                    // Step 6
                     onBeforeStart: function() {
                         $(document).ready(function(){
                             $("#today-link").removeAttr("onclick");
@@ -233,31 +235,56 @@ function notesView(quiz_num) {
                             $("#health-link").removeAttr("onclick");
                             $("#notes-link").removeAttr("onclick");
                             $("#help-link").removeAttr("onclick");
-                            $("#add-new-note").removeAttr("onclick");
+                            $("#add-new-note").prop("disabled",true);
+                            $("#sort-button").prop("disabled",true);
+                            $("#note-search").prop("disabled",true);
+                            $("#folder-1").prop("disabled",true);
+                            $("#folder-2").prop("disabled",true);
                         })
-                        startTimer("add-new-folder");
+                        startTimer("folder-edit-3");
                         setTimeout( function() {
-                            incorrectClick("add-new-folder", 1, quiz_num);
+                            incorrectClick("folder-edit-3", 6, quiz_num);
                         }, 10);
                     },
-                    selector: '#add-new-folder',
+                    selector: '#folder-edit-3',
                     event: 'click',
-                    description: 'We need to click on the Add New Folder button.',
+                    description: 'We need to click the Edit button on new folder.',
                     shape: 'rectangle',
                     timeout: 0,
                     showSkip: false,
                     arrowColor: 'transparent',
                 },
                 {
-                    //step 2
+                    //step 7
                     onBeforeStart: function() {
                         $(document).ready(function(){
-                            $("#today-link").removeAttr("onclick");
-                            // Need to disable save and close
+                            $("#modal-folder-close").prop("disabled",true);
+                            $("#modal-folder-title").prop("disabled",true);
+                        })
+                        startTimer("modal-folder-save");
+                        setTimeout( function() {
+                            incorrectClick("modal-folder-save", 7, quiz_num);
+                        }, 10);
+                    },
+                    selector: '#modal-folder-save',
+                    event: 'click',
+                    description: 'We need to click the Edit button.',
+                    shape: 'rectangle',
+                    timeout: 0,
+                    showSkip: false,
+                    arrowColor: 'transparent',
+                },
+                {
+                    //step 8
+                    onBeforeStart: function() {
+                        $(document).ready(function(){
+                            $("#modal-folder-close").prop("disabled",true);
+                            $("#modal-folder-save").prop("disabled",true);
+                            $("#modal-folder-title").prop("disabled",false);
                         })
                         startTimer("modal-folder-title");
                         setTimeout( function() {
-                            incorrectClick("modal-folder-title", 2, quiz_num);
+                            incorrectClick("modal-folder-title", 8, quiz_num);
                         }, 10);
                     },
                     selector: '#modal-folder-title',
@@ -268,15 +295,16 @@ function notesView(quiz_num) {
                     showSkip: false,
                     arrowColor: 'transparent',
                 },
-                {   // Step 3
+                {   // Step 9
                     onBeforeStart: function(){
                         // i = 0;
                         $(document).ready(function(){
                             parent.showHint();
-                            $("#modal-folder-save").removeAttr("onclick");
+                            $("#modal-folder-save").prop("disabled",true);
+                            $("#modal-folder-close").prop("disabled",true);
                             $("#enjoyhint_label").addClass("enjoyhint_hide");
                             $("#modal-folder-title").on("input", function() {
-                                if (this.value.length < 5){
+                                if (this.value.length < 12){
                                     $(".enjoyhint_next_btn").css("cssText", "display: none !important;");
                                 } else {
                                     $(".enjoyhint_next_btn").css("cssText", "display: inline-block;");
@@ -288,7 +316,7 @@ function notesView(quiz_num) {
                     selector: '#modal-folder-title',
                     event: 'next',
                     event_type: 'next',
-                    description:'Enter the title for this folder and then press the Next button to the right',
+                    description:'Edit the title ("Book Club List") and then press the Next button to the right',
                     shape: 'rectangle',
                     timeout: 0,
                     showSkip: false,
@@ -297,14 +325,16 @@ function notesView(quiz_num) {
                     arrowColor: 'transparent',
                 },
                 {
-                    //step 4
+                    //step 10
                     onBeforeStart: function() {
                         $(document).ready(function(){
-                            $("#today-link").removeAttr("onclick");
+                            $("#modal-folder-save").prop("disabled", false);
+                            $("#modal-folder-close").prop("disabled",true);
+                            $("#modal-folder-title").prop("disabled",true);
                         })
                         startTimer("modal-folder-save");
                         setTimeout( function() {
-                            incorrectClick("modal-folder-save", 4, quiz_num);
+                            incorrectClick("modal-folder-save", 10, quiz_num);
                         }, 10);
                     },
                     selector: '#modal-folder-save',
@@ -316,14 +346,16 @@ function notesView(quiz_num) {
                     arrowColor: 'transparent',
                 },
                 {
-                    //step 5
+                    //step 11
                     onBeforeStart: function() {
                         $(document).ready(function(){
-                            $("#today-link").removeAttr("onclick");
+                            $("#modal-folder-close").prop("disabled", false);
+                            $("#modal-folder-title").prop("disabled",true);
+                            $("#modal-folder-save").prop("disabled",true);
                         })
                         startTimer("modal-folder-close");
                         setTimeout( function() {
-                            incorrectClick("modal-folder-close", 5, quiz_num);
+                            incorrectClick("modal-folder-close", 11, quiz_num);
                         }, 10);
                     },
                     selector: '#modal-folder-close',
@@ -334,8 +366,25 @@ function notesView(quiz_num) {
                     showSkip: false,
                     arrowColor: 'transparent',
                 },
+                {
+                    // End Step
+                    onBeforeStart: function(){
+                        $(document).ready(function(){
+                            parent.nextPage();
+                        });
+                    },
+                    selector: '#modal-folder-close',
+                    event: 'click',
+                    description: '',
+                    shape: 'rectangle',
+                    timeout: 0,
+                    showSkip: false,
+                    showPrev: false,
+                    arrowColor: 'transparent',
+                }
             ];
             break;
+
         default:
             break;
     }
