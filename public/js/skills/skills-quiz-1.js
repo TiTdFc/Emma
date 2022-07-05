@@ -188,6 +188,7 @@ function notesView(quiz_num) {
                     //step 4
                     onBeforeStart: function() {
                         $(document).ready(function(){
+                            parent.hideHint();
                             $("#modal-folder-save").prop("disabled", false);
                             $("#modal-folder-close").prop("disabled",true);
                             $("#modal-folder-title").prop("disabled",true);
@@ -328,6 +329,7 @@ function notesView(quiz_num) {
                     //step 10
                     onBeforeStart: function() {
                         $(document).ready(function(){
+                            parent.hideHint();
                             $("#modal-folder-save").prop("disabled", false);
                             $("#modal-folder-close").prop("disabled",true);
                             $("#modal-folder-title").prop("disabled",true);
