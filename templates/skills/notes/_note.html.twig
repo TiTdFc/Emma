@@ -7,5 +7,5 @@
     <img alt="note" src="{{ asset('img/Note512.png') }}" width="30" height="30" class="mr-2">
     <div>{{ entry.title }}</div>
     <div class="flex-grow-1"></div>
-    <button type="button" class="btn btn-primary app-bs-btn app-bs-btn-primary">View</button>
+    <button type="button" class="btn btn-primary app-bs-btn app-bs-btn-primary" id="note-view-{{ loop.index }}">View</button>
 </div>
