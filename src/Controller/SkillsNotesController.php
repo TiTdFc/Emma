@@ -127,12 +127,14 @@ class SkillsNotesController extends BaseController
         }
 
         $title = $data['title'];
+        $category = $data['category'];
 
         $entry = new TrainingEntry();
         $entry->setUser($this->getUser());
         $entry->setTitle($title);
         $entry->setEntryType(Entry::TYPE_FOLDER);
         $entry->setEntryToken(Uuid::guidv4());
+        $entry->setFolderSetId($this->getFolderSetId($category, $this->getUser()->getProgram()));
 
         $this->persist($entry, true);
 
@@ -237,5 +239,19 @@ class SkillsNotesController extends BaseController
         ];
 
         return $this->json($data, Response::HTTP_OK);
+    }
+
+    private function getFolderSetId(string $category, string $program) {
+        if ($program === 'emma' && $category === Entry::CATEGORY_NOTES) {
+            return 1;
+        } else if ($program === 'emma' && $category === Entry::CATEGORY_MEDICAL ) {
+            return 2;
+        } else if ($program === 'davis' && $category === Entry::CATEGORY_MEDICAL) {
+            return 3;
+        } else if ($program === 'davis' && $category === Entry::CATEGORY_NOTES) {
+            return 4;
+        } else {
+            throw new \LogicException("Unknown (category, program) = ('$category', '$program')");
+        }
     }
 }

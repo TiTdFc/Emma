@@ -104,6 +104,27 @@ class TrainingEntry
     private $title;
 
     /**
+     * @var bool
+     *
+     * @ORM\Column(name="isStatic", type="boolean", nullable=false)
+     */
+    private $isStatic;
+
+    /**
+     * @var int|null
+     *
+     * @ORM\Column(name="templateId", type="integer",  nullable=true)
+     */
+    private $templateId;
+
+    /**
+     * @var int|null
+     *
+     * @ORM\Column(name="folderSetId", type="integer", nullable=true)
+     */
+    private $folderSetId;
+
+    /**
      * @var User|null
      * @ORM\ManyToOne(targetEntity=User::class, inversedBy="entries")
      * @ORM\JoinColumn(name="participantId", nullable=true, referencedColumnName="participantId")
@@ -123,6 +144,9 @@ class TrainingEntry
         $this->imageSaved = false;
         $this->frequency = 0;
         $this->folderEntryId = 1;
+        $this->isStatic = false;
+        $this->templateId = null;
+        $this->folderSetId = null;
     }
 
     public function getEntryId(): int
@@ -305,7 +329,13 @@ class TrainingEntry
 
     public function isStatic(): bool
     {
-        return false;
+        return $this->isStatic;
+    }
+
+    public function setIsStatic(bool $value): self
+    {
+        $this->isStatic = $value;
+        return $this;
     }
 
     public function getTimestampLocal(): DateTime
@@ -347,5 +377,25 @@ class TrainingEntry
         $copy->action = Event::ACTION_EDIT;
 
         return $copy;
+    }
+
+    public function getTemplateId(): ?int
+    {
+        return $this->templateId;
+    }
+
+    public function setTemplateId(?int $templateId): void
+    {
+        $this->templateId = $templateId;
+    }
+
+    public function getFolderSetId(): ?int
+    {
+        return $this->folderSetId;
+    }
+
+    public function setFolderSetId(?int $folderSetId): void
+    {
+        $this->folderSetId = $folderSetId;
     }
 }

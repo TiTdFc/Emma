@@ -233,8 +233,6 @@ class TrainingEntryRepository extends ServiceEntityRepository implements NoteRep
     }
 
     /**
-     * TrainingEntry has no program distinction, so this method doesn't actually do anything.
-     *
      * @param QueryBuilder $queryBuilder
      * @param string $category
      * @param string $program
@@ -242,7 +240,22 @@ class TrainingEntryRepository extends ServiceEntityRepository implements NoteRep
      */
     public function forCategoryProgram(QueryBuilder $queryBuilder, string $category, string $program): QueryBuilder
     {
-        return $queryBuilder;
+        $folderSetId = 0;
+        if ($program === 'emma' && $category === Entry::CATEGORY_NOTES) {
+            $folderSetId = 1;
+        } else if ($program === 'emma' && $category === Entry::CATEGORY_MEDICAL ) {
+            $folderSetId = 2;
+        } else if ($program === 'davis' && $category === Entry::CATEGORY_MEDICAL) {
+            $folderSetId = 3;
+        } else if ($program === 'davis' && $category === Entry::CATEGORY_NOTES) {
+            $folderSetId = 4;
+        } else {
+            throw new \LogicException("Unknown (category, program) = ('$category', '$program')");
+        }
+
+        return $queryBuilder->andWhere('entry.folderSetId = :folderSetId')
+            ->setParameter('folderSetId', $folderSetId)
+        ;
     }
 
     public function forLikeQuery(QueryBuilder $queryBuilder, string $query): QueryBuilder

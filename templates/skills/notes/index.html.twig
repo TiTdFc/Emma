@@ -85,6 +85,7 @@
 
 {% block body %}
 <div id="notes-index"
+    data-category="{{ category }}"
     data-create-folder-url="{{ path('sq_notes_create_folder') }}"
     data-update-folder-url="{{ path('sq_notes_update_folder') }}"
     data-create-note-url="{{ path('sq_notes_create_note') }}"
@@ -549,8 +550,9 @@
     <script src="{{ asset('js/notes.js') }}"></script>
     <script>
         class AddEditFolderModal {
-            constructor(createUrl, updateUrl) {
+            constructor(createUrl, updateUrl, category) {
                 this.mode = 'create';
+                this.category = category;
                 this.showing = false;
 
                 this.createUrl = createUrl;
@@ -655,6 +657,7 @@
 
                 const body = {
                     title: title,
+                    category: this.category
                 };
 
                 $.ajax({
@@ -982,7 +985,7 @@
             const folderNotes = new FolderNotes(notesContainer.dataset.category, dataset);
             folderNotes.interactions = false;
 
-            const addEditFolderModal = new AddEditFolderModal(dataset.createFolderUrl, dataset.updateFolderUrl);
+            const addEditFolderModal = new AddEditFolderModal(dataset.createFolderUrl, dataset.updateFolderUrl, dataset.category);
             const addEditNoteModal = new AddEditNoteModal(dataset.createNoteUrl, dataset.updateNoteUrl);
 
             $('.js-add-new-folder').on('click', () => {
