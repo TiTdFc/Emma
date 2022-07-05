@@ -387,6 +387,37 @@ class PagesController extends AbstractController
                     }
                 }
 
+                if ($page->getModelId() === 11) {
+                    // make sure there are no previous entries
+                    $this->deleteEntriesByUserId();
+
+                    // Add folders needed by skills quiz
+
+
+                }
+
+                if ($page->getModelId() === 12) {
+                    // remove notes / folders created from previous skills quiz
+                    $this->deleteEntriesByUserId();
+
+
+                }
+
+                if ($page->getModelId() === 13) {
+                    // remove notes / folders created from previous skills quiz
+                    $this->deleteEntriesByUserId();
+
+
+                }
+
+                if ($page->getModelId() === 14) {
+                    // remove notes / folders created from previous skills quiz
+                    $this->deleteEntriesByUserId();
+
+
+                }
+
+
             } // end skills quiz check
 
             // need to make sure the last events created by skills quizzes are removed
@@ -488,7 +519,7 @@ class PagesController extends AbstractController
         $entityManager->flush();
     }
 
-    private function deleteNotesByUserId()
+    private function deleteEntriesByUserId()
     {
         $doctrine = $this->getDoctrine();
         $entityManager = $this->getDoctrine()->getManager();
