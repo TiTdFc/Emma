@@ -8,6 +8,7 @@
 
 namespace App\Controller;
 
+use App\Entity\TrainingEntry;
 use App\Entity\TrainingEvent;
 use App\Entity\GoalSettingDataExample;
 use App\Entity\MachineLearningDecision;
@@ -482,6 +483,23 @@ class PagesController extends AbstractController
         $event = $eventRepo->findOneBy(array('participantId' => $user->getId(), 'taskTitle' => $title, 'eventDate' => $dateTime));
         if ($event) {
             $entityManager->remove($event);
+        }
+
+        $entityManager->flush();
+    }
+
+    private function deleteNotesByUserId()
+    {
+        $doctrine = $this->getDoctrine();
+        $entityManager = $this->getDoctrine()->getManager();
+        $user = $this->getUser();
+
+        $entryRepo = $doctrine->getRepository(TrainingEntry::class);
+        $entries = $entryRepo->findBy(array('participantId' => $user->getId()));
+
+        foreach ($entries as $entry)
+        {
+            $entityManager->remove($entry);
         }
 
         $entityManager->flush();
