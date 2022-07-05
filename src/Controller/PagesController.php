@@ -526,7 +526,7 @@ class PagesController extends AbstractController
         $user = $this->getUser();
 
         $entryRepo = $doctrine->getRepository(TrainingEntry::class);
-        $entries = $entryRepo->findBy(array('participantId' => $user->getId()));
+        $entries = $entryRepo->findBy(array('user' => $user));
 
         foreach ($entries as $entry)
         {
