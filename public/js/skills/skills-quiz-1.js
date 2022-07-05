@@ -134,7 +134,8 @@ function notesView(quiz_num) {
                     onBeforeStart: function() {
                         $(document).ready(function(){
                             $("#today-link").removeAttr("onclick");
-                            // Need to disable save and close
+                            $("#modal-folder-close").removeAttr("onclick");
+                            $("#modal-folder-save").removeAttr("onclick");
                         })
                         startTimer("modal-folder-title");
                         setTimeout( function() {
@@ -159,11 +160,11 @@ function notesView(quiz_num) {
                             $("#enjoyhint_label").addClass("enjoyhint_hide");
                             $("#modal-folder-title").on("input", function() {
                                 if (this.value.length < 5){
-                                    $(".enjoyhint_next_btn").css("cssText", "pointer-events: none !important;");
+                                    // $(".enjoyhint_next_btn").css("cssText", "pointer-events: none !important;");
                                     $(".enjoyhint_next_btn").css("cssText", "display: none !important;");
                                 } else {
-                                    $(".enjoyhint_next_btn").css("cssText", "pointer-events: auto !important;");
-                                    $(".enjoyhint_next_btn").css("cssText", "display: inline-block !important;");
+                                    // $(".enjoyhint_next_btn").css("cssText", "pointer-events: auto !important;");
+                                    $(".enjoyhint_next_btn").css("cssText", "display: inline-block;");
                                 }
                             });
                         });
@@ -185,6 +186,7 @@ function notesView(quiz_num) {
                     onBeforeStart: function() {
                         $(document).ready(function(){
                             $("#today-link").removeAttr("onclick");
+                            $("#enjoyhint_label").addClass("enjoyhint_hide");
                         })
                         startTimer("modal-folder-save");
                         setTimeout( function() {
@@ -275,11 +277,9 @@ function notesView(quiz_num) {
                             $("#enjoyhint_label").addClass("enjoyhint_hide");
                             $("#modal-folder-title").on("input", function() {
                                 if (this.value.length < 5){
-                                    $(".enjoyhint_next_btn").css("cssText", "pointer-events: none !important;");
                                     $(".enjoyhint_next_btn").css("cssText", "display: none !important;");
                                 } else {
-                                    $(".enjoyhint_next_btn").css("cssText", "pointer-events: auto !important;");
-                                    $(".enjoyhint_next_btn").css("cssText", "display: inline-block !important;");
+                                    $(".enjoyhint_next_btn").css("cssText", "display: inline-block;");
                                 }
                             });
                         });
