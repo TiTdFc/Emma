@@ -342,7 +342,7 @@
     overflow:hidden;
     color:black;
     font-weight: bold;
-    background-color: lightgrey;
+    background-color: lightgrey !important;
     border: solid thin;
     border-color: blue;
     border-radius: 10px;
