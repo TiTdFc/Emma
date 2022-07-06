@@ -87,6 +87,11 @@ function notesView(quiz_num) {
                             $("#health-link").removeAttr("onclick");
                             $("#notes-link").removeAttr("onclick");
                             $("#help-link").removeAttr("onclick");
+                            $("#add-new-note").prop("disabled",true);
+                            $("#sort-button").prop("disabled",true);
+                            $("#note-search").prop("disabled",true);
+                            $("#folder-1").prop("disabled",true);
+                            $("#folder-2").prop("disabled",true);
                         })
                         startTimer("today-link");
                         setTimeout( function() {
