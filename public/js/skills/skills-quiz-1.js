@@ -869,11 +869,11 @@ function notesView(quiz_num) {
 
     // run the array of step(s)
     $(document).ready(function() {
-    enjoyhint_instance = new EnjoyHint({});
-    enjoyhint_instance.setScript(enjoyhint_script_data);
-    enjoyhint_instance.runScript();
+        enjoyhint_instance = new EnjoyHint({});
+        enjoyhint_instance.setScript(enjoyhint_script_data);
+        enjoyhint_instance.runScript();
     })
-};
+}
 
 // DAY VIEW PAGE
 function dayView(quiz_num) { 
@@ -1090,14 +1090,14 @@ function dayView(quiz_num) {
             ];
             break;
     } // end of switch
-    
+
     // run the array of step(s)
-     $(document).ready(function() {
+    $(document).ready(function() {
         enjoyhint_instance = new EnjoyHint({});
         enjoyhint_instance.setScript(enjoyhint_script_data);
         enjoyhint_instance.runScript();
-     });
-};
+    })
+}
 
 // DAY VIEW 2
 function dayView2(quiz_num) {

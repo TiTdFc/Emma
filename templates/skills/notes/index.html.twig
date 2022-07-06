@@ -91,23 +91,23 @@
     data-create-note-url="{{ path('sq_notes_create_note') }}"
     data-update-note-url="{{ path('sq_notes_update_note') }}">
     <div class="d-flex notes-navbar">
-        <a href="{{ path('sq_home') }}" class="flex-grow-1 w-100 old-link d-inline-flex align-items-center active" id="today-link">
+        <a href="{{ path('sq_home') }}" class="flex-grow-1 w-100 old-link d-inline-flex align-items-center active" id="today-link" onclick="location.href=this.href+'?y=2021&m=5&d=10&sq='+sq;return false">
             <img src="{{ asset('img/home.png') }}" class="icon">
             TODAY
         </a>
-        <a href="{{ path('sq_calendar') }}" class="flex-grow-1 w-100 old-link d-inline-flex align-items-center" id="calendar-link">
+        <a href="{{ path('sq_calendar') }}" class="flex-grow-1 w-100 old-link d-inline-flex align-items-center" id="calendar-link" onclick="location.href=this.href+'?y=2021&m=5&d=10&sq='+sq;return false">
             <img src="{{ asset('img/calendar.png') }}" class="icon">
             CALENDAR
         </a>
-        <a href="{{ path('sq_health') }}" class="flex-grow-1 w-100 old-link d-inline-flex align-items-center" id="health-link">
+        <a href="{{ path('sq_health') }}" class="flex-grow-1 w-100 old-link d-inline-flex align-items-center" id="health-link" onclick="location.href=this.href+'?y=2021&m=5&d=10&sq='+sq;return false">
             <img src="{{ asset('img/heart-icon.png') }}" class="icon">
             HEALTH
         </a>
-        <a href="{{ path('sq_notes') }}" class="flex-grow-1 w-100 old-link d-inline-flex align-items-center" id="notes-link">
+        <a href="{{ path('sq_notes') }}" class="flex-grow-1 w-100 old-link d-inline-flex align-items-center" id="notes-link" onclick="location.href=this.href+'?y=2021&m=5&d=10&sq='+sq;return false">
             <img src="{{ asset('img/note.png') }}" class="icon">
             NOTES
         </a>
-        <a href="{{ path('sq_help') }}" class="old-link help-link" id="help-link">
+        <a href="{{ path('sq_help') }}" class="old-link help-link" id="help-link" onclick="location.href=this.href+'?y=2021&m=5&d=10&sq='+sq;return false">
             <img src="{{ asset('img/circle-question.png') }}">
         </a>
     </div>
