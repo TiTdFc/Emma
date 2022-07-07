@@ -108,6 +108,7 @@ function notesView(quiz_num) {
                 }
             ];
         break;
+
         case 11:
             var enjoyhint_script_data = [
                 {
@@ -391,6 +392,7 @@ function notesView(quiz_num) {
                 }
             ];
             break;
+
         case 12:
             var enjoyhint_script_data = [
                 {
@@ -674,6 +676,7 @@ function notesView(quiz_num) {
                 }
             ];
             break;
+
         case 13:
             var enjoyhint_script_data = [
                 {
@@ -1121,7 +1124,279 @@ function notesView(quiz_num) {
 
         case 15:
             var enjoyhint_script_data = [
+                {
+                    // Step 1
+                    onBeforeStart: function() {
+                        $(document).ready(function(){
+                            $("#today-link").removeAttr("onclick");
+                            $("#calendar-link").removeAttr("onclick");
+                            $("#health-link").removeAttr("onclick");
+                            $("#notes-link").removeAttr("onclick");
+                            $("#help-link").removeAttr("onclick");
+                            $("#add-new-note").css("cssText", "pointer-events: none !important;");
+                            $("#note-search").prop("disabled",true);
+                            $("#folder-1").prop("disabled",true);
+                            $("#folder-2").prop("disabled",true);
+                            $("#folder-3").prop("disabled",true);
+                            $("#folder-edit-3").css("cssText", "pointer-events: none !important;");
+                        })
+                        startTimer("sort-button");
+                        setTimeout( function() {
+                            incorrectClick("sort-button", 1, quiz_num);
+                        }, 10);
+                    },
+                    selector: '#sort-button',
+                    event: 'click',
+                    description: 'We need to click in the Sort By box.',
+                    shape: 'rectangle',
+                    timeout: 0,
+                    showSkip: false,
+                    arrowColor: 'transparent',
+                },
+                {
+                    // Step 2
+                    onBeforeStart: function() {
+                        $(document).ready(function(){
+                            $("#sort-relevant").css("cssText", "pointer-events: none !important;");
+                            $("#sort-modal-close").css("cssText", "pointer-events: none !important;");
+                        })
+                        startTimer("sort-alphabetical");
+                        setTimeout( function() {
+                            incorrectClick("sort-alphabetical", 2, quiz_num);
+                        }, 10);
+                    },
+                    selector: '#sort-alphabetical',
+                    event: 'click',
+                    description: 'We need to click A-Z (alphabetical order).',
+                    shape: 'rectangle',
+                    timeout: 0,
+                    showSkip: false,
+                    arrowColor: 'transparent',
+                },
+                {
+                    // Step 3
+                    onBeforeStart: function() {
+                        $(document).ready(function(){
+                            $("#folder-2").prop("disabled",false);
+                            // This doesn't seem to be working
+                            $("#folder-edit-2").css("cssText", "pointer-events: none !important;");
+                        })
+                        startTimer("folder-2");
+                        setTimeout( function() {
+                            incorrectClick("folder-2", 3, quiz_num);
+                        }, 10);
+                    },
+                    selector: '#folder-2',
+                    event: 'click',
+                    description: 'We need to click on Lawn Ideas folder.',
+                    shape: 'rectangle',
+                    timeout: 0,
+                    showSkip: false,
+                    arrowColor: 'transparent',
+                },
+                {
+                    // Step 4
+                    onBeforeStart: function() {
+                        $(document).ready(function(){
+                            $("#sort-button").prop("disabled",true);
+                            $("#note-search").prop("disabled",false);
+                        })
+                        startTimer("note-search");
+                        setTimeout( function() {
+                            incorrectClick("note-search", 4, quiz_num);
+                        }, 10);
+                    },
+                    selector: '#note-search',
+                    event: 'click',
+                    description: 'We need to click in the search box.',
+                    shape: 'rectangle',
+                    timeout: 0,
+                    showSkip: false,
+                    arrowColor: 'transparent',
+                },
+                {   // Step 5
+                    onBeforeStart: function(){
+                        $(document).ready(function(){
+                            parent.showHint();
+                            $("#enjoyhint_label").addClass("enjoyhint_hide");
+                            $("#note-search").on("input", function() {
+                                if (this.value.length < 4){
+                                    $(".enjoyhint_next_btn").css("cssText", "pointer-events: none !important;");
+                                    $(".enjoyhint_next_btn").css("cssText", "display: none !important;");
+                                } else {
+                                    $(".enjoyhint_next_btn").css("cssText", "pointer-events: auto !important;");
+                                    $(".enjoyhint_next_btn").css("cssText", "display: inline-block;");
+                                }
+                            });
+                        });
+                        resetTimer("note-search");
+                    },
+                    selector: '#note-search',
+                    event: 'next',
+                    event_type: 'next',
+                    description:'Type "Tree" into the search box',
+                    shape: 'rectangle',
+                    timeout: 0,
+                    showSkip: false,
+                    showPrev: false,
+                    showNext: true,
+                    arrowColor: 'transparent',
+                },
+                {
+                    // End Step
+                    onBeforeStart: function(){
+                        $(document).ready(function(){
+                            parent.nextPage();
+                        });
+                    },
+                    selector: '#note-search',
+                    event: 'click',
+                    description: '',
+                    shape: 'rectangle',
+                    timeout: 0,
+                    showSkip: false,
+                    showPrev: false,
+                    arrowColor: 'transparent',
+                }
+            ];
+            break;
 
+        case 16:
+            var enjoyhint_script_data = [
+                {
+                    // Step 1
+                    onBeforeStart: function() {
+                        $(document).ready(function(){
+                            $("#today-link").removeAttr("onclick");
+                            $("#calendar-link").removeAttr("onclick");
+                            $("#health-link").removeAttr("onclick");
+                            $("#notes-link").removeAttr("onclick");
+                            $("#help-link").removeAttr("onclick");
+                            $("#add-new-note").css("cssText", "pointer-events: none !important;");
+                            $("#note-search").prop("disabled",true);
+                            $("#folder-1").prop("disabled",true);
+                            $("#folder-2").prop("disabled",true);
+                            $("#folder-3").prop("disabled",true);
+                            $("#folder-edit-3").css("cssText", "pointer-events: none !important;");
+                        })
+                        startTimer("sort-button");
+                        setTimeout( function() {
+                            incorrectClick("sort-button", 1, quiz_num);
+                        }, 10);
+                    },
+                    selector: '#sort-button',
+                    event: 'click',
+                    description: 'We need to click in the Sort By box.',
+                    shape: 'rectangle',
+                    timeout: 0,
+                    showSkip: false,
+                    arrowColor: 'transparent',
+                },
+                {
+                    // Step 2
+                    onBeforeStart: function() {
+                        $(document).ready(function(){
+                            $("#sort-relevant").css("cssText", "pointer-events: none !important;");
+                            $("#sort-modal-close").css("cssText", "pointer-events: none !important;");
+                        })
+                        startTimer("sort-alphabetical");
+                        setTimeout( function() {
+                            incorrectClick("sort-alphabetical", 2, quiz_num);
+                        }, 10);
+                    },
+                    selector: '#sort-alphabetical',
+                    event: 'click',
+                    description: 'We need to click A-Z (alphabetical order).',
+                    shape: 'rectangle',
+                    timeout: 0,
+                    showSkip: false,
+                    arrowColor: 'transparent',
+                },
+                {
+                    // Step 3
+                    onBeforeStart: function() {
+                        $(document).ready(function(){
+                            $("#folder-2").prop("disabled",false);
+                            // This doesn't seem to be working
+                            $("#folder-edit-2").css("cssText", "pointer-events: none !important;");
+                        })
+                        startTimer("folder-2");
+                        setTimeout( function() {
+                            incorrectClick("folder-2", 3, quiz_num);
+                        }, 10);
+                    },
+                    selector: '#folder-2',
+                    event: 'click',
+                    description: 'We need to click on Holiday Gifts folder.',
+                    shape: 'rectangle',
+                    timeout: 0,
+                    showSkip: false,
+                    arrowColor: 'transparent',
+                },
+                {
+                    // Step 4
+                    onBeforeStart: function() {
+                        $(document).ready(function(){
+                            $("#sort-button").prop("disabled",true);
+                            $("#note-search").prop("disabled",false);
+                        })
+                        startTimer("note-search");
+                        setTimeout( function() {
+                            incorrectClick("note-search", 4, quiz_num);
+                        }, 10);
+                    },
+                    selector: '#note-search',
+                    event: 'click',
+                    description: 'We need to click in the search box.',
+                    shape: 'rectangle',
+                    timeout: 0,
+                    showSkip: false,
+                    arrowColor: 'transparent',
+                },
+                {   // Step 5
+                    onBeforeStart: function(){
+                        $(document).ready(function(){
+                            parent.showHint();
+                            $("#enjoyhint_label").addClass("enjoyhint_hide");
+                            $("#note-search").on("input", function() {
+                                if (this.value.length < 4){
+                                    $(".enjoyhint_next_btn").css("cssText", "pointer-events: none !important;");
+                                    $(".enjoyhint_next_btn").css("cssText", "display: none !important;");
+                                } else {
+                                    $(".enjoyhint_next_btn").css("cssText", "pointer-events: auto !important;");
+                                    $(".enjoyhint_next_btn").css("cssText", "display: inline-block;");
+                                }
+                            });
+                        });
+                        resetTimer("note-search");
+                    },
+                    selector: '#note-search',
+                    event: 'next',
+                    event_type: 'next',
+                    description:'Type "Lori" into the search box',
+                    shape: 'rectangle',
+                    timeout: 0,
+                    showSkip: false,
+                    showPrev: false,
+                    showNext: true,
+                    arrowColor: 'transparent',
+                },
+                {
+                    // End Step
+                    onBeforeStart: function(){
+                        $(document).ready(function(){
+                            parent.nextPage();
+                        });
+                    },
+                    selector: '#note-search',
+                    event: 'click',
+                    description: '',
+                    shape: 'rectangle',
+                    timeout: 0,
+                    showSkip: false,
+                    showPrev: false,
+                    arrowColor: 'transparent',
+                }
             ];
             break;
 
