@@ -898,6 +898,227 @@ function notesView(quiz_num) {
             ];
             break;
 
+        case 14:
+            var enjoyhint_script_data = [
+                {
+                    // Step 1
+                    onBeforeStart: function() {
+                        $(document).ready(function(){
+                            $("#today-link").removeAttr("onclick");
+                            $("#calendar-link").removeAttr("onclick");
+                            $("#health-link").removeAttr("onclick");
+                            $("#notes-link").removeAttr("onclick");
+                            $("#help-link").removeAttr("onclick");
+                            $("#add-new-note").prop("disabled",true);
+                            $("#sort-button").prop("disabled",true);
+                            $("#note-search").prop("disabled",true);
+                            $("#folder-1").prop("disabled",true);
+                        })
+                        startTimer("folder-2");
+                        setTimeout( function() {
+                            incorrectClick("folder-2", 1, quiz_num);
+                        }, 10);
+                    },
+                    selector: '#folder-2',
+                    event: 'click',
+                    description: 'We need to click on the Lists folder.',
+                    shape: 'rectangle',
+                    timeout: 0,
+                    showSkip: false,
+                    arrowColor: 'transparent',
+                },
+                {
+                    // Step 2
+                    onBeforeStart: function() {
+                        $(document).ready(function(){
+                            $("#today-link").removeAttr("onclick");
+                            $("#calendar-link").removeAttr("onclick");
+                            $("#health-link").removeAttr("onclick");
+                            $("#notes-link").removeAttr("onclick");
+                            $("#help-link").removeAttr("onclick");
+                            $("#add-new-note").prop("disabled",false);
+                            $("#sort-button").prop("disabled",true);
+                            $("#note-search").prop("disabled",true);
+                            $("#folder-1").prop("disabled",true);
+                            $("#folder-2").prop("disabled",true);
+                        })
+                        startTimer("add-new-note");
+                        setTimeout( function() {
+                            incorrectClick("add-new-note", 2, quiz_num);
+                        }, 10);
+                    },
+                    selector: '#add-new-note',
+                    event: 'click',
+                    description: 'We need to click on the Add New Note button.',
+                    shape: 'rectangle',
+                    timeout: 0,
+                    showSkip: false,
+                    arrowColor: 'transparent',
+                },
+                {
+                    // Step 3
+                    onBeforeStart: function() {
+                        $(document).ready(function(){
+                            $("#modal-note-content").prop("disabled",true);
+                            $("#modal-note-close").prop("disabled",true);
+                            $("#modal-note-save").prop("disabled",true);
+                        })
+                        startTimer("modal-note-title");
+                        setTimeout( function() {
+                            incorrectClick("modal-note-title", 3, quiz_num);
+                        }, 10);
+                    },
+                    selector: '#modal-note-title',
+                    event: 'click',
+                    description: 'We need to click in the Title field.',
+                    shape: 'rectangle',
+                    timeout: 0,
+                    showSkip: false,
+                    arrowColor: 'transparent',
+                },
+                {   // Step 4
+                    onBeforeStart: function(){
+                        $(document).ready(function(){
+                            parent.showHint();
+                            $("#modal-note-save").prop("disabled",true);
+                            $("#modal-note-close").prop("disabled",true);
+                            $("#modal-note-content").prop("disabled",true);
+
+                            $("#enjoyhint_label").addClass("enjoyhint_hide");
+                            $("#modal-note-title").on("input", function() {
+                                if (this.value.length < 11){
+                                    $(".enjoyhint_next_btn").css("cssText", "pointer-events: none !important;");
+                                    $(".enjoyhint_next_btn").css("cssText", "display: none !important;");
+                                } else {
+                                    $(".enjoyhint_next_btn").css("cssText", "pointer-events: auto !important;");
+                                    $(".enjoyhint_next_btn").css("cssText", "display: inline-block;");
+                                }
+                            });
+                        });
+                        resetTimer("modal-note-title");
+                    },
+                    selector: '#modal-note-title',
+                    event: 'next',
+                    event_type: 'next',
+                    description:'Add the title ("Grocery List") and then press the Next button',
+                    shape: 'rectangle',
+                    timeout: 0,
+                    showSkip: false,
+                    showPrev: false,
+                    showNext: true,
+                    arrowColor: 'transparent',
+                },
+                // Check for break here
+                {
+                    // Step 5
+                    onBeforeStart: function() {
+                        $(document).ready(function(){
+                            parent.hideHint();
+                            $("#modal-note-content").prop("disabled",false);
+                            $("#modal-note-title").prop("disabled",true);
+                        })
+                        startTimer("modal-note-content");
+                        setTimeout( function() {
+                            incorrectClick("modal-note-content", 5, quiz_num);
+                        }, 10);
+                    },
+                    selector: '#modal-note-content',
+                    event: 'click',
+                    description: 'We need to click in the Content field.',
+                    shape: 'rectangle',
+                    timeout: 0,
+                    showSkip: false,
+                    arrowColor: 'transparent',
+                },
+                {   // Step 6
+                    onBeforeStart: function(){
+                        $(document).ready(function(){
+                            parent.showHint();
+                            $("#enjoyhint_label").addClass("enjoyhint_hide");
+                            $("#modal-note-content").on("input", function() {
+                                if (this.value.length < 11){
+                                    $(".enjoyhint_next_btn").css("cssText", "pointer-events: none !important;");
+                                    $(".enjoyhint_next_btn").css("cssText", "display: none !important;");
+                                } else {
+                                    $(".enjoyhint_next_btn").css("cssText", "pointer-events: auto !important;");
+                                    $(".enjoyhint_next_btn").css("cssText", "display: inline-block;");
+                                }
+                            });
+                        });
+                        resetTimer("modal-note-content");
+                    },
+                    selector: '#modal-note-content',
+                    event: 'next',
+                    event_type: 'next',
+                    description:'Add the content and then press the Next button',
+                    shape: 'rectangle',
+                    timeout: 0,
+                    showSkip: false,
+                    showPrev: false,
+                    showNext: true,
+                    arrowColor: 'transparent',
+                },
+                {
+                    // Step 7
+                    onBeforeStart: function() {
+                        $(document).ready(function(){
+                            parent.hideHint();
+                            $("#modal-note-content").prop("disabled",true);
+                            $("#modal-note-title").prop("disabled",true);
+                            $("#modal-note-save").prop("disabled",false);
+                        })
+                        startTimer("modal-note-save");
+                        setTimeout( function() {
+                            incorrectClick("modal-note-save", 7, quiz_num);
+                        }, 10);
+                    },
+                    selector: '#modal-note-save',
+                    event: 'click',
+                    description: 'We need to click Save to store the data.',
+                    shape: 'rectangle',
+                    timeout: 0,
+                    showSkip: false,
+                    arrowColor: 'transparent',
+                },
+                {
+                    // Step 8
+                    onBeforeStart: function() {
+                        $(document).ready(function(){
+                            parent.hideHint();
+                            $("#modal-note-save").prop("disabled",true);
+                            $("#modal-note-close").prop("disabled",false);
+                        })
+                        startTimer("modal-note-close");
+                        setTimeout( function() {
+                            incorrectClick("modal-note-close", 8, quiz_num);
+                        }, 10);
+                    },
+                    selector: '#modal-note-close',
+                    event: 'click',
+                    description: 'We need to click Close.',
+                    shape: 'rectangle',
+                    timeout: 0,
+                    showSkip: false,
+                    arrowColor: 'transparent',
+                },
+                {
+                    // End Step
+                    onBeforeStart: function(){
+                        $(document).ready(function(){
+                            parent.nextPage();
+                        });
+                    },
+                    selector: '#modal-note-close',
+                    event: 'click',
+                    description: '',
+                    shape: 'rectangle',
+                    timeout: 0,
+                    showSkip: false,
+                    showPrev: false,
+                    arrowColor: 'transparent',
+                }
+            ];
+            break;
 
         case 15:
             var enjoyhint_script_data = [
