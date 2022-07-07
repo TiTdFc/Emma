@@ -674,7 +674,6 @@ function notesView(quiz_num) {
                 }
             ];
             break;
-
         case 13:
             var enjoyhint_script_data = [
                 {
@@ -795,7 +794,7 @@ function notesView(quiz_num) {
                             $("#modal-note-content").prop("disabled",false);
                             $("#modal-note-title").prop("disabled",true);
                         })
-                        startTimer("modal-note-content");
+                        resetTimer("modal-note-content");
                         setTimeout( function() {
                             incorrectClick("modal-note-content", 5, quiz_num);
                         }, 10);
@@ -845,7 +844,7 @@ function notesView(quiz_num) {
                             $("#modal-note-title").prop("disabled",true);
                             $("#modal-note-save").prop("disabled",false);
                         })
-                        startTimer("modal-note-save");
+                        resetTimer("modal-note-save");
                         setTimeout( function() {
                             incorrectClick("modal-note-save", 7, quiz_num);
                         }, 10);
@@ -1017,7 +1016,7 @@ function notesView(quiz_num) {
                             $("#modal-note-content").prop("disabled",false);
                             $("#modal-note-title").prop("disabled",true);
                         })
-                        startTimer("modal-note-content");
+                        resetTimer("modal-note-content");
                         setTimeout( function() {
                             incorrectClick("modal-note-content", 5, quiz_num);
                         }, 10);
@@ -1067,7 +1066,7 @@ function notesView(quiz_num) {
                             $("#modal-note-title").prop("disabled",true);
                             $("#modal-note-save").prop("disabled",false);
                         })
-                        startTimer("modal-note-save");
+                        resetTimer("modal-note-save");
                         setTimeout( function() {
                             incorrectClick("modal-note-save", 7, quiz_num);
                         }, 10);
