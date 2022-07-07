@@ -1000,7 +1000,7 @@ function notesView(quiz_num) {
                     selector: '#modal-note-title',
                     event: 'next',
                     event_type: 'next',
-                    description:'Add the title ("Grocery List") and then press the Next button',
+                    description:'Add the title ("Craft Store List") and then press the Next button',
                     shape: 'rectangle',
                     timeout: 0,
                     showSkip: false,
