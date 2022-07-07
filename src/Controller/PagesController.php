@@ -8,6 +8,7 @@
 
 namespace App\Controller;
 
+use App\Entity\Entry;
 use App\Entity\TrainingEntry;
 use App\Entity\TrainingEvent;
 use App\Entity\GoalSettingDataExample;
@@ -15,6 +16,7 @@ use App\Entity\MachineLearningDecision;
 use App\Entity\Page;
 use App\Entity\UserLog;
 use App\Repository\UserLogRepository;
+use App\Utility\Uuid;
 use DateTime;
 use PhpParser\Node\Expr\Array_;
 use Symfony\Component\HttpFoundation\Request;
@@ -390,33 +392,122 @@ class PagesController extends AbstractController
                 if ($page->getModelId() === 11) {
                     // make sure there are no previous entries
                     $this->deleteEntriesByUserId();
-
-                    // Add folders needed by skills quiz
-
-
                 }
 
                 if ($page->getModelId() === 12) {
                     // remove notes / folders created from previous skills quiz
                     $this->deleteEntriesByUserId();
-
-
                 }
 
                 if ($page->getModelId() === 13) {
-                    // remove notes / folders created from previous skills quiz
                     $this->deleteEntriesByUserId();
-
-
                 }
 
                 if ($page->getModelId() === 14) {
-                    // remove notes / folders created from previous skills quiz
                     $this->deleteEntriesByUserId();
-
-
                 }
 
+                if ($page->getModelId() === 15) {
+                    $this->deleteEntriesByUserId();
+
+                    // Need to add a folder
+                    $entityManager = $this->getDoctrine()->getManager();
+                    $folderToken = Uuid::guidv4();
+
+                    $folder = new TrainingEntry();
+                    $folder->setUser($user);
+                    $folder->setEntryType(Entry::TYPE_FOLDER);
+                    $folder->setTitle('Lawn Ideas');
+                    $folder->setEntryToken($folderToken);
+                    $folder->setFolderSetId(1);
+                    $entityManager->persist($folder);
+
+                    // Need to add some notes to the folder above
+                    $note = new TrainingEntry();
+                    $note->setUser($user);
+                    $note->setTitle('Tree: Apple');
+                    $note->setEntryToken(Uuid::guidv4());
+                    $note->setFolderSetId(1);
+                    $note->setFolderToken($folderToken);
+                    $entityManager->persist($note);
+
+                    $note = new TrainingEntry();
+                    $note->setUser($user);
+                    $note->setTitle('Tree: Pear');
+                    $note->setEntryToken(Uuid::guidv4());
+                    $note->setFolderSetId(1);
+                    $note->setFolderToken($folderToken);
+                    $entityManager->persist($note);
+
+                    $note = new TrainingEntry();
+                    $note->setUser($user);
+                    $note->setTitle('Flower: Rose');
+                    $note->setEntryToken(Uuid::guidv4());
+                    $note->setFolderSetId(1);
+                    $note->setFolderToken($folderToken);
+                    $entityManager->persist($note);
+
+                    $note = new TrainingEntry();
+                    $note->setUser($user);
+                    $note->setTitle('Decor: Garden Gnome');
+                    $note->setEntryToken(Uuid::guidv4());
+                    $note->setFolderSetId(1);
+                    $note->setFolderToken($folderToken);
+                    $entityManager->persist($note);
+
+                    $entityManager->flush();
+                }
+
+                if ($page->getModelId() === 16) {
+                    $this->deleteEntriesByUserId();
+
+                    // Need to add a folder
+                    $entityManager = $this->getDoctrine()->getManager();
+                    $folderToken = Uuid::guidv4();
+
+                    $folder = new TrainingEntry();
+                    $folder->setUser($user);
+                    $folder->setEntryType(Entry::TYPE_FOLDER);
+                    $folder->setTitle('Holiday Gifts');
+                    $folder->setEntryToken($folderToken);
+                    $folder->setFolderSetId(1);
+                    $entityManager->persist($folder);
+
+                    // Need to add some notes to the folder above
+                    $note = new TrainingEntry();
+                    $note->setUser($user);
+                    $note->setTitle('Pete: Nerf Gun');
+                    $note->setEntryToken(Uuid::guidv4());
+                    $note->setFolderSetId(1);
+                    $note->setFolderToken($folderToken);
+                    $entityManager->persist($note);
+
+                    $note = new TrainingEntry();
+                    $note->setUser($user);
+                    $note->setTitle('Lori: Mittens');
+                    $note->setEntryToken(Uuid::guidv4());
+                    $note->setFolderSetId(1);
+                    $note->setFolderToken($folderToken);
+                    $entityManager->persist($note);
+
+                    $note = new TrainingEntry();
+                    $note->setUser($user);
+                    $note->setTitle('Lori: Scarf');
+                    $note->setEntryToken(Uuid::guidv4());
+                    $note->setFolderSetId(1);
+                    $note->setFolderToken($folderToken);
+                    $entityManager->persist($note);
+
+                    $note = new TrainingEntry();
+                    $note->setUser($user);
+                    $note->setTitle('Taylor: Basketball');
+                    $note->setEntryToken(Uuid::guidv4());
+                    $note->setFolderSetId(1);
+                    $note->setFolderToken($folderToken);
+                    $entityManager->persist($note);
+
+                    $entityManager->flush();
+                }
 
             } // end skills quiz check
 
