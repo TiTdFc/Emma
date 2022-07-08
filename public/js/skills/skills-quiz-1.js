@@ -1200,6 +1200,14 @@ function notesView(quiz_num) {
                         $(document).ready(function(){
                             $("#sort-button").prop("disabled",true);
                             $("#note-search").prop("disabled",false);
+                            $("#note-view-1").prop("disabled",false);
+                            $("#note-view-2").prop("disabled",false);
+                            $("#note-view-3").prop("disabled",false);
+                            $("#note-view-4").prop("disabled",false);
+                            $("#note-1").prop("disabled",false);
+                            $("#note-2").prop("disabled",false);
+                            $("#note-3").prop("disabled",false);
+                            $("#note-4").prop("disabled",false);
                         })
                         startTimer("note-search");
                         setTimeout( function() {
@@ -1339,6 +1347,14 @@ function notesView(quiz_num) {
                         $(document).ready(function(){
                             $("#sort-button").prop("disabled",true);
                             $("#note-search").prop("disabled",false);
+                            $("#note-view-1").prop("disabled",false);
+                            $("#note-view-2").prop("disabled",false);
+                            $("#note-view-3").prop("disabled",false);
+                            $("#note-view-4").prop("disabled",false);
+                            $("#note-1").prop("disabled",false);
+                            $("#note-2").prop("disabled",false);
+                            $("#note-3").prop("disabled",false);
+                            $("#note-4").prop("disabled",false);
                         })
                         startTimer("note-search");
                         setTimeout( function() {
