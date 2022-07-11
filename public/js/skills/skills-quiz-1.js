@@ -109,6 +109,7 @@ function notesView(quiz_num) {
             ];
         break;
 
+        // Page 210
         case 11:
             var enjoyhint_script_data = [
                 {
@@ -393,6 +394,7 @@ function notesView(quiz_num) {
             ];
             break;
 
+        // Page 213
         case 12:
             var enjoyhint_script_data = [
                 {
@@ -677,6 +679,7 @@ function notesView(quiz_num) {
             ];
             break;
 
+        // Page 220
         case 13:
             var enjoyhint_script_data = [
                 {
@@ -900,6 +903,7 @@ function notesView(quiz_num) {
             ];
             break;
 
+        // Page 223
         case 14:
             var enjoyhint_script_data = [
                 {
@@ -1122,6 +1126,7 @@ function notesView(quiz_num) {
             ];
             break;
 
+        // Page 230
         case 15:
             var enjoyhint_script_data = [
                 {
@@ -1179,7 +1184,8 @@ function notesView(quiz_num) {
                         $(document).ready(function(){
                             $("#folder-2").prop("disabled",false);
                             // This doesn't seem to be working
-                            $("#folder-edit-2").css("cssText", "pointer-events: none !important;");
+                            $("#folder-edit-2").prop("disabled",false);
+                            // $("#folder-edit-2").css("cssText", "pointer-events: none !important;");
                         })
                         startTimer("folder-2");
                         setTimeout( function() {
@@ -1269,6 +1275,7 @@ function notesView(quiz_num) {
             ];
             break;
 
+        // Page 233
         case 16:
             var enjoyhint_script_data = [
                 {
