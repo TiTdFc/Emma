@@ -68,6 +68,11 @@ class AppCustomAuthenticator extends AbstractFormLoginAuthenticator implements P
             $credentials['username']
         );
 
+        $request->getSession()->set(
+            'app_target_path',
+            $request->request->get('_target_path')
+        );
+
         return $credentials;
     }
 
@@ -125,6 +130,13 @@ class AppCustomAuthenticator extends AbstractFormLoginAuthenticator implements P
 
         $this->entityManager->persist($accessLog);
         $this->entityManager->flush();
+
+        $session = $request->getSession();
+        $targetPath = $session->get('app_target_path');
+
+        if ($targetPath) {
+            return new RedirectResponse($targetPath);
+        }
 
         if ($targetPath = $this->getTargetPath($request->getSession(), $providerKey)) {
             return new RedirectResponse($targetPath);
