@@ -69,9 +69,44 @@
 
         <br />
         <br />
+        <ul>
+{#            <li><a href="/lessons/list"><b>Go to WSU User Training</b></a></li>#}
+            <li><a href="/user-download">Download the Emma App</a></li>
+        </ul>
 
-        <a href="/user-download">Download the Production App</a>
 
     </form>
+
+
+    <form method="post" style="margin-left: 20px;">
+        {% if error %}
+            <div class="alert alert-danger">{{ error.messageKey|trans(error.messageData, 'security') }}</div>
+        {% endif %}
+
+        <h1 class="h3 mb-3 text-center font-weight-normal">Sign in to WSU User Training</h1>
+        <label for="inputUsername">Username</label>
+        <input type="text" autocapitalize="none" value="{{ last_username }}" name="username" id="inputUsername" class="form-control" required autofocus>
+        <label for="inputPassword">Password</label>
+        <input type="password" name="password" id="inputPassword" class="form-control" required>
+
+        <input type="hidden" name="_target_path" value="{{ path('lesson_list') }}"/>
+        <input type="hidden" name="_csrf_token" value="{{ csrf_token('authenticate') }}">
+
+        <br />
+        <button class="btn btn-lg btn-primary w-100" type="submit">
+            Sign in
+        </button>
+
+        <br />
+        <br />
+        <ul>
+{#            <li><a href="/lessons/list"><b>Go to WSU User Training</b></a></li>#}
+{#            <li><a href="/user-download">Download the Emma App</a></li>#}
+        </ul>
+
+
+    </form>
+
+    </div>
 </div>
 {% endblock %}
