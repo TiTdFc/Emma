@@ -15,6 +15,7 @@
             width: 100vw;
             height: 100vh;
             display: flex;
+            flex-direction: column;
             align-items: center;
             justify-content: center;
             background-color: rgb(245, 245, 245);
@@ -25,6 +26,10 @@
             border: 1px solid lightgray;
             padding: 10px;
             border-radius: 6px;
+        }
+
+        .training-form {
+            margin-top: 20px;
         }
     </style>
 {% endblock %}
@@ -70,24 +75,21 @@
         <br />
         <br />
         <ul>
-{#            <li><a href="/lessons/list"><b>Go to WSU User Training</b></a></li>#}
             <li><a href="/user-download">Download the Emma App</a></li>
         </ul>
 
-
     </form>
 
-
-    <form method="post" style="margin-left: 20px;">
+    <form method="post" class="training-form">
         {% if error %}
             <div class="alert alert-danger">{{ error.messageKey|trans(error.messageData, 'security') }}</div>
         {% endif %}
 
-        <h1 class="h3 mb-3 text-center font-weight-normal">Sign in to WSU User Training</h1>
-        <label for="inputUsername">Username</label>
-        <input type="text" autocapitalize="none" value="{{ last_username }}" name="username" id="inputUsername" class="form-control" required autofocus>
-        <label for="inputPassword">Password</label>
-        <input type="password" name="password" id="inputPassword" class="form-control" required>
+        <h1 class="h3 mb-3 text-center font-weight-normal">Sign in to WSU Training</h1>
+        <label for="inputUsername1">Username</label>
+        <input type="text" autocapitalize="none" value="{{ last_username }}" name="username" id="inputUsername1" class="form-control" required autofocus>
+        <label for="inputPassword1">Password</label>
+        <input type="password" name="password" id="inputPassword1" class="form-control" required>
 
         <input type="hidden" name="_target_path" value="{{ path('lesson_list') }}"/>
         <input type="hidden" name="_csrf_token" value="{{ csrf_token('authenticate') }}">
@@ -99,12 +101,6 @@
 
         <br />
         <br />
-        <ul>
-{#            <li><a href="/lessons/list"><b>Go to WSU User Training</b></a></li>#}
-{#            <li><a href="/user-download">Download the Emma App</a></li>#}
-        </ul>
-
-
     </form>
 
     </div>
