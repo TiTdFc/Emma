@@ -20,8 +20,12 @@
         <h1>Lessons</h1>
 
         <ul>
+            <li><a href="#">Lesson 1</a></li>
             <li><a href="/pages/load/10">Lesson 2</a></li>
             <li><a href="/pages/load/104">Lesson 3</a></li>
+            <li><a href="/pages/load/200">Lesson 4</a></li>
+            <li><a href="#">Lesson 5</a></li>
+            <li><a href="#">Lesson 6</a></li>
         </ul>
 
         {% if user and user.getPageNumber() %}
@@ -32,6 +36,11 @@
             </ul>
         {% endif %}
 
+        <h1>Logout</h1>
+
+        <ul>
+            <li><a href="{{ path('app_logout') }}">Logout</a></li>
+        </ul>
 
 {#        <h1>iPad App</h1>#}
 {#        <ul>#}
