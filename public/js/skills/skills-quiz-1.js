@@ -121,7 +121,7 @@ function notesView(quiz_num) {
                             $("#health-link").removeAttr("onclick");
                             $("#notes-link").removeAttr("onclick");
                             $("#help-link").removeAttr("onclick");
-                            $("#add-new-note").prop("disabled",true);
+                            $("#add-new-note").css("cssText", "pointer-events: none !important;");
                             $("#sort-button").prop("disabled",true);
                             $("#note-search").prop("disabled",true);
                             $("#folder-1").prop("disabled",true);
@@ -144,8 +144,8 @@ function notesView(quiz_num) {
                     //step 2
                     onBeforeStart: function() {
                         $(document).ready(function(){
-                            $("#modal-folder-close").prop("disabled",true);
-                            $("#modal-folder-save").prop("disabled",true);
+                            $("#modal-folder-close").css("cssText", "pointer-events: none !important;");
+                            $("#modal-folder-save").css("cssText", "pointer-events: none !important;");
                         })
                         startTimer("modal-folder-title");
                         setTimeout( function() {
@@ -165,8 +165,6 @@ function notesView(quiz_num) {
                         // i = 0;
                         $(document).ready(function(){
                             parent.showHint();
-                            $("#modal-folder-save").prop("disabled",true);
-                            $("#modal-folder-close").prop("disabled",true);
                             $("#enjoyhint_label").addClass("enjoyhint_hide");
                             $("#modal-folder-title").on("input", function() {
                                 if (this.value.length < 8){
@@ -196,8 +194,7 @@ function notesView(quiz_num) {
                     onBeforeStart: function() {
                         $(document).ready(function(){
                             parent.hideHint();
-                            $("#modal-folder-save").prop("disabled", false);
-                            $("#modal-folder-close").prop("disabled",true);
+                            $("#modal-folder-save").css("cssText", "pointer-events: auto !important;");
                             $("#modal-folder-title").prop("disabled",true);
                         })
                         startTimer("modal-folder-save");
@@ -217,9 +214,8 @@ function notesView(quiz_num) {
                     //step 5
                     onBeforeStart: function() {
                         $(document).ready(function(){
-                            $("#modal-folder-close").prop("disabled", false);
-                            $("#modal-folder-title").prop("disabled",true);
-                            $("#modal-folder-save").prop("disabled",true);
+                            $("#modal-folder-close").css("cssText", "pointer-events: auto !important;");
+                            $("#modal-folder-save").css("cssText", "pointer-events: none !important;");
                         })
                         startTimer("modal-folder-close");
                         setTimeout( function() {
@@ -243,7 +239,8 @@ function notesView(quiz_num) {
                             $("#health-link").removeAttr("onclick");
                             $("#notes-link").removeAttr("onclick");
                             $("#help-link").removeAttr("onclick");
-                            $("#add-new-note").prop("disabled",true);
+                            $("#add-new-note").css("cssText", "pointer-events: none !important;");
+                            $("#add-new-folder").css("cssText", "pointer-events: none !important;");
                             $("#sort-button").prop("disabled",true);
                             $("#note-search").prop("disabled",true);
                             $("#folder-1").prop("disabled",true);
@@ -266,7 +263,8 @@ function notesView(quiz_num) {
                     //step 7
                     onBeforeStart: function() {
                         $(document).ready(function(){
-                            $("#modal-folder-close").prop("disabled",true);
+                            $("#modal-folder-close").css("cssText", "pointer-events: none !important;");
+                            $("#modal-folder-save").css("cssText", "pointer-events: auto !important;");
                             $("#modal-folder-title").prop("disabled",true);
                         })
                         startTimer("modal-folder-save");
@@ -286,8 +284,7 @@ function notesView(quiz_num) {
                     //step 8
                     onBeforeStart: function() {
                         $(document).ready(function(){
-                            $("#modal-folder-close").prop("disabled",true);
-                            $("#modal-folder-save").prop("disabled",true);
+                            $("#modal-folder-save").css("cssText", "pointer-events: none !important;");
                             $("#modal-folder-title").prop("disabled",false);
                         })
                         startTimer("modal-folder-title");
@@ -308,8 +305,6 @@ function notesView(quiz_num) {
                         // i = 0;
                         $(document).ready(function(){
                             parent.showHint();
-                            $("#modal-folder-save").prop("disabled",true);
-                            $("#modal-folder-close").prop("disabled",true);
                             $("#enjoyhint_label").addClass("enjoyhint_hide");
                             $("#modal-folder-title").on("input", function() {
                                 if (this.value.length < 12){
@@ -337,8 +332,7 @@ function notesView(quiz_num) {
                     onBeforeStart: function() {
                         $(document).ready(function(){
                             parent.hideHint();
-                            $("#modal-folder-save").prop("disabled", false);
-                            $("#modal-folder-close").prop("disabled",true);
+                            $("#modal-folder-save").css("cssText", "pointer-events: auto !important;");
                             $("#modal-folder-title").prop("disabled",true);
                         })
                         startTimer("modal-folder-save");
@@ -358,9 +352,8 @@ function notesView(quiz_num) {
                     //step 11
                     onBeforeStart: function() {
                         $(document).ready(function(){
-                            $("#modal-folder-close").prop("disabled", false);
-                            $("#modal-folder-title").prop("disabled",true);
-                            $("#modal-folder-save").prop("disabled",true);
+                            $("#modal-folder-close").css("cssText", "pointer-events: auto !important;");
+                            $("#modal-folder-save").css("cssText", "pointer-events: none !important;");
                         })
                         startTimer("modal-folder-close");
                         setTimeout( function() {
@@ -406,7 +399,7 @@ function notesView(quiz_num) {
                             $("#health-link").removeAttr("onclick");
                             $("#notes-link").removeAttr("onclick");
                             $("#help-link").removeAttr("onclick");
-                            $("#add-new-note").prop("disabled",true);
+                            $("#add-new-note").css("cssText", "pointer-events: none !important;");
                             $("#sort-button").prop("disabled",true);
                             $("#note-search").prop("disabled",true);
                             $("#folder-1").prop("disabled",true);
@@ -429,8 +422,8 @@ function notesView(quiz_num) {
                     //step 2
                     onBeforeStart: function() {
                         $(document).ready(function(){
-                            $("#modal-folder-close").prop("disabled",true);
-                            $("#modal-folder-save").prop("disabled",true);
+                            $("#modal-folder-close").css("cssText", "pointer-events: none !important;");
+                            $("#modal-folder-save").css("cssText", "pointer-events: none !important;");
                         })
                         startTimer("modal-folder-title");
                         setTimeout( function() {
@@ -450,15 +443,11 @@ function notesView(quiz_num) {
                         // i = 0;
                         $(document).ready(function(){
                             parent.showHint();
-                            $("#modal-folder-save").prop("disabled",true);
-                            $("#modal-folder-close").prop("disabled",true);
                             $("#enjoyhint_label").addClass("enjoyhint_hide");
                             $("#modal-folder-title").on("input", function() {
                                 if (this.value.length < 15){
-                                    // $(".enjoyhint_next_btn").css("cssText", "pointer-events: none !important;");
                                     $(".enjoyhint_next_btn").css("cssText", "display: none !important;");
                                 } else {
-                                    // $(".enjoyhint_next_btn").css("cssText", "pointer-events: auto !important;");
                                     $(".enjoyhint_next_btn").css("cssText", "display: inline-block;");
                                 }
                             });
@@ -468,7 +457,7 @@ function notesView(quiz_num) {
                     selector: '#modal-folder-title',
                     event: 'next',
                     event_type: 'next',
-                    description:'Enter the title ("Holiday Shopping") and then press the Next button.',
+                    description:'Enter the title ("Holiday Shopping") and then press the Next button',
                     shape: 'rectangle',
                     timeout: 0,
                     showSkip: false,
@@ -481,8 +470,7 @@ function notesView(quiz_num) {
                     onBeforeStart: function() {
                         $(document).ready(function(){
                             parent.hideHint();
-                            $("#modal-folder-save").prop("disabled", false);
-                            $("#modal-folder-close").prop("disabled",true);
+                            $("#modal-folder-save").css("cssText", "pointer-events: auto !important;");
                             $("#modal-folder-title").prop("disabled",true);
                         })
                         startTimer("modal-folder-save");
@@ -502,9 +490,8 @@ function notesView(quiz_num) {
                     //step 5
                     onBeforeStart: function() {
                         $(document).ready(function(){
-                            $("#modal-folder-close").prop("disabled", false);
-                            $("#modal-folder-title").prop("disabled",true);
-                            $("#modal-folder-save").prop("disabled",true);
+                            $("#modal-folder-close").css("cssText", "pointer-events: auto !important;");
+                            $("#modal-folder-save").css("cssText", "pointer-events: none !important;");
                         })
                         startTimer("modal-folder-close");
                         setTimeout( function() {
@@ -528,7 +515,8 @@ function notesView(quiz_num) {
                             $("#health-link").removeAttr("onclick");
                             $("#notes-link").removeAttr("onclick");
                             $("#help-link").removeAttr("onclick");
-                            $("#add-new-note").prop("disabled",true);
+                            $("#add-new-note").css("cssText", "pointer-events: none !important;");
+                            $("#add-new-folder").css("cssText", "pointer-events: none !important;");
                             $("#sort-button").prop("disabled",true);
                             $("#note-search").prop("disabled",true);
                             $("#folder-1").prop("disabled",true);
@@ -551,7 +539,8 @@ function notesView(quiz_num) {
                     //step 7
                     onBeforeStart: function() {
                         $(document).ready(function(){
-                            $("#modal-folder-close").prop("disabled",true);
+                            $("#modal-folder-close").css("cssText", "pointer-events: none !important;");
+                            $("#modal-folder-save").css("cssText", "pointer-events: auto !important;");
                             $("#modal-folder-title").prop("disabled",true);
                         })
                         startTimer("modal-folder-save");
@@ -571,8 +560,7 @@ function notesView(quiz_num) {
                     //step 8
                     onBeforeStart: function() {
                         $(document).ready(function(){
-                            $("#modal-folder-close").prop("disabled",true);
-                            $("#modal-folder-save").prop("disabled",true);
+                            $("#modal-folder-save").css("cssText", "pointer-events: none !important;");
                             $("#modal-folder-title").prop("disabled",false);
                         })
                         startTimer("modal-folder-title");
@@ -593,8 +581,6 @@ function notesView(quiz_num) {
                         // i = 0;
                         $(document).ready(function(){
                             parent.showHint();
-                            $("#modal-folder-save").prop("disabled",true);
-                            $("#modal-folder-close").prop("disabled",true);
                             $("#enjoyhint_label").addClass("enjoyhint_hide");
                             $("#modal-folder-title").on("input", function() {
                                 if (this.value.length < 22){
@@ -622,8 +608,7 @@ function notesView(quiz_num) {
                     onBeforeStart: function() {
                         $(document).ready(function(){
                             parent.hideHint();
-                            $("#modal-folder-save").prop("disabled", false);
-                            $("#modal-folder-close").prop("disabled",true);
+                            $("#modal-folder-save").css("cssText", "pointer-events: auto !important;");
                             $("#modal-folder-title").prop("disabled",true);
                         })
                         startTimer("modal-folder-save");
@@ -643,9 +628,8 @@ function notesView(quiz_num) {
                     //step 11
                     onBeforeStart: function() {
                         $(document).ready(function(){
-                            $("#modal-folder-close").prop("disabled", false);
-                            $("#modal-folder-title").prop("disabled",true);
-                            $("#modal-folder-save").prop("disabled",true);
+                            $("#modal-folder-close").css("cssText", "pointer-events: auto !important;");
+                            $("#modal-folder-save").css("cssText", "pointer-events: none !important;");
                         })
                         startTimer("modal-folder-close");
                         setTimeout( function() {
@@ -989,7 +973,7 @@ function notesView(quiz_num) {
 
                             $("#enjoyhint_label").addClass("enjoyhint_hide");
                             $("#modal-note-title").on("input", function() {
-                                if (this.value.length < 11){
+                                if (this.value.length < 15){
                                     $(".enjoyhint_next_btn").css("cssText", "pointer-events: none !important;");
                                     $(".enjoyhint_next_btn").css("cssText", "display: none !important;");
                                 } else {
@@ -1038,7 +1022,7 @@ function notesView(quiz_num) {
                             parent.showHint();
                             $("#enjoyhint_label").addClass("enjoyhint_hide");
                             $("#modal-note-content").on("input", function() {
-                                if (this.value.length < 11){
+                                if (this.value.length < 15){
                                     $(".enjoyhint_next_btn").css("cssText", "pointer-events: none !important;");
                                     $(".enjoyhint_next_btn").css("cssText", "display: none !important;");
                                 } else {
