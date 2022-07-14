@@ -691,7 +691,8 @@ function notesView(quiz_num) {
                             $("#health-link").removeAttr("onclick");
                             $("#notes-link").removeAttr("onclick");
                             $("#help-link").removeAttr("onclick");
-                            $("#add-new-note").prop("disabled",true);
+                            $("#add-new-note").css("cssText", "pointer-events: none !important;");
+                            $("#add-new-folder").css("cssText", "pointer-events: none !important;");
                             $("#sort-button").prop("disabled",true);
                             $("#note-search").prop("disabled",true);
                             $("#folder-1").prop("disabled",true);
@@ -718,7 +719,7 @@ function notesView(quiz_num) {
                             $("#health-link").removeAttr("onclick");
                             $("#notes-link").removeAttr("onclick");
                             $("#help-link").removeAttr("onclick");
-                            $("#add-new-note").prop("disabled",false);
+                            $("#add-new-note").css("cssText", "pointer-events: auto !important;");
                             $("#sort-button").prop("disabled",true);
                             $("#note-search").prop("disabled",true);
                             $("#folder-1").prop("disabled",true);
@@ -742,8 +743,8 @@ function notesView(quiz_num) {
                     onBeforeStart: function() {
                         $(document).ready(function(){
                             $("#modal-note-content").prop("disabled",true);
-                            $("#modal-note-close").prop("disabled",true);
-                            $("#modal-note-save").prop("disabled",true);
+                            $("#modal-note-close").css("cssText", "pointer-events: none !important;");
+                            $("#modal-note-save").css("cssText", "pointer-events: none !important;");
                         })
                         startTimer("modal-note-title");
                         setTimeout( function() {
@@ -762,8 +763,6 @@ function notesView(quiz_num) {
                     onBeforeStart: function(){
                         $(document).ready(function(){
                             parent.showHint();
-                            $("#modal-note-save").prop("disabled",true);
-                            $("#modal-note-close").prop("disabled",true);
                             $("#modal-note-content").prop("disabled",true);
 
                             $("#enjoyhint_label").addClass("enjoyhint_hide");
@@ -791,7 +790,6 @@ function notesView(quiz_num) {
                     arrowColor: 'transparent',
                 },
                 // Something is breaking here, allowing to click outside the field to skip the step
-                // Look at enjoy_hint_label
                 {
                     // Step 5
                     onBeforeStart: function() {
@@ -848,7 +846,7 @@ function notesView(quiz_num) {
                             parent.hideHint();
                             $("#modal-note-content").prop("disabled",true);
                             $("#modal-note-title").prop("disabled",true);
-                            $("#modal-note-save").prop("disabled",false);
+                            $("#modal-note-save").css("cssText", "pointer-events: auto !important;");
                         })
                         resetTimer("modal-note-save");
                         setTimeout( function() {
@@ -868,8 +866,8 @@ function notesView(quiz_num) {
                     onBeforeStart: function() {
                         $(document).ready(function(){
                             parent.hideHint();
-                            $("#modal-note-save").prop("disabled",true);
-                            $("#modal-note-close").prop("disabled",false);
+                            $("#modal-note-save").css("cssText", "pointer-events: none !important;");
+                            $("#modal-note-close").css("cssText", "pointer-events: auto !important;");
                         })
                         startTimer("modal-note-close");
                         setTimeout( function() {
@@ -915,7 +913,8 @@ function notesView(quiz_num) {
                             $("#health-link").removeAttr("onclick");
                             $("#notes-link").removeAttr("onclick");
                             $("#help-link").removeAttr("onclick");
-                            $("#add-new-note").prop("disabled",true);
+                            $("#add-new-note").css("cssText", "pointer-events: none !important;");
+                            $("#add-new-folder").css("cssText", "pointer-events: none !important;");
                             $("#sort-button").prop("disabled",true);
                             $("#note-search").prop("disabled",true);
                             $("#folder-1").prop("disabled",true);
@@ -942,7 +941,7 @@ function notesView(quiz_num) {
                             $("#health-link").removeAttr("onclick");
                             $("#notes-link").removeAttr("onclick");
                             $("#help-link").removeAttr("onclick");
-                            $("#add-new-note").prop("disabled",false);
+                            $("#add-new-note").css("cssText", "pointer-events: auto !important;");
                             $("#sort-button").prop("disabled",true);
                             $("#note-search").prop("disabled",true);
                             $("#folder-1").prop("disabled",true);
@@ -966,8 +965,8 @@ function notesView(quiz_num) {
                     onBeforeStart: function() {
                         $(document).ready(function(){
                             $("#modal-note-content").prop("disabled",true);
-                            $("#modal-note-close").prop("disabled",true);
-                            $("#modal-note-save").prop("disabled",true);
+                            $("#modal-note-close").css("cssText", "pointer-events: none !important;");
+                            $("#modal-note-save").css("cssText", "pointer-events: none !important;");
                         })
                         startTimer("modal-note-title");
                         setTimeout( function() {
@@ -986,8 +985,6 @@ function notesView(quiz_num) {
                     onBeforeStart: function(){
                         $(document).ready(function(){
                             parent.showHint();
-                            $("#modal-note-save").prop("disabled",true);
-                            $("#modal-note-close").prop("disabled",true);
                             $("#modal-note-content").prop("disabled",true);
 
                             $("#enjoyhint_label").addClass("enjoyhint_hide");
@@ -1014,7 +1011,6 @@ function notesView(quiz_num) {
                     showNext: true,
                     arrowColor: 'transparent',
                 },
-                // Check for break here
                 {
                     // Step 5
                     onBeforeStart: function() {
@@ -1071,7 +1067,7 @@ function notesView(quiz_num) {
                             parent.hideHint();
                             $("#modal-note-content").prop("disabled",true);
                             $("#modal-note-title").prop("disabled",true);
-                            $("#modal-note-save").prop("disabled",false);
+                            $("#modal-note-save").css("cssText", "pointer-events: auto !important;");
                         })
                         resetTimer("modal-note-save");
                         setTimeout( function() {
@@ -1091,8 +1087,8 @@ function notesView(quiz_num) {
                     onBeforeStart: function() {
                         $(document).ready(function(){
                             parent.hideHint();
-                            $("#modal-note-save").prop("disabled",true);
-                            $("#modal-note-close").prop("disabled",false);
+                            $("#modal-note-save").css("cssText", "pointer-events: none !important;");
+                            $("#modal-note-close").css("cssText", "pointer-events: auto !important;");
                         })
                         startTimer("modal-note-close");
                         setTimeout( function() {
