@@ -1119,6 +1119,7 @@ function notesView(quiz_num) {
                             $("#notes-link").removeAttr("onclick");
                             $("#help-link").removeAttr("onclick");
                             $("#add-new-note").css("cssText", "pointer-events: none !important;");
+                            $("#add-new-folder").css("cssText", "pointer-events: none !important;");
                             $("#note-search").prop("disabled",true);
                             $("#folder-1").prop("disabled",true);
                             $("#folder-2").prop("disabled",true);
@@ -1145,7 +1146,7 @@ function notesView(quiz_num) {
                             $("#sort-relevant").css("cssText", "pointer-events: none !important;");
                             $("#sort-modal-close").css("cssText", "pointer-events: none !important;");
                         })
-                        startTimer("sort-alphabetical");
+                        resetTimer("sort-alphabetical");
                         setTimeout( function() {
                             incorrectClick("sort-alphabetical", 2, quiz_num);
                         }, 10);
@@ -1163,11 +1164,12 @@ function notesView(quiz_num) {
                     onBeforeStart: function() {
                         $(document).ready(function(){
                             $("#folder-2").prop("disabled",false);
+                            $("#sort-button").prop("disabled",true);
                             // This doesn't seem to be working
-                            $("#folder-edit-2").prop("disabled",false);
+                            $("#folder-edit-2").prop("disabled",true).css("cssText", "pointer-events: none !important;");
                             // $("#folder-edit-2").css("cssText", "pointer-events: none !important;");
                         })
-                        startTimer("folder-2");
+                        resetTimer("folder-2");
                         setTimeout( function() {
                             incorrectClick("folder-2", 3, quiz_num);
                         }, 10);
@@ -1184,18 +1186,20 @@ function notesView(quiz_num) {
                     // Step 4
                     onBeforeStart: function() {
                         $(document).ready(function(){
-                            $("#sort-button").prop("disabled",true);
                             $("#note-search").prop("disabled",false);
-                            $("#note-view-1").prop("disabled",false);
-                            $("#note-view-2").prop("disabled",false);
-                            $("#note-view-3").prop("disabled",false);
-                            $("#note-view-4").prop("disabled",false);
-                            $("#note-1").prop("disabled",false);
-                            $("#note-2").prop("disabled",false);
-                            $("#note-3").prop("disabled",false);
-                            $("#note-4").prop("disabled",false);
+                            $("#sort-button").prop("disabled",true);
+                            $("#note-list").prop("disabled",true);
+                            $("#note-view-1").prop("disabled",true);
+                            // $("#note-view-1").css("cssText", "pointer-events: none !important;");
+                            $("#note-view-2").prop("disabled",true);
+                            $("#note-view-3").prop("disabled",true);
+                            $("#note-view-4").prop("disabled",true);
+                            $("#note-1").prop("disabled",true);
+                            $("#note-2").prop("disabled",true);
+                            $("#note-3").prop("disabled",true);
+                            $("#note-4").prop("disabled",true);
                         })
-                        startTimer("note-search");
+                        resetTimer("note-search");
                         setTimeout( function() {
                             incorrectClick("note-search", 4, quiz_num);
                         }, 10);
