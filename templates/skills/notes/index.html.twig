@@ -78,8 +78,20 @@
             background-color: rgb(242, 242, 247);
         }
 
+        #note-move .modal-content {
+            background-color: rgb(242, 242, 247);
+        }
+
         #note-delete .modal-content .note-icon {
             height: 40px;
+        }
+
+        #note-move .modal-content .folder-icon, .note-icon {
+            height: 40px;
+        }
+
+        .move-folder-selected {
+            background-color: rgb(209, 209, 214);
         }
 
     </style>
@@ -87,7 +99,6 @@
     <link rel="stylesheet" href="{{ asset('css/skills.css') }}">
     <!-- Enjoyhint library -->
     <link href="{{ asset('css/enjoyhint/enjoyhint.css') }}" rel="stylesheet">
-
 
 {% endblock %}
 
@@ -98,7 +109,8 @@
     data-update-folder-url="{{ path('sq_notes_update_folder') }}"
     data-create-note-url="{{ path('sq_notes_create_note') }}"
     data-update-note-url="{{ path('sq_notes_update_note') }}"
-    data-delete-note-url="{{ path('sq_notes_delete', { token: 'TOKEN' }) }}">
+    data-delete-note-url="{{ path('sq_notes_delete', { token: 'TOKEN' }) }}"
+    data-move-note-url="{{ path('sq_notes_move', {token: 'TOKEN'}) }}">
     <div class="d-flex notes-navbar">
         <a href="{{ path('sq_home') }}" class="flex-grow-1 w-100 old-link d-inline-flex align-items-center" id="today-link" onclick="location.href=this.href+'?y=2021&m=5&d=10&sq='+sq;return false">
             <img src="{{ asset('img/home.png') }}" class="icon">
@@ -169,7 +181,7 @@
             data-selected-folder="{% if selectedFolder %}{{ selectedFolder.entryToken }}{% endif %}">
             <button class="btn app-bs-btn btn-secondary app-bs-btn-secondary m-1 js-add-new-folder" id="add-new-folder">
                 <span class="d-flex align-items-center justify-content-center add-resource">
-                    <img class="mr-1" src="{{ asset('img/FolderPlus50.png') }}"/>
+                    <img class="mr-1" alt="folder icon" src="{{ asset('img/FolderPlus50.png') }}"/>
                     Add New Folder
                 </span>
             </button>
@@ -608,6 +620,48 @@
         </div>
     </div>
 </div>
+
+<div class="modal fade show" id="note-move" tabindex="-1" aria-labelledby="note-move" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered app-bs-modal app-bs-modal-fullscreen p-3">
+        <div class="modal-content">
+            <div class="modal-body pt-0 d-flex">
+                <div class="flex-grow-1 w-100 d-flex flex-column pt-2">
+                    <div class="text-center pb-1">Move Note:</div>
+                    <div class="d-flex bg-white align-items-center mt-1">
+                        <img class="note-icon" src="{{ asset('img/Note50.png') }}"/>
+                        <div class="js-note-title ml-1"></div>
+                    </div>
+                    <div class="flex-grow-1"></div>
+                    <div>From Folder:</div>
+                    <div class="d-flex bg-white align-items-center">
+                        <img class="folder-icon" src="{{ asset('img/Folder50.png') }}"/>
+                        <div class="js-folder-title ml-1"></div>
+                    </div>
+                </div>
+                <div class="flex-grow-1 w-100 d-flex flex-column pt-2 ml-2">
+                    <div class="text-center pb-1">To Folder:</div>
+                    <div class="js-folder-list bg-white"></div>
+                </div>
+            </div>
+            <div class="modal-footer d-flex justify-content-between">
+                <button
+                        type="button"
+                        class="btn btn-primary app-bs-btn app-bs-btn-primary font-weight-bold js-cancel"
+                        data-type="folder"
+                        id="modal-note-move-close">
+                    Cancel
+                </button>
+                <button
+                        type="button"
+                        class="btn btn-primary app-bs-btn app-bs-btn-primary font-weight-bold js-action js-move"
+                        data-type="folder">
+                    <span class="spinner-border spinner-border-sm d-none js-loader" role="status" aria-hidden="true"></span>
+                    <span class="js-action-text">Move</span>
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
 {% endblock %}
 
 {% block javascripts %}
@@ -623,55 +677,38 @@
     <script src="{{ asset('js/notes.js') }}"></script>
     <script>
         class ModalSwitcher {
-            constructor(firstSelector, secondSelector) {
-                this.firstSelector = firstSelector;
-                this.secondSelector = secondSelector;
-                this.index = 0;
+            /**
+             * @param selectors an object where each key maps to a css selector
+             *
+             * The class uses the key to switch modals to the given selector.
+             */
+            constructor(selectors) {
+                this.selectors = selectors;
+                this.activeKey = null;
 
                 this.onSwitched = () => {};
             }
 
-            switchToSecond() {
-                const $first = $(this.firstSelector);
+            switchTo(key) {
+                const currentSelector = this.selectors[this.activeKey];
+                const $current = $(currentSelector);
 
-                $first.on('hidden.bs.modal', () => {
-                    const $second = $(this.secondSelector);
-                    $second.on('shown.bs.modal', () => {
+                const nextSelector = this.selectors[key];
+                const $next = $(nextSelector);
+
+
+                $current.on('hidden.bs.modal', () => {
+                    $next.on('shown.bs.modal', () => {
+                        this.activeKey = key;
                         this.onSwitched();
-                        $second.off('shown.bs.modal');
-                    })
+                        $next.off('shown.bs.modal');
+                    });
 
-                    $second.modal('show');
-                    $first.off('hidden.bs.modal');
+                    $next.modal('show');
+                    $current.off('hidden.bs.modal');
                 });
 
-                $first.modal('hide');
-                this.index = 1;
-            }
-
-            switchToFirst() {
-                const $second = $(this.secondSelector);
-                $second.on('hidden.bs.modal', () => {
-                    const $first = $(this.firstSelector);
-                    $first.on('shown.bs.modal', () => {
-                        this.onSwitched();
-                        $first.off('shown.bs.modal');
-                    })
-
-                    $first.modal('show');
-                    $second.off('hidden.bs.modal');
-                });
-
-                $second.modal('hide');
-                this.index = 0;
-            }
-
-            toggle() {
-                if (this.index === 0) {
-                    this.switchToSecond();
-                } else {
-                    this.switchToFirst();
-                }
+                $current.modal('hide');
             }
         }
 
@@ -705,7 +742,7 @@
             }
 
             onCancelClick() {
-                this.modalSwitcher.toggle();
+                this.modalSwitcher.switchTo('edit');
             }
 
             onConfirmClick() {
@@ -725,12 +762,11 @@
                             this.onDeleted();
                         };
                         // Close this modal
-                        this.modalSwitcher.toggle();
+                        this.modalSwitcher.switchTo('edit');
                     }
                 });
             }
 
-            // TODO-Andrey add a loading indicator to the button for delete and polish up the UI
             /**
              *
              * @param data
@@ -744,6 +780,84 @@
                 this.$content.text(data.content);
                 this.$title.text(data.title);
                 this.deleteButton.setDisabled(true);
+            }
+        }
+
+        class MoveNoteModal {
+            constructor(modalSwitcher) {
+                this.modalSwitcher = modalSwitcher;
+                this.$modal = $("#note-move");
+
+                this.moveButton = new LoadingButton(this.$modal.find('.js-move')[0], true);
+                this.moveButton.on('click', () => {
+                    this.onMoveClick();
+                });
+                this.moveButton.setDisabled(true);
+
+                this.$cancelButton = this.$modal.find('.js-cancel');
+                this.$cancelButton.on('click', () => {
+                    this.onCancelClick();
+                });
+
+                this.$noteTitle = this.$modal.find('.js-note-title');
+                this.$folderTitle = this.$modal.find('.js-folder-title');
+                this.$folderList = this.$modal.find('.js-folder-list');
+
+                this.moveUrl = document.getElementById("notes-index").dataset.moveNoteUrl;
+
+                this.onMoved = () => {};
+            }
+
+            setData(note, noteFolder) {
+                this.note = note;
+                this.noteFolder = noteFolder;
+                this.moveButton.setDisabled(true);
+
+                this.$noteTitle.text(note.title);
+                this.$folderTitle.text(noteFolder.title);
+                this.$folderList.html($("#folder-list .js-content").html());
+
+                this.$folderList.find('.js-folder').removeClass('bg-manilla');
+                this.$folderList.find('.js-edit-folder').addClass('d-none');
+                this.$folderList.find('[data-is-static=1]').remove();
+                this.$folderList.find('[data-token=' + noteFolder.token + ']').remove();
+                this.$folderList.find('.js-folder').on('click', (event) => {
+                    this.$folderList.find('.js-folder').removeClass('move-folder-selected');
+                    $(event.currentTarget).addClass('move-folder-selected');
+
+                    const data = event.currentTarget.dataset;
+                    this.onFolderClick(data);
+                });
+            }
+
+            onCancelClick() {
+                this.modalSwitcher.switchTo('edit');
+            }
+
+            onMoveClick() {
+                this.moveButton.startLoading();
+                const moveUrl = this.moveUrl.replace('TOKEN', this.note.token);
+                const body = {
+                    targetFolderToken: this.targetFolder.token
+                };
+
+                $.ajax({
+                    type: "PUT",
+                    url: moveUrl,
+                    contentType: 'application/json',
+                    data: JSON.stringify(body),
+                    success: (res, data) => {
+                        this.onMoved(this.targetFolder);
+                        this.modalSwitcher.switchTo('edit');
+                        this.moveButton.stopLoading();
+                    },
+                    dataType: 'json'
+                });
+            }
+
+            onFolderClick(data) {
+                this.targetFolder = data;
+                this.moveButton.setDisabled(false);
             }
         }
 
@@ -984,6 +1098,11 @@
                 this.$noteContentInputButtonContent = this.$noteContentInputButton.find('.js-content');
 
                 this.actionButton = new LoadingButton(this.$modal.find('.js-action')[0], true);
+                this.$moveButton = this.$modal.find('.js-move-note');
+                this.$moveButton.on('click', () => {
+                    this.#onMoveClick();
+                });
+
                 this.$deleteButton = this.$modal.find('.js-delete');
                 this.$deleteButton.on('click', () => {
                     this.#onDeleteClick();
@@ -996,18 +1115,31 @@
                 this.onAdd = () => {};
                 this.onUpdate = () => {};
                 this.onDeleted = () => {};
+                this.onMoved = () => {};
 
-                this.modalSwitcher = new ModalSwitcher("#note-create-edit", "#note-delete");
+                this.modalSwitcher = new ModalSwitcher({
+                    'edit': '#note-create-edit',
+                    'delete': '#note-delete',
+                    'move': '#note-move'
+                });
+                this.modalSwitcher.activeKey = 'edit';
+
                 this.deleteModal = new DeleteNoteModal(this.modalSwitcher);
                 this.deleteModal.onDeleted = () => {
                     this.#setDeleteVisible(false);
                     this.onDeleted();
                     this.close();
                 }
+
+                this.moveModal = new MoveNoteModal(this.modalSwitcher);
+                this.moveModal.onMoved = (targetFolder) => {
+                    this.onMoved();
+                    this.$subtitle.text("Moved to folder: " + targetFolder.title);
+                }
             }
 
             #onDeleteClick() {
-                this.modalSwitcher.toggle();
+                this.modalSwitcher.switchTo('delete');
                 this.deleteModal.setData(this.data);
             }
 
@@ -1016,6 +1148,20 @@
                     this.$deleteButton.removeClass('invisible');
                 } else {
                     this.$deleteButton.addClass('invisible');
+                }
+            }
+
+            #onMoveClick() {
+                this.moveModal.setData(this.data, this.folder);
+                this.modalSwitcher.switchTo('move');
+            }
+
+            #setMoveVisible(visible) {
+                // Don't allow moving notes for static folders
+                if (visible && this.folder.isStatic !== "1") {
+                    this.$moveButton.removeClass('invisible');
+                } else {
+                    this.$moveButton.addClass('invisible');
                 }
             }
 
@@ -1049,6 +1195,8 @@
                 this.actionButton.on('click', () => {
                     this.#createNote();
                 });
+
+                this.#setMoveVisible(false);
             }
 
             #transitionToEditMode(dataset) {
@@ -1068,6 +1216,8 @@
                 this.actionButton.on('click', () => {
                     this.#update(dataset.token);
                 })
+
+                this.#setMoveVisible(true);
             }
 
             #openViewNote(dataset) {
@@ -1093,6 +1243,7 @@
                 this.$noteContentInputButton.removeClass('d-none');
 
                 this.#setDeleteVisible(false);
+                this.#setMoveVisible(true);
 
                 this.actionButton.setText('EDIT');
                 this.actionButton.on('click', () => {
@@ -1186,6 +1337,7 @@
              * @param dataset
              */
             open(mode, folder, dataset) {
+                this.data = dataset;
                 this.mode = mode;
                 this.folder = folder;
 
@@ -1218,6 +1370,9 @@
             const addEditFolderModal = new AddEditFolderModal(dataset.createFolderUrl, dataset.updateFolderUrl, dataset.category);
             const addEditNoteModal = new AddEditNoteModal(dataset.createNoteUrl, dataset.updateNoteUrl);
             addEditNoteModal.onDeleted = () => {
+                folderNotes.onFolderSelected(folderNotes.selectedFolder, true);
+            };
+            addEditNoteModal.onMoved = () => {
                 folderNotes.onFolderSelected(folderNotes.selectedFolder, true);
             };
 

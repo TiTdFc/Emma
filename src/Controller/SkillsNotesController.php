@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Controller;
 
 use App\Entity\Entry;
+use App\Entity\Event;
 use App\Entity\TrainingEntry;
 use App\Repository\TrainingEntryRepository;
 use App\Utility\EntityFilter;
@@ -226,6 +227,37 @@ class SkillsNotesController extends BaseController
 
         return $this->json([], Response::HTTP_OK);
     }
+
+    /**
+     * @Route("/notes/{token}/move", name="sq_notes_move", methods={"PUT"})
+     */
+    public function moveNote(
+        Request $request,
+        string $token,
+        TrainingEntryRepository $trainingEntryRepository): JsonResponse {
+        $note = $trainingEntryRepository->findOneBy(['entryToken' => $token]);
+
+        $data = json_decode($request->getContent(), true);
+        if (null === $data) {
+            return $this->json(['error' => 'Invalid JSON'], Response::HTTP_BAD_REQUEST);
+        }
+
+        $folderToken = $data['targetFolderToken'];
+        $folder = $trainingEntryRepository->findOneBy(['entryToken' => $folderToken]);
+
+        // Move is deleting the old and copying with new folder token
+        $deleteNote = $note->delete();
+        $createNote = $note->copy();
+        $createNote->setEntryToken(Uuid::guidv4());
+        $createNote->setAction(Event::ACTION_CREATE);
+        $createNote->setFolderToken($folder->getToken());
+
+        $this->persist($deleteNote);
+        $this->persist($createNote, true);
+
+        return $this->json([], Response::HTTP_OK);
+    }
+
 
     /**
      * @Route("/notes/folder", name="sq_notes_update_folder", methods={"PUT"})
