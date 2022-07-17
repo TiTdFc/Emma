@@ -74,6 +74,14 @@
             z-index: 9;
         }
 
+        #note-delete .modal-content {
+            background-color: rgb(242, 242, 247);
+        }
+
+        #note-delete .modal-content .note-icon {
+            height: 40px;
+        }
+
     </style>
 
     <link rel="stylesheet" href="{{ asset('css/skills.css') }}">
@@ -89,9 +97,10 @@
     data-create-folder-url="{{ path('sq_notes_create_folder') }}"
     data-update-folder-url="{{ path('sq_notes_update_folder') }}"
     data-create-note-url="{{ path('sq_notes_create_note') }}"
-    data-update-note-url="{{ path('sq_notes_update_note') }}">
+    data-update-note-url="{{ path('sq_notes_update_note') }}"
+    data-delete-note-url="{{ path('sq_notes_delete', { token: 'TOKEN' }) }}">
     <div class="d-flex notes-navbar">
-        <a href="{{ path('sq_home') }}" class="flex-grow-1 w-100 old-link d-inline-flex align-items-center active" id="today-link" onclick="location.href=this.href+'?y=2021&m=5&d=10&sq='+sq;return false">
+        <a href="{{ path('sq_home') }}" class="flex-grow-1 w-100 old-link d-inline-flex align-items-center" id="today-link" onclick="location.href=this.href+'?y=2021&m=5&d=10&sq='+sq;return false">
             <img src="{{ asset('img/home.png') }}" class="icon">
             TODAY
         </a>
@@ -103,7 +112,7 @@
             <img src="{{ asset('img/heart-icon.png') }}" class="icon">
             HEALTH
         </a>
-        <a href="{{ path('sq_notes') }}" class="flex-grow-1 w-100 old-link d-inline-flex align-items-center" id="notes-link" onclick="location.href=this.href+'?y=2021&m=5&d=10&sq='+sq;return false">
+        <a href="{{ path('sq_notes') }}" class="flex-grow-1 w-100 old-link d-inline-flex align-items-center active" id="notes-link" onclick="location.href=this.href+'?y=2021&m=5&d=10&sq='+sq;return false">
             <img src="{{ asset('img/note.png') }}" class="icon">
             NOTES
         </a>
@@ -517,13 +526,31 @@
                 </div>
             </div>
             <div class="modal-footer d-flex justify-content-between">
-                <button
-                        type="button"
-                        class="btn btn-primary app-bs-btn app-bs-btn-primary font-weight-bold js-close"
-                        data-type="folder"
-                        id="modal-note-close">
-                    Close
-                </button>
+                <div>
+                    <button
+                            type="button"
+                            class="btn btn-primary app-bs-btn app-bs-btn-primary font-weight-bold js-close"
+                            data-type="folder"
+                            id="modal-note-close">
+                        Close
+                    </button>
+                    <button
+                            type="button"
+                            class="btn btn-danger app-bs-btn app-bs-btn-danger font-weight-bold js-delete invisible"
+                            data-type="folder"
+                            id="modal-note-delete">
+                        Delete
+                    </button>
+                    <button
+                            type="button"
+                            class="btn btn-primary app-bs-btn app-bs-btn-primary font-weight-bold js-move-note invisible"
+                            data-type="folder"
+                            id="modal-note-move-note">
+                        Move Note
+                    </button>
+                    {# Blank space for consistent spacing #}
+                    <div></div>
+                </div>
                 <button
                         type="button"
                         class="btn btn-primary app-bs-btn app-bs-btn-primary font-weight-bold js-action"
@@ -531,6 +558,51 @@
                         id="modal-note-save">
                     <span class="spinner-border spinner-border-sm d-none js-loader" role="status" aria-hidden="true"></span>
                     <span class="js-action-text">Save</span>
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade show" id="note-delete" tabindex="-1" aria-labelledby="note-delete" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered app-bs-modal app-bs-modal-fullscreen p-3">
+        <div class="modal-content">
+            <div class="modal-header text-center justify-content-center">
+                Confirm Note Delete
+            </div>
+            <div class="modal-body pt-0 d-flex flex-column">
+                <div class="">Note to Delete:</div>
+                <div class="d-flex mt-1">
+                    <div class="d-flex bg-white flex-grow-1 align-items-center">
+                        <img class="note-icon" src="{{ asset('img/Note50.png') }}"/>
+                        <div class="js-title ml-1"></div>
+                    </div>
+                    <button
+                            type="button"
+                            class="btn btn-primary app-bs-btn app-bs-btn-primary font-weight-bold js-confirm ml-1"
+                            data-type="folder"
+                            id="modal-note-delete-close">
+                        Confirm
+                    </button>
+                </div>
+
+                <div class="font-weight-bold mt-3">Note Content:</div>
+                <div class="js-content bg-white h-100 flex-grow-1 pl-1"></div>
+            </div>
+            <div class="modal-footer d-flex justify-content-between">
+                <button
+                        type="button"
+                        class="btn btn-primary app-bs-btn app-bs-btn-primary font-weight-bold js-cancel"
+                        data-type="folder"
+                        id="modal-note-delete-close">
+                    Cancel
+                </button>
+                <button
+                        type="button"
+                        class="btn btn-primary app-bs-btn app-bs-btn-primary font-weight-bold js-action js-delete"
+                        data-type="folder">
+                    <span class="spinner-border spinner-border-sm d-none js-loader" role="status" aria-hidden="true"></span>
+                    <span class="js-action-text">Delete</span>
                 </button>
             </div>
         </div>
@@ -550,6 +622,131 @@
 
     <script src="{{ asset('js/notes.js') }}"></script>
     <script>
+        class ModalSwitcher {
+            constructor(firstSelector, secondSelector) {
+                this.firstSelector = firstSelector;
+                this.secondSelector = secondSelector;
+                this.index = 0;
+
+                this.onSwitched = () => {};
+            }
+
+            switchToSecond() {
+                const $first = $(this.firstSelector);
+
+                $first.on('hidden.bs.modal', () => {
+                    const $second = $(this.secondSelector);
+                    $second.on('shown.bs.modal', () => {
+                        this.onSwitched();
+                        $second.off('shown.bs.modal');
+                    })
+
+                    $second.modal('show');
+                    $first.off('hidden.bs.modal');
+                });
+
+                $first.modal('hide');
+                this.index = 1;
+            }
+
+            switchToFirst() {
+                const $second = $(this.secondSelector);
+                $second.on('hidden.bs.modal', () => {
+                    const $first = $(this.firstSelector);
+                    $first.on('shown.bs.modal', () => {
+                        this.onSwitched();
+                        $first.off('shown.bs.modal');
+                    })
+
+                    $first.modal('show');
+                    $second.off('hidden.bs.modal');
+                });
+
+                $second.modal('hide');
+                this.index = 0;
+            }
+
+            toggle() {
+                if (this.index === 0) {
+                    this.switchToSecond();
+                } else {
+                    this.switchToFirst();
+                }
+            }
+        }
+
+        class DeleteNoteModal {
+            /**
+             * @param modalSwitcher
+             */
+            constructor(modalSwitcher) {
+                this.modalSwitcher = modalSwitcher;
+                this.$modal = $("#note-delete");
+                this.$title = this.$modal.find('.js-title');
+                this.$content = this.$modal.find('.js-content');
+                this.$confirmButton = this.$modal.find('.js-confirm');
+                this.$confirmButton.on('click', () => {
+                    this.onConfirmClick();
+                });
+
+                this.$cancelButton = this.$modal.find('.js-cancel');
+                this.$cancelButton.on('click', () => {
+                    this.onCancelClick();
+                });
+
+                this.deleteButton = new LoadingButton(this.$modal.find('.js-action')[0], true);
+                this.deleteButton.on('click', () => {
+                    this.onDeleteClick();
+                });
+
+                this.deleteNoteUrl = document.getElementById("notes-index").dataset.deleteNoteUrl;
+                this.onDeleted = () => {
+                };
+            }
+
+            onCancelClick() {
+                this.modalSwitcher.toggle();
+            }
+
+            onConfirmClick() {
+                this.deleteButton.setDisabled(false);
+            }
+
+            onDeleteClick() {
+                this.deleteButton.startLoading();
+                const deleteUrl = this.deleteNoteUrl.replace('TOKEN', this.data.token);
+                $.ajax({
+                    type: "DELETE",
+                    url: deleteUrl,
+                    contentType: 'application/json',
+                    success: (res, data) => {
+                        this.deleteButton.stopLoading();
+                        this.modalSwitcher.onSwitched = () => {
+                            this.onDeleted();
+                        };
+                        // Close this modal
+                        this.modalSwitcher.toggle();
+                    }
+                });
+            }
+
+            // TODO-Andrey add a loading indicator to the button for delete and polish up the UI
+            /**
+             *
+             * @param data
+             * @param data.token string
+             * @param data.title string
+             * @param data.content string
+             */
+            setData(data) {
+                this.data = data;
+
+                this.$content.text(data.content);
+                this.$title.text(data.title);
+                this.deleteButton.setDisabled(true);
+            }
+        }
+
         class AddEditFolderModal {
             constructor(createUrl, updateUrl, category) {
                 this.mode = 'create';
@@ -769,6 +966,7 @@
             constructor(createUrl, updateUrl) {
                 this.mode = 'create';
                 this.showing = false;
+                this.data = {};
 
                 this.createUrl = createUrl;
                 this.updateUrl = updateUrl;
@@ -786,6 +984,10 @@
                 this.$noteContentInputButtonContent = this.$noteContentInputButton.find('.js-content');
 
                 this.actionButton = new LoadingButton(this.$modal.find('.js-action')[0], true);
+                this.$deleteButton = this.$modal.find('.js-delete');
+                this.$deleteButton.on('click', () => {
+                    this.#onDeleteClick();
+                });
 
                 this.$modal.find('.js-close').on('click', () => {
                     this.close();
@@ -793,6 +995,28 @@
 
                 this.onAdd = () => {};
                 this.onUpdate = () => {};
+                this.onDeleted = () => {};
+
+                this.modalSwitcher = new ModalSwitcher("#note-create-edit", "#note-delete");
+                this.deleteModal = new DeleteNoteModal(this.modalSwitcher);
+                this.deleteModal.onDeleted = () => {
+                    this.#setDeleteVisible(false);
+                    this.onDeleted();
+                    this.close();
+                }
+            }
+
+            #onDeleteClick() {
+                this.modalSwitcher.toggle();
+                this.deleteModal.setData(this.data);
+            }
+
+            #setDeleteVisible(visible) {
+                if (visible) {
+                    this.$deleteButton.removeClass('invisible');
+                } else {
+                    this.$deleteButton.addClass('invisible');
+                }
             }
 
             #getTitleValue() {
@@ -828,6 +1052,7 @@
             }
 
             #transitionToEditMode(dataset) {
+                this.data = dataset;
                 this.$editLabel.addClass('invisible');
                 this.$title.text('Editing Note');
                 this.$title.addClass('text-danger');
@@ -837,6 +1062,7 @@
                 this.$noteTitleInputButton.addClass('d-none');
                 this.$noteContentInputButton.addClass('d-none');
 
+                this.#setDeleteVisible(true);
                 this.actionButton.off('click');
                 this.actionButton.setText('SAVE');
                 this.actionButton.on('click', () => {
@@ -845,6 +1071,7 @@
             }
 
             #openViewNote(dataset) {
+                this.data = dataset;
                 this.actionButton.stopLoading();
                 this.actionButton.off();
 
@@ -864,6 +1091,8 @@
                 this.$noteContentInputButtonContent.text(dataset.content);
                 this.$noteContentInput.addClass('d-none');
                 this.$noteContentInputButton.removeClass('d-none');
+
+                this.#setDeleteVisible(false);
 
                 this.actionButton.setText('EDIT');
                 this.actionButton.on('click', () => {
@@ -988,6 +1217,9 @@
 
             const addEditFolderModal = new AddEditFolderModal(dataset.createFolderUrl, dataset.updateFolderUrl, dataset.category);
             const addEditNoteModal = new AddEditNoteModal(dataset.createNoteUrl, dataset.updateNoteUrl);
+            addEditNoteModal.onDeleted = () => {
+                folderNotes.onFolderSelected(folderNotes.selectedFolder, true);
+            };
 
             $('.js-add-new-folder').on('click', () => {
                 addEditFolderModal.open('create');

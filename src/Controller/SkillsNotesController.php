@@ -212,6 +212,22 @@ class SkillsNotesController extends BaseController
     }
 
     /**
+     * @Route("/notes/{token}", name="sq_notes_delete", methods={"DELETE"})
+     */
+    public function deleteNote(
+        Request $request,
+        string $token,
+        TrainingEntryRepository $trainingEntryRepository): JsonResponse {
+
+        $note = $trainingEntryRepository->findOneBy(['entryToken' => $token]);
+        $copy = $note->delete();
+
+        $this->persist($copy, true);
+
+        return $this->json([], Response::HTTP_OK);
+    }
+
+    /**
      * @Route("/notes/folder", name="sq_notes_update_folder", methods={"PUT"})
      */
     public function updateFolder(

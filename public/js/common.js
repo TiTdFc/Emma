@@ -173,6 +173,10 @@ class LoadingButton {
     off(event) {
         this.$element.off(event);
     }
+
+    setDisabled(value) {
+        this.$element.attr('disabled', value);
+    }
 }
 
 /**

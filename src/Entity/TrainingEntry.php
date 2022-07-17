@@ -379,6 +379,14 @@ class TrainingEntry
         return $copy;
     }
 
+    public function delete(): self
+    {
+        $copy = $this->copy();
+        $copy->action = Event::ACTION_DELETE;
+
+        return $copy;
+    }
+
     public function getTemplateId(): ?int
     {
         return $this->templateId;
