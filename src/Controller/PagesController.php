@@ -509,6 +509,92 @@ class PagesController extends AbstractController
                     $entityManager->flush();
                 }
 
+	            if ($page->getModelId() === 17) {
+		            $this->deleteEntriesByUserId();
+
+		            // Need to add a folder
+		            $entityManager = $this->getDoctrine()->getManager();
+		            $folderToken = Uuid::guidv4();
+
+		            $folder = new TrainingEntry();
+		            $folder->setUser($user);
+		            $folder->setEntryType(Entry::TYPE_FOLDER);
+		            $folder->setTitle('Cookie Recipes');
+		            $folder->setEntryToken(Uuid::guidv4());
+		            $folder->setFolderSetId(1);
+		            $entityManager->persist($folder);
+
+		            $folder = new TrainingEntry();
+		            $folder->setUser($user);
+		            $folder->setEntryType(Entry::TYPE_FOLDER);
+		            $folder->setTitle('Errands');
+		            $folder->setEntryToken($folderToken);
+		            $folder->setFolderSetId(1);
+		            $entityManager->persist($folder);
+
+		            // Need to add some notes to the folder above
+		            $note = new TrainingEntry();
+		            $note->setUser($user);
+		            $note->setTitle('Chocolate Chip Cookies');
+		            $note->setEntryToken(Uuid::guidv4());
+		            $note->setFolderSetId(1);
+		            $note->setFolderToken($folderToken);
+		            $entityManager->persist($note);
+
+		            $note = new TrainingEntry();
+		            $note->setUser($user);
+		            $note->setTitle('Post Office Trip');
+		            $note->setEntryToken(Uuid::guidv4());
+		            $note->setFolderSetId(1);
+		            $note->setFolderToken($folderToken);
+		            $entityManager->persist($note);
+
+		            $entityManager->flush();
+	            }
+
+	            if ($page->getModelId() === 18) {
+		            $this->deleteEntriesByUserId();
+
+		            // Need to add a folder
+		            $entityManager = $this->getDoctrine()->getManager();
+		            $folderToken = Uuid::guidv4();
+
+		            $folder = new TrainingEntry();
+		            $folder->setUser($user);
+		            $folder->setEntryType(Entry::TYPE_FOLDER);
+		            $folder->setTitle('Cookie Recipes');
+		            $folder->setEntryToken(Uuid::guidv4());
+		            $folder->setFolderSetId(1);
+		            $entityManager->persist($folder);
+
+		            $folder = new TrainingEntry();
+		            $folder->setUser($user);
+		            $folder->setEntryType(Entry::TYPE_FOLDER);
+		            $folder->setTitle('Errands');
+		            $folder->setEntryToken($folderToken);
+		            $folder->setFolderSetId(1);
+		            $entityManager->persist($folder);
+
+		            // Need to add some notes to the folder above
+		            $note = new TrainingEntry();
+		            $note->setUser($user);
+		            $note->setTitle('Ginger Snap Cookies');
+		            $note->setEntryToken(Uuid::guidv4());
+		            $note->setFolderSetId(1);
+		            $note->setFolderToken($folderToken);
+		            $entityManager->persist($note);
+
+		            $note = new TrainingEntry();
+		            $note->setUser($user);
+		            $note->setTitle('Tree Farm');
+		            $note->setEntryToken(Uuid::guidv4());
+		            $note->setFolderSetId(1);
+		            $note->setFolderToken($folderToken);
+		            $entityManager->persist($note);
+
+		            $entityManager->flush();
+	            }
+
             } // end skills quiz check
 
             // need to make sure the last events created by skills quizzes are removed

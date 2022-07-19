@@ -1407,6 +1407,430 @@ function notesView(quiz_num) {
             ];
             break;
 
+        // Page 239
+        case 17:
+            var enjoyhint_script_data = [
+                {
+                    // Step 1
+                    onBeforeStart: function() {
+                        $(document).ready(function(){
+                            $("#today-link").removeAttr("onclick");
+                            $("#calendar-link").removeAttr("onclick");
+                            $("#health-link").removeAttr("onclick");
+                            $("#notes-link").removeAttr("onclick");
+                            $("#help-link").removeAttr("onclick");
+                            $("#add-new-note").css("cssText", "pointer-events: none !important;");
+                            $("#note-search").prop("disabled",true);
+                            $("#folder-1").prop("disabled",true);
+                            $("#folder-2").prop("disabled",true);
+                            $("#folder-3").prop("disabled",true);
+                            $("#folder-edit-3").css("cssText", "pointer-events: none !important;");
+                        })
+                        startTimer("folder-4");
+                        setTimeout( function() {
+                            incorrectClick("folder-4", 1, quiz_num);
+                        }, 10);
+                    },
+                    selector: '#folder-4',
+                    event: 'click',
+                    description: 'Click on the Errands folder.',
+                    shape: 'rectangle',
+                    timeout: 0,
+                    showSkip: false,
+                    arrowColor: 'transparent',
+                },
+                {
+                    // Step 2
+                    onBeforeStart: function() {
+                        $(document).ready(function(){
+                            $("#note-1").prop("disabled",true);
+                            $("#note-view-1").prop("disabled",true);
+                            $("#note-2").css("cssText", "pointer-events: none !important;");
+                        })
+                        startTimer("note-view-2");
+                        setTimeout( function() {
+                            incorrectClick("note-view-2", 2, quiz_num);
+                        }, 10);
+                    },
+                    selector: '#note-view-2',
+                    event: 'click',
+                    description: 'We need to click View on "Post Office Trip" note.',
+                    shape: 'rectangle',
+                    timeout: 0,
+                    showSkip: false,
+                    arrowColor: 'transparent',
+                },
+                {
+                    // Step 3
+                    onBeforeStart: function() {
+                        $(document).ready(function(){
+                            $("#modal-note-title").prop("disabled",true);
+                            $("#modal-note-content").prop("disabled",true);
+                            $("#modal-note-move-note").css("cssText", "pointer-events: none !important;");
+                            $("#modal-note-close").css("cssText", "pointer-events: none !important;");
+                        })
+                        startTimer("modal-note-save");
+                        setTimeout( function() {
+                            incorrectClick("modal-note-save", 3, quiz_num);
+                        }, 10);
+                    },
+                    selector: '#modal-note-save',
+                    event: 'click',
+                    description: 'We need to click View on Edit button.',
+                    shape: 'rectangle',
+                    timeout: 0,
+                    showSkip: false,
+                    arrowColor: 'transparent',
+                },
+                {
+                    // Step 4
+                    onBeforeStart: function() {
+                        $(document).ready(function(){
+
+                        })
+                        startTimer("modal-note-delete");
+                        setTimeout( function() {
+                            incorrectClick("modal-note-delete", 4, quiz_num);
+                        }, 10);
+                    },
+                    selector: '#modal-note-delete',
+                    event: 'click',
+                    description: 'We need to click Delete button.',
+                    shape: 'rectangle',
+                    timeout: 0,
+                    showSkip: false,
+                    arrowColor: 'transparent',
+                },
+                {
+                    // Step 5
+                    onBeforeStart: function() {
+                        $(document).ready(function(){
+
+                        })
+                        startTimer("modal-note-delete-close");
+                        setTimeout( function() {
+                            incorrectClick("modal-note-delete-close", 5, quiz_num);
+                        }, 10);
+                    },
+                    selector: '#modal-note-delete-close',
+                    event: 'click',
+                    description: 'We need to click Confirm button.',
+                    shape: 'rectangle',
+                    timeout: 0,
+                    showSkip: false,
+                    arrowColor: 'transparent',
+                },
+                {
+                    // Step 6
+                    onBeforeStart: function() {
+                        $(document).ready(function(){
+
+                        })
+                        startTimer("modal-note-delete-delete");
+                        setTimeout( function() {
+                            incorrectClick("modal-note-delete-delete", 6, quiz_num);
+                        }, 10);
+                    },
+                    selector: '#modal-note-delete-delete',
+                    event: 'click',
+                    description: 'We need to click Delete button.',
+                    shape: 'rectangle',
+                    timeout: 0,
+                    showSkip: false,
+                    arrowColor: 'transparent',
+                },
+                {
+                    // Step 7
+                    onBeforeStart: function() {
+                        $(document).ready(function(){
+
+                        })
+                        startTimer("note-view-1");
+                        setTimeout( function() {
+                            incorrectClick("note-view-1", 7, quiz_num);
+                        }, 10);
+                    },
+                    selector: '#note-view-1',
+                    event: 'click',
+                    description: 'We need to click View on "Chocolate Chip Cookies" note.',
+                    shape: 'rectangle',
+                    timeout: 0,
+                    showSkip: false,
+                    arrowColor: 'transparent',
+                },
+                {
+                    // Step 8
+                    onBeforeStart: function() {
+                        $(document).ready(function(){
+
+                        })
+                        startTimer("modal-note-move-note");
+                        setTimeout( function() {
+                            incorrectClick("modal-note-move-note", 8, quiz_num);
+                        }, 10);
+                    },
+                    selector: '#modal-note-move-note',
+                    event: 'click',
+                    description: 'We need to click Move note button.',
+                    shape: 'rectangle',
+                    timeout: 0,
+                    showSkip: false,
+                    arrowColor: 'transparent',
+                },
+                {
+                    // Step 9
+                    onBeforeStart: function() {
+                        $(document).ready(function(){
+
+                        })
+                        startTimer("folder-3");
+                        setTimeout( function() {
+                            incorrectClick("folder-3", 9, quiz_num);
+                        }, 10);
+                    },
+                    selector: '#folder-3',
+                    event: 'click',
+                    description: 'We need to click on Cookie Recipes folder',
+                    shape: 'rectangle',
+                    timeout: 0,
+                    showSkip: false,
+                    arrowColor: 'transparent',
+                },
+                {
+                    // Step 10
+                    onBeforeStart: function() {
+                        $(document).ready(function(){
+
+                        })
+                        startTimer("modal-note-move-move");
+                        setTimeout( function() {
+                            incorrectClick("modal-note-move-move", 10, quiz_num);
+                        }, 10);
+                    },
+                    selector: '#modal-note-move-move',
+                    event: 'click',
+                    description: 'We need to click on Move button',
+                    shape: 'rectangle',
+                    timeout: 0,
+                    showSkip: false,
+                    arrowColor: 'transparent',
+                },
+
+            ];
+            break;
+
+        // Page 242
+        case 18:
+            var enjoyhint_script_data = [
+                {
+                    // Step 1
+                    onBeforeStart: function() {
+                        $(document).ready(function(){
+                            $("#today-link").removeAttr("onclick");
+                            $("#calendar-link").removeAttr("onclick");
+                            $("#health-link").removeAttr("onclick");
+                            $("#notes-link").removeAttr("onclick");
+                            $("#help-link").removeAttr("onclick");
+                            $("#add-new-note").css("cssText", "pointer-events: none !important;");
+                            $("#note-search").prop("disabled",true);
+                            $("#folder-1").prop("disabled",true);
+                            $("#folder-2").prop("disabled",true);
+                            $("#folder-3").prop("disabled",true);
+                            $("#folder-edit-3").css("cssText", "pointer-events: none !important;");
+                        })
+                        startTimer("folder-4");
+                        setTimeout( function() {
+                            incorrectClick("folder-4", 1, quiz_num);
+                        }, 10);
+                    },
+                    selector: '#folder-4',
+                    event: 'click',
+                    description: 'Click on the Errands folder.',
+                    shape: 'rectangle',
+                    timeout: 0,
+                    showSkip: false,
+                    arrowColor: 'transparent',
+                },
+                {
+                    // Step 2
+                    onBeforeStart: function() {
+                        $(document).ready(function(){
+                            $("#note-1").prop("disabled",true);
+                            $("#note-view-1").prop("disabled",true);
+                            $("#note-2").css("cssText", "pointer-events: none !important;");
+                        })
+                        startTimer("note-view-2");
+                        setTimeout( function() {
+                            incorrectClick("note-view-2", 2, quiz_num);
+                        }, 10);
+                    },
+                    selector: '#note-view-2',
+                    event: 'click',
+                    description: 'We need to click View on "Post Office Trip" note.',
+                    shape: 'rectangle',
+                    timeout: 0,
+                    showSkip: false,
+                    arrowColor: 'transparent',
+                },
+                {
+                    // Step 3
+                    onBeforeStart: function() {
+                        $(document).ready(function(){
+                            $("#modal-note-title").prop("disabled",true);
+                            $("#modal-note-content").prop("disabled",true);
+                            $("#modal-note-move-note").css("cssText", "pointer-events: none !important;");
+                            $("#modal-note-close").css("cssText", "pointer-events: none !important;");
+                        })
+                        startTimer("modal-note-save");
+                        setTimeout( function() {
+                            incorrectClick("modal-note-save", 3, quiz_num);
+                        }, 10);
+                    },
+                    selector: '#modal-note-save',
+                    event: 'click',
+                    description: 'We need to click View on Edit button.',
+                    shape: 'rectangle',
+                    timeout: 0,
+                    showSkip: false,
+                    arrowColor: 'transparent',
+                },
+                {
+                    // Step 4
+                    onBeforeStart: function() {
+                        $(document).ready(function(){
+
+                        })
+                        startTimer("modal-note-delete");
+                        setTimeout( function() {
+                            incorrectClick("modal-note-delete", 4, quiz_num);
+                        }, 10);
+                    },
+                    selector: '#modal-note-delete',
+                    event: 'click',
+                    description: 'We need to click Delete button.',
+                    shape: 'rectangle',
+                    timeout: 0,
+                    showSkip: false,
+                    arrowColor: 'transparent',
+                },
+                {
+                    // Step 5
+                    onBeforeStart: function() {
+                        $(document).ready(function(){
+
+                        })
+                        startTimer("modal-note-delete-close");
+                        setTimeout( function() {
+                            incorrectClick("modal-note-delete-close", 5, quiz_num);
+                        }, 10);
+                    },
+                    selector: '#modal-note-delete-close',
+                    event: 'click',
+                    description: 'We need to click Confirm button.',
+                    shape: 'rectangle',
+                    timeout: 0,
+                    showSkip: false,
+                    arrowColor: 'transparent',
+                },
+                {
+                    // Step 6
+                    onBeforeStart: function() {
+                        $(document).ready(function(){
+
+                        })
+                        startTimer("modal-note-delete-delete");
+                        setTimeout( function() {
+                            incorrectClick("modal-note-delete-delete", 6, quiz_num);
+                        }, 10);
+                    },
+                    selector: '#modal-note-delete-delete',
+                    event: 'click',
+                    description: 'We need to click Delete button.',
+                    shape: 'rectangle',
+                    timeout: 0,
+                    showSkip: false,
+                    arrowColor: 'transparent',
+                },
+                {
+                    // Step 7
+                    onBeforeStart: function() {
+                        $(document).ready(function(){
+
+                        })
+                        startTimer("note-view-1");
+                        setTimeout( function() {
+                            incorrectClick("note-view-1", 7, quiz_num);
+                        }, 10);
+                    },
+                    selector: '#note-view-1',
+                    event: 'click',
+                    description: 'We need to click View on "Chocolate Chip Cookies" note.',
+                    shape: 'rectangle',
+                    timeout: 0,
+                    showSkip: false,
+                    arrowColor: 'transparent',
+                },
+                {
+                    // Step 8
+                    onBeforeStart: function() {
+                        $(document).ready(function(){
+
+                        })
+                        startTimer("modal-note-move-note");
+                        setTimeout( function() {
+                            incorrectClick("modal-note-move-note", 8, quiz_num);
+                        }, 10);
+                    },
+                    selector: '#modal-note-move-note',
+                    event: 'click',
+                    description: 'We need to click Move note button.',
+                    shape: 'rectangle',
+                    timeout: 0,
+                    showSkip: false,
+                    arrowColor: 'transparent',
+                },
+                {
+                    // Step 9
+                    onBeforeStart: function() {
+                        $(document).ready(function(){
+
+                        })
+                        startTimer("folder-3");
+                        setTimeout( function() {
+                            incorrectClick("folder-3", 9, quiz_num);
+                        }, 10);
+                    },
+                    selector: '#folder-3',
+                    event: 'click',
+                    description: 'We need to click on Cookie Recipes folder',
+                    shape: 'rectangle',
+                    timeout: 0,
+                    showSkip: false,
+                    arrowColor: 'transparent',
+                },
+                {
+                    // Step 10
+                    onBeforeStart: function() {
+                        $(document).ready(function(){
+
+                        })
+                        startTimer("modal-note-move-move");
+                        setTimeout( function() {
+                            incorrectClick("modal-note-move-move", 10, quiz_num);
+                        }, 10);
+                    },
+                    selector: '#modal-note-move-move',
+                    event: 'click',
+                    description: 'We need to click on Move button',
+                    shape: 'rectangle',
+                    timeout: 0,
+                    showSkip: false,
+                    arrowColor: 'transparent',
+                },
+
+            ];
+            break;
+
         default:
             break;
     }
