@@ -889,11 +889,11 @@
                 this.onUpdate = () => {};
             }
 
-            #getTitleValue() {
+            getTitleValue() {
                 return this.$titleInput.val();
             }
 
-            #openCreate() {
+            openCreate() {
                 this.mode = 'create';
                 this.actionButton.off();
 
@@ -910,7 +910,7 @@
                 });
             }
 
-            #openView(dataset) {
+            openView(dataset) {
                 this.mode = 'view';
                 this.actionButton.setText('EDIT');
 
@@ -961,7 +961,7 @@
             }
 
             #create() {
-                const title = this.#getTitleValue();
+                const title = this.getTitleValue();
 
                 if (title.length === 0) {
                     this.$title.addClass('text-danger');
@@ -985,7 +985,7 @@
                         const token = res.token;
                         const title = res.title;
 
-                        this.#openView({
+                        this.openView({
                             title: title,
                             token: token
                         });
@@ -1001,7 +1001,7 @@
             }
 
             #update(folderToken) {
-                const title = this.#getTitleValue();
+                const title = this.getTitleValue();
 
                 if (title.length === 0) {
                     this.$title.addClass('title-danger');
@@ -1028,7 +1028,7 @@
                     success: (res, data) => {
                         this.actionButton.stopLoading();
 
-                        this.#openView({
+                        this.openView({
                             title: title,
                             token: folderToken
                         });
@@ -1064,10 +1064,10 @@
 
                 switch(mode) {
                     case "create":
-                        this.#openCreate();
+                        this.openCreate();
                         break;
                     case "view":
-                        this.#openView(dataset);
+                        this.openView(dataset);
                         break;
                 }
 
@@ -1169,7 +1169,7 @@
                 }
             }
 
-            #getTitleValue() {
+            getTitleValue() {
                 return this.$noteTitleInput.val();
             }
 
@@ -1268,7 +1268,7 @@
             }
 
             #createNote() {
-                const title = this.#getTitleValue();
+                const title = this.getTitleValue();
                 const content = this.#getContentValue();
 
                 if (title.length === 0) {
@@ -1303,7 +1303,7 @@
             }
 
             #update(noteToken) {
-                const title = this.#getTitleValue();
+                const title = this.getTitleValue();
                 const content = this.#getContentValue();
 
                 if (title.length === 0) {
@@ -1407,7 +1407,7 @@
                 }
             });
 
-            folderNotes.onNoteSelected = (folder, dataset) => {
+            folderNotes.onNoteSelectedHook = (folder, dataset) => {
                 addEditNoteModal.open('view', folder, dataset);
                 addEditNoteModal.onUpdate = () => {
                     folderNotes.onFolderSelected(folderNotes.selectedFolder, true);
@@ -1425,7 +1425,24 @@
             }
             var sq = parseInt(getSkillsQuiz("sq"));
 
-            notesView(sq, folderNotes);
+            if (sq === 17 || sq === 18) {
+                folderNotes.notesLoadedHook = () => {
+                    notesView(sq, folderNotes);
+                    folderNotes.notesLoadedHook = () => {};
+                };
+
+                $(".js-folder").each((index, element) => {
+                    // The fourth element, zero based indexing
+                    if (index === 3) {
+                        folderNotes.onFolderSelected(element.dataset, true);
+                    }
+                })
+            } else {
+                notesView(sq, folderNotes);
+            }
+
+
+            console.log(sq);
 
         });
     </script>

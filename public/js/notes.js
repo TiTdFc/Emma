@@ -117,16 +117,18 @@ class FolderNotes {
             this.onSearch(query);
         }
 
-        this.onNoteSelected = this.#onNoteSelected;
+        this.onNoteSelectedHook = this.onNoteSelected;
 
         $('#note-list').on('click', '.js-note', (event) => {
-            this.onNoteSelected(this.selectedFolder, event.currentTarget.dataset);
+            this.onNoteSelectedHook(this.selectedFolder, event.currentTarget.dataset);
         });
 
         $('.js-sort').on('click', (event) => {
             const dataset = event.currentTarget.dataset;
             this.onSortSelected(dataset.value, dataset.display);
         });
+
+        this.notesLoadedHook = () => {};
     }
 
     getLoadFilesUrl(folderId) {
@@ -141,7 +143,7 @@ class FolderNotes {
         $('.js-folder').removeClass('bg-manilla');
     }
 
-    #onNoteSelected(folder, note)
+    onNoteSelected(folder, note)
     {
         switch (folder.noteViewType) {
             case 'title_content':
@@ -203,6 +205,8 @@ class FolderNotes {
         $.get(url, (data) => {
             this.notes.setContent(data);
             this.notes.stopLoadingUI();
+            console.log("loaded");
+            this.notesLoadedHook();
         })
 
         if (this.interactions) {
