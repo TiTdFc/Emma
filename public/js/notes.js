@@ -180,6 +180,10 @@ class FolderNotes {
         this.$modal.modal('show');
     }
 
+    /**
+     * @param {{token: string}} folder
+     * @param {boolean} force
+     */
     onFolderSelected(folder, force) {
         if (!folder) {
             return;

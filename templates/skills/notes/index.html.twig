@@ -678,6 +678,8 @@
 
     <script src="{{ asset('js/notes.js') }}"></script>
     <script>
+        let folderNotes = null;
+
         class ModalSwitcher {
             /**
              * @param selectors an object where each key maps to a css selector
@@ -1366,7 +1368,7 @@
         $(document).ready(() => {
             const dataset = document.getElementById('notes-index').dataset;
             const notesContainer = document.getElementById('notes-container');
-            const folderNotes = new FolderNotes(notesContainer.dataset.category, dataset);
+            folderNotes = new FolderNotes(notesContainer.dataset.category, dataset);
             folderNotes.interactions = false;
 
             const addEditFolderModal = new AddEditFolderModal(dataset.createFolderUrl, dataset.updateFolderUrl, dataset.category);
@@ -1411,6 +1413,13 @@
                     folderNotes.onFolderSelected(folderNotes.selectedFolder, true);
                 }
             };
+
+            $(".js-folder").each((index, element) => {
+                // The fourth element, zero based indexing
+                if (index === 3) {
+                    folderNotes.onFolderSelected(element.dataset, true);
+                }
+            })
         });
     </script>
 
