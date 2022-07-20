@@ -1414,28 +1414,24 @@
                 }
             };
 
-            $(".js-folder").each((index, element) => {
-                // The fourth element, zero based indexing
-                if (index === 3) {
-                    folderNotes.onFolderSelected(element.dataset, true);
+            function getSkillsQuiz(quizNum) {
+                var url = window.location.search.substring(1);
+                var qArray = url.split('&');
+                for (var i = 0; i < qArray.length; i++) {
+                    var pArr = qArray[i].split('=');
+                    if (pArr[0] == quizNum)
+                        return pArr[1];
                 }
-            })
+            }
+            var sq = parseInt(getSkillsQuiz("sq"));
+
+            notesView(sq, folderNotes);
+
         });
     </script>
 
     <script>
-        function getSkillsQuiz(quizNum) {
-            var url = window.location.search.substring(1);
-            var qArray = url.split('&');
-            for (var i = 0; i < qArray.length; i++) {
-                var pArr = qArray[i].split('=');
-                if (pArr[0] == quizNum)
-                    return pArr[1];
-            }
-        }
-        var sq = parseInt(getSkillsQuiz("sq"));
 
-        notesView(sq);
 
     </script>
 {% endblock %}
