@@ -81,9 +81,6 @@
     </form>
 
     <form method="post" class="training-form">
-        {% if error %}
-            <div class="alert alert-danger">{{ error.messageKey|trans(error.messageData, 'security') }}</div>
-        {% endif %}
 
         <h1 class="h3 mb-3 text-center font-weight-normal">Sign in to WSU Training</h1>
         <label for="inputUsername1">Username</label>
