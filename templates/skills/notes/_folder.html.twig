@@ -6,7 +6,7 @@
     data-note-view-type="{{ entry.noteViewType }}"
     data-is-static="{{ entry.static }}"
     id="folder-{{ loop.index }}">
-    <div class="d-flex align-items-center">
+    <div class="d-flex align-items-center" id="folder-title-{{ loop.index }}">
         <img alt="folder" src="{{ asset('img/Folder512.png') }}" width="30" height="30" class="mr-2">
         <div>{{ entry.title }}</div>
     </div>
