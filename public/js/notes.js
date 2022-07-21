@@ -205,7 +205,6 @@ class FolderNotes {
         $.get(url, (data) => {
             this.notes.setContent(data);
             this.notes.stopLoadingUI();
-            console.log("loaded");
             this.notesLoadedHook();
         })
 
