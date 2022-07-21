@@ -1414,8 +1414,6 @@ function notesView(quiz_num, folderNotes) {
                     // Step 1
                     onBeforeStart: function() {
                         $(document).ready(function(){
-
-                            // parent.hideHint();
                             $("#today-link").removeAttr("onclick");
                             $("#calendar-link").removeAttr("onclick");
                             $("#health-link").removeAttr("onclick");
@@ -1430,17 +1428,18 @@ function notesView(quiz_num, folderNotes) {
                             $("#folder-3").prop("disabled",true);
                             $("#folder-edit-3").css("cssText", "pointer-events: none !important;");
                             $("#note-1").prop("disabled",true);
-                            $("#note-view-1").prop("disabled",true);
+                            $("#note-view-1").css("cssText", "pointer-events: none !important;");
                             $("#note-2").css("cssText", "pointer-events: none !important;");
+                            $("#note-view-2").css("cssText", "pointer-events: auto !important;");
                         })
-                        startTimer("note-2");
+                        startTimer("note-view-2");
                         setTimeout( function() {
-                            incorrectClick("note-2", 1, quiz_num);
+                            incorrectClick("note-view-2", 1, quiz_num);
                         }, 10);
                     },
-                    selector: '#note-2',
+                    selector: '#note-view-2',
                     event: 'click',
-                    description: 'We need to click View on "Post Office Trip" note.',
+                    description: 'Click View on "Post Office Trip" note.',
                     shape: 'rectangle',
                     timeout: 0,
                     showSkip: false,
@@ -1472,7 +1471,7 @@ function notesView(quiz_num, folderNotes) {
                     // Step 3
                     onBeforeStart: function() {
                         $(document).ready(function(){
-
+                            $("#modal-note-save").css("cssText", "pointer-events: none !important;");
                         })
                         startTimer("modal-note-delete");
                         setTimeout( function() {
@@ -1491,7 +1490,7 @@ function notesView(quiz_num, folderNotes) {
                     // Step 4
                     onBeforeStart: function() {
                         $(document).ready(function(){
-
+                            $("#modal-note-delete-cancel").css("cssText", "pointer-events: none !important;");
                         })
                         startTimer("modal-note-delete-close");
                         setTimeout( function() {
