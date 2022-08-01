@@ -1301,7 +1301,74 @@ class SkillsQuizController extends AbstractController
      */
     public function health()
     {
-        return new Response('');
+        $buttons = new Buttons();
+        $buttons->items = array();
+        $buttons->navs = array();
+        $buttons->others = array();
+
+        $suffix = '';
+        $y = '';
+        $m = '';
+        $d = '';
+
+        $hasYear = array_key_exists('y', $_GET);
+        $hasMonth = array_key_exists('m', $_GET);
+        $hasDay = array_key_exists('d', $_GET);
+        $hasClientDate = ($hasYear && $hasMonth && $hasDay);
+
+        $specifiedDate = new TrainingEventDate();
+
+        if ($hasClientDate)
+        {
+            $y = $_GET['y'];
+            $m = $_GET['m'];
+            $d = $_GET['d'];
+            $suffix = '?y=' . $y . '&m=' . $m .'&d=' . $d;
+
+            $specifiedDate->y = $y;
+            $specifiedDate->m = $m;
+            $specifiedDate->d = $d;
+        }
+
+        // navigation buttons:
+
+        $buttons->navs[] = new ButtonItem(
+            'home',
+            'TODAY',
+            '/',
+            true);
+
+        $buttons->navs[] = new ButtonItem(
+            'calendar',
+            'CALENDAR',
+            '/calendar' . $suffix,
+            false);
+
+        $buttons->navs[] = new ButtonItem(
+            'heart-icon',
+            'HEALTH',
+            '/health',
+            true);
+
+        $buttons->navs[] = new ButtonItem(
+            'note',
+            'NOTES',
+            '/notes',
+            true);
+
+        $buttons->others[] = new ButtonItem(
+            'circle-question',
+            '',
+            '/help',
+            true);
+
+        return $this->render('skills/health/index.html.twig', [
+            'isDateSpecified' => $hasClientDate,
+            'specifiedDate' => $specifiedDate,
+            'navs' => $buttons->navs,
+            'others' => $buttons->others,
+            'items' => $buttons->items
+        ]);
     }
 
     /**

@@ -1,0 +1,225 @@
+{% extends 'mobileframe_base_bootstrap.html.twig' %}
+
+{% block title %}Health{% endblock %}
+
+{% block stylesheets %}
+    {{ parent() }}
+    <style>
+        .davis-button-height {
+            height: 100%;
+        }
+
+        img.icon {
+            height: 50px;
+            width: 50px;
+        }
+
+        a.old-link {
+            border: 3px solid black;
+            border-radius: 6px;
+            background-color: cyan;
+        }
+
+        a.old-link.active {
+            background-color: lightgray;
+        }
+
+        a.old-link .icon {
+            margin-left: 2px;
+            margin-right: 2px;
+        }
+
+        .health-navbar {
+            padding: 5px;
+            gap: 2px;
+            font-size: 27px;
+            font-weight: 700;
+            height: 70px;
+            font-family: Arial, Helvetica, sans-serif;
+        }
+
+        .health-navbar a {
+            color: black;
+        }
+
+        @media (max-width: 576px) {
+            .davis-button-height {
+                height: auto;
+                min-height: 150px;
+            }
+        }
+    </style>
+{% endblock %}
+
+{% block body %}
+    <div class="vh-100 d-flex flex-column">
+        <div class="d-flex health-navbar flex-shrink-0">
+            <a href="{{ path('sq_home') }}" class="flex-grow-1 w-100 old-link d-inline-flex align-items-center" id="today-link" onclick="location.href=this.href+'?y=2021&m=5&d=10&sq='+sq;return false">
+                <img src="{{ asset('img/home.png') }}" class="icon">
+                TODAY
+            </a>
+            <a href="{{ path('sq_calendar') }}" class="flex-grow-1 w-100 old-link d-inline-flex align-items-center" id="calendar-link" onclick="location.href=this.href+'?y=2021&m=5&d=10&sq='+sq;return false">
+                <img src="{{ asset('img/calendar.png') }}" class="icon">
+                CALENDAR
+            </a>
+            <a href="{{ path('sq_health') }}" class="flex-grow-1 w-100 old-link d-inline-flex align-items-center active" id="health-link" onclick="location.href=this.href+'?y=2021&m=5&d=10&sq='+sq;return false">
+                <img src="{{ asset('img/heart-icon.png') }}" class="icon">
+                HEALTH
+            </a>
+            <a href="{{ path('sq_notes') }}" class="flex-grow-1 w-100 old-link d-inline-flex align-items-center" id="notes-link" onclick="location.href=this.href+'?y=2021&m=5&d=10&sq='+sq;return false">
+                <img src="{{ asset('img/note.png') }}" class="icon">
+                NOTES
+            </a>
+            <a href="{{ path('sq_help') }}" class="old-link help-link" id="help-link" onclick="location.href=this.href+'?y=2021&m=5&d=10&sq='+sq;return false">
+                <img src="{{ asset('img/circle-question.png') }}">
+            </a>
+        </div>
+
+        <div class="pl-1 pr-1 border-box d-flex flex-column flex-grow-1 h-100">
+            <div class="d-flex pt-1 flex-grow-1">
+                <button
+                        class="w-100 h-100 flex-grow-1 strong-border text-center bg-orange big-text center-child no-rounded-border"
+                        data-toggle="modal"
+                        data-target="#healthActivitiesModal">
+                    Tracked Health Activities
+                </button>
+                <a
+                        href="{{ path('sq_notes', {'category': 'medical'}) }}"
+                        class="w-100 h-100 flex-grow-1 strong-border text-center bg-orange big-text center-child no-rounded-border ml-1"
+                >
+                    {% if app.user.emmaProgram %}
+                        Medical Information
+                    {% else %}
+                        Well-being Journal
+                    {% endif %}
+                </a>
+            </div>
+        </div>
+
+        <!-- Modal -->
+        <div class="modal fade show" id="healthActivitiesModal" tabindex="-1" aria-labelledby="healthActivitiesModal" aria-hidden="true">
+            <div class="modal-dialog modal-dialog-centered app-bs-modal app-bs-modal-fullscreen p-3">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h5 class="modal-title w-100 text-center font-weight-bold">Tracked Health Activities</h5>
+                    </div>
+                    <div class="modal-body d-flex flex-wrap">
+                        {% set button_classes = 'flex-grow-1 btn app-bs-btn w-100 m-1 p-1 center-child text-center text-white bg-orange font-sm-small font-md-medium no-underline' %}
+                        {% if app.user.emmaProgram %}
+                            <div class="d-flex w-100">
+                                <a
+                                        href="{{ path('app_health_weight_graph_report') }}"
+                                        role="button" class="{{ button_classes }}">
+                                    Weight
+                                </a>
+                                <a
+                                        href="{{ path('app_health_blood_pressure_graph_report') }}"
+                                        role="button"
+                                        class="{{ button_classes }}">
+                                    Blood Pressure
+                                </a>
+                                <a
+                                        href="{{ path('app_health_medication_graph_report') }}"
+                                        role="button"
+                                        class="{{ button_classes }}">
+                                    Daily Medications
+                                </a>
+                            </div>
+                            <div class="d-flex w-100">
+                                <a
+                                        href="{{ path('app_health_physical_exercise_graph_report') }}"
+                                        role="button"
+                                        class="{{ button_classes }}">
+                                    Physical Exercise
+                                </a>
+                                <a
+                                        href="{{ path('app_health_cognitive_exercise_graph_report') }}"
+                                        role="button"
+                                        class="{{ button_classes }}">
+                                    Cognitive Exercise
+                                </a>
+                                <a
+                                        href="{{ path('app_health_wellbeing_exercise_graph_report') }}"
+                                        role="button"
+                                        class="{{ button_classes }}">
+                                    Well-being Exercise
+                                </a>
+                            </div>
+                            <div class="d-flex w-100">
+                                <a
+                                        href="{{ path('app_health_cognitive_testing_graph_report') }}"
+                                        role="button"
+                                        class="{{ button_classes }}">
+                                    Cognitive Testing
+                                </a>
+                                <a
+                                        href="{{ path('app_health_health_graph_report') }}"
+                                        role="button"
+                                        class="{{ button_classes }}">
+                                    Health Rating
+                                </a>
+                                <a
+                                        href="{{ path('app_health_emotion_graph_report') }}"
+                                        role="button"
+                                        class="{{ button_classes }}">
+                                    Emotion Rating
+                                </a>
+                            </div>
+                        {% else %}
+                            {% set button_classes = button_classes ~ ' davis-button-height' %}
+                            <div class="d-flex w-100 align-items-center">
+                                <a
+                                        href="{{ path('app_health_physical_exercise_graph_report') }}"
+                                        role="button"
+                                        class="{{ button_classes }}">
+                                    Physical Exercise
+                                </a>
+                                <a
+                                        href="{{ path('app_health_cognitive_exercise_graph_report') }}"
+                                        role="button"
+                                        class="{{ button_classes }}">
+                                    Cognitive Exercise
+                                </a>
+                                <a
+                                        href="{{ path('app_health_wellbeing_exercise_graph_report') }}"
+                                        role="button"
+                                        class="{{ button_classes }}">
+                                    Well-being Exercise
+                                </a>
+                            </div>
+                        {% endif %}
+                    </div>
+                    <div class="modal-footer flex-row-reverse">
+                        <button
+                                type="button"
+                                class="btn btn-primary app-bs-btn app-bs-btn-primary"
+                                data-dismiss="modal">
+                            Cancel
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+{% endblock %}
+
+{% block javascripts %}
+    {{ parent() }}
+
+    <script>
+        $(document).ready(() => {
+            // On page load, check if we have ?show_modal=true
+            // If we do, show the modal.
+            const queryParamIndex = window.location.href.indexOf('?');
+            if (queryParamIndex >= 0) {
+                const params = new URLSearchParams(window.location.href.substr(queryParamIndex));
+                if (params.get('show_modal')) {
+                    const $element = $('#healthActivitiesModal');
+                    $element.removeClass('fade');
+                    $element.modal('show');
+                    $element.addClass('fade');
+                }
+            }
+        });
+    </script>
+{% endblock %}
