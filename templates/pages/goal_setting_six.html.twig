@@ -94,7 +94,7 @@
                     path = "/api/gs-data/add/whom?whom=" + content + "&lesson=" + {{ page.getLessonId }};
                 {% endif %}
 
-                if (content.length < 6) {
+                if (content.length < 4) {
                     $('#warning').show();
                 } else {
                     $.post(path, null, function(data){
