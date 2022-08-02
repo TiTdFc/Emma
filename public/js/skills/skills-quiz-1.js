@@ -1676,7 +1676,7 @@ function notesView(quiz_num, folderNotes) {
                     },
                     selector: '#modal-note-save',
                     event: 'click',
-                    description: 'We need to click View on Edit button.',
+                    description: 'We need to click on Edit button.',
                     shape: 'rectangle',
                     timeout: 0,
                     showSkip: false,
