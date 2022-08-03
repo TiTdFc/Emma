@@ -177,6 +177,9 @@ function notesView(quiz_num, folderNotes) {
                             });
                         });
                         resetTimer("modal-folder-title");
+                        setTimeout( function() {
+                            incorrectClick("modal-folder-title", 3, quiz_num);
+                        }, 10);
                     },
                     selector: '#modal-folder-title',
                     event: 'click',
@@ -315,6 +318,9 @@ function notesView(quiz_num, folderNotes) {
                             });
                         });
                         resetTimer("modal-folder-title");
+                        setTimeout( function() {
+                            incorrectClick("modal-folder-title", 9, quiz_num);
+                        }, 10);
                     },
                     selector: '#modal-folder-title',
                     event: 'click',
@@ -453,6 +459,9 @@ function notesView(quiz_num, folderNotes) {
                             });
                         });
                         resetTimer("modal-folder-title");
+                        setTimeout( function() {
+                            incorrectClick("modal-folder-title", 3, quiz_num);
+                        }, 10);
                     },
                     selector: '#modal-folder-title',
                     event: 'click',
@@ -591,6 +600,9 @@ function notesView(quiz_num, folderNotes) {
                             });
                         });
                         resetTimer("modal-folder-title");
+                        setTimeout( function() {
+                            incorrectClick("modal-folder-title", 9, quiz_num);
+                        }, 10);
                     },
                     selector: '#modal-folder-title',
                     event: 'click',
@@ -973,7 +985,7 @@ function notesView(quiz_num, folderNotes) {
 
                             $("#enjoyhint_label").addClass("enjoyhint_hide");
                             $("#modal-note-title").on("input", function() {
-                                if (this.value.length < 15){
+                                if (this.value.length < 7){
                                     $(".enjoyhint_next_btn").css("cssText", "pointer-events: none !important;");
                                     $(".enjoyhint_next_btn").css("cssText", "display: none !important;");
                                 } else {
@@ -987,7 +999,7 @@ function notesView(quiz_num, folderNotes) {
                     selector: '#modal-note-title',
                     event: 'click',
                     event_type: 'next',
-                    description:'Add the title ("Craft Store List") and then press the Next button',
+                    description:'Add the title ("DMV List") and then press the Next button',
                     shape: 'rectangle',
                     timeout: 0,
                     showSkip: false,
@@ -1189,16 +1201,18 @@ function notesView(quiz_num, folderNotes) {
                             $("#note-search").prop("disabled",false);
                             $("#sort-button").prop("disabled",true);
                             $("#note-list").prop("disabled",true);
-                            $("#note-view-1").prop("disabled",true);
-                            // $("#note-view-1").css("cssText", "pointer-events: none !important;");
-                            $("#note-view-2").prop("disabled",true);
-                            $("#note-view-3").prop("disabled",true);
-                            $("#note-view-4").prop("disabled",true);
-                            $("#note-1").prop("disabled",true);
-                            $("#note-2").prop("disabled",true);
-                            $("#note-3").prop("disabled",true);
-                            $("#note-4").prop("disabled",true);
-                        })
+                            $("#folder-1").prop("disabled",true);
+                            $("#folder-2").prop("disabled",true);
+                            $("#folder-3").prop("disabled",true);
+                            $("#note-view-1").prop("disabled",true).css("cssText", "pointer-events: none !important;");
+                            $("#note-view-2").prop("disabled",true).css("cssText", "pointer-events: none !important;");
+                            $("#note-view-3").prop("disabled",true).css("cssText", "pointer-events: none !important;");
+                            $("#note-view-4").prop("disabled",true).css("cssText", "pointer-events: none !important;");
+                            $("#note-1").prop("disabled",true).css("cssText", "pointer-events: none !important;");
+                            $("#note-2").prop("disabled",true).css("cssText", "pointer-events: none !important;");
+                            $("#note-3").prop("disabled",true).css("cssText", "pointer-events: none !important;");
+                            $("#note-4").prop("disabled",true).css("cssText", "pointer-events: none !important;");
+                        });
                         resetTimer("note-search");
                         setTimeout( function() {
                             incorrectClick("note-search", 4, quiz_num);
