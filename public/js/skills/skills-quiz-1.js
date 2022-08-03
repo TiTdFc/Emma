@@ -179,7 +179,7 @@ function notesView(quiz_num, folderNotes) {
                         resetTimer("modal-folder-title");
                     },
                     selector: '#modal-folder-title',
-                    event: 'next',
+                    event: 'click',
                     event_type: 'next',
                     description:'Enter the title ("Book List") and then press the Next button to the right',
                     shape: 'rectangle',
@@ -317,7 +317,7 @@ function notesView(quiz_num, folderNotes) {
                         resetTimer("modal-folder-title");
                     },
                     selector: '#modal-folder-title',
-                    event: 'next',
+                    event: 'click',
                     event_type: 'next',
                     description:'Edit the title ("Book Club List") and then press the Next button to the right',
                     shape: 'rectangle',
@@ -425,7 +425,7 @@ function notesView(quiz_num, folderNotes) {
                             $("#modal-folder-close").css("cssText", "pointer-events: none !important;");
                             $("#modal-folder-save").css("cssText", "pointer-events: none !important;");
                         })
-                        startTimer("modal-folder-title");
+                        resetTimer("modal-folder-title");
                         setTimeout( function() {
                             incorrectClick("modal-folder-title", 2, quiz_num);
                         }, 10);
@@ -455,7 +455,7 @@ function notesView(quiz_num, folderNotes) {
                         resetTimer("modal-folder-title");
                     },
                     selector: '#modal-folder-title',
-                    event: 'next',
+                    event: 'click',
                     event_type: 'next',
                     description:'Enter the title ("Holiday Shopping") and then press the Next button',
                     shape: 'rectangle',
@@ -473,7 +473,7 @@ function notesView(quiz_num, folderNotes) {
                             $("#modal-folder-save").css("cssText", "pointer-events: auto !important;");
                             $("#modal-folder-title").prop("disabled",true);
                         })
-                        startTimer("modal-folder-save");
+                        resetTimer("modal-folder-save");
                         setTimeout( function() {
                             incorrectClick("modal-folder-save", 4, quiz_num);
                         }, 10);
@@ -593,7 +593,7 @@ function notesView(quiz_num, folderNotes) {
                         resetTimer("modal-folder-title");
                     },
                     selector: '#modal-folder-title',
-                    event: 'next',
+                    event: 'click',
                     event_type: 'next',
                     description:'Edit the title ("Jim’s Birthday Shopping") and then press the Next button',
                     shape: 'rectangle',
@@ -763,7 +763,7 @@ function notesView(quiz_num, folderNotes) {
                         resetTimer("modal-note-title");
                     },
                     selector: '#modal-note-title',
-                    event: 'next',
+                    event: 'click',
                     event_type: 'next',
                     description:'Add the title ("Grocery List") and then press the Next button',
                     shape: 'rectangle',
@@ -813,7 +813,7 @@ function notesView(quiz_num, folderNotes) {
                         resetTimer("modal-note-content");
                     },
                     selector: '#modal-note-content',
-                    event: 'next',
+                    event: 'click',
                     event_type: 'next',
                     description:'Add the content and then press the Next button',
                     shape: 'rectangle',
@@ -985,7 +985,7 @@ function notesView(quiz_num, folderNotes) {
                         resetTimer("modal-note-title");
                     },
                     selector: '#modal-note-title',
-                    event: 'next',
+                    event: 'click',
                     event_type: 'next',
                     description:'Add the title ("Craft Store List") and then press the Next button',
                     shape: 'rectangle',
@@ -1034,7 +1034,7 @@ function notesView(quiz_num, folderNotes) {
                         resetTimer("modal-note-content");
                     },
                     selector: '#modal-note-content',
-                    event: 'next',
+                    event: 'click',
                     event_type: 'next',
                     description:'Add the content and then press the Next button',
                     shape: 'rectangle',
@@ -1230,7 +1230,7 @@ function notesView(quiz_num, folderNotes) {
                         resetTimer("note-search");
                     },
                     selector: '#note-search',
-                    event: 'next',
+                    event: 'click',
                     event_type: 'next',
                     description:'Type "Tree" into the search box',
                     shape: 'rectangle',
@@ -1378,7 +1378,7 @@ function notesView(quiz_num, folderNotes) {
                         resetTimer("note-search");
                     },
                     selector: '#note-search',
-                    event: 'next',
+                    event: 'click',
                     event_type: 'next',
                     description:'Type "Lori" into the search box',
                     shape: 'rectangle',
