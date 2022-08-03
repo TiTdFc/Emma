@@ -147,7 +147,7 @@ function notesView(quiz_num, folderNotes) {
                             $("#modal-folder-close").css("cssText", "pointer-events: none !important;");
                             $("#modal-folder-save").css("cssText", "pointer-events: none !important;");
                         })
-                        startTimer("modal-folder-title");
+                        resetTimer("modal-folder-title");
                         setTimeout( function() {
                             incorrectClick("modal-folder-title", 2, quiz_num);
                         }, 10);
@@ -197,7 +197,7 @@ function notesView(quiz_num, folderNotes) {
                             $("#modal-folder-save").css("cssText", "pointer-events: auto !important;");
                             $("#modal-folder-title").prop("disabled",true);
                         })
-                        startTimer("modal-folder-save");
+                        resetTimer("modal-folder-save");
                         setTimeout( function() {
                             incorrectClick("modal-folder-save", 4, quiz_num);
                         }, 10);
@@ -287,7 +287,7 @@ function notesView(quiz_num, folderNotes) {
                             $("#modal-folder-save").css("cssText", "pointer-events: none !important;");
                             $("#modal-folder-title").prop("disabled",false);
                         })
-                        startTimer("modal-folder-title");
+                        resetTimer("modal-folder-title");
                         setTimeout( function() {
                             incorrectClick("modal-folder-title", 8, quiz_num);
                         }, 10);
@@ -335,7 +335,7 @@ function notesView(quiz_num, folderNotes) {
                             $("#modal-folder-save").css("cssText", "pointer-events: auto !important;");
                             $("#modal-folder-title").prop("disabled",true);
                         })
-                        startTimer("modal-folder-save");
+                        resetTimer("modal-folder-save");
                         setTimeout( function() {
                             incorrectClick("modal-folder-save", 10, quiz_num);
                         }, 10);
