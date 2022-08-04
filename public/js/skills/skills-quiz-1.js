@@ -721,7 +721,7 @@ function notesView(quiz_num, folderNotes) {
                             $("#folder-1").prop("disabled",true);
                             $("#folder-2").prop("disabled",true);
                         })
-                        startTimer("add-new-note");
+                        resetTimer("add-new-note");
                         setTimeout( function() {
                             incorrectClick("add-new-note", 2, quiz_num);
                         }, 10);
@@ -742,7 +742,7 @@ function notesView(quiz_num, folderNotes) {
                             $("#modal-note-close").css("cssText", "pointer-events: none !important;");
                             $("#modal-note-save").css("cssText", "pointer-events: none !important;");
                         })
-                        startTimer("modal-note-title");
+                        resetTimer("modal-note-title");
                         setTimeout( function() {
                             incorrectClick("modal-note-title", 3, quiz_num);
                         }, 10);
@@ -865,7 +865,7 @@ function notesView(quiz_num, folderNotes) {
                             $("#modal-note-save").css("cssText", "pointer-events: none !important;");
                             $("#modal-note-close").css("cssText", "pointer-events: auto !important;");
                         })
-                        startTimer("modal-note-close");
+                        resetTimer("modal-note-close");
                         setTimeout( function() {
                             incorrectClick("modal-note-close", 8, quiz_num);
                         }, 10);
@@ -943,7 +943,7 @@ function notesView(quiz_num, folderNotes) {
                             $("#folder-1").prop("disabled",true);
                             $("#folder-2").prop("disabled",true);
                         })
-                        startTimer("add-new-note");
+                        resetTimer("add-new-note");
                         setTimeout( function() {
                             incorrectClick("add-new-note", 2, quiz_num);
                         }, 10);
@@ -964,7 +964,7 @@ function notesView(quiz_num, folderNotes) {
                             $("#modal-note-close").css("cssText", "pointer-events: none !important;");
                             $("#modal-note-save").css("cssText", "pointer-events: none !important;");
                         })
-                        startTimer("modal-note-title");
+                        resetTimer("modal-note-title");
                         setTimeout( function() {
                             incorrectClick("modal-note-title", 3, quiz_num);
                         }, 10);
