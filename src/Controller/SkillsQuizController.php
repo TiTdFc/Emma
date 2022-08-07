@@ -5,9 +5,9 @@ namespace App\Controller;
 use App\Entity\ClientDate;
 use App\Entity\TrainingEvent;
 use App\Entity\TrainingEventDate;
+use App\Repository\TrainingEventRepository;
 use App\Utility\ButtonItem;
 use App\Entity\Buttons;
-use App\Entity\TimedEvent;
 use App\Entity\ToDoEvent;
 use App\Utility\TrainingEventsFilter;
 use App\Utility\GridCol;
@@ -17,17 +17,17 @@ use App\Utility\RadioGrid;
 use App\Utility\RadioGroup;
 use App\Utility\TimeSpec;
 use DateTime;
+use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Annotation\Route;
-use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 
 /**
  * Class SkillsQuizController
  * @package App\Controller
  * @Route("/skills")
  */
-class SkillsQuizController extends AbstractController
+class SkillsQuizController extends BaseController
 {
     public const dirb = 'dateIntervalRadioButtons';
 
@@ -1299,13 +1299,9 @@ class SkillsQuizController extends AbstractController
     /**
      * @Route("/health", name="sq_health")
      */
-    public function health()
+    public function health(TrainingEventRepository $trainingEventRepository)
     {
         $buttons = new Buttons();
-        $buttons->items = array();
-        $buttons->navs = array();
-        $buttons->others = array();
-
         $suffix = '';
         $y = '';
         $m = '';
@@ -1362,12 +1358,56 @@ class SkillsQuizController extends AbstractController
             '/help',
             true);
 
+        $medicationsData = [
+            'slot1' => [
+                'time' => '8:00 AM',
+                'value' => '08:00',
+                'title' => 'Title',
+                'description' => 'description',
+                'on' => false
+            ],
+            'slot2' => [
+                'time' => '12:00 PM',
+                'value' => '12:00',
+                'title' => 'Title',
+                'description' => 'description',
+                'on' => false
+            ],
+            'slot3' => [
+                'time' => '5:00 PM',
+                'value' => '17:00',
+                'title' => 'Title',
+                'description' => 'description',
+                'on' => false
+            ],
+            'slot4' => [
+                'time' => '8:00 PM',
+                'value' => '23:00',
+                'title' => 'Title',
+                'description' => 'description',
+                'on' => false
+            ]
+        ];
+
+
+        $medications = $trainingEventRepository->getMedicationEvents($this->getUser());
+        foreach($medications as $medication) {
+            $data = $this->medicationToArray($medication);
+            if (!$data) {
+                continue;
+            }
+
+            $slot = $data['slot'];
+            $medicationsData[$slot] = $data;
+        }
+
         return $this->render('skills/health/index.html.twig', [
             'isDateSpecified' => $hasClientDate,
             'specifiedDate' => $specifiedDate,
             'navs' => $buttons->navs,
             'others' => $buttons->others,
-            'items' => $buttons->items
+            'items' => $buttons->items,
+            'medications' => $medicationsData
         ]);
     }
 
@@ -1377,5 +1417,66 @@ class SkillsQuizController extends AbstractController
     public function help()
     {
         return new Response('');
+    }
+
+    /**
+     * @Route("/medications", name="sq_medications_save", methods={"PUT"})
+     */
+    public function saveMedications(
+        Request $request,
+        EntityManagerInterface $entityManager,
+        TrainingEventRepository $trainingEventRepository)
+    {
+        $data = json_decode($request->getContent(), true);
+        $medicationsData = $data['medications'];
+
+        $medications = $trainingEventRepository->getMedicationEvents($this->getUser());
+        foreach($medications as $medication) {
+            $entityManager->remove($medication);
+        }
+
+        foreach($medicationsData as $medicationsDatum) {
+            $title = $medicationsDatum['title'];
+            $description = $medicationsDatum['description'];
+            $time = $medicationsDatum['time'];
+            $value = $medicationsDatum['value'];
+            $on = $medicationsDatum['on'];
+            $slot = $medicationsDatum['slot'];
+
+            $medicationEvent = new TrainingEvent();
+            $medicationEvent->setParticipantId($this->getUser()->getId());
+            $medicationEvent->setTaskTitle($title);
+            $medicationEvent->setTaskDescription($description);
+            $medicationEvent->setMedicationData($slot, $on);
+            $medicationEvent->setIsHealthTrack(1);
+            $medicationEvent->setMedication();
+
+            $startTime = new DateTime();
+            $parts = explode(':', $value);
+            $startTime->setTime($parts[0], $parts[1], 0);
+            $medicationEvent->setStartTime($startTime);
+
+            $entityManager->persist($medicationEvent);
+        }
+
+        $entityManager->flush();
+
+        return $this->json($data);
+    }
+
+    private function medicationToArray(TrainingEvent $medication) {
+        $data = $medication->getMedicationsData();
+        if (!$data) {
+            return null;
+        }
+
+        return [
+            'time' => $medication->getStartTime()->format('g:i A'),
+            'value' => $medication->getStartTime()->format('H:i'),
+            'title' => $medication->getTaskTitle(),
+            'description' => $medication->getTaskDescription(),
+            'on' => $data['value'],
+            'slot' => $data['slot']
+        ];
     }
 }

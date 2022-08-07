@@ -670,6 +670,7 @@
     {{ parent() }}
     <script src="https://cdnjs.cloudflare.com/ajax/libs/kineticjs/5.2.0/kinetic.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery-scrollTo/2.1.2/jquery.scrollTo.min.js"></script>
+
     <!-- EnjoyHint -->
     <script src="{{ asset('css/enjoyhint/enjoyhint.min.js') }}"></script>
 
@@ -679,42 +680,6 @@
     <script src="{{ asset('js/notes.js') }}"></script>
     <script>
         let folderNotes = null;
-
-        class ModalSwitcher {
-            /**
-             * @param selectors an object where each key maps to a css selector
-             *
-             * The class uses the key to switch modals to the given selector.
-             */
-            constructor(selectors) {
-                this.selectors = selectors;
-                this.activeKey = null;
-
-                this.onSwitched = () => {};
-            }
-
-            switchTo(key) {
-                const currentSelector = this.selectors[this.activeKey];
-                const $current = $(currentSelector);
-
-                const nextSelector = this.selectors[key];
-                const $next = $(nextSelector);
-
-
-                $current.on('hidden.bs.modal', () => {
-                    $next.on('shown.bs.modal', () => {
-                        this.activeKey = key;
-                        this.onSwitched();
-                        $next.off('shown.bs.modal');
-                    });
-
-                    $next.modal('show');
-                    $current.off('hidden.bs.modal');
-                });
-
-                $current.modal('hide');
-            }
-        }
 
         class DeleteNoteModal {
             /**

@@ -893,6 +893,29 @@ class TimeInputControl {
         this.hour = null;
         this.minute = null;
         this.dataset = element.dataset;
+        this.delegate = {
+            onClick: (event, timeInput) => {
+                this.showInput();
+            },
+            onConfirm: (timeInput) => {
+                const $control = this.getControl();
+
+                // On hide, delete the element, so multiple inputs can use it.
+                $control.on('hidden.bs.modal', function (event) {
+                    $control.remove();
+                })
+                $control.modal('hide');
+            },
+            onCancel: (timeInput) => {
+                const $control = $('#time-input-control');
+
+                // On hide, delete the element, so multiple inputs can use it.
+                $control.on('hidden.bs.modal', function (event) {
+                    $control.remove();
+                })
+                $control.modal('hide');
+            }
+        }
 
         const targetId = this.element.dataset.timeInputTargetId;
         if (targetId) {
@@ -904,9 +927,13 @@ class TimeInputControl {
             this.targetDisplay = $(targetDisplaySelector);
         }
 
-        this.element.addEventListener('click', () => {
-            this.showInput();
+        this.element.addEventListener('click', (event) => {
+            this.delegate.onClick(event, this);
         })
+    }
+
+    getControl() {
+        return $('#time-input-control');
     }
 
     createInputHtml() {
@@ -982,7 +1009,7 @@ class TimeInputControl {
                     </div>
                   </div>
                   <div class="modal-footer d-flex justify-content-between border-top-0">
-                    <button type="button" class="btn btn-primary app-bs-btn app-bs-btn-primary font-weight-bold js-cancel" data-dismiss="modal">Cancel</button>
+                    <button type="button" class="btn btn-primary app-bs-btn app-bs-btn-primary font-weight-bold js-cancel">Cancel</button>
                     <button type="button" class="btn btn-primary app-bs-btn app-bs-btn-primary font-weight-bold js-confirm">Save</button>
                   </div>
                 </div>
@@ -1071,14 +1098,11 @@ class TimeInputControl {
             $targetDisplay.trigger('change', data);
         }
 
-        const $control = $('#time-input-control');
+        this.delegate.onConfirm(this);
+    }
 
-        // On hide, delete the element, so multiple inputs can use it.
-        $control.on('hidden.bs.modal', function (event) {
-            $control.remove();
-        })
-
-        $control.modal('hide');
+    onCancel() {
+        this.delegate.onCancel(this);
     }
 
     setHour(value) {
@@ -1157,6 +1181,10 @@ class TimeInputControl {
             this.onConfirm();
         })
 
+        $('#time-input-control .js-cancel').on('click', () => {
+            this.onCancel();
+        })
+
         let currentValue = this.element.dataset.timeInputTime;
         if (currentValue === '') {
             currentValue = this.getClosestCurrentValue();
@@ -1170,6 +1198,11 @@ class TimeInputControl {
         this.setMinutes(minutes);
 
         $('#time-input-control').modal('show');
+    }
+
+    hideControl() {
+        const $control = $('#time-input-control');
+        $control.modal('hide');
     }
 }
 
@@ -1388,5 +1421,62 @@ class PassValueRadio {
             this.$target.find('input[type=radio]').removeAttr('checked');
             this.$target.find(`input[type=radio][value=${value}]`).attr('checked', true);
         })
+    }
+}
+
+class ModalSwitcher {
+    /**
+     * @param selectors an object where each key maps to a css selector
+     *
+     * The class uses the key to switch modals to the given selector.
+     */
+    constructor(selectors) {
+        this.selectors = selectors;
+        this.activeKey = null;
+
+        this.onSwitched = () => {};
+    }
+
+    switchTo(key) {
+        const currentSelector = this.selectors[this.activeKey];
+        const $current = $(currentSelector);
+
+        const nextSelector = this.selectors[key];
+        const $next = $(nextSelector);
+
+        $current.on('hidden.bs.modal', () => {
+            $next.on('shown.bs.modal', () => {
+                this.activeKey = key;
+                this.onSwitched();
+                $next.off('shown.bs.modal');
+            });
+
+            $next.modal('show');
+            $current.off('hidden.bs.modal');
+        });
+
+        $current.modal('hide');
+    }
+
+    dismissCurrent(onDone) {
+        const currentSelector = this.selectors[this.activeKey];
+        const $current = $(currentSelector);
+
+        $current.on('hidden.bs.modal', () => {
+            if (onDone) {
+                onDone();
+            }
+
+            $current.off('hidden.bs.modal');
+        });
+
+        $current.modal('hide');
+    }
+
+    showCurrent() {
+        const currentSelector = this.selectors[this.activeKey];
+        const $current = $(currentSelector);
+
+        $current.modal('show');
     }
 }

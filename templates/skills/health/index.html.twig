@@ -42,6 +42,41 @@
             color: black;
         }
 
+        .medications-space {
+            margin-left: 0.75rem;
+        }
+
+        .medications-title {
+            font-size: 16px;
+            font-weight: bold;
+            text-align: left;
+            flex-basis: 15%;
+            flex-shrink: 0;
+        }
+
+        .medications-row {
+            gap: 10px;
+            display: flex;
+            align-items: center;
+        }
+
+        .description {
+            height: 100px;
+            font-size: 15px;
+            resize: none;
+            word-break: break-all;
+        }
+
+        .toggle {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 5px;
+        }
+
+        .comment-spacer {
+        }
+
         @media (max-width: 576px) {
             .davis-button-height {
                 height: auto;
@@ -52,7 +87,10 @@
 {% endblock %}
 
 {% block body %}
-    <div class="vh-100 d-flex flex-column">
+    <div
+        id="page-data"
+        class="vh-100 d-flex flex-column"
+        data-save-medications-url="{{ path('sq_medications_save') }}">
         <div class="d-flex health-navbar flex-shrink-0">
             <a href="{{ path('sq_home') }}" class="flex-grow-1 w-100 old-link d-inline-flex align-items-center" id="today-link" onclick="location.href=this.href+'?y=2021&m=5&d=10&sq='+sq;return false">
                 <img src="{{ asset('img/home.png') }}" class="icon">
@@ -83,9 +121,8 @@
                         data-target="#healthActivitiesModal">
                     Tracked Health Activities
                 </button>
-                <a
-                        href="{{ path('sq_notes', {'category': 'medical'}) }}"
-                        class="w-100 h-100 flex-grow-1 strong-border text-center bg-orange big-text center-child no-rounded-border ml-1"
+                <a href="{{ path('sq_notes', {'category': 'medical'}) }}"
+                   class="w-100 h-100 flex-grow-1 strong-border text-center bg-orange big-text center-child no-rounded-border ml-1"
                 >
                     {% if app.user.emmaProgram %}
                         Medical Information
@@ -118,10 +155,7 @@
                                         class="{{ button_classes }}">
                                     Blood Pressure
                                 </a>
-                                <a
-                                        href="{{ path('app_health_medication_graph_report') }}"
-                                        role="button"
-                                        class="{{ button_classes }}">
+                                <a href="#" role="button" class="{{ button_classes }} js-medications">
                                     Daily Medications
                                 </a>
                             </div>
@@ -201,13 +235,211 @@
             </div>
         </div>
     </div>
+
+    <!-- Modal -->
+    <div class="modal fade show" id="medications-modal" tabindex="-1" aria-labelledby="medications-modal" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered app-bs-modal app-bs-modal-fullscreen p-3">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title w-100 text-center font-weight-bold js-title">
+                        Daily Medication Schedule (tap any field to change values)
+                    </h5>
+                </div>
+                <div class="modal-body js-modal-body">
+                    <div class="medications-row">
+                        <div class="medications-title">Time</div>
+                        <button
+                                id="time-input-1"
+                                type="button"
+                                class="app-input-btn js-slot-1 js-time flex-grow-1 w-100"
+                                data-time-input-target-id="time-input-1"
+                                data-time-input-target-display="#time-input-1"
+                                data-time-input-time="{{ medications.slot1.value }}"
+                        >
+                            {{ medications.slot1.time }}
+                        </button>
+                        <button
+                                id="time-input-2"
+                                type="button"
+                                class="app-input-btn js-slot-2 js-time flex-grow-1 w-100"
+                                data-time-input-target-id="time-input-2"
+                                data-time-input-target-display="#time-input-2"
+                                data-time-input-time="{{ medications.slot2.value }}"
+                        >
+                            {{ medications.slot2.time }}
+                        </button>
+                        <button
+                                id="time-input-3"
+                                type="button"
+                                class="app-input-btn js-slot-3 js-time flex-grow-1 w-100"
+                                data-time-input-target-id="time-input-3"
+                                data-time-input-target-display="#time-input-3"
+                                data-time-input-time="{{ medications.slot3.value }}"
+                        >
+                            {{ medications.slot3.time }}
+                        </button>
+                        <button
+                                id="time-input-4"
+                                type="button"
+                                class="app-input-btn js-slot-4 js-time flex-grow-1 w-100"
+                                data-time-input-target-id="time-input-4"
+                                data-time-input-target-display="#time-input-4"
+                                data-time-input-time="{{ medications.slot4.value }}"
+                        >
+                            {{ medications.slot4.time }}
+                        </button>
+                    </div>
+                    <div class="medications-row mt-2">
+                        <div class="medications-title">Title</div>
+                        <input class="app-input-btn js-slot-1 js-title flex-grow-1 w-100 text-center" value="{{ medications.slot1.title }}"/>
+                        <input class="app-input-btn js-slot-2 js-title flex-grow-1 w-100 text-center" value="{{ medications.slot2.title }}"/>
+                        <input class="app-input-btn js-slot-3 js-title flex-grow-1 w-100 text-center" value="{{ medications.slot3.title }}"/>
+                        <input class="app-input-btn js-slot-4 js-title flex-grow-1 w-100 text-center" value="{{ medications.slot4.title }}"/>
+                    </div>
+                    <div class="medications-row mt-2">
+                        <div class="medications-title">Description</div>
+                        <textarea class="app-input-btn description js-slot-1 js-description flex-grow-1 w-100">{{ medications.slot1.description }}</textarea>
+                        <textarea class="app-input-btn description js-slot-2 js-description flex-grow-1 w-100">{{ medications.slot2.description }}</textarea>
+                        <textarea class="app-input-btn description js-slot-3 js-description flex-grow-1 w-100">{{ medications.slot3.description }}</textarea>
+                        <textarea class="app-input-btn description js-slot-4 js-description flex-grow-1 w-100">{{ medications.slot4.description }}</textarea>
+                    </div>
+                    <div class="medications-row mt-2">
+                        <div class="medications-title">Turn On (green)</div>
+                        <div class="app-input-btn toggle js-slot-1 js-toggle flex-grow-1 w-100">
+                            {{ include('skills/_toggle.html.twig', { checked: medications.slot1.on}) }}
+                        </div>
+                        <div class="app-input-btn toggle js-slot-2 js-toggle flex-grow-1 w-100">
+                            {{ include('skills/_toggle.html.twig', { checked: medications.slot2.on}) }}
+                        </div>
+                        <div class="app-input-btn toggle js-slot-3 js-toggle flex-grow-1 w-100">
+                            {{ include('skills/_toggle.html.twig', { checked: medications.slot3.on}) }}
+                        </div>
+                        <div class="app-input-btn toggle js-slot-4 js-toggle flex-grow-1 w-100">
+                            {{ include('skills/_toggle.html.twig', { checked: medications.slot4.on}) }}
+                        </div>
+                    </div>
+                    <div class="medications-row mt-2">
+                        <div class="medications-title"></div>
+                        <div class="flex-grow-1 w-100 font-weight-bold">
+                            Any changes made to the medication schedule will be active from today's date onwards
+                        </div>
+                    </div>
+                    <div class="medications-row mt-2">
+                        <div class="medications-title"></div>
+                        <div class="flex-grow-1 w-100 font-weight-bold">
+                            For medications that are not daily, set up repeated event
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer justify-content-between">
+                    <button type="button" class="btn btn-primary app-bs-btn app-bs-btn-primary js-close">
+                        Close
+                    </button>
+                    <button type="button" class="btn btn-primary app-bs-btn app-bs-btn-primary js-save">
+                        <span class="spinner-border spinner-border-sm d-none js-loader" role="status" aria-hidden="true"></span>
+                        Save
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
 {% endblock %}
 
 {% block javascripts %}
     {{ parent() }}
 
     <script>
+        class MedicationsModal {
+            constructor(elementSelector, modalSwitcher) {
+                this.$element = $(elementSelector);
+                this.modalSwitcher = modalSwitcher;
+                this.saveUrl = document.getElementById("page-data").dataset.saveMedicationsUrl;
+
+                this.$element.find('.js-close').on('click', () => {
+                    this.close();
+                });
+
+                this.saveButton = new LoadingButton(this.$element.find('.js-save'), true);
+                this.saveButton.on('click', () => {
+                    this.save();
+                });
+            }
+
+            close() {
+                this.modalSwitcher.switchTo('health-activities');
+            }
+
+            getData() {
+                return {
+                  medications: {
+                      slot1: {
+                          title: $('.js-slot-1.js-title').val(),
+                          description: $('.js-slot-1.js-description').text(),
+                          time: $("#time-input-1").text(),
+                          value: $("#time-input-1").attr('data-time-input-time'),
+                          on: $('.js-slot-1 .js-switch').attr('data-checked') === "1",
+                          slot: 'slot1'
+                      },
+                      slot2: {
+                          title: $('.js-slot-2.js-title').val(),
+                          description: $('.js-slot-2.js-description').text(),
+                          time: $("#time-input-2").text(),
+                          value: $("#time-input-2").attr('data-time-input-time'),
+                          on: $('.js-slot-2 .js-switch').attr('data-checked') === "1",
+                          slot: 'slot2'
+                      },
+                      slot3: {
+                          title: $('.js-slot-3.js-title').val(),
+                          description: $('.js-slot-3.js-description').text(),
+                          time: $("#time-input-3").text(),
+                          value: $("#time-input-3").attr('data-time-input-time'),
+                          on: $('.js-slot-3 .js-switch').attr('data-checked') === "1",
+                          slot: 'slot3'
+                      },
+                      slot4: {
+                          title: $('.js-slot-4.js-title').val(),
+                          description: $('.js-slot-4.js-description').text(),
+                          time: $("#time-input-4").text(),
+                          value: $("#time-input-4").attr('data-time-input-time'),
+                          on: $('.js-slot-4 .js-switch').attr('data-checked') === "1",
+                          slot: 'slot4'
+                      }
+                  }
+                };
+            }
+
+            save() {
+                const data = this.getData();
+
+                this.saveButton.startLoading();
+
+                $.ajax({
+                    type: "PUT",
+                    url: this.saveUrl,
+                    contentType: 'application/json',
+                    data: JSON.stringify(data),
+                    success: (res, data) => {
+                        this.saveButton.stopLoading();
+                    },
+                    dataType: 'json'
+                });
+            }
+        }
+
         $(document).ready(() => {
+            $(".js-switch").on("click", (event) => {
+                const element = event.currentTarget;
+                const checked = element.dataset.checked === "1";
+                if (checked) {
+                    $(element).attr('disabled', true);
+                    $(element).find('.element').css("left", "1px");
+                } else {
+                    $(element).find('.element').css("left", "26px");
+                    $(element).attr('disabled', false);
+                }
+                element.dataset.checked = checked ? "0" : "1";
+            });
+
             // On page load, check if we have ?show_modal=true
             // If we do, show the modal.
             const queryParamIndex = window.location.href.indexOf('?');
@@ -220,6 +452,64 @@
                     $element.addClass('fade');
                 }
             }
+
+            const modalSwitcher = new ModalSwitcher({
+                "health-activities": "#healthActivitiesModal",
+                "medications": "#medications-modal"
+            });
+
+
+            $(".js-medications").on('click', () => {
+                modalSwitcher.activeKey = 'health-activities';
+                modalSwitcher.switchTo('medications');
+            });
+
+            const medicationsModal = new MedicationsModal("#medications-modal", modalSwitcher);
+
+            // These events here are to make sure we properly transition between modals
+            // We want to dismiss the current modal and show the time input when needed
+            const onClick = (event, timeInput) => {
+                modalSwitcher.dismissCurrent(() => {
+                    timeInput.showInput();
+                });
+            };
+
+            const onConfirmCancel = (timeInput) => {
+                const $control = timeInput.getControl();
+                $control.on('hidden.bs.modal', () => {
+                    $control.remove();
+                    modalSwitcher.showCurrent();
+                })
+                $control.modal('hide');
+            };
+
+            const timeInput1 = new TimeInputControl(document.getElementById("time-input-1"), 'manual');
+            timeInput1.delegate = {
+                onClick: onClick,
+                onConfirm: onConfirmCancel,
+                onCancel: onConfirmCancel
+            };
+
+            const timeInput2 = new TimeInputControl(document.getElementById("time-input-2"), 'manual');
+            timeInput2.delegate = {
+                onClick: onClick,
+                onConfirm: onConfirmCancel,
+                onCancel: onConfirmCancel
+            };
+
+            const timeInput3 = new TimeInputControl(document.getElementById("time-input-3"), 'manual');
+            timeInput3.delegate = {
+                onClick: onClick,
+                onConfirm: onConfirmCancel,
+                onCancel: onConfirmCancel
+            };
+
+            const timeInput4 = new TimeInputControl(document.getElementById("time-input-4"), 'manual');
+            timeInput4.delegate = {
+                onClick: onClick,
+                onConfirm: onConfirmCancel,
+                onCancel: onConfirmCancel
+            };
         });
     </script>
 {% endblock %}
