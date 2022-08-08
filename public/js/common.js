@@ -893,6 +893,7 @@ class TimeInputControl {
         this.hour = null;
         this.minute = null;
         this.dataset = element.dataset;
+        this.populateWithValue = true;
         this.delegate = {
             onClick: (event, timeInput) => {
                 this.showInput();
@@ -937,6 +938,20 @@ class TimeInputControl {
     }
 
     createInputHtml() {
+
+        let amHtml = `
+            <label class="btn no-bs-select js-meridian-am active">
+                <input type="radio" name="time-input-meridian" class="js-meridian-input" value="am" checked>AM
+            </label>
+        `;
+        if (!this.populateWithValue) {
+            amHtml = `
+                <label class="btn no-bs-select js-meridian-am">
+                    <input type="radio" name="time-input-meridian" class="js-meridian-input" value="am">AM
+                </label>
+            `;
+        }
+
         return `
             <div class="modal fade" id="time-input-control" tabindex="-1" aria-labelledby="time-input-control-title" aria-hidden="true">
               <div class="modal-dialog modal-lg">
@@ -997,9 +1012,7 @@ class TimeInputControl {
                             <div>&nbsp;</div>
                             <div>
                                 <div class="btn-group btn-group-blue-white btn-group-toggle ml-2" data-toggle="buttons">
-                                    <label class="btn no-bs-select js-meridian-am active">
-                                        <input type="radio" name="time-input-meridian" class="js-meridian-input" value="am" checked>AM
-                                    </label>
+                                    ${amHtml}
                                     <label class="btn no-bs-select js-meridian-pm">
                                         <input type="radio" name="time-input-meridian" class="js-meridian-input" value="pm">PM
                                     </label>
@@ -1052,6 +1065,9 @@ class TimeInputControl {
         }
 
         const meridian = this.getMeridian();
+        if (meridian === undefined) {
+            return null;
+        }
 
         let hour = parseInt(this.hour);
         if (meridian === 'pm' && hour !== 12) {
@@ -1083,6 +1099,9 @@ class TimeInputControl {
 
     onConfirm() {
         const data = this.getValue();
+        if (data === null) {
+            return;
+        }
 
         this.element.dataset.timeInputTime = data.value;
         if (this.target) {
@@ -1185,17 +1204,19 @@ class TimeInputControl {
             this.onCancel();
         })
 
-        let currentValue = this.element.dataset.timeInputTime;
-        if (currentValue === '') {
-            currentValue = this.getClosestCurrentValue();
+        if (this.populateWithValue) {
+            let currentValue = this.element.dataset.timeInputTime;
+            if (currentValue === '') {
+                currentValue = this.getClosestCurrentValue();
+            }
+
+            const parts = currentValue.split(':');
+            const hours = parseInt(parts[0]);
+            const minutes = parseInt(parts[1]);
+
+            this.setHour(hours);
+            this.setMinutes(minutes);
         }
-
-        const parts = currentValue.split(':');
-        const hours = parseInt(parts[0]);
-        const minutes = parseInt(parts[1]);
-
-        this.setHour(hours);
-        this.setMinutes(minutes);
 
         $('#time-input-control').modal('show');
     }

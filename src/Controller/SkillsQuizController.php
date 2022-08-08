@@ -1358,33 +1358,35 @@ class SkillsQuizController extends BaseController
             '/help',
             true);
 
+        $defaultDescription = '';
+
         $medicationsData = [
             'slot1' => [
                 'time' => '8:00 AM',
                 'value' => '08:00',
-                'title' => 'Title',
-                'description' => 'description',
+                'title' => 'Morning',
+                'description' => $defaultDescription,
                 'on' => false
             ],
             'slot2' => [
                 'time' => '12:00 PM',
                 'value' => '12:00',
-                'title' => 'Title',
-                'description' => 'description',
+                'title' => 'Noon',
+                'description' => $defaultDescription,
                 'on' => false
             ],
             'slot3' => [
                 'time' => '5:00 PM',
                 'value' => '17:00',
-                'title' => 'Title',
-                'description' => 'description',
+                'title' => 'Evening',
+                'description' => $defaultDescription,
                 'on' => false
             ],
             'slot4' => [
                 'time' => '8:00 PM',
                 'value' => '23:00',
-                'title' => 'Title',
-                'description' => 'description',
+                'title' => 'Night',
+                'description' => $defaultDescription,
                 'on' => false
             ]
         ];
@@ -1456,7 +1458,8 @@ class SkillsQuizController extends BaseController
             $startTime->setTime($parts[0], $parts[1], 0);
             $medicationEvent->setStartTime($startTime);
 
-            $entityManager->persist($medicationEvent);
+            // We don't actually save these, but in case we need to, just uncomment this
+//            $entityManager->persist($medicationEvent);
         }
 
         $entityManager->flush();
