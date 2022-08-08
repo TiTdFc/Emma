@@ -1862,6 +1862,78 @@ function notesView(quiz_num, folderNotes) {
     })
 }
 
+// HEALTH VIEW PAGE
+function healthView(quiz_num) {
+
+    switch (quiz_num) {
+        case 21:
+            var enjoyhint_script_data = [
+                {
+                    // Step 2
+                    onBeforeStart: function() {
+                        $(document).ready(function(){
+                            $("#today-link").removeAttr("onclick");
+                            $("#calendar-link").removeAttr("onclick");
+                            $("#health-link").removeAttr("onclick");
+                            $("#notes-link").removeAttr("onclick");
+                            $("#help-link").removeAttr("onclick");
+                            $("#medicalInfo").removeAttr("onclick");
+                        })
+                        startTimer("healthActivities");
+                        setTimeout( function() {
+                            incorrectClick("healthActivities", 2, quiz_num);
+                        }, 10);
+                    },
+                    selector: '#healthActivities',
+                    event: 'click',
+                    description: 'We need to click on Tracked Health Activities.',
+                    shape: 'rectangle',
+                    timeout: 0,
+                    showSkip: false,
+                    arrowColor: 'transparent',
+                },
+            ];
+            break;
+        case 22:
+            var enjoyhint_script_data = [
+                {
+                    // Step 2
+                    onBeforeStart: function() {
+                        $(document).ready(function(){
+                            $("#today-link").removeAttr("onclick");
+                            $("#calendar-link").removeAttr("onclick");
+                            $("#health-link").removeAttr("onclick");
+                            $("#notes-link").removeAttr("onclick");
+                            $("#help-link").removeAttr("onclick");
+                            $("#medicalInfo").removeAttr("onclick");
+                        })
+                        startTimer("healthActivities");
+                        setTimeout( function() {
+                            incorrectClick("healthActivities", 2, quiz_num);
+                        }, 10);
+                    },
+                    selector: '#healthActivities',
+                    event: 'click',
+                    description: 'We need to click on Tracked Health Activities.',
+                    shape: 'rectangle',
+                    timeout: 0,
+                    showSkip: false,
+                    arrowColor: 'transparent',
+                },
+            ];
+            break;
+    }
+
+
+    // run the array of step(s)
+    $(document).ready(function() {
+        enjoyhint_instance = new EnjoyHint({});
+        enjoyhint_instance.setScript(enjoyhint_script_data);
+        enjoyhint_instance.runScript();
+    })
+}
+
+
 // DAY VIEW PAGE
 function dayView(quiz_num) { 
 
@@ -2074,6 +2146,64 @@ function dayView(quiz_num) {
                     showNext: false,
                     arrowColor: 'transparent',
                 }
+            ];
+            break;
+
+        case 21:
+            var enjoyhint_script_data = [
+                {
+                    // Step 1
+                    onBeforeStart: function() {
+                        $(document).ready(function(){
+                            $("#day-a-1").removeAttr("onclick");
+                            $("#day-a-2").removeAttr("onclick");
+                            $("#day-a-4").removeAttr("onclick");
+                            $("#new-event-link").removeAttr("onclick");
+                            $("#day-help").removeAttr("onclick");
+                            $("#p-add").removeAttr("onclick");
+                        })
+                        startTimer("day-a-3");
+                        setTimeout( function() {
+                            incorrectClick("day-a-3", 1, quiz_num);
+                        }, 10);
+                    },
+                    selector: '#day-a-3',
+                    event: 'click',
+                    description: 'We need to access the Health Page.',
+                    shape: 'rectangle',
+                    timeout: 0,
+                    showSkip: false,
+                    arrowColor: 'transparent',
+                },
+            ];
+            break;
+
+        case 22:
+            var enjoyhint_script_data = [
+                {
+                    // Step 1
+                    onBeforeStart: function() {
+                        $(document).ready(function(){
+                            $("#day-a-1").removeAttr("onclick");
+                            $("#day-a-2").removeAttr("onclick");
+                            $("#day-a-4").removeAttr("onclick");
+                            $("#new-event-link").removeAttr("onclick");
+                            $("#day-help").removeAttr("onclick");
+                            $("#p-add").removeAttr("onclick");
+                        })
+                        startTimer("day-a-3");
+                        setTimeout( function() {
+                            incorrectClick("day-a-3", 1, quiz_num);
+                        }, 10);
+                    },
+                    selector: '#day-a-3',
+                    event: 'click',
+                    description: 'We need to access the Health Page.',
+                    shape: 'rectangle',
+                    timeout: 0,
+                    showSkip: false,
+                    arrowColor: 'transparent',
+                },
             ];
             break;
     } // end of switch

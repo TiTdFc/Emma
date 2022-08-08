@@ -118,11 +118,13 @@
                 <button
                         class="w-100 h-100 flex-grow-1 strong-border text-center bg-orange big-text center-child no-rounded-border"
                         data-toggle="modal"
-                        data-target="#healthActivitiesModal">
+                        data-target="#healthActivitiesModal"
+                        id="healthActivities">
                     Tracked Health Activities
                 </button>
                 <a href="{{ path('sq_notes', {'category': 'medical'}) }}"
                    class="w-100 h-100 flex-grow-1 strong-border text-center bg-orange big-text center-child no-rounded-border ml-1"
+                   id="medicalInfo"
                 >
                     {% if app.user.emmaProgram %}
                         Medical Information
@@ -514,6 +516,21 @@
                 onConfirm: onConfirmCancel,
                 onCancel: onConfirmCancel
             };
+
+            function getSkillsQuiz(quizNum) {
+                var url = window.location.search.substring(1);
+                var qArray = url.split('&');
+                for (var i = 0; i < qArray.length; i++) {
+                    var pArr = qArray[i].split('=');
+                    if (pArr[0] == quizNum)
+                        return pArr[1];
+                }
+            }
+
+            var sq = parseInt(getSkillsQuiz("sq"));
+
+            healthView(sq);
+
         });
     </script>
 {% endblock %}
