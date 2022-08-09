@@ -74,6 +74,22 @@
             padding: 5px;
         }
 
+        .modal {
+            z-index: 10;
+        }
+
+        .modal-backdrop {
+            z-index: 9;
+        }
+
+        #medicalInfo {
+            z-index: 1;
+        }
+
+        #healthActivities {
+            z-index: 1;
+        }
+
         .comment-spacer {
         }
 
@@ -84,6 +100,10 @@
             }
         }
     </style>
+
+    <link rel="stylesheet" href="{{ asset('css/skills.css') }}">
+    <!-- Enjoyhint library -->
+    <link href="{{ asset('css/enjoyhint/enjoyhint.css') }}" rel="stylesheet">
 {% endblock %}
 
 {% block body %}
@@ -148,16 +168,18 @@
                             <div class="d-flex w-100">
                                 <a
                                         href="{{ path('app_health_weight_graph_report') }}"
-                                        role="button" class="{{ button_classes }}">
+                                        role="button" class="{{ button_classes }}"
+                                        id="weightButton">
                                     Weight
                                 </a>
                                 <a
                                         href="{{ path('app_health_blood_pressure_graph_report') }}"
                                         role="button"
-                                        class="{{ button_classes }}">
+                                        class="{{ button_classes }}"
+                                        id="bpButton">
                                     Blood Pressure
                                 </a>
-                                <a href="#" role="button" class="{{ button_classes }} js-medications">
+                                <a href="#" role="button" class="{{ button_classes }} js-medications" id="medicationsButton">
                                     Daily Medications
                                 </a>
                             </div>
@@ -165,19 +187,22 @@
                                 <a
                                         href="{{ path('app_health_physical_exercise_graph_report') }}"
                                         role="button"
-                                        class="{{ button_classes }}">
+                                        class="{{ button_classes }}"
+                                        id="physicalButton">
                                     Physical Exercise
                                 </a>
                                 <a
                                         href="{{ path('app_health_cognitive_exercise_graph_report') }}"
                                         role="button"
-                                        class="{{ button_classes }}">
+                                        class="{{ button_classes }}"
+                                        id="cognitiveButton">
                                     Cognitive Exercise
                                 </a>
                                 <a
                                         href="{{ path('app_health_wellbeing_exercise_graph_report') }}"
                                         role="button"
-                                        class="{{ button_classes }}">
+                                        class="{{ button_classes }}"
+                                        id="wbButton">
                                     Well-being Exercise
                                 </a>
                             </div>
@@ -185,19 +210,22 @@
                                 <a
                                         href="{{ path('app_health_cognitive_testing_graph_report') }}"
                                         role="button"
-                                        class="{{ button_classes }}">
+                                        class="{{ button_classes }}"
+                                        id="ctButton">
                                     Cognitive Testing
                                 </a>
                                 <a
                                         href="{{ path('app_health_health_graph_report') }}"
                                         role="button"
-                                        class="{{ button_classes }}">
+                                        class="{{ button_classes }}"
+                                        id="hrButton">
                                     Health Rating
                                 </a>
                                 <a
                                         href="{{ path('app_health_emotion_graph_report') }}"
                                         role="button"
-                                        class="{{ button_classes }}">
+                                        class="{{ button_classes }}"
+                                        id="erButton">
                                     Emotion Rating
                                 </a>
                             </div>
@@ -229,7 +257,8 @@
                         <button
                                 type="button"
                                 class="btn btn-primary app-bs-btn app-bs-btn-primary"
-                                data-dismiss="modal">
+                                data-dismiss="modal"
+                                id="trackedModalCancel">
                             Cancel
                         </button>
                     </div>
@@ -293,30 +322,30 @@
                     </div>
                     <div class="medications-row mt-2">
                         <div class="medications-title">Title</div>
-                        <input class="app-input-btn js-slot-1 js-title flex-grow-1 w-100 text-center" value="{{ medications.slot1.title }}"/>
-                        <input class="app-input-btn js-slot-2 js-title flex-grow-1 w-100 text-center" value="{{ medications.slot2.title }}"/>
-                        <input class="app-input-btn js-slot-3 js-title flex-grow-1 w-100 text-center" value="{{ medications.slot3.title }}"/>
-                        <input class="app-input-btn js-slot-4 js-title flex-grow-1 w-100 text-center" value="{{ medications.slot4.title }}"/>
+                        <input class="app-input-btn js-slot-1 js-title flex-grow-1 w-100 text-center" value="{{ medications.slot1.title }}" id="titleMorning"/>
+                        <input class="app-input-btn js-slot-2 js-title flex-grow-1 w-100 text-center" value="{{ medications.slot2.title }}" id="titleNoon"/>
+                        <input class="app-input-btn js-slot-3 js-title flex-grow-1 w-100 text-center" value="{{ medications.slot3.title }}" id="titleEvening"/>
+                        <input class="app-input-btn js-slot-4 js-title flex-grow-1 w-100 text-center" value="{{ medications.slot4.title }}" id="titleNight"/>
                     </div>
                     <div class="medications-row mt-2">
                         <div class="medications-title">Description</div>
-                        <textarea class="app-input-btn description js-slot-1 js-description flex-grow-1 w-100">{{ medications.slot1.description }}</textarea>
-                        <textarea class="app-input-btn description js-slot-2 js-description flex-grow-1 w-100">{{ medications.slot2.description }}</textarea>
-                        <textarea class="app-input-btn description js-slot-3 js-description flex-grow-1 w-100">{{ medications.slot3.description }}</textarea>
-                        <textarea class="app-input-btn description js-slot-4 js-description flex-grow-1 w-100">{{ medications.slot4.description }}</textarea>
+                        <textarea class="app-input-btn description js-slot-1 js-description flex-grow-1 w-100" id="descriptionMorning">{{ medications.slot1.description }}</textarea>
+                        <textarea class="app-input-btn description js-slot-2 js-description flex-grow-1 w-100" id="descriptionNoon">{{ medications.slot2.description }}</textarea>
+                        <textarea class="app-input-btn description js-slot-3 js-description flex-grow-1 w-100" id="descriptionEvening">{{ medications.slot3.description }}</textarea>
+                        <textarea class="app-input-btn description js-slot-4 js-description flex-grow-1 w-100" id="descriptionNight">{{ medications.slot4.description }}</textarea>
                     </div>
                     <div class="medications-row mt-2">
                         <div class="medications-title">Turn On (green)</div>
-                        <div class="app-input-btn toggle js-slot-1 js-toggle flex-grow-1 w-100">
+                        <div class="app-input-btn toggle js-slot-1 js-toggle flex-grow-1 w-100" id="checkMorning">
                             {{ include('skills/_toggle.html.twig', { checked: medications.slot1.on}) }}
                         </div>
-                        <div class="app-input-btn toggle js-slot-2 js-toggle flex-grow-1 w-100">
+                        <div class="app-input-btn toggle js-slot-2 js-toggle flex-grow-1 w-100" id="checkNoon">
                             {{ include('skills/_toggle.html.twig', { checked: medications.slot2.on}) }}
                         </div>
-                        <div class="app-input-btn toggle js-slot-3 js-toggle flex-grow-1 w-100">
+                        <div class="app-input-btn toggle js-slot-3 js-toggle flex-grow-1 w-100" id="checkEvening">
                             {{ include('skills/_toggle.html.twig', { checked: medications.slot3.on}) }}
                         </div>
-                        <div class="app-input-btn toggle js-slot-4 js-toggle flex-grow-1 w-100">
+                        <div class="app-input-btn toggle js-slot-4 js-toggle flex-grow-1 w-100" id="checkNight">
                             {{ include('skills/_toggle.html.twig', { checked: medications.slot4.on}) }}
                         </div>
                     </div>
@@ -334,10 +363,10 @@
                     </div>
                 </div>
                 <div class="modal-footer justify-content-between">
-                    <button type="button" class="btn btn-primary app-bs-btn app-bs-btn-primary js-close">
+                    <button type="button" class="btn btn-primary app-bs-btn app-bs-btn-primary js-close" id="medicationsModalClose">
                         Close
                     </button>
-                    <button type="button" class="btn btn-primary app-bs-btn app-bs-btn-primary js-save">
+                    <button type="button" class="btn btn-primary app-bs-btn app-bs-btn-primary js-save" id="medicationsModalSave">
                         <span class="spinner-border spinner-border-sm d-none js-loader" role="status" aria-hidden="true"></span>
                         Save
                     </button>
@@ -349,6 +378,15 @@
 
 {% block javascripts %}
     {{ parent() }}
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/kineticjs/5.2.0/kinetic.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery-scrollTo/2.1.2/jquery.scrollTo.min.js"></script>
+
+    <!-- EnjoyHint -->
+    <script src="{{ asset('css/enjoyhint/enjoyhint.min.js') }}"></script>
+
+    <!-- Skills Quizes -->
+    <script src="{{ asset('js/skills/skills-quiz-1.js') }}"></script>
 
     <script>
         class MedicationsModal {
