@@ -1892,6 +1892,97 @@ function healthView(quiz_num) {
                     showSkip: false,
                     arrowColor: 'transparent',
                 },
+                {
+                    // Step 3
+                    onBeforeStart: function() {
+                        $(document).ready(function(){
+                            $("#weightButton").removeAttr("onclick");
+                            $("#bpButton").removeAttr("onclick");
+                            $("#physicalButton").removeAttr("onclick");
+                            $("#cognitiveButton").removeAttr("onclick");
+                            $("#wbButton").removeAttr("onclick");
+                            $("#ctButton").removeAttr("onclick");
+                            $("#hrButton").removeAttr("onclick");
+                            $("#erButton").removeAttr("onclick");
+                            $("#trackedModalCancel").css("cssText", "pointer-events: none !important;");
+                        })
+                        startTimer("medicationsButton");
+                        setTimeout( function() {
+                            incorrectClick("medicationsButton", 3, quiz_num);
+                        }, 10);
+                    },
+                    selector: '#medicationsButton',
+                    event: 'click',
+                    description: 'We need to click on Daily Medications.',
+                    shape: 'rectangle',
+                    timeout: 0,
+                    showSkip: false,
+                    arrowColor: 'transparent',
+                },
+                {
+                    // Step 4
+                    onBeforeStart: function() {
+                        $(document).ready(function(){
+                            $("#time-input-1").prop("disabled",true);
+                            $("#time-input-2").prop("disabled",true);
+                            $("#time-input-3").prop("disabled",true);
+                            $("#time-input-4").prop("disabled",true);
+                            $("#titleMorning").prop("disabled",true);
+                            $("#titleNoon").prop("disabled",true);
+                            $("#titleEvening").prop("disabled",true);
+                            $("#titleNight").prop("disabled",true);
+                            $("#descriptionNoon").css("cssText", "pointer-events: none !important;");
+                            $("#descriptionEvening").css("cssText", "pointer-events: none !important;");
+                            $("#descriptionNight").css("cssText", "pointer-events: none !important;");
+                            $("#medicationsModalClose").css("cssText", "pointer-events: none !important;");
+                            $("#medicationsModalSave").css("cssText", "pointer-events: none !important;");
+                            $("#checkMorning").css("cssText", "pointer-events: none !important;");
+                            $("#checkNoon").css("cssText", "pointer-events: none !important;");
+                            $("#checkEvening").css("cssText", "pointer-events: none !important;");
+                            $("#checkNight").css("cssText", "pointer-events: none !important;");
+                        })
+                        startTimer("descriptionMorning");
+                        setTimeout( function() {
+                            incorrectClick("descriptionMorning", 4, quiz_num);
+                        }, 10);
+                    },
+                    selector: '#descriptionMorning',
+                    event: 'click',
+                    description: 'We need to click Description in 8:00am column.',
+                    shape: 'rectangle',
+                    timeout: 0,
+                    showSkip: false,
+                    arrowColor: 'transparent',
+                },
+                {   // Step 5
+                    onBeforeStart: function(){
+                        $(document).ready(function(){
+
+                            $("#enjoyhint_label").addClass("enjoyhint_hide");
+                            $("#descriptionMorning").on("input", function() {
+                                if (this.value.length < 4){
+                                    $(".enjoyhint_next_btn").css("cssText", "pointer-events: none !important;");
+                                    $(".enjoyhint_next_btn").css("cssText", "display: none !important;");
+                                } else {
+                                    $(".enjoyhint_next_btn").css("cssText", "pointer-events: auto !important;");
+                                    $(".enjoyhint_next_btn").css("cssText", "display: inline-block;");
+                                }
+                            });
+                        });
+                        resetTimer("descriptionMorning");
+                    },
+                    selector: '#descriptionMorning',
+                    event: 'click',
+                    event_type: 'next',
+                    description:'Type "Daily Vitamins" into the description box and press Next',
+                    shape: 'rectangle',
+                    timeout: 0,
+                    showSkip: false,
+                    showPrev: false,
+                    showNext: true,
+                    arrowColor: 'transparent',
+                },
+
             ];
             break;
         case 22:
@@ -1920,6 +2011,97 @@ function healthView(quiz_num) {
                     showSkip: false,
                     arrowColor: 'transparent',
                 },
+                {
+                    // Step 3
+                    onBeforeStart: function() {
+                        $(document).ready(function(){
+                            $("#weightButton").removeAttr("onclick");
+                            $("#bpButton").removeAttr("onclick");
+                            $("#physicalButton").removeAttr("onclick");
+                            $("#cognitiveButton").removeAttr("onclick");
+                            $("#wbButton").removeAttr("onclick");
+                            $("#ctButton").removeAttr("onclick");
+                            $("#hrButton").removeAttr("onclick");
+                            $("#erButton").removeAttr("onclick");
+                            $("#trackedModalCancel").css("cssText", "pointer-events: none !important;");
+                        })
+                        startTimer("medicationsButton");
+                        setTimeout( function() {
+                            incorrectClick("medicationsButton", 3, quiz_num);
+                        }, 10);
+                    },
+                    selector: '#medicationsButton',
+                    event: 'click',
+                    description: 'We need to click on Daily Medications.',
+                    shape: 'rectangle',
+                    timeout: 0,
+                    showSkip: false,
+                    arrowColor: 'transparent',
+                },
+                {
+                    // Step 4
+                    onBeforeStart: function() {
+                        $(document).ready(function(){
+                            $("#time-input-1").prop("disabled",true);
+                            $("#time-input-2").prop("disabled",true);
+                            $("#time-input-3").prop("disabled",true);
+                            $("#time-input-4").prop("disabled",true);
+                            $("#titleMorning").prop("disabled",true);
+                            $("#titleNoon").prop("disabled",true);
+                            $("#titleEvening").prop("disabled",true);
+                            $("#titleNight").prop("disabled",true);
+                            $("#descriptionNoon").css("cssText", "pointer-events: none !important;");
+                            $("#descriptionEvening").css("cssText", "pointer-events: none !important;");
+                            $("#descriptionNight").css("cssText", "pointer-events: none !important;");
+                            $("#medicationsModalClose").css("cssText", "pointer-events: none !important;");
+                            $("#medicationsModalSave").css("cssText", "pointer-events: none !important;");
+                            $("#checkMorning").css("cssText", "pointer-events: none !important;");
+                            $("#checkNoon").css("cssText", "pointer-events: none !important;");
+                            $("#checkEvening").css("cssText", "pointer-events: none !important;");
+                            $("#checkNight").css("cssText", "pointer-events: none !important;");
+                        })
+                        startTimer("descriptionMorning");
+                        setTimeout( function() {
+                            incorrectClick("descriptionMorning", 4, quiz_num);
+                        }, 10);
+                    },
+                    selector: '#descriptionMorning',
+                    event: 'click',
+                    description: 'We need to click Description in 8:00am column.',
+                    shape: 'rectangle',
+                    timeout: 0,
+                    showSkip: false,
+                    arrowColor: 'transparent',
+                },
+                {   // Step 5
+                    onBeforeStart: function(){
+                        $(document).ready(function(){
+
+                            $("#enjoyhint_label").addClass("enjoyhint_hide");
+                            $("#descriptionMorning").on("input", function() {
+                                if (this.value.length < 4){
+                                    $(".enjoyhint_next_btn").css("cssText", "pointer-events: none !important;");
+                                    $(".enjoyhint_next_btn").css("cssText", "display: none !important;");
+                                } else {
+                                    $(".enjoyhint_next_btn").css("cssText", "pointer-events: auto !important;");
+                                    $(".enjoyhint_next_btn").css("cssText", "display: inline-block;");
+                                }
+                            });
+                        });
+                        resetTimer("descriptionMorning");
+                    },
+                    selector: '#descriptionMorning',
+                    event: 'click',
+                    event_type: 'next',
+                    description:'Type "Fiber Supplement" into the description box and press Next',
+                    shape: 'rectangle',
+                    timeout: 0,
+                    showSkip: false,
+                    showPrev: false,
+                    showNext: true,
+                    arrowColor: 'transparent',
+                },
+
             ];
             break;
     }
