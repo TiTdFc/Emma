@@ -2033,16 +2033,12 @@ function healthView(quiz_num) {
                     // Step 8
                     onBeforeStart: function() {
                         $(document).ready(function(){
-                            $("#hourRowOne").css("cssText", "pointer-events: none !important;");
-                            $("#hourRowThree").css("cssText", "pointer-events: none !important;");
-                            $("#minRowOne").css("cssText", "pointer-events: none !important;");
-                            $("#minRowTwo").css("cssText", "pointer-events: none !important;");
-                            $("#minRowThree").css("cssText", "pointer-events: none !important;");
-                            $("#timeAM").css("cssText", "pointer-events: none !important;");
-                            $("#timePM").css("cssText", "pointer-events: none !important;");
-                            $("#hourFive").css("cssText", "pointer-events: none !important;");
-                            $("#hourSix").css("cssText", "pointer-events: none !important;");
-                            $("#hourEight").css("cssText", "pointer-events: none !important;");
+                            $("#minRowOne").css("cssText", "pointer-events: auto !important;");
+
+                            $("#hourRowTwo").css("cssText", "pointer-events: none !important;");
+                            $("#minFive").css("cssText", "pointer-events: none !important;");
+                            $("#minTen").css("cssText", "pointer-events: none !important;");
+                            $("#minFifteen").css("cssText", "pointer-events: none !important;");
                         })
                         resetTimer("minZero");
                         setTimeout( function() {
@@ -2057,7 +2053,26 @@ function healthView(quiz_num) {
                     showSkip: false,
                     arrowColor: 'transparent',
                 },
-
+                {
+                    // Step 9
+                    onBeforeStart: function() {
+                        $(document).ready(function(){
+                            $("#timeAM").css("cssText", "pointer-events: auto !important;");
+                            $("#minRowOne").css("cssText", "pointer-events: none !important;");
+                        })
+                        resetTimer("timeAM");
+                        setTimeout( function() {
+                            incorrectClick("timeAM", 9, quiz_num);
+                        }, 10);
+                    },
+                    selector: '#timeAM',
+                    event: 'click',
+                    description: 'We need to click the Min 00.',
+                    shape: 'rectangle',
+                    timeout: 0,
+                    showSkip: false,
+                    arrowColor: 'transparent',
+                },
 
             ];
             break;
@@ -2177,6 +2192,97 @@ function healthView(quiz_num) {
                     showSkip: false,
                     showPrev: false,
                     showNext: true,
+                    arrowColor: 'transparent',
+                },
+                {
+                    // Step 6
+                    onBeforeStart: function() {
+                        $(document).ready(function(){
+                            $("#time-input-1").prop("disabled",false);
+                        })
+                        resetTimer("time-input-1");
+                        setTimeout( function() {
+                            incorrectClick("time-input-1", 6, quiz_num);
+                        }, 10);
+                    },
+                    selector: '#time-input-1',
+                    event: 'click',
+                    description: 'We need to click the Morning time (8:00am).',
+                    shape: 'rectangle',
+                    timeout: 0,
+                    showSkip: false,
+                    arrowColor: 'transparent',
+                },
+                {
+                    // Step 7
+                    onBeforeStart: function() {
+                        $(document).ready(function(){
+                            $("#hourRowOne").css("cssText", "pointer-events: none !important;");
+                            $("#hourRowTwo").css("cssText", "pointer-events: none !important;");
+                            $("#minRowOne").css("cssText", "pointer-events: none !important;");
+                            $("#minRowTwo").css("cssText", "pointer-events: none !important;");
+                            $("#minRowThree").css("cssText", "pointer-events: none !important;");
+                            $("#timeAM").css("cssText", "pointer-events: none !important;");
+                            $("#timePM").css("cssText", "pointer-events: none !important;");
+                            $("#hourFive").css("cssText", "pointer-events: none !important;");
+                            $("#hourSix").css("cssText", "pointer-events: none !important;");
+                            $("#hourEight").css("cssText", "pointer-events: none !important;");
+                        })
+                        resetTimer("hourNine");
+                        setTimeout( function() {
+                            incorrectClick("hourNine", 7, quiz_num);
+                        }, 10);
+                    },
+                    selector: '#hourNine',
+                    event: 'click',
+                    description: 'We need to click the Hour 9.',
+                    shape: 'rectangle',
+                    timeout: 0,
+                    showSkip: false,
+                    arrowColor: 'transparent',
+                },
+                {
+                    // Step 8
+                    onBeforeStart: function() {
+                        $(document).ready(function(){
+                            $("#minRowOne").css("cssText", "pointer-events: auto !important;");
+
+                            $("#hourRowThree").css("cssText", "pointer-events: none !important;");
+                            $("#minFive").css("cssText", "pointer-events: none !important;");
+                            $("#minTen").css("cssText", "pointer-events: none !important;");
+                            $("#minFifteen").css("cssText", "pointer-events: none !important;");
+                        })
+                        resetTimer("minZero");
+                        setTimeout( function() {
+                            incorrectClick("minZero", 8, quiz_num);
+                        }, 10);
+                    },
+                    selector: '#minZero',
+                    event: 'click',
+                    description: 'We need to click the Min 00.',
+                    shape: 'rectangle',
+                    timeout: 0,
+                    showSkip: false,
+                    arrowColor: 'transparent',
+                },
+                {
+                    // Step 9
+                    onBeforeStart: function() {
+                        $(document).ready(function(){
+                            $("#timeAM").css("cssText", "pointer-events: auto !important;");
+                            $("#minRowOne").css("cssText", "pointer-events: none !important;");
+                        })
+                        resetTimer("timeAM");
+                        setTimeout( function() {
+                            incorrectClick("timeAM", 9, quiz_num);
+                        }, 10);
+                    },
+                    selector: '#timeAM',
+                    event: 'click',
+                    description: 'We need to click the Min 00.',
+                    shape: 'rectangle',
+                    timeout: 0,
+                    showSkip: false,
                     arrowColor: 'transparent',
                 },
 
