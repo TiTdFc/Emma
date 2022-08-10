@@ -946,8 +946,8 @@ class TimeInputControl {
         `;
         if (!this.populateWithValue) {
             amHtml = `
-                <label class="btn no-bs-select js-meridian-am">
-                    <input type="radio" name="time-input-meridian" class="js-meridian-input" value="am">AM
+                <label class="btn no-bs-select js-meridian-am" id="timeAMLabel">
+                    <input type="radio" name="time-input-meridian" class="js-meridian-input" value="am" id="timeAM">AM
                 </label>
             `;
         }
@@ -965,46 +965,46 @@ class TimeInputControl {
                         <div class="d-flex flex-column align-items-center">
                             <div class="font-medium">Hour</div>
                             <div class="d-flex flex-column js-hour">
-                                <div class="d-flex">
-                                    <div data-value="1" class="btn app-input time-button m-2 text-center p-0">1</div>
-                                    <div data-value="2" class="btn app-input time-button m-2 text-center p-0">2</div>
-                                    <div data-value="3" class="btn app-input time-button m-2 text-center p-0">3</div>
-                                    <div data-value="4" class="btn app-input time-button m-2 text-center p-0">4</div>
+                                <div class="d-flex" id="hourRowOne">
+                                    <div data-value="1" class="btn app-input time-button m-2 text-center p-0" id="hourOne">1</div>
+                                    <div data-value="2" class="btn app-input time-button m-2 text-center p-0" id="hourTwo">2</div>
+                                    <div data-value="3" class="btn app-input time-button m-2 text-center p-0" id="hourThree">3</div>
+                                    <div data-value="4" class="btn app-input time-button m-2 text-center p-0" id="hourFour">4</div>
                                 </div>
-                                <div class="d-flex">
-                                    <div data-value="5" class="btn app-input time-button m-2 text-center p-0">5</div>
-                                    <div data-value="6" class="btn app-input time-button m-2 text-center p-0">6</div>
-                                    <div data-value="7" class="btn app-input time-button m-2 text-center p-0">7</div>
-                                    <div data-value="8" class="btn app-input time-button m-2 text-center p-0">8</div>
+                                <div class="d-flex" id="hourRowTwo">
+                                    <div data-value="5" class="btn app-input time-button m-2 text-center p-0" id="hourFive">5</div>
+                                    <div data-value="6" class="btn app-input time-button m-2 text-center p-0" id="hourSix">6</div>
+                                    <div data-value="7" class="btn app-input time-button m-2 text-center p-0" id="hourSeven">7</div>
+                                    <div data-value="8" class="btn app-input time-button m-2 text-center p-0" id="hourEight">8</div>
                                 </div>
-                                <div class="d-flex">
-                                    <div data-value="9" class="btn app-input time-button m-2 text-center p-0">9</div>
-                                    <div data-value="10" class="btn app-input time-button m-2 text-center p-0">10</div>
-                                    <div data-value="11" class="btn app-input time-button m-2 text-center p-0">11</div>
-                                    <div data-value="12" class="btn app-input time-button m-2 text-center p-0">12</div>
+                                <div class="d-flex" id="hourRowThree">
+                                    <div data-value="9" class="btn app-input time-button m-2 text-center p-0" id="hourNine">9</div>
+                                    <div data-value="10" class="btn app-input time-button m-2 text-center p-0" id="hourTen">10</div>
+                                    <div data-value="11" class="btn app-input time-button m-2 text-center p-0" id="hourEleven">11</div>
+                                    <div data-value="12" class="btn app-input time-button m-2 text-center p-0" id="hourTwelve">12</div>
                                 </div>
                             </div>
                         </div>
                         <div class="d-flex flex-column align-items-center">
                             <div class="font-medium">Minute</div>
                             <div class="d-flex flex-column js-minute">
-                                <div class="d-flex">
-                                    <div data-value="0" class="btn app-input time-button m-2 text-center p-0">00</div>
-                                    <div data-value="5" class="btn app-input time-button m-2 text-center p-0">05</div>
-                                    <div data-value="10" class="btn app-input time-button m-2 text-center p-0">10</div>
-                                    <div data-value="15" class="btn app-input time-button m-2 text-center p-0">15</div>
+                                <div class="d-flex" id="minRowOne">
+                                    <div data-value="0" class="btn app-input time-button m-2 text-center p-0" id="minZero">00</div>
+                                    <div data-value="5" class="btn app-input time-button m-2 text-center p-0" id="minFive">05</div>
+                                    <div data-value="10" class="btn app-input time-button m-2 text-center p-0" id="minTen">10</div>
+                                    <div data-value="15" class="btn app-input time-button m-2 text-center p-0" id="minFifteen">15</div>
                                 </div>
-                                <div class="d-flex">
-                                    <div data-value="20" class="btn app-input time-button m-2 text-center p-0">20</div>
-                                    <div data-value="25" class="btn app-input time-button m-2 text-center p-0">25</div>
-                                    <div data-value="30" class="btn app-input time-button m-2 text-center p-0">30</div>
-                                    <div data-value="35" class="btn app-input time-button m-2 text-center p-0">35</div>
+                                <div class="d-flex" id="minRowTwo">
+                                    <div data-value="20" class="btn app-input time-button m-2 text-center p-0" id="minTwenty">20</div>
+                                    <div data-value="25" class="btn app-input time-button m-2 text-center p-0" id="minTwentyFive">25</div>
+                                    <div data-value="30" class="btn app-input time-button m-2 text-center p-0" id="minThirty">30</div>
+                                    <div data-value="35" class="btn app-input time-button m-2 text-center p-0" id="minThirtyFive">35</div>
                                 </div>
-                                <div class="d-flex">
-                                    <div data-value="40" class="btn app-input time-button m-2 text-center p-0">40</div>
-                                    <div data-value="45" class="btn app-input time-button m-2 text-center p-0">45</div>
-                                    <div data-value="50" class="btn app-input time-button m-2 text-center p-0">50</div>
-                                    <div data-value="55" class="btn app-input time-button m-2 text-center p-0">55</div>
+                                <div class="d-flex" id="minRowThree">
+                                    <div data-value="40" class="btn app-input time-button m-2 text-center p-0" id="minForty">40</div>
+                                    <div data-value="45" class="btn app-input time-button m-2 text-center p-0" id="minFortyFive">45</div>
+                                    <div data-value="50" class="btn app-input time-button m-2 text-center p-0" id="minFifty">50</div>
+                                    <div data-value="55" class="btn app-input time-button m-2 text-center p-0" id="minFiftyFive">55</div>
                                 </div>
                             </div>
                         </div>
@@ -1013,8 +1013,8 @@ class TimeInputControl {
                             <div>
                                 <div class="btn-group btn-group-blue-white btn-group-toggle ml-2" data-toggle="buttons">
                                     ${amHtml}
-                                    <label class="btn no-bs-select js-meridian-pm">
-                                        <input type="radio" name="time-input-meridian" class="js-meridian-input" value="pm">PM
+                                    <label class="btn no-bs-select js-meridian-pm" id="timePMLabel">
+                                        <input type="radio" name="time-input-meridian" class="js-meridian-input" value="pm" id="timePM">PM
                                     </label>
                                 </div>
                             </div>
@@ -1022,8 +1022,8 @@ class TimeInputControl {
                     </div>
                   </div>
                   <div class="modal-footer d-flex justify-content-between border-top-0">
-                    <button type="button" class="btn btn-primary app-bs-btn app-bs-btn-primary font-weight-bold js-cancel">Cancel</button>
-                    <button type="button" class="btn btn-primary app-bs-btn app-bs-btn-primary font-weight-bold js-confirm">Save</button>
+                    <button type="button" class="btn btn-primary app-bs-btn app-bs-btn-primary font-weight-bold js-cancel" id="timeCancel">Cancel</button>
+                    <button type="button" class="btn btn-primary app-bs-btn app-bs-btn-primary font-weight-bold js-confirm" id="timeSave">Save</button>
                   </div>
                 </div>
               </div>
