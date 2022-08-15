@@ -2073,7 +2073,81 @@ function healthView(quiz_num) {
                     showSkip: false,
                     arrowColor: 'transparent',
                 },
-
+                {
+                    // Step 10
+                    onBeforeStart: function() {
+                        $(document).ready(function(){
+                            $("#timeSave").css("cssText", "pointer-events: auto !important;");
+                            $("#timeAM").css("cssText", "pointer-events: none !important;");
+                        })
+                        resetTimer("timeSave");
+                        setTimeout( function() {
+                            incorrectClick("timeSave", 10, quiz_num);
+                        }, 10);
+                    },
+                    selector: '#timeSave',
+                    event: 'click',
+                    description: 'We need to click on Save to store the time.',
+                    shape: 'rectangle',
+                    timeout: 0,
+                    showSkip: false,
+                    arrowColor: 'transparent',
+                },
+                {
+                    // Step 11
+                    onBeforeStart: function() {
+                        $(document).ready(function(){
+                            $("#checkMorning").css("cssText", "pointer-events: auto !important;");
+                        })
+                        resetTimer("checkMorning");
+                        setTimeout( function() {
+                            incorrectClick("checkMorning", 11, quiz_num);
+                        }, 10);
+                    },
+                    selector: '#checkMorning',
+                    event: 'click',
+                    description: 'We need to click the Morning Turn On switch.',
+                    shape: 'rectangle',
+                    timeout: 0,
+                    showSkip: false,
+                    arrowColor: 'transparent',
+                },
+                {
+                    // Step 12
+                    onBeforeStart: function() {
+                        $(document).ready(function(){
+                            $("#medicationsModalSave").css("cssText", "pointer-events: auto !important;");
+                            $("#checkMorning").css("cssText", "pointer-events: none !important;");
+                        })
+                        resetTimer("medicationsModalSave");
+                        setTimeout( function() {
+                            incorrectClick("medicationsModalSave", 12, quiz_num);
+                        }, 10);
+                    },
+                    selector: '#medicationsModalSave',
+                    event: 'click',
+                    description: 'We need to Save the Medication Schedule.',
+                    shape: 'rectangle',
+                    timeout: 0,
+                    showSkip: false,
+                    arrowColor: 'transparent',
+                },
+                {
+                    // End Step
+                    onBeforeStart: function(){
+                        $(document).ready(function(){
+                            parent.nextPage();
+                        });
+                    },
+                    selector: '#medicationsModalClose',
+                    event: 'click',
+                    description: '',
+                    shape: 'rectangle',
+                    timeout: 0,
+                    showSkip: false,
+                    showPrev: false,
+                    arrowColor: 'transparent',
+                }
             ];
             break;
 
@@ -2279,13 +2353,87 @@ function healthView(quiz_num) {
                     },
                     selector: '#timeAM',
                     event: 'click',
-                    description: 'We need to click the Min 00.',
+                    description: 'We need to click on AM.',
                     shape: 'rectangle',
                     timeout: 0,
                     showSkip: false,
                     arrowColor: 'transparent',
                 },
-
+                {
+                    // Step 10
+                    onBeforeStart: function() {
+                        $(document).ready(function(){
+                            $("#timeSave").css("cssText", "pointer-events: auto !important;");
+                            $("#timeAM").css("cssText", "pointer-events: none !important;");
+                        })
+                        resetTimer("timeSave");
+                        setTimeout( function() {
+                            incorrectClick("timeSave", 10, quiz_num);
+                        }, 10);
+                    },
+                    selector: '#timeSave',
+                    event: 'click',
+                    description: 'We need to click on Save to store the time.',
+                    shape: 'rectangle',
+                    timeout: 0,
+                    showSkip: false,
+                    arrowColor: 'transparent',
+                },
+                {
+                    // Step 11
+                    onBeforeStart: function() {
+                        $(document).ready(function(){
+                            $("#checkMorning").css("cssText", "pointer-events: auto !important;");
+                        })
+                        resetTimer("checkMorning");
+                        setTimeout( function() {
+                            incorrectClick("checkMorning", 11, quiz_num);
+                        }, 10);
+                    },
+                    selector: '#checkMorning',
+                    event: 'click',
+                    description: 'We need to click the Morning Turn On switch.',
+                    shape: 'rectangle',
+                    timeout: 0,
+                    showSkip: false,
+                    arrowColor: 'transparent',
+                },
+                {
+                    // Step 12
+                    onBeforeStart: function() {
+                        $(document).ready(function(){
+                            $("#medicationsModalSave").css("cssText", "pointer-events: auto !important;");
+                            $("#checkMorning").css("cssText", "pointer-events: none !important;");
+                        })
+                        resetTimer("medicationsModalSave");
+                        setTimeout( function() {
+                            incorrectClick("medicationsModalSave", 12, quiz_num);
+                        }, 10);
+                    },
+                    selector: '#medicationsModalSave',
+                    event: 'click',
+                    description: 'We need to Save the Medication Schedule.',
+                    shape: 'rectangle',
+                    timeout: 0,
+                    showSkip: false,
+                    arrowColor: 'transparent',
+                },
+                {
+                    // End Step
+                    onBeforeStart: function(){
+                        $(document).ready(function(){
+                            parent.nextPage();
+                        });
+                    },
+                    selector: '#medicationsModalClose',
+                    event: 'click',
+                    description: '',
+                    shape: 'rectangle',
+                    timeout: 0,
+                    showSkip: false,
+                    showPrev: false,
+                    arrowColor: 'transparent',
+                }
             ];
             break;
     }
