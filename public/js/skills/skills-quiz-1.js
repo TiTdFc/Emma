@@ -1866,6 +1866,731 @@ function notesView(quiz_num, folderNotes) {
 function healthView(quiz_num) {
 
     switch (quiz_num) {
+        case 19:
+            var enjoyhint_script_data = [
+                {
+                    // Step 2
+                    onBeforeStart: function() {
+                        $(document).ready(function(){
+                            $("#today-link").css("cssText", "pointer-events: none !important;");
+                            $("#calendar-link").css("cssText", "pointer-events: none !important;");
+                            $("#health-link").css("cssText", "pointer-events: none !important;");
+                            $("#notes-link").css("cssText", "pointer-events: none !important;");
+                            $("#help-link").css("cssText", "pointer-events: none !important;");
+                            $("#healthActivities").css("cssText", "pointer-events: none !important;");
+                        })
+                        startTimer("medicalInfo");
+                        setTimeout( function() {
+                            incorrectClick("medicalInfo", 2, quiz_num);
+                        }, 10);
+                    },
+                    selector: '#medicalInfo',
+                    event: 'click',
+                    description: 'We need to click on Medical Information.',
+                    shape: 'rectangle',
+                    timeout: 0,
+                    showSkip: false,
+                    arrowColor: 'transparent',
+                },
+                {
+                    // Step 3
+                    onBeforeStart: function() {
+                        $(document).ready(function(){
+                            $("#today-link").css("cssText", "pointer-events: none !important;");
+                            $("#calendar-link").css("cssText", "pointer-events: none !important;");
+                            $("#health-link").css("cssText", "pointer-events: none !important;");
+                            $("#notes-link").css("cssText", "pointer-events: none !important;");
+                            $("#help-link").css("cssText", "pointer-events: none !important;");
+                            $("#healthActivities").css("cssText", "pointer-events: none !important;");
+                            $("#note-search").css("cssText", "pointer-events: none !important;");
+                            $("#sort-button").css("cssText", "pointer-events: none !important;");
+                            $("#folder-2").css("cssText", "pointer-events: none !important;");
+                            $("#folder-3").css("cssText", "pointer-events: none !important;");
+                            $("#folder-4").css("cssText", "pointer-events: none !important;");
+                            $("#folder-5").css("cssText", "pointer-events: none !important;");
+                            $("#add-new-folder").css("cssText", "pointer-events: none !important;");
+                        })
+                        startTimer("add-new-note");
+                        setTimeout( function() {
+                            incorrectClick("add-new-note", 3, quiz_num);
+                        }, 10);
+                    },
+                    selector: '#add-new-note',
+                    event: 'click',
+                    description: 'We need to click on Add New Note.',
+                    shape: 'rectangle',
+                    timeout: 0,
+                    showSkip: false,
+                    arrowColor: 'transparent',
+                },
+                {
+                    // Step 4
+                    onBeforeStart: function() {
+                        $(document).ready(function(){
+                            $("#noteName").css("cssText", "pointer-events: none !important;");
+                            $("#notePhone").css("cssText", "pointer-events: none !important;");
+                            $("#noteAddress").css("cssText", "pointer-events: none !important;");
+                            $("#noteDetails").css("cssText", "pointer-events: none !important;");
+                            $("#modal-note-save").css("cssText", "pointer-events: none !important;");
+                            $("#modal-note-close").css("cssText", "pointer-events: none !important;");
+                        })
+                        startTimer("noteSpecialty");
+                        setTimeout( function() {
+                            incorrectClick("noteSpecialty", 4, quiz_num);
+                        }, 10);
+                    },
+                    selector: '#noteSpecialty',
+                    event: 'click',
+                    description: 'We need to click in the Specialty text box.',
+                    shape: 'rectangle',
+                    timeout: 0,
+                    showSkip: false,
+                    arrowColor: 'transparent',
+                },
+                {   // Step 5
+                    onBeforeStart: function(){
+                        $(document).ready(function(){
+                            parent.showHint();
+                            $("#enjoyhint_label").addClass("enjoyhint_hide");
+                            $("#noteSpecialty").on("input", function() {
+                                if (this.value.length < 4){
+                                    $(".enjoyhint_next_btn").css("cssText", "pointer-events: none !important;");
+                                    $(".enjoyhint_next_btn").css("cssText", "display: none !important;");
+                                } else {
+                                    $(".enjoyhint_next_btn").css("cssText", "pointer-events: auto !important;");
+                                    $(".enjoyhint_next_btn").css("cssText", "display: inline-block;");
+                                }
+                            });
+                        });
+                        resetTimer("noteSpecialty");
+                    },
+                    selector: '#noteSpecialty',
+                    event: 'click',
+                    event_type: 'next',
+                    description:'Type "Cardiologist" into the text box',
+                    shape: 'rectangle',
+                    timeout: 0,
+                    showSkip: false,
+                    showPrev: false,
+                    showNext: true,
+                    arrowColor: 'transparent',
+                },
+                {
+                    // Step 6
+                    onBeforeStart: function() {
+                        $(document).ready(function(){
+                            $("#noteName").css("cssText", "pointer-events: auto !important;");
+                            $("#noteSpecialty").css("cssText", "pointer-events: none !important;");
+                            $("#notePhone").css("cssText", "pointer-events: none !important;");
+                            $("#noteAddress").css("cssText", "pointer-events: none !important;");
+                            $("#noteDetails").css("cssText", "pointer-events: none !important;");
+                        })
+                        startTimer("noteName");
+                        setTimeout( function() {
+                            incorrectClick("noteName", 6, quiz_num);
+                        }, 10);
+                    },
+                    selector: '#noteName',
+                    event: 'click',
+                    description: 'We need to click in the Name text box.',
+                    shape: 'rectangle',
+                    timeout: 0,
+                    showSkip: false,
+                    arrowColor: 'transparent',
+                },
+                {   // Step 7
+                    onBeforeStart: function(){
+                        $(document).ready(function(){
+                            parent.showHint();
+                            $("#enjoyhint_label").addClass("enjoyhint_hide");
+                            $("#noteName").on("input", function() {
+                                if (this.value.length < 4){
+                                    $(".enjoyhint_next_btn").css("cssText", "pointer-events: none !important;");
+                                    $(".enjoyhint_next_btn").css("cssText", "display: none !important;");
+                                } else {
+                                    $(".enjoyhint_next_btn").css("cssText", "pointer-events: auto !important;");
+                                    $(".enjoyhint_next_btn").css("cssText", "display: inline-block;");
+                                }
+                            });
+                        });
+                        resetTimer("noteName");
+                    },
+                    selector: '#noteName',
+                    event: 'click',
+                    event_type: 'next',
+                    description:'Type "Dr. Eve" into the Name text box.',
+                    shape: 'rectangle',
+                    timeout: 0,
+                    showSkip: false,
+                    showPrev: false,
+                    showNext: true,
+                    arrowColor: 'transparent',
+                },
+                {
+                    // Step 8
+                    onBeforeStart: function() {
+                        $(document).ready(function(){
+                            $("#notePhone").css("cssText", "pointer-events: auto !important;");
+                            $("#noteName").css("cssText", "pointer-events: none !important;");
+                        })
+                        startTimer("notePhone");
+                        setTimeout( function() {
+                            incorrectClick("notePhone", 8, quiz_num);
+                        }, 10);
+                    },
+                    selector: '#notePhone',
+                    event: 'click',
+                    description: 'We need to click in the Phone Number text box.',
+                    shape: 'rectangle',
+                    timeout: 0,
+                    showSkip: false,
+                    arrowColor: 'transparent',
+                },
+                {   // Step 9
+                    onBeforeStart: function(){
+                        $(document).ready(function(){
+                            parent.showHint();
+                            $("#enjoyhint_label").addClass("enjoyhint_hide");
+                            $("#notePhone").on("input", function() {
+                                if (this.value.length < 4){
+                                    $(".enjoyhint_next_btn").css("cssText", "pointer-events: none !important;");
+                                    $(".enjoyhint_next_btn").css("cssText", "display: none !important;");
+                                } else {
+                                    $(".enjoyhint_next_btn").css("cssText", "pointer-events: auto !important;");
+                                    $(".enjoyhint_next_btn").css("cssText", "display: inline-block;");
+                                }
+                            });
+                        });
+                        resetTimer("notePhone");
+                    },
+                    selector: '#notePhone',
+                    event: 'click',
+                    event_type: 'next',
+                    description: 'Type in "555-5555" in phone number box.',
+                    shape: 'rectangle',
+                    timeout: 0,
+                    showSkip: false,
+                    showPrev: false,
+                    showNext: true,
+                    arrowColor: 'transparent',
+                },
+                {
+                    // Step 10
+                    onBeforeStart: function() {
+                        $(document).ready(function(){
+                            $("#noteAddress").css("cssText", "pointer-events: auto !important;");
+                            $("#notePhone").css("cssText", "pointer-events: none !important;");
+                        })
+                        startTimer("noteAddress");
+                        setTimeout( function() {
+                            incorrectClick("noteAddress", 10, quiz_num);
+                        }, 10);
+                    },
+                    selector: '#noteAddress',
+                    event: 'click',
+                    description: 'We need to click in the Address text box.',
+                    shape: 'rectangle',
+                    timeout: 0,
+                    showSkip: false,
+                    arrowColor: 'transparent',
+                },
+                {   // Step 11
+                    onBeforeStart: function(){
+                        $(document).ready(function(){
+                            parent.showHint();
+                            $("#enjoyhint_label").addClass("enjoyhint_hide");
+                            $("#noteAddress").on("input", function() {
+                                if (this.value.length < 4){
+                                    $(".enjoyhint_next_btn").css("cssText", "pointer-events: none !important;");
+                                    $(".enjoyhint_next_btn").css("cssText", "display: none !important;");
+                                } else {
+                                    $(".enjoyhint_next_btn").css("cssText", "pointer-events: auto !important;");
+                                    $(".enjoyhint_next_btn").css("cssText", "display: inline-block;");
+                                }
+                            });
+                        });
+                        resetTimer("noteAddress");
+                    },
+                    selector: '#noteAddress',
+                    event: 'click',
+                    event_type: 'next',
+                    description: 'Type in "2022 Market Street" in Address box.',
+                    shape: 'rectangle',
+                    timeout: 0,
+                    showSkip: false,
+                    showPrev: false,
+                    showNext: true,
+                    arrowColor: 'transparent',
+                },
+                {
+                    // Step 12
+                    onBeforeStart: function() {
+                        $(document).ready(function(){
+                            $("#noteDetails").css("cssText", "pointer-events: auto !important;");
+                            $("#noteAddress").css("cssText", "pointer-events: none !important;");
+                        })
+                        startTimer("noteDetails");
+                        setTimeout( function() {
+                            incorrectClick("noteDetails", 12, quiz_num);
+                        }, 10);
+                    },
+                    selector: '#noteDetails',
+                    event: 'click',
+                    description: 'We need to click in the Details text box.',
+                    shape: 'rectangle',
+                    timeout: 0,
+                    showSkip: false,
+                    arrowColor: 'transparent',
+                },
+                {   // Step 13
+                    onBeforeStart: function(){
+                        $(document).ready(function(){
+                            parent.showHint();
+                            $("#enjoyhint_label").addClass("enjoyhint_hide");
+                            $("#noteDetails").on("input", function() {
+                                if (this.value.length < 4){
+                                    $(".enjoyhint_next_btn").css("cssText", "pointer-events: none !important;");
+                                    $(".enjoyhint_next_btn").css("cssText", "display: none !important;");
+                                } else {
+                                    $(".enjoyhint_next_btn").css("cssText", "pointer-events: auto !important;");
+                                    $(".enjoyhint_next_btn").css("cssText", "display: inline-block;");
+                                }
+                            });
+                        });
+                        resetTimer("noteDetails");
+                    },
+                    selector: '#noteDetails',
+                    event: 'click',
+                    event_type: 'next',
+                    description: 'Type in "This doctor reviews my daily blood pressure log" in Details box.',
+                    shape: 'rectangle',
+                    timeout: 0,
+                    showSkip: false,
+                    showPrev: false,
+                    showNext: true,
+                    arrowColor: 'transparent',
+                },
+                {
+                    // Step 14
+                    onBeforeStart: function() {
+                        $(document).ready(function(){
+                            $("#modal-note-save").css("cssText", "pointer-events: auto !important;");
+                            $("#noteDetails").css("cssText", "pointer-events: none !important;");
+                        })
+                        startTimer("modal-note-save");
+                        setTimeout( function() {
+                            incorrectClick("modal-note-save", 14, quiz_num);
+                        }, 10);
+                    },
+                    selector: '#noteDetails',
+                    event: 'click',
+                    description: 'We need to click the Save button.',
+                    shape: 'rectangle',
+                    timeout: 0,
+                    showSkip: false,
+                    arrowColor: 'transparent',
+                },
+                {
+                    // Step 15
+                    onBeforeStart: function() {
+                        $(document).ready(function(){
+                            $("#modal-note-close").css("cssText", "pointer-events: auto !important;");
+                            $("#modal-note-save").css("cssText", "pointer-events: none !important;");
+                        })
+                        startTimer("modal-note-close");
+                        setTimeout( function() {
+                            incorrectClick("modal-note-close", 14, quiz_num);
+                        }, 10);
+                    },
+                    selector: '#modal-note-close',
+                    event: 'click',
+                    description: 'We need to click the Close button.',
+                    shape: 'rectangle',
+                    timeout: 0,
+                    showSkip: false,
+                    arrowColor: 'transparent',
+                },
+                {
+                    // End Step
+                    onBeforeStart: function(){
+                        $(document).ready(function(){
+                            parent.nextPage();
+                        });
+                    },
+                    selector: '#folder-1',
+                    event: 'click',
+                    description: '',
+                    shape: 'rectangle',
+                    timeout: 0,
+                    showSkip: false,
+                    showPrev: false,
+                    arrowColor: 'transparent',
+                }
+            ];
+            break;
+        case 20:
+            var enjoyhint_script_data = [
+                {
+                    // Step 2
+                    onBeforeStart: function() {
+                        $(document).ready(function(){
+                            $("#today-link").css("cssText", "pointer-events: none !important;");
+                            $("#calendar-link").css("cssText", "pointer-events: none !important;");
+                            $("#health-link").css("cssText", "pointer-events: none !important;");
+                            $("#notes-link").css("cssText", "pointer-events: none !important;");
+                            $("#help-link").css("cssText", "pointer-events: none !important;");
+                            $("#healthActivities").css("cssText", "pointer-events: none !important;");
+                        })
+                        startTimer("medicalInfo");
+                        setTimeout( function() {
+                            incorrectClick("medicalInfo", 2, quiz_num);
+                        }, 10);
+                    },
+                    selector: '#medicalInfo',
+                    event: 'click',
+                    description: 'We need to click on Medical Information.',
+                    shape: 'rectangle',
+                    timeout: 0,
+                    showSkip: false,
+                    arrowColor: 'transparent',
+                },
+                {
+                    // Step 3
+                    onBeforeStart: function() {
+                        $(document).ready(function(){
+                            $("#today-link").css("cssText", "pointer-events: none !important;");
+                            $("#calendar-link").css("cssText", "pointer-events: none !important;");
+                            $("#health-link").css("cssText", "pointer-events: none !important;");
+                            $("#notes-link").css("cssText", "pointer-events: none !important;");
+                            $("#help-link").css("cssText", "pointer-events: none !important;");
+                            $("#healthActivities").css("cssText", "pointer-events: none !important;");
+                            $("#note-search").css("cssText", "pointer-events: none !important;");
+                            $("#sort-button").css("cssText", "pointer-events: none !important;");
+                            $("#folder-2").css("cssText", "pointer-events: none !important;");
+                            $("#folder-3").css("cssText", "pointer-events: none !important;");
+                            $("#folder-4").css("cssText", "pointer-events: none !important;");
+                            $("#folder-5").css("cssText", "pointer-events: none !important;");
+                            $("#add-new-folder").css("cssText", "pointer-events: none !important;");
+                        })
+                        startTimer("add-new-note");
+                        setTimeout( function() {
+                            incorrectClick("add-new-note", 3, quiz_num);
+                        }, 10);
+                    },
+                    selector: '#add-new-note',
+                    event: 'click',
+                    description: 'We need to click on Add New Note.',
+                    shape: 'rectangle',
+                    timeout: 0,
+                    showSkip: false,
+                    arrowColor: 'transparent',
+                },
+                {
+                    // Step 4
+                    onBeforeStart: function() {
+                        $(document).ready(function(){
+                            $("#noteName").css("cssText", "pointer-events: none !important;");
+                            $("#notePhone").css("cssText", "pointer-events: none !important;");
+                            $("#noteAddress").css("cssText", "pointer-events: none !important;");
+                            $("#noteDetails").css("cssText", "pointer-events: none !important;");
+                            $("#modal-note-save").css("cssText", "pointer-events: none !important;");
+                            $("#modal-note-close").css("cssText", "pointer-events: none !important;");
+                        })
+                        startTimer("noteSpecialty");
+                        setTimeout( function() {
+                            incorrectClick("noteSpecialty", 4, quiz_num);
+                        }, 10);
+                    },
+                    selector: '#noteSpecialty',
+                    event: 'click',
+                    description: 'We need to click in the Specialty text box.',
+                    shape: 'rectangle',
+                    timeout: 0,
+                    showSkip: false,
+                    arrowColor: 'transparent',
+                },
+                {   // Step 5
+                    onBeforeStart: function(){
+                        $(document).ready(function(){
+                            parent.showHint();
+                            $("#enjoyhint_label").addClass("enjoyhint_hide");
+                            $("#noteSpecialty").on("input", function() {
+                                if (this.value.length < 4){
+                                    $(".enjoyhint_next_btn").css("cssText", "pointer-events: none !important;");
+                                    $(".enjoyhint_next_btn").css("cssText", "display: none !important;");
+                                } else {
+                                    $(".enjoyhint_next_btn").css("cssText", "pointer-events: auto !important;");
+                                    $(".enjoyhint_next_btn").css("cssText", "display: inline-block;");
+                                }
+                            });
+                        });
+                        resetTimer("noteSpecialty");
+                    },
+                    selector: '#noteSpecialty',
+                    event: 'click',
+                    event_type: 'next',
+                    description:'Type "Optometrist" into the text box',
+                    shape: 'rectangle',
+                    timeout: 0,
+                    showSkip: false,
+                    showPrev: false,
+                    showNext: true,
+                    arrowColor: 'transparent',
+                },
+                {
+                    // Step 6
+                    onBeforeStart: function() {
+                        $(document).ready(function(){
+                            $("#noteName").css("cssText", "pointer-events: auto !important;");
+                            $("#noteSpecialty").css("cssText", "pointer-events: none !important;");
+                            $("#notePhone").css("cssText", "pointer-events: none !important;");
+                            $("#noteAddress").css("cssText", "pointer-events: none !important;");
+                            $("#noteDetails").css("cssText", "pointer-events: none !important;");
+                        })
+                        startTimer("noteName");
+                        setTimeout( function() {
+                            incorrectClick("noteName", 6, quiz_num);
+                        }, 10);
+                    },
+                    selector: '#noteName',
+                    event: 'click',
+                    description: 'We need to click in the Name text box.',
+                    shape: 'rectangle',
+                    timeout: 0,
+                    showSkip: false,
+                    arrowColor: 'transparent',
+                },
+                {   // Step 7
+                    onBeforeStart: function(){
+                        $(document).ready(function(){
+                            parent.showHint();
+                            $("#enjoyhint_label").addClass("enjoyhint_hide");
+                            $("#noteName").on("input", function() {
+                                if (this.value.length < 4){
+                                    $(".enjoyhint_next_btn").css("cssText", "pointer-events: none !important;");
+                                    $(".enjoyhint_next_btn").css("cssText", "display: none !important;");
+                                } else {
+                                    $(".enjoyhint_next_btn").css("cssText", "pointer-events: auto !important;");
+                                    $(".enjoyhint_next_btn").css("cssText", "display: inline-block;");
+                                }
+                            });
+                        });
+                        resetTimer("noteName");
+                    },
+                    selector: '#noteName',
+                    event: 'click',
+                    event_type: 'next',
+                    description:'Type "Dr. Brown" into the Name text box.',
+                    shape: 'rectangle',
+                    timeout: 0,
+                    showSkip: false,
+                    showPrev: false,
+                    showNext: true,
+                    arrowColor: 'transparent',
+                },
+                {
+                    // Step 8
+                    onBeforeStart: function() {
+                        $(document).ready(function(){
+                            $("#notePhone").css("cssText", "pointer-events: auto !important;");
+                            $("#noteName").css("cssText", "pointer-events: none !important;");
+                        })
+                        startTimer("notePhone");
+                        setTimeout( function() {
+                            incorrectClick("notePhone", 8, quiz_num);
+                        }, 10);
+                    },
+                    selector: '#notePhone',
+                    event: 'click',
+                    description: 'We need to click in the Phone Number text box.',
+                    shape: 'rectangle',
+                    timeout: 0,
+                    showSkip: false,
+                    arrowColor: 'transparent',
+                },
+                {   // Step 9
+                    onBeforeStart: function(){
+                        $(document).ready(function(){
+                            parent.showHint();
+                            $("#enjoyhint_label").addClass("enjoyhint_hide");
+                            $("#notePhone").on("input", function() {
+                                if (this.value.length < 4){
+                                    $(".enjoyhint_next_btn").css("cssText", "pointer-events: none !important;");
+                                    $(".enjoyhint_next_btn").css("cssText", "display: none !important;");
+                                } else {
+                                    $(".enjoyhint_next_btn").css("cssText", "pointer-events: auto !important;");
+                                    $(".enjoyhint_next_btn").css("cssText", "display: inline-block;");
+                                }
+                            });
+                        });
+                        resetTimer("notePhone");
+                    },
+                    selector: '#notePhone',
+                    event: 'click',
+                    event_type: 'next',
+                    description: 'Type in "444-4444" in phone number box.',
+                    shape: 'rectangle',
+                    timeout: 0,
+                    showSkip: false,
+                    showPrev: false,
+                    showNext: true,
+                    arrowColor: 'transparent',
+                },
+                {
+                    // Step 10
+                    onBeforeStart: function() {
+                        $(document).ready(function(){
+                            $("#noteAddress").css("cssText", "pointer-events: auto !important;");
+                            $("#notePhone").css("cssText", "pointer-events: none !important;");
+                        })
+                        startTimer("noteAddress");
+                        setTimeout( function() {
+                            incorrectClick("noteAddress", 10, quiz_num);
+                        }, 10);
+                    },
+                    selector: '#noteAddress',
+                    event: 'click',
+                    description: 'We need to click in the Address text box.',
+                    shape: 'rectangle',
+                    timeout: 0,
+                    showSkip: false,
+                    arrowColor: 'transparent',
+                },
+                {   // Step 11
+                    onBeforeStart: function(){
+                        $(document).ready(function(){
+                            parent.showHint();
+                            $("#enjoyhint_label").addClass("enjoyhint_hide");
+                            $("#noteAddress").on("input", function() {
+                                if (this.value.length < 4){
+                                    $(".enjoyhint_next_btn").css("cssText", "pointer-events: none !important;");
+                                    $(".enjoyhint_next_btn").css("cssText", "display: none !important;");
+                                } else {
+                                    $(".enjoyhint_next_btn").css("cssText", "pointer-events: auto !important;");
+                                    $(".enjoyhint_next_btn").css("cssText", "display: inline-block;");
+                                }
+                            });
+                        });
+                        resetTimer("noteAddress");
+                    },
+                    selector: '#noteAddress',
+                    event: 'click',
+                    event_type: 'next',
+                    description: 'Type in "2023 Main Street" in Address box.',
+                    shape: 'rectangle',
+                    timeout: 0,
+                    showSkip: false,
+                    showPrev: false,
+                    showNext: true,
+                    arrowColor: 'transparent',
+                },
+                {
+                    // Step 12
+                    onBeforeStart: function() {
+                        $(document).ready(function(){
+                            $("#noteDetails").css("cssText", "pointer-events: auto !important;");
+                            $("#noteAddress").css("cssText", "pointer-events: none !important;");
+                        })
+                        startTimer("noteDetails");
+                        setTimeout( function() {
+                            incorrectClick("noteDetails", 12, quiz_num);
+                        }, 10);
+                    },
+                    selector: '#noteDetails',
+                    event: 'click',
+                    description: 'We need to click in the Details text box.',
+                    shape: 'rectangle',
+                    timeout: 0,
+                    showSkip: false,
+                    arrowColor: 'transparent',
+                },
+                {   // Step 13
+                    onBeforeStart: function(){
+                        $(document).ready(function(){
+                            parent.showHint();
+                            $("#enjoyhint_label").addClass("enjoyhint_hide");
+                            $("#noteDetails").on("input", function() {
+                                if (this.value.length < 4){
+                                    $(".enjoyhint_next_btn").css("cssText", "pointer-events: none !important;");
+                                    $(".enjoyhint_next_btn").css("cssText", "display: none !important;");
+                                } else {
+                                    $(".enjoyhint_next_btn").css("cssText", "pointer-events: auto !important;");
+                                    $(".enjoyhint_next_btn").css("cssText", "display: inline-block;");
+                                }
+                            });
+                        });
+                        resetTimer("noteDetails");
+                    },
+                    selector: '#noteDetails',
+                    event: 'click',
+                    event_type: 'next',
+                    description: 'Type notes in the Details box.',
+                    shape: 'rectangle',
+                    timeout: 0,
+                    showSkip: false,
+                    showPrev: false,
+                    showNext: true,
+                    arrowColor: 'transparent',
+                },
+                {
+                    // Step 14
+                    onBeforeStart: function() {
+                        $(document).ready(function(){
+                            $("#modal-note-save").css("cssText", "pointer-events: auto !important;");
+                            $("#noteDetails").css("cssText", "pointer-events: none !important;");
+                        })
+                        startTimer("modal-note-save");
+                        setTimeout( function() {
+                            incorrectClick("modal-note-save", 14, quiz_num);
+                        }, 10);
+                    },
+                    selector: '#noteDetails',
+                    event: 'click',
+                    description: 'We need to click the Save button.',
+                    shape: 'rectangle',
+                    timeout: 0,
+                    showSkip: false,
+                    arrowColor: 'transparent',
+                },
+                {
+                    // Step 15
+                    onBeforeStart: function() {
+                        $(document).ready(function(){
+                            $("#modal-note-close").css("cssText", "pointer-events: auto !important;");
+                            $("#modal-note-save").css("cssText", "pointer-events: none !important;");
+                        })
+                        startTimer("modal-note-close");
+                        setTimeout( function() {
+                            incorrectClick("modal-note-close", 14, quiz_num);
+                        }, 10);
+                    },
+                    selector: '#modal-note-close',
+                    event: 'click',
+                    description: 'We need to click the Close button.',
+                    shape: 'rectangle',
+                    timeout: 0,
+                    showSkip: false,
+                    arrowColor: 'transparent',
+                },
+                {
+                    // End Step
+                    onBeforeStart: function(){
+                        $(document).ready(function(){
+                            parent.nextPage();
+                        });
+                    },
+                    selector: '#folder-1',
+                    event: 'click',
+                    description: '',
+                    shape: 'rectangle',
+                    timeout: 0,
+                    showSkip: false,
+                    showPrev: false,
+                    arrowColor: 'transparent',
+                }
+            ];
+            break;
+
         case 21:
             var enjoyhint_script_data = [
                 {
@@ -2150,8 +2875,6 @@ function healthView(quiz_num) {
                 }
             ];
             break;
-
-
         case 22:
             var enjoyhint_script_data = [
                 {
@@ -2663,6 +3386,62 @@ function dayView(quiz_num) {
             ];
             break;
 
+        case 19:
+            var enjoyhint_script_data = [
+                {
+                    // Step 1
+                    onBeforeStart: function() {
+                        $(document).ready(function(){
+                            $("#day-a-1").removeAttr("onclick");
+                            $("#day-a-2").removeAttr("onclick");
+                            $("#day-a-4").removeAttr("onclick");
+                            $("#new-event-link").removeAttr("onclick");
+                            $("#day-help").removeAttr("onclick");
+                            $("#p-add").removeAttr("onclick");
+                        })
+                        startTimer("day-a-3");
+                        setTimeout( function() {
+                            incorrectClick("day-a-3", 1, quiz_num);
+                        }, 10);
+                    },
+                    selector: '#day-a-3',
+                    event: 'click',
+                    description: 'We need to access the Health Page.',
+                    shape: 'rectangle',
+                    timeout: 0,
+                    showSkip: false,
+                    arrowColor: 'transparent',
+                },
+            ];
+            break;
+        case 20:
+            var enjoyhint_script_data = [
+                {
+                    // Step 1
+                    onBeforeStart: function() {
+                        $(document).ready(function(){
+                            $("#day-a-1").removeAttr("onclick");
+                            $("#day-a-2").removeAttr("onclick");
+                            $("#day-a-4").removeAttr("onclick");
+                            $("#new-event-link").removeAttr("onclick");
+                            $("#day-help").removeAttr("onclick");
+                            $("#p-add").removeAttr("onclick");
+                        })
+                        startTimer("day-a-3");
+                        setTimeout( function() {
+                            incorrectClick("day-a-3", 1, quiz_num);
+                        }, 10);
+                    },
+                    selector: '#day-a-3',
+                    event: 'click',
+                    description: 'We need to access the Health Page.',
+                    shape: 'rectangle',
+                    timeout: 0,
+                    showSkip: false,
+                    arrowColor: 'transparent',
+                },
+            ];
+            break;
 
         case 21:
             var enjoyhint_script_data = [
