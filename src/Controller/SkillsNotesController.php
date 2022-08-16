@@ -151,7 +151,7 @@ class SkillsNotesController extends BaseController
      */
     public function createNote(
         Request $request,
-        EntityManagerInterface $entityManager): JsonResponse {
+        TrainingEntryRepository $trainingEntryRepository): JsonResponse {
         $data = json_decode($request->getContent(), true);
         if (null === $data) {
             return $this->json(['error' => 'Invalid JSON'], Response::HTTP_BAD_REQUEST);
@@ -165,7 +165,9 @@ class SkillsNotesController extends BaseController
         $note->setUser($this->getUser());
         $note->setTitle($title);
         $note->setContent($content);
+
         $note->setEntryToken(Uuid::guidv4());
+
         $note->setFolderToken($folderToken);
 
         $this->persist($note, true);

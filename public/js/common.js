@@ -715,7 +715,6 @@ class CalendarInputControl {
 
         this.element.addEventListener('click', () => {
             const presentElement = this.element.dataset.calendarInputElementPresent;
-            debugger;
             createPresentationInteraction(presentElement);
 
             this.showCalendarInput();
@@ -1448,12 +1447,17 @@ class PassValueRadio {
 class ModalSwitcher {
     /**
      * @param selectors an object where each key maps to a css selector
+     * @param {string} [activeKey=null]
      *
      * The class uses the key to switch modals to the given selector.
      */
-    constructor(selectors) {
+    constructor(selectors, activeKey) {
         this.selectors = selectors;
-        this.activeKey = null;
+        if (activeKey) {
+            this.activeKey = activeKey;
+        } else {
+            this.activeKey = null;
+        }
 
         this.onSwitched = () => {};
     }
@@ -1471,6 +1475,7 @@ class ModalSwitcher {
                 this.onSwitched();
                 $next.off('shown.bs.modal');
             });
+
 
             $next.modal('show');
             $current.off('hidden.bs.modal');
