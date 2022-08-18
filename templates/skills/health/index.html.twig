@@ -143,9 +143,9 @@
                     Tracked Health Activities
                 </button>
                 
-                <a href="{{ path('sq_notes', {'category': 'medical', 'y': 2021, 'm': 5, 'd': 10, 'sq': 19}) }}"
+                <a href="{{ path('sq_notes', {'category': 'medical', 'y': 2021, 'm': 5, 'd': 10, 'sq': 'SKILLS_QUIZ'}) }}"
                    class="w-100 h-100 flex-grow-1 strong-border text-center bg-orange big-text center-child no-rounded-border ml-1"
-                   id="medicalInfo" onclick="location.href=this.href+'?y=2021&m=5&d=10&sq='+sq;return false"
+                   id="medicalInfo"
                 >
                     {% if app.user.emmaProgram %}
                         Medical Information
@@ -567,6 +567,10 @@
             }
 
             var sq = parseInt(getSkillsQuiz("sq"));
+
+            const href = $("#medicalInfo").attr('href');
+            const newHref = href.replace("SKILLS_QUIZ", sq);
+            $("#medicalInfo").attr('href', newHref);
 
             healthView(sq);
 
