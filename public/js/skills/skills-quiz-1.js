@@ -2769,7 +2769,6 @@ function healthView(quiz_num) {
                     onBeforeStart: function() {
                         $(document).ready(function(){
                             $("#minRowOne").css("cssText", "pointer-events: auto !important;");
-
                             $("#hourRowTwo").css("cssText", "pointer-events: none !important;");
                             $("#minFive").css("cssText", "pointer-events: none !important;");
                             $("#minTen").css("cssText", "pointer-events: none !important;");
@@ -2793,16 +2792,17 @@ function healthView(quiz_num) {
                     onBeforeStart: function() {
                         $(document).ready(function(){
                             $("#timeAM").css("cssText", "pointer-events: auto !important;");
+                            $("#timeAMLabel").css("cssText", "pointer-events: auto !important;");
                             $("#minRowOne").css("cssText", "pointer-events: none !important;");
                         })
-                        resetTimer("timeAM");
+                        resetTimer("timeAMLabel");
                         setTimeout( function() {
-                            incorrectClick("timeAM", 9, quiz_num);
+                            incorrectClick("timeAMLabel", 9, quiz_num);
                         }, 10);
                     },
-                    selector: '#timeAM',
+                    selector: '#timeAMLabel',
                     event: 'click',
-                    description: 'We need to click the Min 00.',
+                    description: 'We need to click the AM button.',
                     shape: 'rectangle',
                     timeout: 0,
                     showSkip: false,
@@ -2813,7 +2813,7 @@ function healthView(quiz_num) {
                     onBeforeStart: function() {
                         $(document).ready(function(){
                             $("#timeSave").css("cssText", "pointer-events: auto !important;");
-                            $("#timeAM").css("cssText", "pointer-events: none !important;");
+                            $("#timeAMLabel").css("cssText", "pointer-events: none !important;");
                         })
                         resetTimer("timeSave");
                         setTimeout( function() {
@@ -2885,6 +2885,7 @@ function healthView(quiz_num) {
                 }
             ];
             break;
+
         case 22:
             var enjoyhint_script_data = [
                 {
