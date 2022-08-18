@@ -524,7 +524,7 @@
                 $control.modal('hide');
             };
 
-            const timeInput1 = new TimeInputControl(document.getElementById("time-input-1"), 'manual');
+            const timeInput1 = new TimeInputControl(document.getElementById("time-input-1"), true);
             timeInput1.populateWithValue = false;
             timeInput1.delegate = {
                 onClick: onClick,
@@ -532,7 +532,7 @@
                 onCancel: onConfirmCancel
             };
 
-            const timeInput2 = new TimeInputControl(document.getElementById("time-input-2"), 'manual');
+            const timeInput2 = new TimeInputControl(document.getElementById("time-input-2"));
             timeInput2.populateWithValue = false;
             timeInput2.delegate = {
                 onClick: onClick,
@@ -540,7 +540,7 @@
                 onCancel: onConfirmCancel
             };
 
-            const timeInput3 = new TimeInputControl(document.getElementById("time-input-3"), 'manual');
+            const timeInput3 = new TimeInputControl(document.getElementById("time-input-3"));
             timeInput3.populateWithValue = false;
             timeInput3.delegate = {
                 onClick: onClick,
@@ -548,7 +548,7 @@
                 onCancel: onConfirmCancel
             };
 
-            const timeInput4 = new TimeInputControl(document.getElementById("time-input-4"), 'manual');
+            const timeInput4 = new TimeInputControl(document.getElementById("time-input-4"));
             timeInput4.populateWithValue = false;
             timeInput4.delegate = {
                 onClick: onClick,

@@ -887,12 +887,13 @@ class CalendarInputControl {
 // * Bootstrap
 // * jquery.
 class TimeInputControl {
-    constructor(element) {
+    constructor(element, earlyRender) {
         this.element = element;
         this.hour = null;
         this.minute = null;
         this.dataset = element.dataset;
         this.populateWithValue = true;
+        this.earlyRender = earlyRender;
         this.delegate = {
             onClick: (event, timeInput) => {
                 this.showInput();
@@ -930,6 +931,10 @@ class TimeInputControl {
         this.element.addEventListener('click', (event) => {
             this.delegate.onClick(event, this);
         })
+
+        if (this.earlyRender) {
+            $(document.body).append(this.createInputHtml());
+        }
     }
 
     getControl() {
@@ -937,7 +942,6 @@ class TimeInputControl {
     }
 
     createInputHtml() {
-
         let amHtml = `
             <label class="btn no-bs-select js-meridian-am active">
                 <input type="radio" name="time-input-meridian" class="js-meridian-input" value="am" checked>AM
@@ -1174,7 +1178,9 @@ class TimeInputControl {
     }
 
     showInput() {
-        $(document.body).append(this.createInputHtml());
+        if (!this.earlyRender) {
+            $(document.body).append(this.createInputHtml());
+        }
 
         $('#time-input-control .js-hour .time-button').on('click', (event) => {
             createTapInteraction(this.dataset.elementHour);
