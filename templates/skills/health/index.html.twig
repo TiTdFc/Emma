@@ -142,9 +142,10 @@
                         id="healthActivities">
                     Tracked Health Activities
                 </button>
-                <a href="{{ path('sq_notes', {'category': 'medical'}) }}"
+                
+                <a href="{{ path('sq_notes', {'category': 'medical', 'y': 2021, 'm': 5, 'd': 10, 'sq': 19}) }}"
                    class="w-100 h-100 flex-grow-1 strong-border text-center bg-orange big-text center-child no-rounded-border ml-1"
-                   id="medicalInfo"
+                   id="medicalInfo" onclick="location.href=this.href+'?y=2021&m=5&d=10&sq='+sq;return false"
                 >
                     {% if app.user.emmaProgram %}
                         Medical Information

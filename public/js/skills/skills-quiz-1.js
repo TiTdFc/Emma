@@ -1850,48 +1850,8 @@ function notesView(quiz_num, folderNotes) {
             ];
             break;
 
-        default:
-            break;
-    }
-
-    // run the array of step(s)
-    $(document).ready(function() {
-        enjoyhint_instance = new EnjoyHint({});
-        enjoyhint_instance.setScript(enjoyhint_script_data);
-        enjoyhint_instance.runScript();
-    })
-}
-
-// HEALTH VIEW PAGE
-function healthView(quiz_num) {
-
-    switch (quiz_num) {
         case 19:
             var enjoyhint_script_data = [
-                {
-                    // Step 2
-                    onBeforeStart: function() {
-                        $(document).ready(function(){
-                            $("#today-link").css("cssText", "pointer-events: none !important;");
-                            $("#calendar-link").css("cssText", "pointer-events: none !important;");
-                            $("#health-link").css("cssText", "pointer-events: none !important;");
-                            $("#notes-link").css("cssText", "pointer-events: none !important;");
-                            $("#help-link").css("cssText", "pointer-events: none !important;");
-                            $("#healthActivities").css("cssText", "pointer-events: none !important;");
-                        })
-                        startTimer("medicalInfo");
-                        setTimeout( function() {
-                            incorrectClick("medicalInfo", 2, quiz_num);
-                        }, 10);
-                    },
-                    selector: '#medicalInfo',
-                    event: 'click',
-                    description: 'We need to click on Medical Information.',
-                    shape: 'rectangle',
-                    timeout: 0,
-                    showSkip: false,
-                    arrowColor: 'transparent',
-                },
                 {
                     // Step 3
                     onBeforeStart: function() {
@@ -2228,32 +2188,9 @@ function healthView(quiz_num) {
                 }
             ];
             break;
+
         case 20:
             var enjoyhint_script_data = [
-                {
-                    // Step 2
-                    onBeforeStart: function() {
-                        $(document).ready(function(){
-                            $("#today-link").css("cssText", "pointer-events: none !important;");
-                            $("#calendar-link").css("cssText", "pointer-events: none !important;");
-                            $("#health-link").css("cssText", "pointer-events: none !important;");
-                            $("#notes-link").css("cssText", "pointer-events: none !important;");
-                            $("#help-link").css("cssText", "pointer-events: none !important;");
-                            $("#healthActivities").css("cssText", "pointer-events: none !important;");
-                        })
-                        startTimer("medicalInfo");
-                        setTimeout( function() {
-                            incorrectClick("medicalInfo", 2, quiz_num);
-                        }, 10);
-                    },
-                    selector: '#medicalInfo',
-                    event: 'click',
-                    description: 'We need to click on Medical Information.',
-                    shape: 'rectangle',
-                    timeout: 0,
-                    showSkip: false,
-                    arrowColor: 'transparent',
-                },
                 {
                     // Step 3
                     onBeforeStart: function() {
@@ -2586,6 +2523,79 @@ function healthView(quiz_num) {
                     timeout: 0,
                     showSkip: false,
                     showPrev: false,
+                    arrowColor: 'transparent',
+                }
+            ];
+            break;
+
+        default:
+            break;
+    }
+
+    // run the array of step(s)
+    $(document).ready(function() {
+        enjoyhint_instance = new EnjoyHint({});
+        enjoyhint_instance.setScript(enjoyhint_script_data);
+        enjoyhint_instance.runScript();
+    })
+}
+
+// HEALTH VIEW PAGE
+function healthView(quiz_num) {
+
+    switch (quiz_num) {
+        case 19:
+            var enjoyhint_script_data = [
+                {
+                    // Step 2
+                    onBeforeStart: function() {
+                        $(document).ready(function(){
+                            $("#today-link").css("cssText", "pointer-events: none !important;");
+                            $("#calendar-link").css("cssText", "pointer-events: none !important;");
+                            $("#health-link").css("cssText", "pointer-events: none !important;");
+                            $("#notes-link").css("cssText", "pointer-events: none !important;");
+                            $("#help-link").css("cssText", "pointer-events: none !important;");
+                            $("#healthActivities").css("cssText", "pointer-events: none !important;");
+                        })
+                        startTimer("medicalInfo");
+                        setTimeout( function() {
+                            incorrectClick("medicalInfo", 2, quiz_num);
+                        }, 10);
+                    },
+                    selector: '#medicalInfo',
+                    event: 'click',
+                    description: 'We need to click on Medical Information.',
+                    shape: 'rectangle',
+                    timeout: 0,
+                    showSkip: false,
+                    arrowColor: 'transparent',
+                }
+            ];
+            break;
+        case 20:
+            var enjoyhint_script_data = [
+                {
+                    // Step 2
+                    onBeforeStart: function() {
+                        $(document).ready(function(){
+                            $("#today-link").css("cssText", "pointer-events: none !important;");
+                            $("#calendar-link").css("cssText", "pointer-events: none !important;");
+                            $("#health-link").css("cssText", "pointer-events: none !important;");
+                            $("#notes-link").css("cssText", "pointer-events: none !important;");
+                            $("#help-link").css("cssText", "pointer-events: none !important;");
+                            $("#healthActivities").css("cssText", "pointer-events: none !important;");
+                        })
+                        startTimer("medicalInfo");
+                        setTimeout( function() {
+                            incorrectClick("medicalInfo", 2, quiz_num);
+                        }, 10);
+                    },
+                    selector: '#medicalInfo',
+                    event: 'click',
+                    description: 'We need to click on Medical Information.',
+                    shape: 'rectangle',
+                    timeout: 0,
+                    showSkip: false,
                     arrowColor: 'transparent',
                 }
             ];
