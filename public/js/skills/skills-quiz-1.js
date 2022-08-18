@@ -2601,6 +2601,7 @@ function healthView(quiz_num) {
             ];
             break;
 
+        // Page 419
         case 21:
             var enjoyhint_script_data = [
                 {
@@ -2614,7 +2615,7 @@ function healthView(quiz_num) {
                             $("#help-link").removeAttr("onclick");
                             $("#medicalInfo").removeAttr("onclick");
                         })
-                        startTimer("healthActivities");
+                        resetTimer("healthActivities");
                         setTimeout( function() {
                             incorrectClick("healthActivities", 2, quiz_num);
                         }, 10);
@@ -2641,7 +2642,7 @@ function healthView(quiz_num) {
                             $("#erButton").removeAttr("onclick");
                             $("#trackedModalCancel").css("cssText", "pointer-events: none !important;");
                         })
-                        startTimer("medicationsButton");
+                        resetTimer("medicationsButton");
                         setTimeout( function() {
                             incorrectClick("medicationsButton", 3, quiz_num);
                         }, 10);
@@ -2886,6 +2887,7 @@ function healthView(quiz_num) {
             ];
             break;
 
+        // Page 422
         case 22:
             var enjoyhint_script_data = [
                 {
