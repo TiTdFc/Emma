@@ -887,13 +887,13 @@ class CalendarInputControl {
 // * Bootstrap
 // * jquery.
 class TimeInputControl {
-    constructor(element, earlyRender) {
+    constructor(element, options) {
         this.element = element;
         this.hour = null;
         this.minute = null;
         this.dataset = element.dataset;
-        this.populateWithValue = true;
-        this.earlyRender = earlyRender;
+        this.populateWithValue = options.populateWithValue !== undefined ? options.populateWithValue : true;
+        this.earlyRender = options.earlyRender || false;
         this.delegate = {
             onClick: (event, timeInput) => {
                 this.showInput();
