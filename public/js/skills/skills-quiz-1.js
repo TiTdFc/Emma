@@ -2793,8 +2793,8 @@ function healthView(quiz_num) {
                     // Step 9
                     onBeforeStart: function() {
                         $(document).ready(function(){
-                            $("#timeAM").css("cssText", "pointer-events: auto !important;");
                             $("#timeAMLabel").css("cssText", "pointer-events: auto !important;");
+                            $("#timeAM").css("cssText", "pointer-events: auto !important;");
                             $("#minRowOne").css("cssText", "pointer-events: none !important;");
                         })
                         resetTimer("timeAMLabel");
@@ -2802,9 +2802,9 @@ function healthView(quiz_num) {
                             incorrectClick("timeAMLabel", 9, quiz_num);
                         }, 10);
                     },
-                    selector: '#timeAMLabel',
+                    selector: '#timeAM',
                     event: 'click',
-                    description: 'We need to click the AM button.',
+                    description: 'We need to click on AM.',
                     shape: 'rectangle',
                     timeout: 0,
                     showSkip: false,
@@ -2824,7 +2824,7 @@ function healthView(quiz_num) {
                     },
                     selector: '#timeSave',
                     event: 'click',
-                    description: 'We need to click on Save to store the time.',
+                    description: 'We need to click the Save button.',
                     shape: 'rectangle',
                     timeout: 0,
                     showSkip: false,
@@ -2845,7 +2845,7 @@ function healthView(quiz_num) {
                     event: 'click',
                     description: 'We need to click the Morning Turn On switch.',
                     shape: 'rectangle',
-                    timeout: 0,
+                    timeout: 1000,
                     showSkip: false,
                     arrowColor: 'transparent',
                 },
