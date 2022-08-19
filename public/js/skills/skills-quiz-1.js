@@ -2615,7 +2615,7 @@ function healthView(quiz_num) {
                             $("#help-link").removeAttr("onclick");
                             $("#medicalInfo").removeAttr("onclick");
                         })
-                        resetTimer("healthActivities");
+                        startTimer("healthActivities");
                         setTimeout( function() {
                             incorrectClick("healthActivities", 2, quiz_num);
                         }, 10);
@@ -2751,6 +2751,7 @@ function healthView(quiz_num) {
                             $("#hourFive").css("cssText", "pointer-events: none !important;");
                             $("#hourSix").css("cssText", "pointer-events: none !important;");
                             $("#hourEight").css("cssText", "pointer-events: none !important;");
+                            $(".modal-backdrop").css("cssText", "pointer-events: none !important;");
                         })
                         resetTimer("hourSeven");
                         setTimeout( function() {
@@ -3037,6 +3038,7 @@ function healthView(quiz_num) {
                             $("#hourFive").css("cssText", "pointer-events: none !important;");
                             $("#hourSix").css("cssText", "pointer-events: none !important;");
                             $("#hourEight").css("cssText", "pointer-events: none !important;");
+                            $(".modal-backdrop").css("cssText", "pointer-events: none !important;");
                         })
                         resetTimer("hourNine");
                         setTimeout( function() {
@@ -3056,7 +3058,6 @@ function healthView(quiz_num) {
                     onBeforeStart: function() {
                         $(document).ready(function(){
                             $("#minRowOne").css("cssText", "pointer-events: auto !important;");
-
                             $("#hourRowThree").css("cssText", "pointer-events: none !important;");
                             $("#minFive").css("cssText", "pointer-events: none !important;");
                             $("#minTen").css("cssText", "pointer-events: none !important;");
@@ -3079,15 +3080,15 @@ function healthView(quiz_num) {
                     // Step 9
                     onBeforeStart: function() {
                         $(document).ready(function(){
-                            $("#timeAM").css("cssText", "pointer-events: auto !important;");
+                            $("#timeAMLabel").css("cssText", "pointer-events: auto !important;");
                             $("#minRowOne").css("cssText", "pointer-events: none !important;");
                         })
-                        resetTimer("timeAM");
+                        resetTimer("timeAMLabel");
                         setTimeout( function() {
-                            incorrectClick("timeAM", 9, quiz_num);
+                            incorrectClick("timeAMLabel", 9, quiz_num);
                         }, 10);
                     },
-                    selector: '#timeAM',
+                    selector: '#timeAMLabel',
                     event: 'click',
                     description: 'We need to click on AM.',
                     shape: 'rectangle',
@@ -3100,7 +3101,7 @@ function healthView(quiz_num) {
                     onBeforeStart: function() {
                         $(document).ready(function(){
                             $("#timeSave").css("cssText", "pointer-events: auto !important;");
-                            $("#timeAM").css("cssText", "pointer-events: none !important;");
+                            $("#timeAMLabel").css("cssText", "pointer-events: none !important;");
                         })
                         resetTimer("timeSave");
                         setTimeout( function() {
@@ -3109,7 +3110,7 @@ function healthView(quiz_num) {
                     },
                     selector: '#timeSave',
                     event: 'click',
-                    description: 'We need to click on Save to store the time.',
+                    description: 'We need to click the Save button.',
                     shape: 'rectangle',
                     timeout: 0,
                     showSkip: false,
