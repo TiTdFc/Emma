@@ -892,8 +892,8 @@ class TimeInputControl {
         this.hour = null;
         this.minute = null;
         this.dataset = element.dataset;
-        this.populateWithValue = options.populateWithValue !== undefined ? options.populateWithValue : true;
-        this.earlyRender = options.earlyRender || false;
+        this.populateWithValue = (options && options.populateWithValue !== undefined) ? options.populateWithValue : true;
+        this.earlyRender = (options && options.earlyRender) || false;
         this.delegate = {
             onClick: (event, timeInput) => {
                 this.showInput();
