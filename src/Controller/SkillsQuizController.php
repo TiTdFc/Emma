@@ -119,11 +119,11 @@ class SkillsQuizController extends BaseController
 		
 		$entityManager = $doctrine->getManager();
 		
-		$year = $_GET['y'];
-		$month = $_GET['m'];
-		$day = $_GET['d'];
-		$hour = $_GET['h'];
-		$minute = $_GET['i'];
+		$year =  $_GET['y'] ?? '2021';
+		$month = $_GET['m'] ?? '6';
+		$day = $_GET['d'] ?? '10';
+		$hour = $_GET['h'] ?? '8';
+		$minute = $_GET['i'] ?? '00';
 		
 		$kickoff =
 			$year . '-' .
