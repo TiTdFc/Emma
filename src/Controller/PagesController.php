@@ -595,6 +595,24 @@ class PagesController extends AbstractController
 		            $entityManager->flush();
 	            }
 
+	            if ($page->getModelId() === 23) {
+		            $this->deleteEventsByUserId();
+
+		            $entityManager = $this->getDoctrine()->getManager();
+		            $event = new TrainingEvent();
+
+		            $event = $this->addEventDefaults($event);
+
+		            $event->setParticipantId($user->getId());
+		            $event->setEventDate(new DateTime('June 10th, 2021'));
+		            $event->setTaskTitle('Blood Pressure');
+		            $event->setStartTime(new DateTime('June 10th, 2021 8:00am'));
+		            $event->setEndTime(new DateTime('June 10th, 2021 8:15am'));
+
+		            $entityManager->persist($event);
+		            $entityManager->flush();
+	            }
+
             } // end skills quiz check
 
             // need to make sure the last events created by skills quizzes are removed
@@ -712,5 +730,25 @@ class PagesController extends AbstractController
 
         $entityManager->flush();
     }
+
+	/**
+	 * Function for removing all of a users events
+	 */
+	private function deleteEventsByUserId()
+	{
+		$doctrine = $this->getDoctrine();
+		$entityManager = $this->getDoctrine()->getManager();
+		$user = $this->getUser();
+
+		$eventRepo = $doctrine->getRepository(TrainingEvent::class);
+		$events = $eventRepo->findBy(array('participantId' => $user->getId()));
+
+		foreach ($events as $event)
+		{
+			$entityManager->remove($event);
+		}
+
+		$entityManager->flush();
+	}
 
 }
