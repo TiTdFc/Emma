@@ -3515,6 +3515,84 @@ function dayView(quiz_num) {
             ];
             break;
 
+        case 23: // Page 429
+            var enjoyhint_script_data = [
+                {
+                    // Step 1
+                    onBeforeStart: function() {
+                        $(document).ready(function() {
+                            $("#day-a-1").removeAttr("onclick");
+                            $("#day-a-2").removeAttr("onclick");
+                            $("#day-a-3").removeAttr("onclick");
+                            $("#day-a-4").removeAttr("onclick");
+                            $("#day-help").removeAttr("onclick");
+                            $("#new-event-link").removeAttr("onclick");
+                            $(".enjoyhint_next_btn").addClass("enjoyhint_hide");
+                            $(".enjoyhint_next_btn").css("cssText", "pointer-events: none !important;");
+                            $(".enjoyhint_next_btn").css("cssText", "display: none !important;");
+                            $("#eventViewDelete").css("cssText", "pointer-events: none !important;");
+                            $('iframe').load(function() {
+                                $("iframe").contents().find("#event-1-view").addClass("highlight");
+                            });
+                        })
+                        startTimer("eventViewEdit");
+                        setTimeout( function() {
+                            incorrectClick("eventViewEdit", 1, quiz_num);
+                        }, 10);
+                    },
+                    selector: '#eventViewEdit',
+                    event: 'next',
+                    event_type: 'next',
+                    description: 'Select the \"View\" button and then click \"Edit\"',
+                    shape: 'rectangle',
+                    timeout: 0,
+                    showSkip: false,
+                    showPrev: false,
+                    showNext: false,
+                    arrowColor: 'transparent',
+                }
+            ];
+            break;
+
+        case 24: // Page 432
+            var enjoyhint_script_data = [
+                {
+                    // Step 1
+                    onBeforeStart: function() {
+                        $(document).ready(function() {
+                            $("#day-a-1").removeAttr("onclick");
+                            $("#day-a-2").removeAttr("onclick");
+                            $("#day-a-3").removeAttr("onclick");
+                            $("#day-a-4").removeAttr("onclick");
+                            $("#day-help").removeAttr("onclick");
+                            $("#new-event-link").removeAttr("onclick");
+                            $(".enjoyhint_next_btn").addClass("enjoyhint_hide");
+                            $(".enjoyhint_next_btn").css("cssText", "pointer-events: none !important;");
+                            $(".enjoyhint_next_btn").css("cssText", "display: none !important;");
+                            $("#eventViewDelete").css("cssText", "pointer-events: none !important;");
+                            $('iframe').load(function() {
+                                $("iframe").contents().find("#event-1-view").addClass("highlight");
+                            });
+                        })
+                        startTimer("eventViewEdit");
+                        setTimeout( function() {
+                            incorrectClick("eventViewEdit", 1, quiz_num);
+                        }, 10);
+                    },
+                    selector: '#eventViewEdit',
+                    event: 'next',
+                    event_type: 'next',
+                    description: 'Select the \"View\" button and then click \"Edit\"',
+                    shape: 'rectangle',
+                    timeout: 0,
+                    showSkip: false,
+                    showPrev: false,
+                    showNext: false,
+                    arrowColor: 'transparent',
+                }
+            ];
+            break;
+
     } // end of switch
 
     // run the array of step(s)
