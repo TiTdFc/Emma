@@ -6513,6 +6513,206 @@ function createEvent(quiz_num) { // requires parameter to determine which steps 
                 }
             ];
             break;
+
+        case 23:
+            var enjoyhint_script_data = [
+                {
+                    // Step 2
+                    onBeforeStart: function() {
+                        $(document).ready(function() {
+                            $("#enjoyhint_label").addClass("enjoyhint_hide");
+                            $(".enjoyhint_next_btn").css("cssText", "pointer-events: none !important;");
+                            $("#event-title").css("cssText", "pointer-events: none !important;");
+                            $("#event-description").css("cssText", "pointer-events: none !important;");
+                            $("#event-save").css("cssText", "pointer-events: none !important;");
+                            $("#event-cancel").css("cssText", "pointer-events: none !important;");
+                            $("#start-time").css("cssText", "pointer-events: none !important;");
+                            $("#end-time").css("cssText", "pointer-events: none !important;");
+                            $("#event-date").css("cssText", "pointer-events: none !important;");
+                        });
+                        startTimer("p-repeatTypeWeek");
+                        setTimeout( function() {
+                            incorrectClick("p-repeatTypeWeek", 2, quiz_num);
+                        }, 10);
+                    },
+                    selector: '#p-repeatTypeWeek',
+                    event: 'click',
+                    description: 'Need to click on the Repeat: Weekly button',
+                    shape: 'rectangle',
+                    timeout: 0,
+                    showSkip: false,
+                    arrowColor: 'transparent',
+                },
+                {
+                    // Step 3
+                    onBeforeStart: function() {
+                        $(document).ready(function() {
+                            $("#repeat-popup-save").css("cssText", "pointer-events: none !important;");
+                            $("#repeat-popup-cancel").css("cssText", "pointer-events: none !important;");
+
+                        });
+                        resetTimer("p-repeatDaysMo");
+                        setTimeout( function() {
+                            incorrectClick("p-repeatDaysMo", 3, quiz_num);
+                        }, 10);
+                    },
+                    selector: '#p-repeatDaysMo',
+                    event: 'click',
+                    description: 'Need to click on the Weekdays: Monday button',
+                    shape: 'rectangle',
+                    timeout: 0,
+                    showSkip: false,
+                    arrowColor: 'transparent',
+                },
+                {
+                    // Step 4
+                    onBeforeStart: function() {
+                        $(document).ready(function() {
+
+                        });
+                        resetTimer("repeat-end-date");
+                        setTimeout( function() {
+                            incorrectClick("repeat-end-date", 4, quiz_num);
+                        }, 10);
+                    },
+                    selector: '#repeat-end-date',
+                    event: 'click',
+                    description: 'Need to click on the Stop Repeat button (tap to change)',
+                    shape: 'rectangle',
+                    timeout: 0,
+                    showSkip: false,
+                    arrowColor: 'transparent',
+                },
+                {
+                    // Step 5
+                    onBeforeStart: function() {
+                        $(document).ready(function() {
+                            $("#end-calendar-ok").css("cssText", "pointer-events: none !important;");
+                            $("#end-calendar-cancel").css("cssText", "pointer-events: none !important;");
+                            $("#end-left-arrow").css("cssText", "pointer-events: none !important;");
+
+                        });
+                        resetTimer("end-right-arrow");
+                        setTimeout( function() {
+                            incorrectClick("end-right-arrow", 5, quiz_num);
+                        }, 10);
+                    },
+                    selector: '#end-right-arrow',
+                    event: 'click',
+                    description: 'Need to Navigate to July using the next page button',
+                    shape: 'rectangle',
+                    timeout: 0,
+                    showSkip: false,
+                    arrowColor: 'transparent',
+                },
+                {
+                    // Step 6
+                    onBeforeStart: function() {
+                        $(document).ready(function() {
+                            $("#end-calendar-ok").css("cssText", "pointer-events: none !important;");
+                            $("#end-calendar-cancel").css("cssText", "pointer-events: none !important;");
+                            $("#end-left-arrow").css("cssText", "pointer-events: none !important;");
+                            $("#end-right-arrow").css("cssText", "pointer-events: none !important;");
+
+                        });
+                        resetTimer("end-July-8-2021");
+                        setTimeout( function() {
+                            incorrectClick("end-July-8-2021", 6, quiz_num);
+                        }, 10);
+                    },
+                    selector: '#end-July-8-2021',
+                    event: 'click',
+                    description: 'Need to click on the 8th of July',
+                    shape: 'rectangle',
+                    timeout: 0,
+                    showSkip: false,
+                    arrowColor: 'transparent',
+                },
+                {
+                    // Step 7
+                    onBeforeStart: function() {
+                        $(document).ready(function() {
+                            $("#end-calendar-ok").css("cssText", "pointer-events: auto !important;");
+                            $("#end-calendar-cancel").css("cssText", "pointer-events: none !important;");
+                            $("#end-left-arrow").css("cssText", "pointer-events: none !important;");
+                            $("#end-right-arrow").css("cssText", "pointer-events: none !important;");
+
+                        });
+                        resetTimer("end-calendar-ok");
+                        setTimeout( function() {
+                            incorrectClick("end-calendar-ok", 7, quiz_num);
+                        }, 10);
+                    },
+                    selector: '#end-calendar-ok',
+                    event: 'click',
+                    description: 'Need to click on the OK button',
+                    shape: 'rectangle',
+                    timeout: 0,
+                    showSkip: false,
+                    arrowColor: 'transparent',
+                },
+                {
+                    // Step 8
+                    onBeforeStart: function() {
+                        $(document).ready(function() {
+                            $("#repeat-popup-save").css("cssText", "pointer-events: auto !important;");
+                        });
+                        resetTimer("repeat-popup-save");
+                        setTimeout( function() {
+                            incorrectClick("repeat-popup-save", 8, quiz_num);
+                        }, 10);
+                    },
+                    selector: '#repeat-popup-save',
+                    event: 'click',
+                    description: 'Need to click on the Save button',
+                    shape: 'rectangle',
+                    timeout: 0,
+                    showSkip: false,
+                    arrowColor: 'transparent',
+                },
+                {
+                    // Step 9
+                    onBeforeStart: function() {
+                        $(document).ready(function() {
+                            $("#p-healthTrackYes").css("cssText", "pointer-events: auto !important;");
+                        });
+                        resetTimer("p-healthTrackYes");
+                        setTimeout( function() {
+                            incorrectClick("p-healthTrackYes", 9, quiz_num);
+                        }, 10);
+                    },
+                    selector: '#p-healthTrackYes',
+                    event: 'click',
+                    description: 'Need to click on the Health Tracking: Yes button',
+                    shape: 'rectangle',
+                    timeout: 0,
+                    showSkip: false,
+                    arrowColor: 'transparent',
+                },
+                {
+                    // Step 10
+                    onBeforeStart: function() {
+                        $(document).ready(function() {
+                            $("#modal-weight").css("cssText", "pointer-events: none !important;");
+                            $("#health-activities-modal-cancel").css("cssText", "pointer-events: none !important;");
+                        });
+                        resetTimer("modal-blood-pressure");
+                        setTimeout( function() {
+                            incorrectClick("modal-blood-pressure", 10, quiz_num);
+                        }, 10);
+                    },
+                    selector: '#modal-blood-pressure',
+                    event: 'click',
+                    description: 'Need to click on the Blood Pressure button',
+                    shape: 'rectangle',
+                    timeout: 0,
+                    showSkip: false,
+                    arrowColor: 'transparent',
+                },
+
+            ];
+            break;
+
     } // end of switch
     
     $(document).ready(function() {
