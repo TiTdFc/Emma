@@ -805,6 +805,7 @@
                {% if app.user.emmaProgram %}
                   <div class="d-flex w-100">
                      <button
+                             id="modal-weight"
                              type="button"
                              data-value="weight"
                              class="{{ button_classes }}"
@@ -914,6 +915,7 @@
             </div>
             <div class="modal-footer flex-row-reverse">
                <button
+                       id="health-activities-modal-cancel"
                        type="button"
                        class="btn btn-primary app-bs-btn app-bs-btn-primary big-button-width font-weight-bold ignore-button js-cancel"
                        data-dismiss="modal"
@@ -970,12 +972,14 @@
             </div>
             <div class="modal-footer d-flex flex-column align-items-stretch align-items-md-baseline flex-md-row justify-content-between pt-1">
                <button
+                       id="blood-pressure-modal-cancel"
                        type="button"
                        class="btn btn-primary app-bs-btn app-bs-btn-primary font-weight-bold ignore-button js-cancel"
                        data-dismiss="modal">
                   Cancel
                </button>
                <button
+                       id="blood-pressure-modal-save"
                        type="button"
                        class="btn btn-primary app-bs-btn app-bs-btn-primary font-weight-bold js-save ignore-button">
                   <span class="spinner-border spinner-border-sm js-loader d-none" role="status" aria-hidden="true"></span>
@@ -1005,6 +1009,7 @@
             </div>
             <div class="modal-footer d-flex justify-content-between pt-1">
                <button
+                       id="numpad-cancel"
                        type="button"
                        class="btn btn-primary app-bs-btn app-bs-btn-primary font-weight-bold ignore-button js-cancel"
                        data-controller="interaction"
@@ -1012,6 +1017,7 @@
                   Cancel
                </button>
                <button
+                       id="numpad-save"
                        type="button"
                        class="btn btn-primary app-bs-btn app-bs-btn-primary font-weight-bold ignore-button js-save"
                        data-controller="interaction"
@@ -2358,7 +2364,7 @@
          }
 
          var sq = parseInt(getSkillsQuiz("sq"));
-         // createEvent(sq); // sq = skills quiz id num
+         createEvent(sq); // sq = skills quiz id num
       }
 
    </script>

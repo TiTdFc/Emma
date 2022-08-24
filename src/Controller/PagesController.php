@@ -606,8 +606,10 @@ class PagesController extends AbstractController
 		            $event->setParticipantId($user->getId());
 		            $event->setEventDate(new DateTime('June 10th, 2021'));
 		            $event->setTaskTitle('Blood Pressure');
+		            $event->setTaskDescription('Measure and record blood pressure');
 		            $event->setStartTime(new DateTime('June 10th, 2021 8:00am'));
 		            $event->setEndTime(new DateTime('June 10th, 2021 8:15am'));
+		            $event->setReminderAtEvent(1);
 
 		            $entityManager->persist($event);
 		            $entityManager->flush();
