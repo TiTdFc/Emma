@@ -6768,12 +6768,12 @@ function createEvent(quiz_num) { // requires parameter to determine which steps 
                             $("#keypad-one").css("cssText", "pointer-events: none !important;");
                             $("#keypad-two").css("cssText", "pointer-events: auto !important;");
                         });
-                        resetTimer("keypad-one");
+                        resetTimer("keypad-two");
                         setTimeout( function() {
-                            incorrectClick("keypad-one", 13, quiz_num);
+                            incorrectClick("keypad-two", 13, quiz_num);
                         }, 10);
                     },
-                    selector: '#keypad-one',
+                    selector: '#keypad-two',
                     event: 'click',
                     description: 'Need to click on the 2 button',
                     shape: 'rectangle',
@@ -6898,6 +6898,7 @@ function createEvent(quiz_num) { // requires parameter to determine which steps 
                     onBeforeStart: function() {
                         $(document).ready(function() {
                             $("#keypad-zero").css("cssText", "pointer-events: none !important;");
+                            $("#input-blood-pressure-diastolic").css("cssText", "pointer-events: none !important;");
                             $("#numpad-save").css("cssText", "pointer-events: auto !important;");
                         });
                         resetTimer("numpad-save");
