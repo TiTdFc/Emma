@@ -615,6 +615,26 @@ class PagesController extends AbstractController
 		            $entityManager->flush();
 	            }
 
+                if ($page->getModelId() === 24) {
+                    $this->deleteEventsByUserId();
+
+                    $entityManager = $this->getDoctrine()->getManager();
+                    $event = new TrainingEvent();
+
+                    $event = $this->addEventDefaults($event);
+
+                    $event->setParticipantId($user->getId());
+                    $event->setEventDate(new DateTime('June 10th, 2021'));
+                    $event->setTaskTitle('Weight');
+                    $event->setTaskDescription('Measure and record weight');
+                    $event->setStartTime(new DateTime('June 10th, 2021 8:00am'));
+                    $event->setEndTime(new DateTime('June 10th, 2021 8:15am'));
+                    $event->setReminderAtEvent(1);
+
+                    $entityManager->persist($event);
+                    $entityManager->flush();
+                }
+
             } // end skills quiz check
 
             // need to make sure the last events created by skills quizzes are removed
