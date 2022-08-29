@@ -196,6 +196,14 @@
            margin: 0.25rem;
         }
 
+        .mt-0 {
+           margin-top: 0;
+        }
+
+        .mt-1 {
+           margin-top: 0.25rem;
+        }
+
         .mt-2 {
            margin-top: 0.5rem;
         }
@@ -808,9 +816,7 @@
                              id="modal-weight"
                              type="button"
                              data-value="weight"
-                             class="{{ button_classes }}"
-                             data-controller="interaction"
-                             data-element="{{ elements.buttonTrackSelectWeight }}">
+                             class="{{ button_classes }}">
                         Weight
                      </button>
                      <button
@@ -824,9 +830,7 @@
                              type="button"
                              data-value="meds"
                              class="{{ button_classes }} bg-dark-gray"
-                             disabled
-                             data-controller="interaction"
-                             data-element="{{ elements.buttonTrackSelectMeds }}">
+                             disabled>
                         Medications
                      </button>
                   </div>
@@ -834,25 +838,19 @@
                      <button
                              type="button"
                              data-value="phex"
-                             class="{{ button_classes }}"
-                             data-controller="interaction"
-                             data-element="{{ elements.buttonTrackSelectPhysEx }}">
+                             class="{{ button_classes }}">
                         Physical Exercise
                      </button>
                      <button
                              type="button"
                              data-value="meex"
-                             class="{{ button_classes }}"
-                             data-controller="interaction"
-                             data-element="{{ elements.buttonTrackSelectMental }}">
+                             class="{{ button_classes }}">
                         Cognitive Exercise
                      </button>
                      <button
                              type="button"
                              data-value="wellx"
-                             class="{{ button_classes }}"
-                             data-controller="interaction"
-                             data-element="{{ elements.buttonTrackSelectWellbeing }}">
+                             class="{{ button_classes }}">
                         Well-being Exercise
                      </button>
                   </div>
@@ -861,25 +859,19 @@
                              type="button"
                              data-value="cogt"
                              class="{{ button_classes }} bg-dark-gray"
-                             disabled
-                             data-controller="interaction"
-                             data-element="{{ elements.buttonTrackSelectCognit }}">
+                             disabled>
                         Cognitive Testing
                      </button>
                      <button
                              type="button"
                              data-value="hrt"
-                             class="{{ button_classes }}"
-                             data-controller="interaction"
-                             data-element="{{ elements.buttonTrackSelectSurvey }}">
+                             class="{{ button_classes }}">
                         Health Rating
                      </button>
                      <button
                              type="button"
                              data-value="ert"
-                             class="{{ button_classes }}"
-                             data-controller="interaction"
-                             data-element="{{ elements.buttonTrackSelectEmotionSurvey }}">
+                             class="{{ button_classes }}">
                         Emotion Rating
                      </button>
                   </div>
@@ -889,25 +881,19 @@
                      <button
                              type="button"
                              data-value="phex"
-                             class="{{ button_classes }}"
-                             data-controller="interaction"
-                             data-element="{{ elements.buttonTrackSelectPhysEx }}">
+                             class="{{ button_classes }}">
                         Physical Exercise
                      </button>
                      <button
                              type="button"
                              data-value="meex"
-                             class="{{ button_classes }}"
-                             data-controller="interaction"
-                             data-element="{{ elements.buttonTrackSelectMental }}">
+                             class="{{ button_classes }}">
                         Cognitive Exercise
                      </button>
                      <button
                              type="button"
                              data-value="wellx"
-                             class="{{ button_classes }}"
-                             data-controller="interaction"
-                             data-element="{{ elements.buttonTrackSelectWellbeing }}">
+                             class="{{ button_classes }}">
                         Well-being Exercise
                      </button>
                   </div>
@@ -918,9 +904,7 @@
                        id="health-activities-modal-cancel"
                        type="button"
                        class="btn btn-primary app-bs-btn app-bs-btn-primary big-button-width font-weight-bold ignore-button js-cancel"
-                       data-dismiss="modal"
-                       data-controller="interaction"
-                       data-element="{{ elements.buttonTrackSelectCancel }}">
+                       data-dismiss="modal">
                   Close
                </button>
             </div>
@@ -937,7 +921,7 @@
       <div class="modal-dialog modal-dialog-centered app-bs-modal app-bs-modal-fullscreen p-3">
          <div class="modal-content">
             <div class="modal-header">
-               <h5 class="modal-title font-medium w-100 text-center font-weight-bold">
+               <h5 class="modal-title font-medium w-100 text-center font-weight-bold mt-0">
                   Health Tracking: Blood Pressure
                </h5>
             </div>
@@ -999,8 +983,7 @@
       <div class="modal-dialog modal-dialog-centered app-bs-modal app-bs-modal-fullscreen p-3">
          <div class="modal-content">
             <div class="modal-header">
-               <h5 class="modal-title font-medium w-100 text-center font-weight-bold">
-                  Health Tracking:
+               <h5 class="modal-title font-medium w-100 text-center font-weight-bold mt-0">
                   <span class="js-health-tracking-exercise-type"></span>
                </h5>
             </div>
@@ -1011,18 +994,55 @@
                <button
                        id="numpad-cancel"
                        type="button"
-                       class="btn btn-primary app-bs-btn app-bs-btn-primary font-weight-bold ignore-button js-cancel"
-                       data-controller="interaction"
-                       data-element="{{ elements.buttonNumPadCancel }}">
+                       class="btn btn-primary app-bs-btn app-bs-btn-primary font-weight-bold ignore-button js-cancel">
                   Cancel
                </button>
                <button
                        id="numpad-save"
                        type="button"
-                       class="btn btn-primary app-bs-btn app-bs-btn-primary font-weight-bold ignore-button js-save"
-                       data-controller="interaction"
-                       data-element="{{ elements.buttonNumPadSave }}">
+                       class="btn btn-primary app-bs-btn app-bs-btn-primary font-weight-bold ignore-button js-save">
                   <span class="spinner-border spinner-border-sm js-loader d-none" role="status" aria-hidden="true"></span>
+                  Save
+               </button>
+            </div>
+         </div>
+      </div>
+   </div>
+
+   <div id="weight-goal-modal"
+        class="js-goal modal fade show popup"
+        tabindex="-1"
+        aria-labelledby="weight-goal-modal"
+        aria-hidden="true">
+      <div id="health-goal-update-modal-content" class="modal-dialog modal-dialog-centered app-bs-modal app-bs-modal-fullscreen p-3">
+         <div class="modal-content">
+            <div class="modal-header">
+               <h5 class="modal-title w-100 text-center font-medium font-weight-bold mt-0">Set Health Tracking Goal</h5>
+            </div>
+            <div class="modal-body d-flex flex-wrap flex-column align-items-center justify-content-center">
+               <div class="keypad-input-label font-weight-bold p-2">Goal Weight in Pounds:</div>
+               <div
+                       id="goalInput"
+                       class="keypad-input-control black-gray-text w-50 js-input-container js-input"
+                       data-health-goal-update="input"
+                       data-value="0"
+               >
+                  0
+               </div>
+            </div>
+            <div class="modal-footer d-flex justify-content-between">
+               <button
+                       type="button"
+                       class="btn btn-primary app-bs-btn app-bs-btn-primary js-cancel ignore-button"
+               >
+                  Cancel
+               </button>
+               <button
+                       type="button"
+                       class="btn btn-primary app-bs-btn app-bs-btn-primary ignore-button"
+                       data-health-goal-update="save"
+               >
+                  <span class="spinner-border spinner-border-sm d-none js-loader" role="status" aria-hidden="true"></span>
                   Save
                </button>
             </div>
@@ -1924,7 +1944,6 @@
                this.setSaveEnabled(value !== '');
             }
 
-
             this.$saveButton.on('click', (event) => {
                this.closeEvent = event;
                this.closeValue = this.keypad.valueAsString;
@@ -1935,15 +1954,12 @@
                this.closeEvent = null;
                this.closeValue = undefined;
 
-
-               $("body").removeClass("modal-open");
                this.$element.css("display", "none");
             })
 
             this.$cancelButton.on('click', (event) => {
                this.closeEvent = event;
                this.closeValue = undefined;
-               $("body").removeClass("modal-open");
                this.$element.css("display", "none");
             })
          }
@@ -2000,12 +2016,6 @@
                $('body').removeClass('modal-open');
             });
 
-            const $saveAndCancelButtonElement = this.$healthTrackingComplete.find('.js-save-and-view-graph');
-            this.saveAndCancelButton = new LoadingButton($saveAndCancelButtonElement[0]);
-            this.saveAndCancelButton.on('click', (event) => {
-               this.saveAndViewGraph();
-            })
-
             this.$healthTrackingComplete.find('.js-input-container').on('click', (event) => {
                this.onInputSelected(event);
             });
@@ -2028,42 +2038,8 @@
          }
 
          save() {
-            this.saveButton.startLoading();
-            const eventId = this.data.eventId;
-            const healthTrackData = this.getData();
-            this.saveButton.stopLoading();
-
             this.$element.css("display", "none");
             $("body").removeClass("modal-open");
-
-
-            // const when = document.getElementById('day-view').dataset.date;
-            //
-            // $.post(`/events/json/${eventId}/complete`, {
-            //    data: healthTrackData,
-            //    when: when
-            // }, (data, status) => {
-            //    $(this.element).modal('hide');
-            //    reloadTodo();
-            //    this.saveButton.stopLoading();
-            // }, 'json');
-         }
-
-         saveAndViewGraph() {
-            this.saveAndCancelButton.startLoading();
-            const eventId = this.data.eventId;
-
-            const healthTrackData = this.getData();
-            const graphUrl = this.data.graphUrl;
-
-            const when = document.getElementById('day-view').dataset.date;
-            $.post(`/events/json/${eventId}/complete`, {
-               data: healthTrackData,
-               when: when
-            }, (data, status) => {
-               this.saveAndCancelButton.stopLoading();
-               window.location.href = graphUrl;
-            }, 'json');
          }
 
          onInputSelected(event) {
@@ -2197,7 +2173,6 @@
 
             $inputSystolic[0].dataset.value = systolic;
 
-
             this.setSaveEnabled(this.areBothValuesSet());
          }
 
@@ -2253,12 +2228,12 @@
             if (key === 'systolic') {
                this.healthTrackingInputModal.open({
                   value: this.getValue().systolic,
-                  healthTrackTypeDisplay: this.data.healthTrackTypeDisplay
+                  healthTrackTypeDisplay: "Enter value for Blood Pressure: Systolic"
                });
             } else {
                this.healthTrackingInputModal.open({
                   value: this.getValue().diastolic,
-                  healthTrackTypeDisplay: this.data.healthTrackTypeDisplay
+                  healthTrackTypeDisplay: "Enter value for Blood Pressure: Diastolic"
                });
             }
          }
@@ -2268,6 +2243,10 @@
          }
 
          open(data) {
+            $("body").addClass('modal-open');
+            $("#health-activities-modal").css("display", "none");
+            $("#health-tracking-complete-blood-pressure").css("display", "block");
+
             this.data = {
                healthTrackTypeDisplay: "healthTrackTypeDisplay",
             };
@@ -2279,10 +2258,59 @@
          }
       }
 
+      class WeightHealthTrackingModal extends HealthTrackingModal {
+         constructor(element, inputModal) {
+            super(element, inputModal);
+         }
+
+         setValueSystolic(value) {
+            const systolic = value;
+
+            const $inputSystolic = $(this.element).find('.js-input[data-value-key=systolic]');
+
+            if(systolic === '') {
+               $inputSystolic.text('Tap Here');
+               $inputSystolic.addClass('text-light-gray');
+            } else {
+               $inputSystolic.text(systolic);
+               $inputSystolic.removeClass('text-light-gray');
+            }
+
+            $inputSystolic[0].dataset.value = systolic;
+
+            this.setSaveEnabled(this.areBothValuesSet());
+         }
+
+         getData() {
+            return this.getValue();
+         }
+
+         open(data) {
+            $("body").addClass('modal-open');
+            $("#health-activities-modal").css("display", "none");
+            $("#weight-goal-modal").css("display", "block");
+         }
+
+         onInputSelected(event) {
+            this.healthTrackingInputModal.closeCallback = (event, value) => {
+               this.setValue(value);
+               this.$element.css('display', 'block');
+               $("body").addClass('modal-open');
+            };
+
+            this.$element.css('display', 'none');
+
+            this.healthTrackingInputModal.open({
+               value: this.getValue(),
+               healthTrackTypeDisplay: "Enter value for Goal Weight"
+            })
+         }
+      }
 
       $(document).ready(() => {
          const healthTrackingInputModal = new HealthTrackingInputModal(document.getElementById('health-tracking-complete-value'));
          const healthTrackingCompleteBloodPressureModal = new BloodPressureHealthTrackingModal(document.getElementById('health-tracking-complete-blood-pressure'), healthTrackingInputModal);
+         const healthTrackingCompleteWeightModal = new WeightHealthTrackingModal(document.getElementById("weight-goal-modal"), healthTrackingInputModal);
 
          jQuery("[name=healthTrack]").on("click", function(event) {
             const on = event.currentTarget.value === "YES";
@@ -2302,10 +2330,16 @@
          });
 
          jQuery("#modal-blood-pressure").on('click', function(event) {
-            $("body").addClass('modal-open');
-            $("#health-activities-modal").css("display", "none");
-            $("#health-tracking-complete-blood-pressure").css("display", "block");
             healthTrackingCompleteBloodPressureModal.open({});
+         });
+
+         jQuery("#modal-weight").on('click', function(event){
+            healthTrackingCompleteWeightModal.open({});
+         });
+
+         jQuery("#weight-goal-modal .js-cancel").on('click', function(event) {
+            $("body").removeClass('modal-open');
+            $("#weight-goal-modal").css("display", "none");
          });
       });
    </script>
