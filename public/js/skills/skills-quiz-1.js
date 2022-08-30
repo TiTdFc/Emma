@@ -885,7 +885,7 @@ function notesView(quiz_num, folderNotes) {
                             parent.nextPage();
                         });
                     },
-                    selector: '#modal-note-close',
+                    selector: '#sort-button',
                     event: 'click',
                     description: '',
                     shape: 'rectangle',
@@ -1031,6 +1031,7 @@ function notesView(quiz_num, folderNotes) {
                 {   // Step 6
                     onBeforeStart: function(){
                         $(document).ready(function(){
+                            console.log("Step 6");
                             parent.showHint();
                             $("#enjoyhint_label").addClass("enjoyhint_hide");
                             $("#modal-note-content").on("input", function() {
@@ -1060,10 +1061,11 @@ function notesView(quiz_num, folderNotes) {
                     // Step 7
                     onBeforeStart: function() {
                         $(document).ready(function(){
-                            parent.hideHint();
+                            // parent.hideHint();
                             $("#modal-note-content").prop("disabled",true);
                             $("#modal-note-title").prop("disabled",true);
                             $("#modal-note-save").css("cssText", "pointer-events: auto !important;");
+                            console.log("Step 7");
                         })
                         resetTimer("modal-note-save");
                         setTimeout( function() {
@@ -1074,7 +1076,7 @@ function notesView(quiz_num, folderNotes) {
                     event: 'click',
                     description: 'We need to click Save to store the data.',
                     shape: 'rectangle',
-                    timeout: 0,
+                    timeout: 100,
                     showSkip: false,
                     arrowColor: 'transparent',
                 },
@@ -1082,6 +1084,7 @@ function notesView(quiz_num, folderNotes) {
                     // Step 8
                     onBeforeStart: function() {
                         $(document).ready(function(){
+                            console.log("Step 8");
                             parent.hideHint();
                             $("#modal-note-save").css("cssText", "pointer-events: none !important;");
                             $("#modal-note-close").css("cssText", "pointer-events: auto !important;");
@@ -1106,7 +1109,7 @@ function notesView(quiz_num, folderNotes) {
                             parent.nextPage();
                         });
                     },
-                    selector: '#modal-note-close',
+                    selector: '#sort-button',
                     event: 'click',
                     description: '',
                     shape: 'rectangle',
@@ -1475,7 +1478,7 @@ function notesView(quiz_num, folderNotes) {
                     },
                     selector: '#modal-note-save',
                     event: 'click',
-                    description: 'We need to click View on Edit button.',
+                    description: 'We need to click on Edit button.',
                     shape: 'rectangle',
                     timeout: 0,
                     showSkip: false,
@@ -1850,6 +1853,7 @@ function notesView(quiz_num, folderNotes) {
             ];
             break;
 
+        // Page 405
         case 19:
             var enjoyhint_script_data = [
                 {
@@ -1891,8 +1895,8 @@ function notesView(quiz_num, folderNotes) {
                             $("#notePhone").css("cssText", "pointer-events: none !important;");
                             $("#noteAddress").css("cssText", "pointer-events: none !important;");
                             $("#noteDetails").css("cssText", "pointer-events: none !important;");
-                            $("#modal-note-save").css("cssText", "pointer-events: none !important;");
-                            $("#modal-note-close").css("cssText", "pointer-events: none !important;");
+                            $("#doctors-modal-note-save").css("cssText", "pointer-events: none !important;");
+                            $("#doctors-modal-note-close").css("cssText", "pointer-events: none !important;");
                         })
                         startTimer("noteSpecialty");
                         setTimeout( function() {
@@ -2134,15 +2138,15 @@ function notesView(quiz_num, folderNotes) {
                     // Step 14
                     onBeforeStart: function() {
                         $(document).ready(function(){
-                            $("#modal-note-save").css("cssText", "pointer-events: auto !important;");
+                            $("#doctors-modal-note-save").css("cssText", "pointer-events: auto !important;");
                             $("#noteDetails").css("cssText", "pointer-events: none !important;");
                         })
-                        startTimer("modal-note-save");
+                        startTimer("doctors-modal-note-save");
                         setTimeout( function() {
-                            incorrectClick("modal-note-save", 14, quiz_num);
+                            incorrectClick("doctors-modal-note-save", 14, quiz_num);
                         }, 10);
                     },
-                    selector: '#noteDetails',
+                    selector: '#doctors-modal-note-save',
                     event: 'click',
                     description: 'We need to click the Save button.',
                     shape: 'rectangle',
@@ -2154,15 +2158,15 @@ function notesView(quiz_num, folderNotes) {
                     // Step 15
                     onBeforeStart: function() {
                         $(document).ready(function(){
-                            $("#modal-note-close").css("cssText", "pointer-events: auto !important;");
-                            $("#modal-note-save").css("cssText", "pointer-events: none !important;");
+                            $("#doctors-modal-note-close").css("cssText", "pointer-events: auto !important;");
+                            $("#doctors-modal-note-save").css("cssText", "pointer-events: none !important;");
                         })
-                        startTimer("modal-note-close");
+                        startTimer("doctors-modal-note-close");
                         setTimeout( function() {
-                            incorrectClick("modal-note-close", 14, quiz_num);
+                            incorrectClick("doctors-modal-note-close", 14, quiz_num);
                         }, 10);
                     },
-                    selector: '#modal-note-close',
+                    selector: '#doctors-modal-note-close',
                     event: 'click',
                     description: 'We need to click the Close button.',
                     shape: 'rectangle',
@@ -2189,6 +2193,7 @@ function notesView(quiz_num, folderNotes) {
             ];
             break;
 
+        // Page 408
         case 20:
             var enjoyhint_script_data = [
                 {
@@ -2230,8 +2235,8 @@ function notesView(quiz_num, folderNotes) {
                             $("#notePhone").css("cssText", "pointer-events: none !important;");
                             $("#noteAddress").css("cssText", "pointer-events: none !important;");
                             $("#noteDetails").css("cssText", "pointer-events: none !important;");
-                            $("#modal-note-save").css("cssText", "pointer-events: none !important;");
-                            $("#modal-note-close").css("cssText", "pointer-events: none !important;");
+                            $("#doctors-modal-note-save").css("cssText", "pointer-events: none !important;");
+                            $("#doctors-modal-note-close").css("cssText", "pointer-events: none !important;");
                         })
                         startTimer("noteSpecialty");
                         setTimeout( function() {
@@ -2473,15 +2478,15 @@ function notesView(quiz_num, folderNotes) {
                     // Step 14
                     onBeforeStart: function() {
                         $(document).ready(function(){
-                            $("#modal-note-save").css("cssText", "pointer-events: auto !important;");
+                            $("#doctors-modal-note-save").css("cssText", "pointer-events: auto !important;");
                             $("#noteDetails").css("cssText", "pointer-events: none !important;");
                         })
-                        startTimer("modal-note-save");
+                        startTimer("doctors-modal-note-save");
                         setTimeout( function() {
-                            incorrectClick("modal-note-save", 14, quiz_num);
+                            incorrectClick("doctors-modal-note-save", 14, quiz_num);
                         }, 10);
                     },
-                    selector: '#noteDetails',
+                    selector: '#doctors-modal-note-save',
                     event: 'click',
                     description: 'We need to click the Save button.',
                     shape: 'rectangle',
@@ -2493,15 +2498,15 @@ function notesView(quiz_num, folderNotes) {
                     // Step 15
                     onBeforeStart: function() {
                         $(document).ready(function(){
-                            $("#modal-note-close").css("cssText", "pointer-events: auto !important;");
-                            $("#modal-note-save").css("cssText", "pointer-events: none !important;");
+                            $("#doctors-modal-note-close").css("cssText", "pointer-events: auto !important;");
+                            $("#doctors-modal-note-save").css("cssText", "pointer-events: none !important;");
                         })
-                        startTimer("modal-note-close");
+                        startTimer("doctors-modal-note-close");
                         setTimeout( function() {
-                            incorrectClick("modal-note-close", 14, quiz_num);
+                            incorrectClick("doctors-modal-note-close", 14, quiz_num);
                         }, 10);
                     },
-                    selector: '#modal-note-close',
+                    selector: '#doctors-modal-note-close',
                     event: 'click',
                     description: 'We need to click the Close button.',
                     shape: 'rectangle',

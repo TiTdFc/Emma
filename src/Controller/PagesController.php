@@ -595,6 +595,11 @@ class PagesController extends AbstractController
 		            $entityManager->flush();
 	            }
 
+                if ($page->getModelId() === 19 || $page->getModelId() === 20 || $page->getModelId() === 21 || $page->getModelId() === 22) {
+                    $this->deleteEventsByUserId();
+                    $this->deleteEntriesByUserId();
+                }
+
 	            if ($page->getModelId() === 23) {
 		            $this->deleteEventsByUserId();
 
