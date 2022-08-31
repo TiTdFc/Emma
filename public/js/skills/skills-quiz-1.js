@@ -67,6 +67,7 @@ function incorrectClick(elem_id, step_num, quiz_num) { // immediately loads hint
 
 // PAGE FUNCTION ORDER
 // notesView()
+// healthView()
 // dayView()
 // dayView2()
 // calendarView()
@@ -3520,7 +3521,8 @@ function dayView(quiz_num) {
             ];
             break;
 
-        case 23: // Page 429
+        // Page 429
+        case 23:
             var enjoyhint_script_data = [
                 {
                     // Step 1
@@ -3559,7 +3561,8 @@ function dayView(quiz_num) {
             ];
             break;
 
-        case 24: // Page 432
+        // Page 432
+        case 24:
             var enjoyhint_script_data = [
                 {
                     // Step 1

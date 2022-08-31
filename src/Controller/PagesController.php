@@ -643,8 +643,9 @@ class PagesController extends AbstractController
             } // end skills quiz check
 
             // need to make sure the last events created by skills quizzes are removed
-            if ($page->getId() === 144) {
+            if ($page->getId() === 144 || $page->getId() === 43 || $page->getId() === 245 || $page->getId() === 435 || $page->getId() === 531) {
                 $this->deleteEvents();
+                $this->deleteEntriesByUserId();
             }
 
 			return $this->render("pages/$template", array(
