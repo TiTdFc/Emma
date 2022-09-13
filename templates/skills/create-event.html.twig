@@ -2076,58 +2076,58 @@
    {# script to call walkthough step functions #}
    <script>
       // Reference: https://stackoverflow.com/questions/28295870/how-to-pass-parameters-through-iframe-from-parent-html?noredirect=1&lq=1
-      // function getRunCount(runCount) {
-      //    var url = window.location.search.substring(1);
-      //    var qArray = url.split('&');
-      //    for (var i = 0; i < qArray.length; i++) {
-      //       var pArr = qArray[i].split('=');
-      //       if (pArr[0] == runCount)
-      //          return pArr[1];
-      //    }
-      // }
-      // var old_rc = parseInt(getRunCount("rc"));  //rc = run count: how many times a page has been run to determine the steps needed
-      // var rc = old_rc + 1;
-      //
-      // if (old_rc == 4) {
-      //    // Get Skills Quiz number from query string
-      //    function getSkillsQuiz(quizNum) {
-      //       var url = window.location.search.substring(1);
-      //       var qArray = url.split('&');
-      //       for (var i = 0; i < qArray.length; i++) {
-      //          var pArr = qArray[i].split('=');
-      //          if (pArr[0] == quizNum)
-      //             return pArr[1];
-      //       }
-      //    }
-      //    var sq = parseInt(getSkillsQuiz("sq"));
-      //    createEvent3(sq); // sq = skills quiz id num
-      // }  else if (old_rc == 2) { // run the second set of steps from SQ
-      //    // Get Skills Quiz number from query string
-      //    function getSkillsQuiz(quizNum) {
-      //       var url = window.location.search.substring(1);
-      //       var qArray = url.split('&');
-      //       for (var i = 0; i < qArray.length; i++) {
-      //          var pArr = qArray[i].split('=');
-      //          if (pArr[0] == quizNum)
-      //             return pArr[1];
-      //       }
-      //    }
-      //    var sq = parseInt(getSkillsQuiz("sq"));
-      //    createEvent2(sq); // sq = skills quiz id num
-      // }  else { // run the first set of steps from SQ or SQ from lesson 2
-      //    // Get Skills Quiz number from query string
-      //    function getSkillsQuiz(quizNum) {
-      //       var url = window.location.search.substring(1);
-      //       var qArray = url.split('&');
-      //       for (var i = 0; i < qArray.length; i++) {
-      //          var pArr = qArray[i].split('=');
-      //          if (pArr[0] == quizNum)
-      //             return pArr[1];
-      //       }
-      //    }
-      //
-      //    var sq = parseInt(getSkillsQuiz("sq"));
-      //    createEvent(sq); // sq = skills quiz id num
+      function getRunCount(runCount) {
+         var url = window.location.search.substring(1);
+         var qArray = url.split('&');
+         for (var i = 0; i < qArray.length; i++) {
+            var pArr = qArray[i].split('=');
+            if (pArr[0] == runCount)
+               return pArr[1];
+         }
+      }
+      var old_rc = parseInt(getRunCount("rc"));  //rc = run count: how many times a page has been run to determine the steps needed
+      var rc = old_rc + 1;
+
+      if (old_rc == 4) {
+         // Get Skills Quiz number from query string
+         function getSkillsQuiz(quizNum) {
+            var url = window.location.search.substring(1);
+            var qArray = url.split('&');
+            for (var i = 0; i < qArray.length; i++) {
+               var pArr = qArray[i].split('=');
+               if (pArr[0] == quizNum)
+                  return pArr[1];
+            }
+         }
+         var sq = parseInt(getSkillsQuiz("sq"));
+         createEvent3(sq); // sq = skills quiz id num
+      }  else if (old_rc == 2) { // run the second set of steps from SQ
+         // Get Skills Quiz number from query string
+         function getSkillsQuiz(quizNum) {
+            var url = window.location.search.substring(1);
+            var qArray = url.split('&');
+            for (var i = 0; i < qArray.length; i++) {
+               var pArr = qArray[i].split('=');
+               if (pArr[0] == quizNum)
+                  return pArr[1];
+            }
+         }
+         var sq = parseInt(getSkillsQuiz("sq"));
+         createEvent2(sq); // sq = skills quiz id num
+      }  else { // run the first set of steps from SQ or SQ from lesson 2
+         // Get Skills Quiz number from query string
+         function getSkillsQuiz(quizNum) {
+            var url = window.location.search.substring(1);
+            var qArray = url.split('&');
+            for (var i = 0; i < qArray.length; i++) {
+               var pArr = qArray[i].split('=');
+               if (pArr[0] == quizNum)
+                  return pArr[1];
+            }
+         }
+
+         var sq = parseInt(getSkillsQuiz("sq"));
+         createEvent(sq); // sq = skills quiz id num
       }
 
    </script>
