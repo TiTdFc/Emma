@@ -6,9 +6,7 @@ use App\Entity\TrainingEvent;
 
 class TrainingEventsFilter
 {
-    public static function filtered(
-        array $events, string $thisDateString)
-    : array
+    public static function filtered(array $events, string $thisDateString): array
     {
         $filtered = array();
 

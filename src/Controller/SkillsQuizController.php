@@ -8,7 +8,8 @@ use App\Entity\TrainingEventDate;
 use App\Repository\TrainingEventRepository;
 use App\Utility\ButtonItem;
 use App\Entity\Buttons;
-use App\Entity\ToDoEvent;
+use App\Utility\EventCollection;
+use App\Utility\EventsFilter;
 use App\Utility\TrainingEventsFilter;
 use App\Utility\GridCol;
 use App\Utility\GridRow;
@@ -18,6 +19,7 @@ use App\Utility\RadioGroup;
 use App\Utility\TimeSpec;
 use DateTime;
 use Doctrine\ORM\EntityManagerInterface;
+use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Annotation\Route;
@@ -1215,70 +1217,27 @@ class SkillsQuizController extends BaseController
      * @Route("/todos/{year}/{month}/{day}", name="sq_todos")
      * @return Response
      */
-    public function todos($year, $month, $day)
+    public function todos(TrainingEventRepository $trainingEventRepository, $year, $month, $day)
     {
         $datestring = $year . '-' . $month . '-' . $day . ' 00:00:00' ;
-
-        $relevantEvents = array();
-
-        $doctrine = $this->getDoctrine();
-
-        $eventsRepo = $doctrine->getRepository(TrainingEvent::class);
 
         $user = $this->getUser();
 
         $participantId = $user->getId();
 
-        $eventsCriteria =
-            array(
-                'participantId' => $participantId);
+        $allEvents = $trainingEventRepository->findBy(["participantId" => $participantId]);
 
-        $allEvents =
-            $eventsRepo->findBy(
-                $eventsCriteria);
-
-        $events = TrainingEventsFilter::filtered($allEvents, $datestring);
-
-        foreach ($events as $event)
-        {
-            //echo $event->getEventId();
-
-            $relevantEvent = new ToDoEvent();
-            $relevantEvent->id = $event->getEventId();
-            $relevantEvent->title = $event->getTaskTitle();
-            $relevantEvent->description = $event->getTaskDescription();
-            $relevantEvent->isHiPri = $event->getPriority();
-            $relevantEvent->isHealthTrack = $event->getIsHealthTrack();
-            $relevantEvent->isRepeating = $event->getRecurring();
-            $startTime = $event->getStartTime();
-            $endTime = $event->getEndTime();
-
-            $eventDate = $event->getEventDate();
-            $relevantEvent->eventDate = $eventDate->format(TimeSpec::longDateFormat);
-            $relevantEvent->year = (int)$eventDate->format('Y');
-            $relevantEvent->month = (int)$eventDate->format('n');
-            $relevantEvent->day = (int)$eventDate->format('j');
-
-            if ($startTime)
-            {
-                $relevantEvent->startTime = $startTime->format('g:ia');
-            }
-
-            if ($endTime)
-            {
-                $relevantEvent->endTime = $endTime->format('g:ia');
-            }
-
-            array_push($relevantEvents, $relevantEvent);
-        }
+        $events = new EventCollection($allEvents);
 
         return $this->render(
             'skills/todo-list.html.twig',
             array(
-                'events' => $relevantEvents,
+                'events' => $events->getAll(),
                 'year' => $year,
                 'month' => $month,
-                'day' => $day));
+                'day' => $day
+            )
+        );
     }
 
     /**
@@ -1465,6 +1424,29 @@ class SkillsQuizController extends BaseController
         $entityManager->flush();
 
         return $this->json($data);
+    }
+
+    /**
+     * @Route("/events/json/{eventId}/complete", name="sq_json_complete_event", methods={"POST"})
+     */
+    public function jsonComplete(
+        Request $request,
+        int $eventId,
+        TrainingEventRepository $eventRepository): Response
+    {
+        $event = $eventRepository->findOrException($eventId);
+
+        if ($event->isCompleted()) {
+            return new JsonResponse(null, Response::HTTP_BAD_REQUEST);
+        }
+        $healthTrackData = $request->request->get('data');
+        $when = $request->request->get('when', 'now');
+        $when = new DateTime($when);
+        $copy = $event->complete($healthTrackData, $when);
+
+        $this->persist($copy, true);
+
+        return new JsonResponse();
     }
 
     private function medicationToArray(TrainingEvent $medication) {

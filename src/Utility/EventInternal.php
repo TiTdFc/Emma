@@ -5,10 +5,11 @@ declare(strict_types=1);
 namespace App\Utility;
 
 use App\Entity\Event;
+use App\Entity\TrainingEvent;
 
 class EventInternal
 {
-    /** @var Event */
+    /** @var Event|TrainingEvent */
     private $event;
 
     /**
@@ -18,19 +19,31 @@ class EventInternal
      */
     private $sourceRecurring;
 
-    public function __construct(Event $event, ?Event $sourceRecurring = null)
+    /**
+     * @param Event|TrainingEvent $event
+     * @param Event|TrainingEvent|null $sourceRecurring
+     */
+    public function __construct($event, $sourceRecurring = null)
     {
         $this->event = $event;
         $this->sourceRecurring = $sourceRecurring;
     }
 
-    public function setEvent(Event $event): self
+    /**
+     * @param Event|TrainingEvent $event
+     * @return $this
+     */
+    public function setEvent($event): self
     {
         $this->event = $event;
         return $this;
     }
 
-    public function setSourceRecurring(Event $event): self
+    /**
+     * @param Event|TrainingEvent $event
+     * @return $this
+     */
+    public function setSourceRecurring($event): self
     {
         $this->sourceRecurring = $event;
         return $this;
@@ -54,7 +67,10 @@ class EventInternal
         return $this->event->isCompleted();
     }
 
-    public function getEvent(): Event
+    /**
+     * @return Event|TrainingEvent
+     */
+    public function getEvent()
     {
         return $this->event;
     }

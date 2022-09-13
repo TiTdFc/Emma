@@ -1,0 +1,277 @@
+.d-none {
+    display: none;
+}
+
+.d-flex {
+    display: flex;
+}
+
+.bg-orange {
+    background-color: #FF8000;
+}
+
+.bg-dark-gray {
+    background-color: #555555;
+}
+
+.w-100 {
+    width: 100% !important;
+}
+
+.h-100 {
+    height: 100% !important;
+}
+
+body.modal-open {
+    overflow: hidden;
+}
+
+.modal {
+    overflow-x: hidden;
+    overflow-y: auto;
+    z-index: 10;
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+}
+
+.modal .modal-dialog {
+    padding: 3rem;
+}
+
+.modal-body {
+    position: relative;
+    -ms-flex: 1 1 auto;
+    flex: 1 1 auto;
+    padding: 1rem;
+}
+
+.modal .modal-dialog .modal-content {
+    background-color: white;
+    position: relative;
+    display: -ms-flexbox;
+    display: flex;
+    -ms-flex-direction: column;
+    flex-direction: column;
+    width: 100%;
+    pointer-events: auto;
+    background-clip: padding-box;
+    border: 1px solid rgba(0, 0, 0, .2);
+    border-radius: 0.3rem;
+    outline: 0;
+}
+
+.modal .modal-dialog .modal-header {
+    border-top-right-radius: calc(0.3rem - 1px);
+    border-top-left-radius: calc(0.3rem - 1px);
+    padding: 1rem;
+}
+
+.modal-title {
+    margin-bottom: 0;
+    line-height: 1.5;
+}
+
+.modal .modal-dialog .modal-body {
+    padding: 1rem;
+}
+
+.modal .modal-dialog .modal-footer {
+    border-bottom-right-radius: calc(0.3rem - 1px);
+    border-bottom-left-radius: calc(0.3rem - 1px);
+    padding: 0.75rem;
+}
+
+.modal-footer > * {
+    margin: 0.25rem;
+}
+
+.h5 {
+    font-size: 1.25rem;
+    margin-top: 0;
+}
+
+.app-bs-btn {
+    font-weight: 400;
+    border: solid black 2px;
+    border-radius: 4px;
+}
+
+.app-bs-modal-fullscreen .modal-content {
+    width: 100%;
+    height: 100%;
+}
+
+.ignore-button {
+    display: initial !important;
+    cursor: pointer;
+    font-weight: bold;
+    font-size: initial !important;
+    border: 2px solid black;
+    padding: initial;
+    height: initial;
+    border-radius: 4px;
+}
+
+.text-white {
+    color: white;
+}
+
+.p-1 {
+    padding: 0.25rem;
+}
+
+.p-2 {
+    padding: 0.5rem;
+}
+
+.m-1 {
+    margin: 0.25rem;
+}
+
+.mt-0 {
+    margin-top: 0;
+}
+
+.mt-1 {
+    margin-top: 0.25rem;
+}
+
+.mt-2 {
+    margin-top: 0.5rem;
+}
+
+.app-bs-modal-fullscreen .modal-content {
+    width: 100%;
+    height: 100%;
+}
+
+.app-bs-modal-fullscreen .modal-content {
+    min-width: calc(100vw - 32px);
+    min-height: calc(100vh - 32px);
+}
+
+.btn {
+    padding: 0.75rem;
+}
+
+.btn.disabled, .btn:disabled {
+    opacity: .65;
+}
+
+.flex-column {
+    flex-direction: column !important;
+}
+.flex-wrap {
+    flex-wrap: wrap !important;
+}
+
+@media (min-width: 768px) {
+    .font-md-medium {
+        font: normal 24px Arial, Helvetica, sans-serif !important;
+    }
+
+    .flex-md-row {
+        -ms-flex-direction: row !important;
+        flex-direction: row !important;
+    }
+}
+
+.font-weight-bold {
+    font-weight: 700 !important;
+}
+
+.font-medium {
+    font: normal 24px Arial, Helvetica, sans-serif;
+}
+
+.justify-content-between {
+    justify-content: space-between;
+}
+
+.justify-content-center {
+    -ms-flex-pack: center !important;
+    justify-content: center !important;
+}
+
+.align-items-center {
+    -ms-flex-align: center !important;
+    align-items: center !important;
+}
+
+.keypad-input-control {
+    border: 2px solid black;
+    color: black;
+    background-color: white;
+    font-weight: 700;
+    font-size: 30px;
+    min-height: 49px;
+    line-height: 49px;
+    text-align: center;
+    -webkit-user-select: none !important;
+    -moz-user-select: none !important;
+    -ms-user-select: none !important;
+    user-select: none !important;
+}
+
+.keypad-input-label {
+    color: black;
+    font-size: 24px;
+    font-weight: 500;
+}
+
+.text-light-gray {
+    color: gray;
+}
+
+.gigantic-text {
+    font: normal 48px Arial, Helvetica, sans-serif;
+    color: black;
+    font-weight: bold;
+}
+
+.align-items-center {
+    -ms-flex-align: center!important;
+    align-items: center!important;
+}
+
+.number-pad-width {
+    width: 30%;
+}
+
+.number-pad .number-pad-row .number-pad-item {
+    flex-grow: 1;
+    width: 100%;
+    font-size: 36px;
+    border: 4px solid black;
+    border-radius: 4px;
+    padding: 4px;
+    font-weight: bold;
+    text-align: center;
+    min-height: 60px;
+    line-height: 60px;
+    -webkit-user-select: none !important;
+    -moz-user-select: none !important;
+    -ms-user-select: none !important;
+    user-select: none !important;
+}
+
+.black-gray-text {
+    color: black;
+    transition: color 150ms;
+}
+
+.number-pad {
+    display: flex;
+    flex-direction: column;
+}
+
+.number-pad .number-pad-row {
+    display: flex;
+}
+
+.bg-cyan {
+    background-color: cyan;
+}

@@ -24,29 +24,45 @@
 {% block body %}
    
    <table class="vert-answers concise">
-      {% for e in events %}
-         <tr class="todo-vert">
+      {% for eventInternal in events %}
+         {% set e = eventInternal.event %}
+         <tr class="todo-vert js-todo"
+             data-id="{{ e.eventId }}"
+             data-title="{{ e.taskTitle }}"
+             data-description="{{ e.taskDescription }}"
+             data-event-date="{{ e.eventDate|date('F j, Y') }}"
+             data-health-track-type="{{ e.healthTrackType }}">
             <td class="stack-item todo-body">
-               {% if e.endTime is not null%}
+               {% if e.endTime is not null %}
                   <label for="event-{{ loop.index }}-check" class="static-fat-box">
                      <table class="concise">
                         <tr>
                            <td>
-                              <p class="duplet title">{{ e.title }}</p>
+                              <p class="duplet title">{{ e.taskTitle }}</p>
                            </td>
                         </tr>
                         <tr>
                            <td>
-                              <p class="duplet times">{{ e.startTime }} - {{ e.endTime }}</p>
+                              <p class="duplet times">{{ e.startTime|date('g:i A') }} - {{ e.endTime|date('g:i A') }}</p>
                            </td>
                         </tr>
                      </table>
-                     <input type="checkbox" name="event-{{ e.id }}-check" id="event-{{ e.id }}-check">
+                     <input
+                             type="checkbox"
+                             name="event-{{ e.eventId }}-check"
+                             id="event-{{ e.eventId }}-check"
+                             {% if e.completed %}checked{% endif %}
+                     >
                      <span class="static-fat-check"></span>
                   </label>
                {% else %}
-                  <label for="event-{{ e.id }}-check" class="static-fat-box">{{ e.title }}
-                     <input type="checkbox" name="event-{{ e.id }}-check" id="event-{{ e.id }}-check">
+                  <label for="event-{{ e.eventId }}-check" class="static-fat-box">{{ e.taskTitle }}
+                     <input
+                             type="checkbox"
+                             name="event-{{ e.eventId }}-check"
+                             id="event-{{ e.eventId }}-check"
+                             {% if e.completed %}checked{% endif %}
+                     >
                      <span class="static-fat-check"></span>
                   </label>
                {% endif %}
@@ -55,7 +71,7 @@
                <table class="concise">
                   <tr>
                      <td>
-                        {% if e.isHiPri %}
+                        {% if e.priority %}
                            <img class="todo-icon" src="/img/event_redflag_50x50.png">
                         {% endif %}
                      </td>
@@ -69,7 +85,7 @@
                   </tr>
                   <tr>
                      <td>
-                        {% if e.isRepeating %}
+                        {% if e.recurring %}
                            <img class="todo-icon" src="/img/recurring_icon_100x100.png">
                         {% endif %}
                      </td>
@@ -77,7 +93,13 @@
                </table>
             </td>
             <td class="stack-item todo-button">
-               <button type="button" id="event-{{ loop.index }}-view" class="static-edition">View</button>
+               <button
+                       type="button"
+                       id="event-{{ loop.index }}-view"
+                       class="static-edition js-view"
+               >
+                  View
+               </button>
             </td>
          </tr>
       {% endfor %}
@@ -86,23 +108,17 @@
    <script>
       jQuery(document).ready(function ()
       {
-         {% for e in events %}
-         jQuery("#event-{{ loop.index }}-view").click(function()
-         {
-            parent.openEventViewPopup("{{ e.title }}", "{{ e.description }}", {{ e.id }}, "{{ e.eventDate }}");
+         jQuery(".js-view").on("click", function(event) {
+            const root = $(event.currentTarget).parent().parent();
+            const dataset = root.data();
+            parent.openEventViewPopup(dataset, root);
+            return false;
          });
-   
-         {% endfor %}
-         
-         {% for e in events %}
-         jQuery("#event-{{ e.id }}-check").click(function()
-         {
-            select("#event-{{ e.id }}-check");
-         });
-   
-         {% endfor %}
-      });
 
+         jQuery(".js-todo").on("click", function(event) {
+            parent.select(event.currentTarget.dataset, event.currentTarget);
+            return false;
+         });
+      });
    </script>
-   
-   {% endblock %}
+{% endblock %}

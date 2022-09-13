@@ -2,7 +2,10 @@
 
 namespace App\Entity;
 
+use App\Traits\LocalTimestampableTrait;
+use App\Utility\DateRange;
 use App\Utility\DateUtil;
+use App\Utility\OpenDateRange;
 use App\Utility\Uuid;
 use DateTime;
 use Doctrine\ORM\Mapping as ORM;
@@ -15,7 +18,9 @@ use Doctrine\ORM\Mapping as ORM;
  */
 class TrainingEvent
 {
-	/**
+    use LocalTimestampableTrait;
+
+    /**
 	* @var int
 	*
 	* @ORM\Column(name="eventId", type="integer", nullable=false)
@@ -309,6 +314,7 @@ class TrainingEvent
 	{
 		$this->timestamp_local = $val;
 	}
+
 	
 	public function get_timestamp_utcoffset(): string
 	{
@@ -700,5 +706,178 @@ class TrainingEvent
 
     public function setMedication() {
         $this->healthTrackType = Event::TRACK_TYPE_MEDICATION;
+    }
+
+    public function getHealthTrackType(): ?string {
+        return $this->healthTrackType;
+    }
+
+    public function isCompleteAction(): bool
+    {
+        return $this->action === Event::ACTION_COMPLETE;
+    }
+
+    public function isCompleted(): bool
+    {
+        return $this->completed;
+    }
+
+    /**
+     * Creates a copy of this event.
+     * The timestampLocal is updated to now (when the method is called)
+     *
+     * @return TrainingEvent
+     */
+    public function copy(): TrainingEvent
+    {
+        $when = new DateTime();
+
+        $copy = clone $this;
+        $copy->eventId = null;
+        $copy->set_timestamp_local(new DateTime());
+        $copy->set_timestamp_utcoffset(DateUtil::formatAppTimezone($when));
+
+        return $copy;
+    }
+
+    public function complete($healthTrackData = null, ?DateTime $when = null): TrainingEvent
+    {
+        $copy = $this->copy();
+        $copy->setRecurring(false);
+        $copy->action = Event::ACTION_COMPLETE;
+
+        if ($copy->isHealthTrack) {
+            $copy->completed = true;
+        } else {
+            $copy->completed = !$this->completed;
+            return $copy;
+        }
+
+        if (null === $when) {
+            $when = new DateTime();
+        }
+        $copy->setEventDate($when);
+
+        if ($copy->isHealthTrack) {
+            $copy->completed = true;
+        } else {
+            $copy->completed = !$this->completed;
+            return $copy;
+        }
+
+        $copy->healthTrackData = $healthTrackData;
+
+        return $copy;
+    }
+
+    public function getTimestampLocal()
+    {
+        return $this->get_timestamp_local();
+    }
+
+    public function getTimestampUtcOffset()
+    {
+        return $this->get_timestamp_utcoffset();
+    }
+
+    public function isRecurring(): bool
+    {
+        return $this->recurring;
+    }
+
+    public function getToken(): string
+    {
+        return $this->eventToken;
+    }
+
+    /**
+     * Returns true if this event covers the given date, which means:
+     * If event is non-recurring or completion, then event.eventDate = date (ignoring time)
+     * If event is recurring, then date must be between event.eventDate and event.stopRepeatDate (if non-nil), and
+     * if event.repeatFrequency == weekly, then date's weekday must match one of the true recurring-weekdays
+     * if event.repeatFrequency == monthly, then date's day must match eventDate's day
+     * if event.repeatFrequency == yearly, then date's month and day must match eventDate's month and day
+     *
+     * @param DateTime $date
+     * @return bool
+     */
+    public function coversDate(DateTime $date): bool
+    {
+        $eventDate = $this->getEventDate();
+        if ($this->action !== Event::ACTION_COMPLETE && $this->isRecurring()) {
+            if (null !== $this->recurringStartDate) {
+                $eventDate = $this->recurringStartDate;
+            }
+        }
+
+        $eventDateString = $eventDate->format('Y-m-d');
+        $dateString = $date->format('Y-m-d');
+
+        if (!$this->isRecurring() || $this->isCompleteAction()) {
+            return $eventDateString === $dateString;
+        } else {
+            // First check if it's within the time range.
+
+            // This shouldn't happen, but we have some bad data left
+            if (null === $this->recurringStartDate) {
+                return false;
+            }
+            $zeroStart = clone $this->recurringStartDate;
+            $zeroStart->setTime(0, 0, 0, 0);
+
+            // startRecurringDate <= date < endRecurringDate
+            if (null !== $this->recurringEndDate) {
+                $zeroEnd = clone $this->recurringEndDate;
+                $zeroEnd->setTime(0, 0, 0, 0);
+                $range = new DateRange($zeroStart, $zeroEnd);
+            } else {
+                $range = new OpenDateRange($zeroStart, null);
+            }
+
+            if (!$range->contains($date, false)) {
+                return false;
+            }
+
+            if ($this->recurringFrequency === Event::RECURRING_WEEKLY) {
+                $dayOfWeek = intval($date->format('w'));
+
+                return $this->getRecurringDayOfWeek($dayOfWeek);
+            }
+
+            if ($this->recurringFrequency === Event::RECURRING_MONTHLY) {
+                return $date->format('j') === $eventDate->format('j');
+            }
+
+            if ($this->recurringFrequency === Event::RECURRING_YEARLY) {
+                return $date->format('m-j') === $eventDate->format('m-j');
+            }
+        }
+
+        return true;
+    }
+
+    public function isDeleteAction(): bool
+    {
+        return $this->action === Event::ACTION_DELETE;
+    }
+
+    public function isScheduled(): bool
+    {
+        return $this->eventType === Event::EVENT_TYPE_SCHEDULED;
+    }
+
+    /**
+     * Gets the seconds of the hours and minutes since the startTime - ignores the seconds field.
+     */
+    public function secondsSinceStart(): int
+    {
+        if (null === $this->startTime) {
+            return 0;
+        }
+
+        $hours = intval($this->startTime->format('H'));
+        $minutes = intval($this->startTime->format('i'));
+
+        return $hours * 3600 + $minutes * 60;
     }
 }
