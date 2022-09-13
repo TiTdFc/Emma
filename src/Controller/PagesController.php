@@ -640,6 +640,89 @@ class PagesController extends AbstractController
                     $entityManager->flush();
                 }
 
+	            if ($page->getModelId() === 25) {
+		            $this->deleteEventsByUserId();
+
+		            $entityManager = $this->getDoctrine()->getManager();
+
+		            $event = new TrainingEvent();
+		            $event = $this->addEventDefaults($event);
+		            $event->setParticipantId($user->getId());
+		            $event->setEventDate(new DateTime('June 10th, 2021'));
+		            $event->setTaskTitle('Morning Medications');
+		            $event->setStartTime(new DateTime('June 10th, 2021 7:00am'));
+		            $event->setEndTime(new DateTime('June 10th, 2021 7:15am'));
+		            $event->setReminderAtEvent(1);
+
+		            $entityManager->persist($event);
+
+		            $event2 = new TrainingEvent();
+		            $event2 = $this->addEventDefaults($event2);
+		            $event2->setParticipantId($user->getId());
+		            $event2->setEventDate(new DateTime('June 10th, 2021'));
+		            $event2->setTaskTitle('Walk to Library');
+		            $event2->setStartTime(new DateTime('June 10th, 2021 12:30pm'));
+		            $event2->setEndTime(new DateTime('June 10th, 2021 1:15pm'));
+		            $event2->setReminderAtEvent(1);
+
+		            $entityManager->persist($event2);
+
+		            $event3 = new TrainingEvent();
+		            $event3 = $this->addEventDefaults($event3);
+		            $event3->setParticipantId($user->getId());
+		            $event3->setEventDate(new DateTime('June 10th, 2021'));
+		            $event3->setTaskTitle('Gratitude Journal');
+		            $event3->setStartTime(new DateTime('June 10th, 2021 2:00pm'));
+		            $event3->setEndTime(new DateTime('June 10th, 2021 2:30pm'));
+		            $event3->setReminderAtEvent(1);
+
+		            $entityManager->persist($event3);
+
+		            $entityManager->flush();
+	            }
+
+	            if ($page->getModelId() === 26) {
+		            $this->deleteEventsByUserId();
+
+		            $entityManager = $this->getDoctrine()->getManager();
+
+		            $event = new TrainingEvent();
+		            $event = $this->addEventDefaults($event);
+		            $event->setParticipantId($user->getId());
+		            $event->setEventDate(new DateTime('June 10th, 2021'));
+		            $event->setTaskTitle('Morning Medications');
+		            $event->setStartTime(new DateTime('June 10th, 2021 7:00am'));
+		            $event->setEndTime(new DateTime('June 10th, 2021 7:15am'));
+		            $event->setReminderAtEvent(1);
+
+		            $entityManager->persist($event);
+
+		            $event2 = new TrainingEvent();
+		            $event2 = $this->addEventDefaults($event2);
+		            $event2->setParticipantId($user->getId());
+		            $event2->setEventDate(new DateTime('June 10th, 2021'));
+		            $event2->setTaskTitle('Blood Pressure Reading');
+		            $event2->setStartTime(new DateTime('June 10th, 2021 12:30pm'));
+		            $event2->setEndTime(new DateTime('June 10th, 2021 1:15pm'));
+		            $event2->setReminderAtEvent(1);
+
+		            $entityManager->persist($event2);
+
+		            $event3 = new TrainingEvent();
+		            $event3 = $this->addEventDefaults($event3);
+		            $event3->setParticipantId($user->getId());
+		            $event3->setEventDate(new DateTime('June 10th, 2021'));
+		            $event3->setTaskTitle('Gratitude Journal');
+		            $event3->setStartTime(new DateTime('June 10th, 2021 2:00pm'));
+		            $event3->setEndTime(new DateTime('June 10th, 2021 2:30pm'));
+		            $event3->setReminderAtEvent(1);
+
+		            $entityManager->persist($event3);
+
+		            $entityManager->flush();
+	            }
+
+
             } // end skills quiz check
 
             // need to make sure the last events created by skills quizzes are removed
