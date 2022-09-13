@@ -745,7 +745,7 @@ class PagesController extends AbstractController
      */
     private function addEventDefaults(TrainingEvent $event)
     {
-        $event->setEventToken('');
+//        $event->setEventToken('');
         $event->setAction('create');
         $event->set_timestamp_local(new DateTime());
         $event->set_timestamp_utcoffset('UTCo');
