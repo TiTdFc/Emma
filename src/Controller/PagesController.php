@@ -161,7 +161,7 @@ class PagesController extends AbstractController
             if ($modelName === 'SkillsQuiz') {
                 if ($page->getModelId() === 5) {
                     //remove all events
-                    $this->deleteEvents();
+                    $this->deleteEventsByUserId();
 
                     // check if event exists
                     $eventRepo = $doctrine->getRepository(TrainingEvent::class);
@@ -186,7 +186,7 @@ class PagesController extends AbstractController
 
                 if ($page->getModelId() === 6) {
                     //remove all events
-                    $this->deleteEvents();
+                    $this->deleteEventsByUserId();
 
                     // check if event exists
                     $eventRepo = $doctrine->getRepository(TrainingEvent::class);
@@ -211,7 +211,7 @@ class PagesController extends AbstractController
 
                 if ($page->getModelId() === 7) {
                     //remove all events
-                    $this->deleteEvents();
+                    $this->deleteEventsByUserId();
 
                     // check if event exists
                     $eventRepo = $doctrine->getRepository(TrainingEvent::class);
@@ -236,7 +236,7 @@ class PagesController extends AbstractController
 
                 if ($page->getModelId() === 8) {
                     //remove all events
-                    $this->deleteEvents();
+                    $this->deleteEventsByUserId();
 
                     // check if event exists
                     $eventRepo = $doctrine->getRepository(TrainingEvent::class);
@@ -261,7 +261,7 @@ class PagesController extends AbstractController
 
                 if ($page->getModelId() === 9) {
                     //remove all events
-                    $this->deleteEvents();
+                    $this->deleteEventsByUserId();
 
                     // Three events need to be added for steps 9 and 10
 
@@ -326,7 +326,7 @@ class PagesController extends AbstractController
 
                 if ($page->getModelId() === 10) {
                     //remove all events
-                    $this->deleteEvents();
+                    $this->deleteEventsByUserId();
 
                     // Three events need to be added for steps 9 and 10
 
@@ -651,8 +651,7 @@ class PagesController extends AbstractController
 		            $event->setEventDate(new DateTime('June 10th, 2021'));
 		            $event->setTaskTitle('Morning Medications');
 		            $event->setStartTime(new DateTime('June 10th, 2021 7:00am'));
-		            $event->setEndTime(new DateTime('June 10th, 2021 7:15am'));
-		            $event->setReminderAtEvent(1);
+		            $event->setEndTime(new DateTime('June 10th, 2021 7:30am'));
 
 		            $entityManager->persist($event);
 
@@ -663,7 +662,6 @@ class PagesController extends AbstractController
 		            $event2->setTaskTitle('Walk to Library');
 		            $event2->setStartTime(new DateTime('June 10th, 2021 12:30pm'));
 		            $event2->setEndTime(new DateTime('June 10th, 2021 1:15pm'));
-		            $event2->setReminderAtEvent(1);
 
 		            $entityManager->persist($event2);
 
@@ -674,10 +672,8 @@ class PagesController extends AbstractController
 		            $event3->setTaskTitle('Gratitude Journal');
 		            $event3->setStartTime(new DateTime('June 10th, 2021 2:00pm'));
 		            $event3->setEndTime(new DateTime('June 10th, 2021 2:30pm'));
-		            $event3->setReminderAtEvent(1);
 
 		            $entityManager->persist($event3);
-
 		            $entityManager->flush();
 	            }
 
@@ -692,8 +688,7 @@ class PagesController extends AbstractController
 		            $event->setEventDate(new DateTime('June 10th, 2021'));
 		            $event->setTaskTitle('Morning Medications');
 		            $event->setStartTime(new DateTime('June 10th, 2021 7:00am'));
-		            $event->setEndTime(new DateTime('June 10th, 2021 7:15am'));
-		            $event->setReminderAtEvent(1);
+		            $event->setEndTime(new DateTime('June 10th, 2021 7:30am'));
 
 		            $entityManager->persist($event);
 
@@ -704,7 +699,6 @@ class PagesController extends AbstractController
 		            $event2->setTaskTitle('Blood Pressure Reading');
 		            $event2->setStartTime(new DateTime('June 10th, 2021 12:30pm'));
 		            $event2->setEndTime(new DateTime('June 10th, 2021 1:15pm'));
-		            $event2->setReminderAtEvent(1);
 
 		            $entityManager->persist($event2);
 
@@ -715,10 +709,8 @@ class PagesController extends AbstractController
 		            $event3->setTaskTitle('Gratitude Journal');
 		            $event3->setStartTime(new DateTime('June 10th, 2021 2:00pm'));
 		            $event3->setEndTime(new DateTime('June 10th, 2021 2:30pm'));
-		            $event3->setReminderAtEvent(1);
 
 		            $entityManager->persist($event3);
-
 		            $entityManager->flush();
 	            }
 
