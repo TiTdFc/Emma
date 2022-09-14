@@ -278,35 +278,19 @@ class SkillsQuizController extends BaseController
 		
 		if ($_SERVER['REQUEST_METHOD'] == 'POST')
 		{
-			$nosTime =
-				array_key_exists(
-					'nos-time',
-					$_POST);
-			
-			$remNone =
-				array_key_exists(
-					'reminderSpanNone',
-					$_POST);
+			$nosTime = array_key_exists('nos-time', $_POST);
+			$remNone = array_key_exists('reminderSpanNone', $_POST);
 			
 			// event-date
-			$hasDate =
-				array_key_exists(
-					'event-date',
-					$_POST);
+			$hasDate = array_key_exists('event-date', $_POST);
 
 			// start-time
-			$hasStartTime =
-				array_key_exists(
-					'start-time',
-					$_POST);
+			$hasStartTime = array_key_exists('start-time', $_POST);
 			
 			// end-time
-			$hasEndTime =
-				array_key_exists(
-					'end-time',
-					$_POST);
+			$hasEndTime = array_key_exists('end-time', $_POST);
 			
-			$timeless = ($nosTime || $remNone);
+			$timeless = $nosTime || $remNone;
 			
 			$user = $this->getUser();
 			
@@ -314,42 +298,12 @@ class SkillsQuizController extends BaseController
 			
 			$event = new TrainingEvent();
 			$event->setParticipantId($participantId);
-			$event->setEventToken('');
-			$event->setAction('create');
-			$event->set_timestamp_local(new DateTime());
-			$event->set_timestamp_utcoffset('UTCo');
 			$event->setEventType('');
-			$event->setEventDate(new DateTime());
 			$event->setNoSpecifiedTime($nosTime ? 1 : 0);
-			$event->setStartTime(NULL);
-			$event->setEndTime(NULL);
-			$event->setTaskTitle('');
-			$event->setTaskDescription('');
-			$event->setPriority(0);
-			$event->setReminderPriorSixth(0);
-			$event->setReminderPriorQuarter(0);
-			$event->setReminderPriorHalf(0);
-			$event->setReminderPriorWhole(0);
-			$event->setReminderAtEvent(0);
-			$event->setCompleted(0);
-			$event->setRecurring(0);
-			$event->setRecurringStartDate(NULL);
-			$event->setRecurringEndDate(NULL);
 			$event->setRecurringFrequency('');
-			$event->setRecurringSunday(0);
-			$event->setRecurringMonday(0);
-			$event->setRecurringTuesday(0);
-			$event->setRecurringWednesday(0);
-			$event->setRecurringThursday(0);
-			$event->setRecurringFriday(0);
-			$event->setRecurringSaturday(0);
-			$event->setRecurringHide(0);
-			$event->setIsHealthTrack(0);
-			
+
 			foreach ($_POST as $key => $val)
 			{
-				// echo "<p>$key: $val</p>";
-				
 				switch ($key)
 				{
 					case 'event-date':
@@ -386,8 +340,7 @@ class SkillsQuizController extends BaseController
 							
 							$event->setRecurringFrequency($val);
 							
-							$event->setRecurring(
-								$repNone ? 0 : 1);
+							$event->setRecurring($repNone ? 0 : 1);
 							
 							break;
 						}
@@ -395,8 +348,7 @@ class SkillsQuizController extends BaseController
 						{
 							$hideIt = ($val == '1');
 							
-							$event->setRecurringHide(
-								$hideIt ? 1 : 0);
+							$event->setRecurringHide($hideIt ? 1 : 0);
 							
 							break;
 						}
@@ -404,8 +356,7 @@ class SkillsQuizController extends BaseController
 						{
 							$thisDay = ($val == 'true');
 							
-							$event->setRecurringSunday(
-								$thisDay ? 1 : 0);
+							$event->setRecurringSunday($thisDay ? 1 : 0);
 							
 							break;
 						}
@@ -413,8 +364,7 @@ class SkillsQuizController extends BaseController
 						{
 							$thisDay = ($val == 'true');
 							
-							$event->setRecurringMonday(
-								$thisDay ? 1 : 0);
+							$event->setRecurringMonday($thisDay ? 1 : 0);
 							
 							break;
 						}
@@ -422,8 +372,7 @@ class SkillsQuizController extends BaseController
 						{
 							$thisDay = ($val == 'true');
 							
-							$event->setRecurringTuesday(
-								$thisDay ? 1 : 0);
+							$event->setRecurringTuesday($thisDay ? 1 : 0);
 							
 							break;
 						}
@@ -431,8 +380,7 @@ class SkillsQuizController extends BaseController
 						{
 							$thisDay = ($val == 'true');
 							
-							$event->setRecurringWednesday(
-								$thisDay ? 1 : 0);
+							$event->setRecurringWednesday($thisDay ? 1 : 0);
 							
 							break;
 						}
@@ -440,8 +388,7 @@ class SkillsQuizController extends BaseController
 						{
 							$thisDay = ($val == 'true');
 							
-							$event->setRecurringThursday(
-								$thisDay ? 1 : 0);
+							$event->setRecurringThursday($thisDay ? 1 : 0);
 							
 							break;
 						}
@@ -449,8 +396,7 @@ class SkillsQuizController extends BaseController
 						{
 							$thisDay = ($val == 'true');
 							
-							$event->setRecurringFriday(
-								$thisDay ? 1 : 0);
+							$event->setRecurringFriday($thisDay ? 1 : 0);
 							
 							break;
 						}
@@ -458,8 +404,7 @@ class SkillsQuizController extends BaseController
 						{
 							$thisDay = ($val == 'true');
 							
-							$event->setRecurringSaturday(
-								$thisDay ? 1 : 0);
+							$event->setRecurringSaturday($thisDay ? 1 : 0);
 							
 							break;
 						}
@@ -473,12 +418,9 @@ class SkillsQuizController extends BaseController
 						{
 							if (strlen($val) > 0)
 							{
-								$time =
-									TimeSpec::timeFromTwelveHourString(
-										$val);
+								$time = TimeSpec::timeFromTwelveHourString($val);
 								
-								$event->setStartTime(
-									$nosTime ? NULL : $time);
+								$event->setStartTime($nosTime ? NULL : $time);
 							}
 							else
 							{
@@ -491,12 +433,9 @@ class SkillsQuizController extends BaseController
 						{
 							if (strlen($val) > 0)
 							{
-								$time =
-									TimeSpec::timeFromTwelveHourString(
-										$val);
+								$time = TimeSpec::timeFromTwelveHourString($val);
 								
-								$event->setEndTime(
-									$nosTime ? NULL : $time);
+								$event->setEndTime($nosTime ? NULL : $time);
 							}
 							else
 							{
@@ -507,50 +446,46 @@ class SkillsQuizController extends BaseController
 						}
 					case 'hiPri':
 						{
-							$event->setPriority(
-								($val == 'YES') ? 1 : 0);
-							
+							$event->setPriority(($val == 'YES') ? 1 : 0);
 							break;
 						}
 					case 'healthTrack':
 						{
-							$event->setIsHealthTrack(
-								($val == 'YES') ? 1 : 0);
-							
+							$event->setIsHealthTrack(($val == 'YES') ? 1 : 0);
 							break;
 						}
+                    case 'healthTrackType':
+                    {
+                        $event->setHealthTrackType($val);
+                        break;
+                    }
 					case 'reminderSpanStart':
 						{
-							$event->setReminderAtEvent(
-								$timeless ? 0 : $val);
+							$event->setReminderAtEvent($timeless ? 0 : $val);
 							
 							break;
 						}
 					case 'reminderSpanTen':
 						{
-							$event->setReminderPriorSixth(
-								$timeless ? 0 : $val);
+							$event->setReminderPriorSixth($timeless ? 0 : $val);
 							
 							break;
 						}
 					case 'reminderSpanFifteen':
 						{
-							$event->setReminderPriorQuarter(
-								$timeless ? 0 : $val);
+							$event->setReminderPriorQuarter($timeless ? 0 : $val);
 							
 							break;
 						}
 					case 'reminderSpanThirty':
 						{
-							$event->setReminderPriorHalf(
-								$timeless ? 0 : $val);
+							$event->setReminderPriorHalf($timeless ? 0 : $val);
 							
 							break;
 						}
 					case 'reminderSpanSixty':
 						{
-							$event->setReminderPriorWhole(
-								$timeless ? 0 : $val);
+							$event->setReminderPriorWhole($timeless ? 0 : $val);
 							
 							break;
 						}
@@ -596,21 +531,13 @@ class SkillsQuizController extends BaseController
 	 * @param int $eventId
 	 * @return Response
 	 */
-	public function edit($eventId)
+	public function edit(TrainingEventRepository $trainingEventRepository, $eventId)
 	{
 		$doctrine = $this->getDoctrine();
 		
 		$entityManager = $doctrine->getManager();
 
-		$eventsRepo = $doctrine->getRepository(TrainingEvent::class);
-
-		$eventCriteria =
-			array(
-				'eventId' => $eventId);
-		
-		$event =
-			$eventsRepo->findOneBy(
-				$eventCriteria);
+		$event = $trainingEventRepository->findOneBy(['eventId' => $eventId]);
 		
 		$startTime = NULL;
 		$endTime = NULL;
@@ -1059,6 +986,7 @@ class SkillsQuizController extends BaseController
 				'description' => $event->getTaskDescription(),
 				'nostime' => ($event->getNoSpecifiedTime() == 1),
 				'endDate' => $endDate,
+                'healthTrackType' => $event->getHealthTrackType(),
 				'action' => 'edit'
 			));
 	}

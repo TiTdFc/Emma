@@ -135,14 +135,14 @@ class TrainingEvent
     private $recurring;
 
     /**
-     * @var datetime
+     * @var DateTime|null
      *
      * @ORM\Column(name="recurringStartDate", type="date", nullable=true)
      */
     private $recurringStartDate;
 
     /**
-     * @var datetime
+     * @var DateTime|null
      *
      * @ORM\Column(name="recurringEndDate", type="date", nullable=true)
      */
@@ -184,14 +184,14 @@ class TrainingEvent
     private $noSpecifiedTime;
 
     /**
-     * @var datetime
+     * @var DateTime|null
      *
      * @ORM\Column(name="startTime", type="time", nullable=true)
      */
     private $startTime;
 
     /**
-     * @var datetime
+     * @var DateTime|null
      *
      * @ORM\Column(name="endTime", type="time", nullable=true)
      */
@@ -275,9 +275,9 @@ class TrainingEvent
     {
         $now = new DateTime();
         $this->setEventToken(Uuid::guidv4());
-        $this->recurringHide = true;
+        $this->recurringHide = 0;
         $this->action = Event::ACTION_CREATE;
-        $this->recurring = true;
+        $this->recurring = 0;
         $this->recurringSunday = 0;
         $this->recurringMonday = 0;
         $this->recurringTuesday = 0;
@@ -286,8 +286,10 @@ class TrainingEvent
         $this->recurringFriday = 0;
         $this->recurringSaturday = 0;
         $this->timestamp_local = $now;
-        $this->completed = false;
+        $this->completed = 0;
         $this->recurringFrequency = 'daily';
+        $this->recurringStartDate = null;
+        $this->recurringEndDate = null;
         $this->set_timestamp_utcoffset(DateUtil::formatAppTimezone($now));
         $this->setEventType(Event::TYPE_SCHEDULED);
         $this->eventDate = $now;
@@ -298,6 +300,11 @@ class TrainingEvent
         $this->reminderPriorSixth = 0;
         $this->reminderPriorWhole = 0;
         $this->reminderAtEvent = 1;
+        $this->startTime = null;
+        $this->endTime = null;
+        $this->taskTitle = '';
+        $this->taskDescription = '';
+        $this->isHealthTrack = 0;
     }
 
     public function getEventId(): ?int
@@ -879,5 +886,9 @@ class TrainingEvent
         $minutes = intval($this->startTime->format('i'));
 
         return $hours * 3600 + $minutes * 60;
+    }
+
+    public function setHealthTrackType($value) {
+        $this->healthTrackType = $value;
     }
 }

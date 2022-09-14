@@ -386,6 +386,8 @@
          <button class="pos-southwest six-cyan unset-position" type="button" id="timeEditCancel">Cancel</button>
          <button class="pos-southeast six-cyan unset-position js-save" type="button" id="timeEditSave">Save</button>
       </div>
+
+      <input type="hidden" name="healthTrackType" value="{% if action != 'create' %}{{ healthTrackType }}{% endif %}" />
    </form>
    
    {# repeat edit popup form #}
@@ -575,6 +577,7 @@
                         Cognitive Exercise
                      </button>
                      <button
+                             id="modal-wellbeing"
                              type="button"
                              data-value="wellx"
                              class="{{ button_classes }}">
@@ -618,6 +621,7 @@
                         Cognitive Exercise
                      </button>
                      <button
+                             id="modal-wellbeing"
                              type="button"
                              data-value="wellx"
                              class="{{ button_classes }}">
@@ -2064,6 +2068,12 @@
 
          jQuery("#modal-weight").on('click', function(event){
             healthTrackingCompleteWeightModal.open({});
+         });
+
+         jQuery("#modal-wellbeing").on('click', function(event) {
+            $("input[name=healthTrackType]").val("wellx");
+            $("body").removeClass('modal-open');
+            $("#health-activities-modal").css("display", "none");
          });
 
          jQuery("#weight-goal-modal .js-cancel").on('click', function(event) {
