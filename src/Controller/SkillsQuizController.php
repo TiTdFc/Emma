@@ -3,12 +3,14 @@
 namespace App\Controller;
 
 use App\Entity\ClientDate;
+use App\Entity\TimedEvent;
 use App\Entity\TrainingEvent;
 use App\Entity\TrainingEventDate;
 use App\Repository\TrainingEventRepository;
 use App\Utility\ButtonItem;
 use App\Entity\Buttons;
 use App\Utility\EventCollection;
+use App\Utility\EventInternal;
 use App\Utility\EventsFilter;
 use App\Utility\TrainingEventsFilter;
 use App\Utility\GridCol;
@@ -995,22 +997,13 @@ class SkillsQuizController extends BaseController
 	 * @Route("/delete", name="sq_delete_event")
 	 * @return Response
 	 */
-	public function delete()
+	public function delete(TrainingEventRepository $trainingEventRepository, EntityManagerInterface $entityManager)
 	{
-		$doctrine = $this->getDoctrine();
-		
-		$entityManager = $doctrine->getManager();
-		$eventsRepo = $doctrine->getRepository(TrainingEvent::class);
-		
 		if ($_SERVER['REQUEST_METHOD'] == 'POST')
 		{
-			$eventsCriteria =
-				array(
-					'eventId' => $_POST["deleteEventId"]);
+			$eventsCriteria = array('eventId' => $_POST["deleteEventId"]);
 			
-			$eventToDelete =
-				$eventsRepo->findOneBy(
-					$eventsCriteria);
+			$eventToDelete = $trainingEventRepository->findOneBy($eventsCriteria);
 			
 			$entityManager->remove($eventToDelete);
 			
@@ -1096,40 +1089,26 @@ class SkillsQuizController extends BaseController
 	
 		$eventDates = array();
 	
-		if (true)
-		{
-			$doctrine = $this->getDoctrine();
-		
-			$em = $doctrine->getManager();
-		
-			$eventsRepo = $doctrine->getRepository(TrainingEvent::class);
-		
-			$user = $this->getUser();
-		
-			$participantId = $user->getId();
-		
-			$eventsCriteria =
-				array(
-					'participantId' => $participantId);
-		
-			$events =
-				$eventsRepo->findBy(
-					$eventsCriteria);
-		
-			foreach ($events as $event)
-			{
-				$eventDateField = $event->getEventDate();
-			
-				$eventDate = new TrainingEventDate();
-			
-				$eventDate->y = $eventDateField->format('Y');
-				$eventDate->m = $eventDateField->format('n');
-				$eventDate->d = $eventDateField->format('j');
-			
-				array_push($eventDates, $eventDate);
-			}
-		}
-	
+        $doctrine = $this->getDoctrine();
+        $eventsRepo = $doctrine->getRepository(TrainingEvent::class);
+
+        $user = $this->getUser();
+        $participantId = $user->getId();
+        $events = $eventsRepo->findBy(['participantId' => $participantId]);
+
+        foreach ($events as $event)
+        {
+            $eventDateField = $event->getEventDate();
+
+            $eventDate = new TrainingEventDate();
+
+            $eventDate->y = $eventDateField->format('Y');
+            $eventDate->m = $eventDateField->format('n');
+            $eventDate->d = $eventDateField->format('j');
+
+            array_push($eventDates, $eventDate);
+        }
+
         return $this->render(
             'skills/calendar-view.html.twig',
             array(
@@ -1159,12 +1138,9 @@ class SkillsQuizController extends BaseController
 
         return $this->render(
             'skills/todo-list.html.twig',
-            array(
+            [
                 'events' => $events->getAll(),
-                'year' => $year,
-                'month' => $month,
-                'day' => $day
-            )
+            ]
         );
     }
 
@@ -1367,6 +1343,7 @@ class SkillsQuizController extends BaseController
         if ($event->isCompleted()) {
             return new JsonResponse(null, Response::HTTP_BAD_REQUEST);
         }
+
         $healthTrackData = $request->request->get('data');
         $when = $request->request->get('when', 'now');
         $when = new DateTime($when);
@@ -1391,5 +1368,57 @@ class SkillsQuizController extends BaseController
             'on' => $data['value'],
             'slot' => $data['slot']
         ];
+    }
+
+    /**
+     * @Route("/timeline/{year}/{month}/{day}", name="sq_timeline")
+     * @return Response
+     */
+    public function timeline(TrainingEventRepository $trainingEventRepository, $year, $month, $day)
+    {
+        $datestring = $year . '-' . $month . '-' . $day . ' 00:00:00' ;
+
+        $user = $this->getUser();
+        $participantId = $user->getId();
+        $allEvents = $trainingEventRepository->findBy(['participantId' => $participantId]);
+        $eventCollection = new EventCollection($allEvents);
+        $events = $eventCollection->getAll();
+
+        $relevantEvents = [];
+        foreach ($events as $eventInternal)
+        {
+            $event = $eventInternal->getEvent();
+            $eventDate = $event->getEventDate();
+            $startTime = $event->getStartTime();
+            $endTime = $event->getEndTime();
+            $hasStart = ($startTime != NULL);
+            $hasEnd = ($endTime != NULL);
+            $hasTimes = ($hasStart && $hasEnd);
+
+            if ($hasTimes)
+            {
+                $relevantEvent = new TimedEvent();
+                $relevantEvent->start = ((int)$startTime->format('H') * 60) + (int)$startTime->format('i');
+                $relevantEvent->end = ((int)$endTime->format('H') * 60) + (int)$endTime->format('i');
+                $relevantEvent->title = $event->getTaskTitle();
+                $relevantEvent->eventId = $event->getEventId();
+                $relevantEvent->description = $event->getTaskDescription();
+                $relevantEvent->eventDate = $eventDate->format(TimeSpec::longDateFormat);
+                $relevantEvent->year = (int)$eventDate->format('Y');
+                $relevantEvent->month = ((int)$eventDate->format('n') - 1);
+                $relevantEvent->day = (int)$eventDate->format('j');
+
+                $relevantEvents[] = $relevantEvent;
+            }
+        }
+
+        return $this->render(
+            'views/timeline-view.html.twig',
+            array(
+                'events' => $relevantEvents,
+                'year' => $year,
+                'month' => $month,
+                'day' => $day)
+        );
     }
 }

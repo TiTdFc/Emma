@@ -14,6 +14,11 @@
       .app-bs-btn {
          background-color: cyan;
       }
+
+      #todo-container {
+         max-height: calc(100vh - 134px);
+         overflow-y: auto;
+      }
    </style>
 
 {% endblock %}
@@ -106,7 +111,15 @@
          <iframe id="time-frame" src=""></iframe>
       </td>
       <td>
-         <iframe id="todo-frame" src=""></iframe>
+         <div id="todo-container"
+              class="todo-frame-with-nav js-content-todo w-100 flex-grow-1 ml-2 overflow-auto d-sm-block">
+            <div id="todo-frame-spinner" class="w-100 h-100 d-flex align-items-center justify-content-center js-loading-indicator">
+               <div class="spinner-border" role="status">
+                  <span class="sr-only">Loading...</span>
+               </div>
+            </div>
+            <div class="w-100 h-100 js-content"></div>
+         </div>
       </td>
    </tr>
 </table>
@@ -332,6 +345,17 @@
          $("#event-" + event.id + "-check").prop(attributeChecked, true);
       }
 
+      function reloadTodo() {
+         const todoContainer = document.getElementById('todo-container');
+         const todoUrl = todoContainer.dataset.url;
+         console.log(todoUrl);
+         $.get(todoUrl, (data) => {
+            $('#todo-container .js-content').html(data);
+            $('#todo-frame-spinner').removeClass('d-flex');
+            $('#todo-frame-spinner').addClass('d-none');
+         });
+      }
+
       let months =
               [  "January",
                  "February",
@@ -417,13 +441,12 @@
                  "/" + monthString +
                  "/" + dateString;
 
-         let timeFrameLink = "/timeline" + timeParameters;
+         let timeFrameLink = "/skills/timeline" + timeParameters;
 
          $("#time-frame").prop("src", timeFrameLink);
 
-         let todoFrameLink = "/skills/todos" + timeParameters;
-
-         $("#todo-frame").prop("src", todoFrameLink);
+         document.getElementById("todo-container").dataset.url = "/skills/todos" + timeParameters;
+         reloadTodo();
 
          var theseParameters =
                  "?y=" + yearString +
@@ -505,7 +528,7 @@
                   }, (data, status) => {
                      $healthTrackModal.css("display", "none");
                      $healthTrackModal.find('.js-save').attr('disabled', false);
-                     document.getElementById('todo-frame').contentWindow.location.reload();
+                     reloadTodo();
                   }, 'json');
                });
 
@@ -513,7 +536,7 @@
             default:
                $.post(`/skills/events/json/${eventId}/complete`, {
                }, (data, status) => {
-                  document.getElementById('todo-frame').contentWindow.location.reload();
+                  reloadTodo();
                }, 'json');
          }
       }
@@ -591,6 +614,18 @@
 
       jQuery(document).ready(function ()
       {
+         $("#todo-container").on("click", ".js-view", (event) => {
+            const root = $(event.currentTarget).parent().parent();
+            const dataset = root.data();
+            openEventViewPopup(dataset, root);
+            return false;
+         });
+
+         $("#todo-container").on("click", ".js-todo", (event) => {
+            select(event.currentTarget.dataset, event.currentTarget);
+            return false;
+         });
+
          jQuery("#eventViewCancel").click(function()
          {
             closeEventViewPopup(false);

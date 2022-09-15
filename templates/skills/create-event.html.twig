@@ -2069,8 +2069,12 @@
             healthTrackingCompleteWeightModal.open({});
          });
 
+         jQuery(".js-health-track").on('click', function(event) {
+            const healthTrackType = event.currentTarget.dataset.value;
+            $("input[name=healthTrackType]").val(healthTrackType);
+         });
+
          jQuery("#modal-wellbeing").on('click', function(event) {
-            $("input[name=healthTrackType]").val("wellx");
             $("body").removeClass('modal-open');
             $("#health-activities-modal").css("display", "none");
          });

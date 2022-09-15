@@ -1,124 +1,81 @@
-{% extends 'mobileframe_base.html.twig' %}
-
-{% block title %}Folders{% endblock %}
-
-{% block stylesheets %}
-   {{ parent() }}
-   
-   <link rel="stylesheet" href="/css/skills.css">
-
-   <!-- From external libraries -->
-  <script src="https://code.jquery.com/jquery-3.5.1.min.js"></script>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/kineticjs/5.2.0/kinetic.js"></script>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery-scrollTo/2.1.2/jquery.scrollTo.min.js"></script>
-
-    <!-- Enjoyhint library -->
-  <link href="/css/enjoyhint/enjoyhint.css" rel="stylesheet">
-  <script src="/css/enjoyhint/enjoyhint.min.js"></script>
-
-  <!-- Skills Quizes -->
-  <script src="/js/skills/skills-quiz-1.js"></script>
-  
-{% endblock %}
-
-{% block body %}
-   
-   <table class="vert-answers concise">
-      {% for eventInternal in events %}
-         {% set e = eventInternal.event %}
-         <tr class="todo-vert js-todo"
-             data-id="{{ e.eventId }}"
-             data-title="{{ e.taskTitle }}"
-             data-description="{{ e.taskDescription }}"
-             data-event-date="{{ e.eventDate|date('F j, Y') }}"
-             data-health-track-type="{{ e.healthTrackType }}">
-            <td class="stack-item todo-body">
-               {% if e.endTime is not null %}
-                  <label for="event-{{ loop.index }}-check" class="static-fat-box">
-                     <table class="concise">
-                        <tr>
-                           <td>
-                              <p class="duplet title">{{ e.taskTitle }}</p>
-                           </td>
-                        </tr>
-                        <tr>
-                           <td>
-                              <p class="duplet times">{{ e.startTime|date('g:i A') }} - {{ e.endTime|date('g:i A') }}</p>
-                           </td>
-                        </tr>
-                     </table>
-                     <input
-                             type="checkbox"
-                             name="event-{{ e.eventId }}-check"
-                             id="event-{{ e.eventId }}-check"
-                             {% if e.completed %}checked{% endif %}
-                     >
-                     <span class="static-fat-check"></span>
-                  </label>
-               {% else %}
-                  <label for="event-{{ e.eventId }}-check" class="static-fat-box">{{ e.taskTitle }}
-                     <input
-                             type="checkbox"
-                             name="event-{{ e.eventId }}-check"
-                             id="event-{{ e.eventId }}-check"
-                             {% if e.completed %}checked{% endif %}
-                     >
-                     <span class="static-fat-check"></span>
-                  </label>
-               {% endif %}
-            </td>
-            <td class="stack-item todo-icons">
-               <table class="concise">
-                  <tr>
-                     <td>
-                        {% if e.priority %}
-                           <img class="todo-icon" src="/img/event_redflag_50x50.png">
-                        {% endif %}
-                     </td>
-                  </tr>
-                  <tr>
-                     <td>
-                        {% if e.isHealthTrack %}
-                           <img class="todo-icon" src="/img/HeartScopeIcon_50px2.png">
-                        {% endif %}
-                     </td>
-                  </tr>
-                  <tr>
-                     <td>
-                        {% if e.recurring %}
-                           <img class="todo-icon" src="/img/recurring_icon_100x100.png">
-                        {% endif %}
-                     </td>
-                  </tr>
-               </table>
-            </td>
-            <td class="stack-item todo-button">
-               <button
-                       type="button"
-                       id="event-{{ loop.index }}-view"
-                       class="static-edition js-view"
-               >
-                  View
-               </button>
-            </td>
-         </tr>
-      {% endfor %}
-   </table>
-
-   <script>
-      jQuery(document).ready(function ()
-      {
-         jQuery(".js-view").on("click", function(event) {
-            const root = $(event.currentTarget).parent().parent();
-            const dataset = root.data();
-            parent.openEventViewPopup(dataset, root);
-            return false;
-         });
-
-         jQuery(".js-todo").on("click", function(event) {
-            parent.select(event.currentTarget.dataset, event.currentTarget);
-            return false;
-         });
-      });
-   </script>
-{% endblock %}
+<table class="vert-answers concise">
+   {% for eventInternal in events %}
+      {% set e = eventInternal.event %}
+      <tr class="todo-vert js-todo"
+          data-id="{{ e.eventId }}"
+          data-title="{{ e.taskTitle }}"
+          data-description="{{ e.taskDescription }}"
+          data-event-date="{{ e.eventDate|date('F j, Y') }}"
+          data-health-track-type="{{ e.healthTrackType }}">
+         <td class="stack-item todo-body text-left">
+            {% if e.endTime is not null %}
+               <label for="event-{{ loop.index }}-check" class="static-fat-box">
+                  <table class="concise">
+                     <tr>
+                        <td>
+                           <p class="duplet title">{{ e.taskTitle }}</p>
+                        </td>
+                     </tr>
+                     <tr>
+                        <td>
+                           <p class="duplet times">{{ e.startTime|date('g:i A') }} - {{ e.endTime|date('g:i A') }}</p>
+                        </td>
+                     </tr>
+                  </table>
+                  <input
+                          type="checkbox"
+                          name="event-{{ e.eventId }}-check"
+                          id="event-{{ e.eventId }}-check"
+                          {% if e.completed %}checked{% endif %}
+                  >
+                  <span class="static-fat-check"></span>
+               </label>
+            {% else %}
+               <label for="event-{{ e.eventId }}-check" class="static-fat-box">{{ e.taskTitle }}
+                  <input
+                          type="checkbox"
+                          name="event-{{ e.eventId }}-check"
+                          id="event-{{ e.eventId }}-check"
+                          {% if e.completed %}checked{% endif %}
+                  >
+                  <span class="static-fat-check"></span>
+               </label>
+            {% endif %}
+         </td>
+         <td class="stack-item todo-icons">
+            <table class="concise">
+               <tr>
+                  <td>
+                     {% if e.priority %}
+                        <img class="todo-icon" src="/img/event_redflag_50x50.png">
+                     {% endif %}
+                  </td>
+               </tr>
+               <tr>
+                  <td>
+                     {% if e.isHealthTrack %}
+                        <img class="todo-icon" src="/img/HeartScopeIcon_50px2.png">
+                     {% endif %}
+                  </td>
+               </tr>
+               <tr>
+                  <td>
+                     {% if e.recurring %}
+                        <img class="todo-icon" src="/img/recurring_icon_100x100.png">
+                     {% endif %}
+                  </td>
+               </tr>
+            </table>
+         </td>
+         <td class="stack-item todo-button">
+            <button
+                    type="button"
+                    id="event-{{ loop.index }}-view"
+                    class="static-edition js-view"
+            >
+               View
+            </button>
+         </td>
+      </tr>
+   {% endfor %}
+</table>
