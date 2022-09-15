@@ -314,7 +314,7 @@
             </tr>
          </tbody>
       </table>
-      
+      <input type="hidden" name="healthTrackType" value="{% if action != 'create' %}{{ healthTrackType }}{% endif %}" />
    </form>
 
    {# time edit popup form #}
@@ -387,7 +387,6 @@
          <button class="pos-southeast six-cyan unset-position js-save" type="button" id="timeEditSave">Save</button>
       </div>
 
-      <input type="hidden" name="healthTrackType" value="{% if action != 'create' %}{{ healthTrackType }}{% endif %}" />
    </form>
    
    {# repeat edit popup form #}
