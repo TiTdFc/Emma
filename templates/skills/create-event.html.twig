@@ -83,7 +83,7 @@
                   <button id="event-date" class="time-box" type="button">{{ nowDate }}</button>
                   <input type="hidden" id="event-date-field" name="event-date" value="{{ initDate }}">
                   <input type="hidden" id="end-repeat-date-field" name="end-repeat-date" value="">
-                  <input type="hidden" id="repeat-frequency-field" name="repeat-frequency" value="">
+                  <input type="hidden" id="repeat-frequency-field" name="repeat-frequency" value="none">
                   <input type="hidden" id="repeat-hide-field" name="repeat-hide" value="">
                   <input type="hidden" id="day-sun-field" name="day-sun" value="">
                   <input type="hidden" id="day-mon-field" name="day-mon" value="">
@@ -1247,7 +1247,7 @@
             }
             else
             {
-               $('#repeat-frequency-field').val('');
+               $('#repeat-frequency-field').val('none');
             }
 
             if (selected('#calendarHideYes'))

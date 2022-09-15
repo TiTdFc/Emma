@@ -41,10 +41,10 @@ class TrainingEventRepository extends ServiceEntityRepository
     {
         return $this->createDefaultQueryBuilder()
             ->andWhere('trainingEvent.healthTrackType = :healthTrackType')
-            ->andWhere('trainingEvent.participantId = :participantId')
+            ->andWhere('trainingEvent.user = :user')
             ->setParameters([
                 'healthTrackType' => 'meds',
-                'participantId' => $user->getId()
+                'user' => $user
             ])
             ->getQuery()
             ->getResult();

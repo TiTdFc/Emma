@@ -294,15 +294,8 @@ class SkillsQuizController extends BaseController
 			
 			$timeless = $nosTime || $remNone;
 			
-			$user = $this->getUser();
-			
-			$participantId = $user->getId();
-			
-			$event = new TrainingEvent();
-			$event->setParticipantId($participantId);
-			$event->setEventType('');
+			$event = new TrainingEvent($this->getUser());
 			$event->setNoSpecifiedTime($nosTime ? 1 : 0);
-			$event->setRecurringFrequency('');
 
 			foreach ($_POST as $key => $val)
 			{
@@ -1092,9 +1085,7 @@ class SkillsQuizController extends BaseController
         $doctrine = $this->getDoctrine();
         $eventsRepo = $doctrine->getRepository(TrainingEvent::class);
 
-        $user = $this->getUser();
-        $participantId = $user->getId();
-        $events = $eventsRepo->findBy(['participantId' => $participantId]);
+        $events = $eventsRepo->findBy(['user' => $this->getUser()]);
 
         foreach ($events as $event)
         {
@@ -1128,11 +1119,7 @@ class SkillsQuizController extends BaseController
     {
         $datestring = $year . '-' . $month . '-' . $day . ' 00:00:00' ;
 
-        $user = $this->getUser();
-
-        $participantId = $user->getId();
-
-        $allEvents = $trainingEventRepository->findBy(["participantId" => $participantId]);
+        $allEvents = $trainingEventRepository->findBy(["user" =>  $this->getUser()]);
 
         $events = new EventCollection($allEvents);
 
@@ -1378,9 +1365,7 @@ class SkillsQuizController extends BaseController
     {
         $datestring = $year . '-' . $month . '-' . $day . ' 00:00:00' ;
 
-        $user = $this->getUser();
-        $participantId = $user->getId();
-        $allEvents = $trainingEventRepository->findBy(['participantId' => $participantId]);
+        $allEvents = $trainingEventRepository->findBy(['user' => $this->getUser()]);
         $eventCollection = new EventCollection($allEvents);
         $events = $eventCollection->getAll();
 
