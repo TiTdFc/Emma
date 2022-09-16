@@ -407,6 +407,71 @@
    </div>
 </div>
 
+<div
+        id="health-tracking-complete-blood-pressure"
+        class="modal fade show popup"
+        tabindex="-1"
+        aria-labelledby="health-tracking-complete-blood-pressure"
+        aria-hidden="true">
+   <div class="modal-dialog modal-dialog-centered app-bs-modal app-bs-modal-fullscreen p-3">
+      <div class="modal-content">
+         <div class="modal-header">
+            <h5 class="modal-title font-medium w-100 text-center font-weight-bold">
+               Health Tracking: Blood Pressure
+            </h5>
+         </div>
+         <div class="modal-body d-flex flex-wrap flex-column align-items-center justify-content-center">
+            <div class="keypad-input-label js-keypad-input-label p-2">Enter Current Blood Pressure</div>
+            <div class="d-flex w-100 align-items-center">
+               <div class="d-flex flex-column flex-grow-1 align-items-center">
+                  <div class="font-medium font-weight-bold">Systolic</div>
+                  <div
+                          id="input-blood-pressure-systolic"
+                          class="mt-2 keypad-input-control black-gray-text flex-grow-1 w-100 js-input js-input-container"
+                          data-value-key="systolic"
+                          data-value="0">
+                     0
+                  </div>
+               </div>
+               <div class="d-flex flex-column ml-2 mr-2">
+                  <div>&nbsp;</div>
+                  <div class="gigantic-text mt-2">/</div>
+               </div>
+               <div class="d-flex flex-column flex-grow-1 align-items-center">
+                  <div class="font-medium font-weight-bold">Diastolic</div>
+                  <div
+                          id="input-blood-pressure-systolic"
+                          class="mt-2 keypad-input-control black-gray-text flex-grow-1 w-100 js-input js-input-container"
+                          data-value-key="diastolic"
+                          data-value="0">
+                     0
+                  </div>
+               </div>
+            </div>
+         </div>
+         <div class="modal-footer d-flex flex-column align-items-stretch align-items-md-baseline flex-md-row pt-1">
+            <button
+                    type="button"
+                    class="btn btn-primary app-bs-btn app-bs-btn-primary font-weight-bold ignore-button js-cancel"
+                    data-dismiss="modal">
+               Cancel
+            </button>
+            <button
+                    type="button"
+                    class="btn btn-primary app-bs-btn app-bs-btn-primary flex-grow-1 font-weight-bold js-save-and-view-graph invisible ignore-button">
+               <span class="spinner-border spinner-border-sm js-loader d-none" role="status" aria-hidden="true"></span>
+               Save and View Graph
+            </button>
+            <button
+                    type="button"
+                    class="btn btn-primary app-bs-btn app-bs-btn-primary font-weight-bold js-save ignore-button">
+               <span class="spinner-border spinner-border-sm js-loader d-none" role="status" aria-hidden="true"></span>
+               Save
+            </button>
+         </div>
+      </div>
+   </div>
+</div>
 
 {% endblock %}
 
@@ -610,7 +675,6 @@
 
             this.rootDataset = document.getElementById('day-view').dataset;
 
-
             this.$cancelButton = this.$element.find('.js-cancel').on('click', () => {
                this.$element.css('display', 'none');
             });
@@ -760,59 +824,114 @@
          }
       }
 
-      class HealthTrackingModalTest {
-         constructor(element) {
-            this.$element = $(element);
-            this.$inputContainer = this.$element.find(".js-input-container");
-            this.$inputContainer.on("click", (event) => {
-               const element = document.getElementById("health-tracking-complete-value");
-               const $element = $(element);
-               const keypad = new Keypad(element);
+      class BloodPressureHealthTrackingModal extends HealthTrackingModal {
+         constructor(element, inputModal) {
+            super(element, inputModal);
+         }
 
-               this.$element.css("display", "none");
-               $element.css('display', 'block');
-               keypad.open({
-                  value: ""
-               });
+         areBothValuesSet() {
+            const values = this.getValue();
+            return values['systolic'] !== '' && values['diastolic'] !== '';
+         }
 
-               $element.find(".js-save").on("click", () => {
-                  $(event.currentTarget).text(keypad.valueAsString);
-                  keypad.close();
-                  this.$element.css("display", "block");
-               });
+         setValueSystolic(value) {
+            const systolic = value;
 
-               $element.find(".js-cancel").on("click", () => {
-                  keypad.close();
-                  this.$element.css("display", "block");
-               });
-            });
+            const $inputSystolic = $(this.element).find('.js-input[data-value-key=systolic]');
 
-            this.$element.find(".js-cancel").on("click", () => {
-               this.$element.css("display", "none");
-            });
+            if(systolic === '') {
+               $inputSystolic.text('Tap Here');
+               $inputSystolic.addClass('text-light-gray');
+            } else {
+               $inputSystolic.text(systolic);
+               $inputSystolic.removeClass('text-light-gray');
+            }
 
-            this.$element.find('.js-save').on("click", () => {
-               const value = this.getValue();
+            $inputSystolic[0].dataset.value = systolic;
 
-               this.$element.find('.js-save').attr('disabled', true);
 
-               $.post(`/skills/events/json/${eventId}/complete`, {
-                  data: value
-               }, (data, status) => {
-                  this.$element.css("display", "none");
-                  this.$element.find('.js-save').attr('disabled', false);
-                  reloadTodo();
-               }, 'json');
-            });
+            this.setSaveEnabled(this.areBothValuesSet());
+         }
+
+         setValueDiastolic(value) {
+            const diastolic = value;
+            const $inputDiastolic = $(this.element).find('.js-input[data-value-key=diastolic]');
+
+            if(diastolic === '') {
+               $inputDiastolic.text('Tap Here');
+               $inputDiastolic.addClass('text-light-gray');
+            } else {
+               $inputDiastolic.text(diastolic);
+               $inputDiastolic.removeClass('text-light-gray');
+            }
+
+            $inputDiastolic[0].dataset.value = diastolic;
+
+            this.setSaveEnabled(this.areBothValuesSet());
+         }
+
+         setValue(value) {
+            this.setValueSystolic(value.systolic);
+            this.setValueDiastolic(value.diastolic);
          }
 
          getValue() {
-            return parseInt(this.$inputContainer.text(), 10);
+            const values = {};
+
+            $(this.element).find('.js-input').each((index, element) => {
+               const key = element.dataset.valueKey;
+
+               values[key] = element.dataset.value;
+            });
+
+            return values;
          }
 
-         open() {
-            this.$element.css("display", "block");
+         onInputSelected(event) {
+            this.$element.css("display", "none");
 
+            const key = event.currentTarget.dataset.valueKey;
+
+            this.healthTrackingInputModal.closeCallback = (event, value) => {
+               this.$element.css("display", "block");
+
+               if (!value) {
+                  return;
+               }
+
+               if (key === 'systolic') {
+                  this.setValueSystolic(value);
+               } else {
+                  this.setValueDiastolic(value);
+               }
+            };
+
+            if (key === 'systolic') {
+               this.healthTrackingInputModal.open({
+                  value: this.getValue().systolic,
+                  healthTrackTypeDisplay: this.data.healthTrackTypeDisplay
+               });
+            } else {
+               this.healthTrackingInputModal.open({
+                  value: this.getValue().diastolic,
+                  healthTrackTypeDisplay: this.data.healthTrackTypeDisplay
+               });
+            }
+         }
+
+         getData() {
+            return this.getValue();
+         }
+
+         open(data) {
+            this.data = data;
+            this.element.dataset.eventId = data.id;
+            this.setValue({
+               systolic: '',
+               diastolic: '',
+            });
+
+            $(this.element).css('display', 'block');
          }
       }
 
@@ -823,7 +942,6 @@
       function reloadTodo() {
          const todoContainer = document.getElementById('todo-container');
          const todoUrl = todoContainer.dataset.url;
-         console.log(todoUrl);
          $.get(todoUrl, (data) => {
             $('#todo-container .js-content').html(data);
             $('#todo-frame-spinner').removeClass('d-flex');
@@ -891,6 +1009,12 @@
        * @type {HealthTrackingModal}
        */
       let healthTrackingCompleteModal = null;
+
+      /**
+       * @type {BloodPressureHealthTrackingModal}
+       */
+      let healthTrackingCompleteBloodPressureModal = null;
+
 
       function initFrames(x)
       {
@@ -964,73 +1088,13 @@
       // This is called when the todo-list item is clicked (excluding the "view" button)
       function select(event, currentTarget)
       {
-         console.log(event)
-         const eventId = event.id;
-
-         healthTrackingCompleteModal.open(event);
-
-         //
-         //
-         // switch(event.healthTrackType) {
-         //    case "wellx":
-         //       const $healthTrackModal = $("#health-tracking-wellbeing");
-         //       $healthTrackModal.css("display", "block");
-         //
-         //       $("#input-wellbeing").on("click", function() {
-         //          const element = document.getElementById("health-tracking-complete-value");
-         //          const $element = $(element);
-         //          const keypad = new Keypad(element);
-         //
-         //          $healthTrackModal.css("display", "none");
-         //          $element.css('display', 'block');
-         //          keypad.open({
-         //             value: ""
-         //          });
-         //
-         //          $element.find(".js-save").on("click", function() {
-         //             $("#input-wellbeing").text(keypad.valueAsString);
-         //             keypad.close();
-         //             $healthTrackModal.css("display", "block");
-         //          });
-         //
-         //          $element.find(".js-cancel").on("click", function() {
-         //             keypad.close();
-         //             $healthTrackModal.css("display", "block");
-         //          });
-         //       });
-         //
-         //       $healthTrackModal.find(".js-cancel").on("click", function() {
-         //          $healthTrackModal.css("display", "none");
-         //       });
-         //
-         //       $healthTrackModal.find('.js-save').on("click", function() {
-         //          const value = parseInt($("#input-wellbeing").text(), 10);
-         //
-         //          $healthTrackModal.find('.js-save').attr('disabled', true);
-         //
-         //          $.post(`/skills/events/json/${eventId}/complete`, {
-         //             data: value
-         //          }, (data, status) => {
-         //             $healthTrackModal.css("display", "none");
-         //             $healthTrackModal.find('.js-save').attr('disabled', false);
-         //             reloadTodo();
-         //          }, 'json');
-         //       });
-         //
-         //       break;
-         //    case "ert":
-         //       console.log("ert");
-         //       break;
-         //    case "phex":
-         //       console.log("phex");
-         //       let modal = new HealthTrackingModal(document.getElementById(""))
-         //       break;
-         //    default:
-         //       $.post(`/skills/events/json/${eventId}/complete`, {
-         //       }, (data, status) => {
-         //          reloadTodo();
-         //       }, 'json');
-         // }
+         switch(event.healthTrackType) {
+            case "bp":
+               healthTrackingCompleteBloodPressureModal.open(event);
+               break;
+            default:
+               healthTrackingCompleteModal.open(event);
+         }
       }
 
       function deselect(item)
@@ -1095,6 +1159,8 @@
       {
          const healthTrackingInputModal = new HealthTrackingInputModal(document.getElementById('health-tracking-complete-value'));
          healthTrackingCompleteModal = new HealthTrackingModal(document.getElementById('health-tracking-complete'), healthTrackingInputModal);
+         healthTrackingCompleteBloodPressureModal = new BloodPressureHealthTrackingModal(document.getElementById('health-tracking-complete-blood-pressure'), healthTrackingInputModal);
+
 
          $("#todo-container").on("click", ".js-view", (event) => {
             const root = $(event.currentTarget).parent().parent();
@@ -1104,7 +1170,6 @@
          });
 
          $("#todo-container").on("click", ".js-todo", (event) => {
-            console.log("click");
             select(event.currentTarget.dataset, event.currentTarget);
             return false;
          });
