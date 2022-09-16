@@ -698,10 +698,7 @@ class SkillsQuizController extends BaseController
 			$timeless = ($nosTime || $remNone);
 			
 			$user = $this->getUser();
-			
-			$participantId = $user->getId();
-			
-			$event->setEventToken('');
+
 			$event->setAction('create');
 			$event->setTimestampLocal(new DateTime());
 			$event->setEventType('');
@@ -767,12 +764,11 @@ class SkillsQuizController extends BaseController
 						}
 					case 'repeat-frequency':
 						{
-							$repNone = ($val == '');
+							$repNone = $val == 'none';
 							
 							$event->setRecurringFrequency($val);
 							
-							$event->setRecurring(
-								$repNone ? 0 : 1);
+							$event->setRecurring(!$repNone);
 							
 							break;
 						}
