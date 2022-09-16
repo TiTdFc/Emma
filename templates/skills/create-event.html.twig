@@ -2197,6 +2197,9 @@
                   // Open the modal, and then based on the option set an additional field that must be processed in the create event method
                  emotionRatingModal.open();
                   break;
+               default:
+                  $("#health-activities-modal").css("display", "none");
+                  $("body").removeClass("modal-open");
             }
          });
 

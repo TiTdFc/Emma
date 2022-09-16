@@ -380,3 +380,7 @@ form.app-modal h1 {
 .bg-cyan {
     background-color: #92DEF7;
 }
+
+.invisible {
+    visibility: hidden;
+}
