@@ -662,6 +662,8 @@ class PagesController extends BaseController
 		            $event3->setTaskTitle('Gratitude Journal');
 		            $event3->setStartTime(new DateTime('June 10th, 2021 2:00pm'));
 		            $event3->setEndTime(new DateTime('June 10th, 2021 2:30pm'));
+		            $event->setIsHealthTrack(1);
+		            $event->setHealthTrackType( BaseEvent::TRACK_TYPE_WELLBEING);
 
 		            $entityManager->persist($event3);
 		            $entityManager->flush();
@@ -700,7 +702,9 @@ class PagesController extends BaseController
 		            $event3->setTaskTitle('Gratitude Journal');
 		            $event3->setStartTime(new DateTime('June 10th, 2021 2:00pm'));
 		            $event3->setEndTime(new DateTime('June 10th, 2021 2:30pm'));
-
+		            $event->setIsHealthTrack(1);
+		            $event->setHealthTrackType( BaseEvent::TRACK_TYPE_WELLBEING);
+					
 		            $entityManager->persist($event3);
 		            $entityManager->flush();
 	            }
