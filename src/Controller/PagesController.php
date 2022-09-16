@@ -586,7 +586,9 @@ class PagesController extends BaseController
 		            $entityManager->flush();
 	            }
 
-                if ($page->getModelId() === 19 || $page->getModelId() === 20 || $page->getModelId() === 21 || $page->getModelId() === 22) {
+                if ($page->getModelId() === 19 || $page->getModelId() === 20 || $page->getModelId() === 21
+                    || $page->getModelId() === 22 || $page->getModelId() === 1 || $page->getModelId() === 2
+                    || $page->getModelId() === 3 || $page->getModelId() === 4) {
                     $this->deleteEventsByUserId();
                     $this->deleteEntriesByUserId();
                 }
@@ -651,8 +653,8 @@ class PagesController extends BaseController
 		            $event2->setTaskTitle('Walk to Library');
 		            $event2->setStartTime(new DateTime('June 10th, 2021 12:30pm'));
 		            $event2->setEndTime(new DateTime('June 10th, 2021 1:15pm'));
-		            $event->setIsHealthTrack(1);
-		            $event->setHealthTrackType( BaseEvent::TRACK_TYPE_PHYSICAL);
+		            $event2->setIsHealthTrack(1);
+		            $event2->setHealthTrackType( BaseEvent::TRACK_TYPE_PHYSICAL);
 
 		            $entityManager->persist($event2);
 
@@ -662,8 +664,8 @@ class PagesController extends BaseController
 		            $event3->setTaskTitle('Gratitude Journal');
 		            $event3->setStartTime(new DateTime('June 10th, 2021 2:00pm'));
 		            $event3->setEndTime(new DateTime('June 10th, 2021 2:30pm'));
-		            $event->setIsHealthTrack(1);
-		            $event->setHealthTrackType( BaseEvent::TRACK_TYPE_WELLBEING);
+		            $event3->setIsHealthTrack(1);
+		            $event3->setHealthTrackType( BaseEvent::TRACK_TYPE_WELLBEING);
 
 		            $entityManager->persist($event3);
 		            $entityManager->flush();
@@ -691,8 +693,8 @@ class PagesController extends BaseController
 		            $event2->setTaskTitle('Blood Pressure Reading');
 		            $event2->setStartTime(new DateTime('June 10th, 2021 12:30pm'));
 		            $event2->setEndTime(new DateTime('June 10th, 2021 1:15pm'));
-		            $event->setIsHealthTrack(1);
-		            $event->setHealthTrackType( BaseEvent::TRACK_TYPE_BLOOD_PRESSURE);
+		            $event2->setIsHealthTrack(1);
+		            $event2->setHealthTrackType( BaseEvent::TRACK_TYPE_BLOOD_PRESSURE);
 
 		            $entityManager->persist($event2);
 
@@ -702,9 +704,9 @@ class PagesController extends BaseController
 		            $event3->setTaskTitle('Gratitude Journal');
 		            $event3->setStartTime(new DateTime('June 10th, 2021 2:00pm'));
 		            $event3->setEndTime(new DateTime('June 10th, 2021 2:30pm'));
-		            $event->setIsHealthTrack(1);
-		            $event->setHealthTrackType( BaseEvent::TRACK_TYPE_WELLBEING);
-					
+		            $event3->setIsHealthTrack(1);
+		            $event3->setHealthTrackType( BaseEvent::TRACK_TYPE_WELLBEING);
+
 		            $entityManager->persist($event3);
 		            $entityManager->flush();
 	            }
