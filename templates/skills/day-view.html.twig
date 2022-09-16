@@ -110,7 +110,7 @@
       <td>
          <iframe id="time-frame" src=""></iframe>
       </td>
-      <td>
+      <td style="vertical-align: top">
          <div id="todo-container"
               class="todo-frame-with-nav js-content-todo w-100 flex-grow-1 ml-2 overflow-auto d-sm-block">
             <div id="todo-frame-spinner" class="w-100 h-100 d-flex align-items-center justify-content-center js-loading-indicator">
@@ -255,6 +255,57 @@
                     type="button"
                     class="btn btn-primary app-bs-btn app-bs-btn-primary big-button-width font-weight-bold ignore-button js-save"
                     data-dismiss="modal">
+               Save
+            </button>
+         </div>
+      </div>
+   </div>
+</div>
+
+<div
+     id="emotion-tracking-complete-rating"
+     class="modal fade show popup"
+     tabindex="-1"
+     aria-labelledby="emotion-tracking-complete-rating"
+     aria-hidden="true">
+   <div class="modal-dialog modal-dialog-centered app-bs-modal app-bs-modal-fullscreen p-3">
+      <div class="modal-content">
+         <div class="modal-header">
+            <h5 class="modal-title font-medium w-100 text-center font-weight-bold"></h5>
+         </div>
+         <div class="modal-body d-flex flex-wrap flex-column align-items-center justify-content-center">
+            <div class="keypad-input-label js-keypad-input-label p-2"></div>
+            <div class="d-flex justify-content-between w-100">
+               <div>Low</div>
+               <div>High</div>
+            </div>
+            <div class="d-flex w-100 rating-control mt-1">
+               <div class="flex-grow-1 rating-item br w-100 text-center js-rating-item" data-value="0" data-element="{{ elements.buttonSurveyLevel1Emotion }}">1</div>
+               <div class="flex-grow-1 rating-item br w-100 text-center js-rating-item" data-value="1" data-element="{{ elements.buttonSurveyLevel2Emotion }}">2</div>
+               <div class="flex-grow-1 rating-item br w-100 text-center js-rating-item" data-value="2" data-element="{{ elements.buttonSurveyLevel3Emotion }}">3</div>
+               <div class="flex-grow-1 rating-item br w-100 text-center js-rating-item" data-value="3" data-element="{{ elements.buttonSurveyLevel4Emotion }}">4</div>
+               <div class="flex-grow-1 rating-item w-100 text-center js-rating-item" data-value="4" data-element="{{ elements.buttonSurveyLevel5Emotion }}">5</div>
+            </div>
+         </div>
+         <div class="modal-footer d-flex flex-column align-items-stretch align-items-md-baseline flex-md-row  pt-1">
+            <button
+                    type="button"
+                    class="btn btn-primary app-bs-btn app-bs-btn-primary font-weight-bold"
+                    data-dismiss="modal">
+               Cancel
+            </button>
+            <button
+                    type="button"
+                    class="btn btn-primary app-bs-btn app-bs-btn-primary flex-grow-1 font-weight-bold js-save-and-view-graph">
+               <span class="spinner-border spinner-border-sm js-loader d-none" role="status" aria-hidden="true"></span>
+               Save and View Graph
+            </button>
+            <button
+                    type="button"
+                    class="btn btn-primary app-bs-btn app-bs-btn-primary font-weight-bold js-save"
+                    data-controller="interaction"
+                    data-element="{{ elements.buttonSurveySave }}">
+               <span class="spinner-border spinner-border-sm js-loader d-none" role="status" aria-hidden="true"></span>
                Save
             </button>
          </div>
@@ -533,6 +584,9 @@
                });
 
                break;
+            case "ert":
+               console.log("ert");
+               break;
             default:
                $.post(`/skills/events/json/${eventId}/complete`, {
                }, (data, status) => {
@@ -588,20 +642,6 @@
 
       function closeEventViewPopup(save)
       {
-         if (save === undefined)
-         {
-            save = false;
-         }
-
-         if (save)
-         {
-            //let entireString = (hourSelected + ":" + minuteString + " " + meridianSelected + "M");
-
-            // save the selected values:
-            //$(meridianTarget).val(meridianSelected);
-            //$(timeDisplayTarget).text(entireString);
-         }
-
          hide(eventViewPopup);
       }
 
