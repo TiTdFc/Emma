@@ -331,11 +331,10 @@ class SkillsQuizController extends BaseController
 						}
 					case 'repeat-frequency':
 						{
-							$repNone = ($val == '');
+							$repNone = $val == 'none';
 							
 							$event->setRecurringFrequency($val);
-							
-							$event->setRecurring($repNone ? 0 : 1);
+							$event->setRecurring(!$repNone );
 							
 							break;
 						}
@@ -454,10 +453,13 @@ class SkillsQuizController extends BaseController
                         $event->setHealthTrackType($val);
                         break;
                     }
+                    case 'healthTrackTypeEmotionRating': {
+                        $event->setHealthTrackData('{"ert":"' . $val . '"}');
+                        break;
+                    }
 					case 'reminderSpanStart':
 						{
 							$event->setReminderAtEvent($timeless ? 0 : $val);
-							
 							break;
 						}
 					case 'reminderSpanTen':

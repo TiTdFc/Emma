@@ -35,6 +35,28 @@
         height: 50px;
      }
 
+     .emotion-container {
+        height: 100%;
+        border: 2px solid black;
+        display: flex;
+        flex-direction: column;
+        flex-grow: 1;
+        min-width: 400px;
+     }
+
+     .emotion-container .emotion-rating {
+        padding: 6px;
+        font-size: 18px;
+        border-bottom: 2px solid lightgray;
+        text-align: start;
+     }
+
+     input[type=radio]:checked + label.emotion-rating {
+        color: black;
+        background: lightgray;
+        border-bottom-color: lightgray;
+     }
+
      @media (min-width: 992px) {
         .border-box-adjust {
            box-sizing: border-box;
@@ -315,6 +337,7 @@
          </tbody>
       </table>
       <input type="hidden" name="healthTrackType" value="{% if action != 'create' %}{{ healthTrackType }}{% endif %}" />
+      <input type="hidden" name="healthTrackTypeEmotionRating" value="" />
    </form>
 
    {# time edit popup form #}
@@ -781,6 +804,48 @@
          </div>
       </div>
    </div>
+
+   <div id="emotion-rating-modal"
+        class="js-goal modal fade show popup"
+        tabindex="-1"
+        aria-labelledby="emotion-rating-modal"
+        aria-hidden="true">
+      <div id="emotion-rating-modal-content" class="modal-dialog modal-dialog-centered app-bs-modal app-bs-modal-fullscreen p-3">
+         <div class="modal-content">
+            <div class="modal-header">
+               <h5 class="modal-title w-100 text-center font-medium font-weight-bold mt-0">Select Emotion Rating Question</h5>
+            </div>
+            <div class="modal-body d-flex flex-wrap flex-column align-items-center justify-content-center">
+               <div class="emotion-container">
+                  <input id="emotion-happiness" type="radio" name="ert" value="0"/>
+                  <label for="emotion-happiness" class="emotion-rating">Happiness</label>
+                  <input id="emotion-stress" type="radio" name="ert" value="2"/>
+                  <label for="emotion-stress" class="emotion-rating">Stress</label>
+                  <input id="emotion-optimism" type="radio" name="ert" value="1"/>
+                  <label for="emotion-optimism" class="emotion-rating">Optimism</label>
+                  <input id="emotion-loneliness" type="radio" name="ert" value="3"/>
+                  <label for="emotion-loneliness" class="emotion-rating">Loneliness</label>
+                  <input id="emotion-other" type="radio" name="ert" value="4"/>
+                  <label for="emotion-other" class="emotion-rating">Other</label>
+               </div>
+            </div>
+            <div class="modal-footer d-flex justify-content-between">
+               <button
+                       type="button"
+                       class="btn btn-primary app-bs-btn app-bs-btn-primary js-cancel ignore-button"
+               >
+                  Cancel
+               </button>
+               <button
+                       type="button"
+                       class="btn btn-primary app-bs-btn app-bs-btn-primary ignore-button js-save"
+               >
+                  Select
+               </button>
+            </div>
+         </div>
+      </div>
+   </div>
 {% endblock %}
 
 {% block javascripts %}
@@ -897,6 +962,22 @@
       var hourSelected = 12;
       var minuteSelected = 45;
       var meridianSelected = pM;
+
+      function setModalVisible(selector, visible, adjustBody) {
+         if (visible) {
+            $(selector).css("display", "block");
+
+            if (adjustBody) {
+               $("body").addClass('modal-open');
+            }
+         } else {
+            $(selector).css("display", "none");
+
+            if (adjustBody) {
+               $("body").removeClass('modal-open');
+            }
+         }
+      }
 
       function hide(item)
       {
@@ -1071,10 +1152,6 @@
          // clear all possibly cached selections:
          {% for row in sthg.rows %}{% for col in row.cols %}deselect("#{{ col.uid }}");
          {% endfor %}{% endfor %}
-
-         // Selects the button corresponding to the value:
-         {#         {% for row in sthg.rows %}{% for col in row.cols %}selectIf(value, {{ col.value }}, "#{{ col.uid }}");#}
-         {#         {% endfor %}{% endfor %}#}
       }
 
       function minuteSelectinator(value)
@@ -1083,9 +1160,6 @@
          {% for row in stmg.rows %}{% for col in row.cols %}deselect("#{{ col.uid }}");
          {% endfor %}{% endfor %}
 
-         // Selects the button corresponding to the value:
-         {#         {% for row in stmg.rows %}{% for col in row.cols %}selectIf(value, {{ col.value }}, "#{{ col.uid }}");#}
-         {#         {% endfor %}{% endfor %}#}
       }
 
       function meridianSelectinator(value)
@@ -1093,10 +1167,6 @@
          // clear all possibly cached selections:
          {% for i in apg.options %}deselect("#{{ i.uid }}");
          {% endfor %}
-
-         // Selects the button corresponding to the state:
-         {#         {% for i in apg.options %}selectIf(value, "{{ i.value }}", "#{{ i.uid }}");#}
-         {#         {% endfor %}#}
       }
 
       function greenCheckTime()
@@ -1662,6 +1732,49 @@
          }
       }
 
+      class HealthModal {
+         constructor(element) {
+            this.$element = $(element);
+            this.$closeButton = this.$element.find(".js-cancel");
+            this.saveButton = new LoadingButton(this.$element.find('.js-save')[0]);
+            this.saveButton.on("click", () => {
+               this.save();
+            })
+
+            this.$closeButton.on("click", () => {
+               this.close();
+            })
+         }
+
+         save() {
+            // Do nothing, expect subclass to fill out if needed
+         }
+
+         open() {
+            $("body").addClass("modal-open");
+            this.$element.css("display", "block");
+         }
+
+         close() {
+            this.$element.css("display", "none");
+            $("body").removeClass("modal-open");
+         }
+      }
+
+      class EmotionRatingModal extends HealthModal {
+         constructor(element) {
+            super(element);
+
+            this.$element.find('input[name=ert]').on("click", (event) => {
+               const value = $(event.currentTarget).val();
+               $("input[name=healthTrackTypeEmotionRating]").val(value);
+            });
+         }
+         save() {
+            this.close();
+         }
+      }
+
       class HealthTrackingInputModal {
          constructor(element) {
             this.$element = $(element);
@@ -2043,10 +2156,12 @@
          const healthTrackingInputModal = new HealthTrackingInputModal(document.getElementById('health-tracking-complete-value'));
          const healthTrackingCompleteBloodPressureModal = new BloodPressureHealthTrackingModal(document.getElementById('health-tracking-complete-blood-pressure'), healthTrackingInputModal);
          const healthTrackingCompleteWeightModal = new WeightHealthTrackingModal(document.getElementById("weight-goal-modal"), healthTrackingInputModal);
+         const emotionRatingModal = new EmotionRatingModal(document.getElementById("emotion-rating-modal"));
 
          jQuery("[name=healthTrack]").on("click", function(event) {
             const on = event.currentTarget.value === "YES";
 
+            // TODO-Review
             if (on) {
                $("body").addClass('modal-open');
                $("#health-activities-modal").css("display", "block");
@@ -2062,16 +2177,27 @@
          });
 
          jQuery("#modal-blood-pressure").on('click', function(event) {
+            // TODO-Review
             healthTrackingCompleteBloodPressureModal.open({});
          });
 
          jQuery("#modal-weight").on('click', function(event){
+            // TODO-Review
             healthTrackingCompleteWeightModal.open({});
          });
 
          jQuery(".js-health-track").on('click', function(event) {
             const healthTrackType = event.currentTarget.dataset.value;
             $("input[name=healthTrackType]").val(healthTrackType);
+
+            console.log(healthTrackType);
+            switch(healthTrackType) {
+               case "ert":
+                  // TODO-Andrey
+                  // Open the modal, and then based on the option set an additional field that must be processed in the create event method
+                 emotionRatingModal.open();
+                  break;
+            }
          });
 
          jQuery("#modal-wellbeing").on('click', function(event) {
