@@ -721,7 +721,6 @@ class SkillsQuizController extends BaseController
 			$event->setRecurring(0);
 			$event->setRecurringStartDate(NULL);
 			$event->setRecurringEndDate(NULL);
-			$event->setRecurringFrequency('');
 			$event->setRecurringSunday(0);
 			$event->setRecurringMonday(0);
 			$event->setRecurringTuesday(0);
