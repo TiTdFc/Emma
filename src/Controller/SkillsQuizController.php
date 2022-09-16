@@ -1125,7 +1125,7 @@ class SkillsQuizController extends BaseController
         return $this->render(
             'skills/todo-list.html.twig',
             [
-                'events' => $events->getAll(),
+                'events' => $events->getForDate(new DateTime($datestring)),
             ]
         );
     }
