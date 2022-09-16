@@ -32,7 +32,7 @@ use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
  * @package App\Controller
  * @Route("/pages")
  */
-class PagesController extends AbstractController
+class PagesController extends BaseController
 {
 	/**
 	 * @Route("/load/{id}", name="pages_load")
@@ -165,15 +165,14 @@ class PagesController extends AbstractController
 
                     // check if event exists
                     $eventRepo = $doctrine->getRepository(TrainingEvent::class);
-                    $event = $eventRepo->findOneBy(array('participantId' => $user->getId(), 'taskTitle' => 'Lunch with Mary', 'eventDate' => new DateTime('July 3rd, 2021')));
+                    $event = $eventRepo->findOneBy(array('user' => $user, 'taskTitle' => 'Lunch with Mary', 'eventDate' => new DateTime('July 3rd, 2021')));
 
                     if (!$event) {
                         $entityManager = $this->getDoctrine()->getManager();
-                        $event = new TrainingEvent();
+                        $event = new TrainingEvent($user);
 
                         $event = $this->addEventDefaults($event);
 
-                        $event->setParticipantId($user->getId());
                         $event->setEventDate(new DateTime('July 3rd, 2021'));
                         $event->setTaskTitle('Lunch with Mary');
                         $event->setStartTime(new DateTime('July 3rd, 2021 12:30pm'));
@@ -190,15 +189,14 @@ class PagesController extends AbstractController
 
                     // check if event exists
                     $eventRepo = $doctrine->getRepository(TrainingEvent::class);
-                    $event = $eventRepo->findOneBy(array('participantId' => $user->getId(), 'taskTitle' => 'Breakfast with John', 'eventDate' => new DateTime('August 3rd, 2021')));
+                    $event = $eventRepo->findOneBy(array('user' => $user, 'taskTitle' => 'Breakfast with John', 'eventDate' => new DateTime('August 3rd, 2021')));
 
                     if (!$event) {
                         $entityManager = $this->getDoctrine()->getManager();
-                        $event = new TrainingEvent();
+                        $event = new TrainingEvent($user);
 
                         $event = $this->addEventDefaults($event);
 
-                        $event->setParticipantId($user->getId());
                         $event->setEventDate(new DateTime('August 3rd, 2021'));
                         $event->setTaskTitle('Breakfast with John');
                         $event->setStartTime(new DateTime('August 3rd, 2021 12:30pm'));
@@ -215,15 +213,14 @@ class PagesController extends AbstractController
 
                     // check if event exists
                     $eventRepo = $doctrine->getRepository(TrainingEvent::class);
-                    $event = $eventRepo->findOneBy(array('participantId' => $user->getId(), 'taskTitle' => 'Blood Donation Volunteer Shift', 'eventDate' => new DateTime('June 10th, 2021')));
+                    $event = $eventRepo->findOneBy(array('user' => $user, 'taskTitle' => 'Blood Donation Volunteer Shift', 'eventDate' => new DateTime('June 10th, 2021')));
 
                     if (!$event) {
                         $entityManager = $this->getDoctrine()->getManager();
-                        $event = new TrainingEvent();
+                        $event = new TrainingEvent($user);
 
                         $event = $this->addEventDefaults($event);
 
-                        $event->setParticipantId($user->getId());
                         $event->setEventDate(new DateTime('June 10th, 2021'));
                         $event->setTaskTitle('Blood Donation Volunteer Shift');
                         $event->setStartTime(new DateTime('June 10th, 2021 2:00pm'));
@@ -240,15 +237,14 @@ class PagesController extends AbstractController
 
                     // check if event exists
                     $eventRepo = $doctrine->getRepository(TrainingEvent::class);
-                    $event = $eventRepo->findOneBy(array('participantId' => $user->getId(), 'taskTitle' => 'Homeless Shelter Volunteer Shift', 'eventDate' => new DateTime('June 10th, 2021')));
+                    $event = $eventRepo->findOneBy(array('user' => $user, 'taskTitle' => 'Homeless Shelter Volunteer Shift', 'eventDate' => new DateTime('June 10th, 2021')));
 
                     if (!$event) {
                         $entityManager = $this->getDoctrine()->getManager();
-                        $event = new TrainingEvent();
+                        $event = new TrainingEvent($user);
 
                         $event = $this->addEventDefaults($event);
 
-                        $event->setParticipantId($user->getId());
                         $event->setEventDate(new DateTime('June 10th, 2021'));
                         $event->setTaskTitle('Homeless Shelter Volunteer Shift');
                         $event->setStartTime(new DateTime('June 10th, 2021 1:00pm'));
@@ -267,15 +263,14 @@ class PagesController extends AbstractController
 
                     // Event 1
                     $eventRepo = $doctrine->getRepository(TrainingEvent::class);
-                    $event = $eventRepo->findOneBy(array('participantId' => $user->getId(), 'taskTitle' => 'Laundry', 'eventDate' => new DateTime('June 10th, 2021')));
+                    $event = $eventRepo->findOneBy(array('user' => $user, 'taskTitle' => 'Laundry', 'eventDate' => new DateTime('June 10th, 2021')));
 
                     if (!$event) {
                         $entityManager = $this->getDoctrine()->getManager();
-                        $event = new TrainingEvent();
+                        $event = new TrainingEvent($user);
 
                         $event = $this->addEventDefaults($event);
 
-                        $event->setParticipantId($user->getId());
                         $event->setEventDate(new DateTime('June 10th, 2021'));
                         $event->setTaskTitle('Laundry');
                         $event->setNoSpecifiedTime(1);
@@ -286,15 +281,14 @@ class PagesController extends AbstractController
 
                     // Event 2
                     $eventRepo = $doctrine->getRepository(TrainingEvent::class);
-                    $event = $eventRepo->findOneBy(array('participantId' => $user->getId(), 'taskTitle' => 'Mail Letter to Sarah', 'eventDate' => new DateTime('June 9th, 2021')));
+                    $event = $eventRepo->findOneBy(array('user' => $user, 'taskTitle' => 'Mail Letter to Sarah', 'eventDate' => new DateTime('June 9th, 2021')));
 
                     if (!$event) {
                         $entityManager = $this->getDoctrine()->getManager();
-                        $event = new TrainingEvent();
+                        $event = new TrainingEvent($user);
 
                         $event = $this->addEventDefaults($event);
 
-                        $event->setParticipantId($user->getId());
                         $event->setEventDate(new DateTime('June 9th, 2021'));
                         $event->setTaskTitle('Mail Letter to Sarah');
                         $event->setNoSpecifiedTime(1);
@@ -305,15 +299,14 @@ class PagesController extends AbstractController
 
                     // Event 3
                     $eventRepo = $doctrine->getRepository(TrainingEvent::class);
-                    $event = $eventRepo->findOneBy(array('participantId' => $user->getId(), 'taskTitle' => 'Bake Apple Pie', 'eventDate' => new DateTime('June 10th, 2021')));
+                    $event = $eventRepo->findOneBy(array('user' => $user, 'taskTitle' => 'Bake Apple Pie', 'eventDate' => new DateTime('June 10th, 2021')));
 
                     if (!$event) {
                         $entityManager = $this->getDoctrine()->getManager();
-                        $event = new TrainingEvent();
+                        $event = new TrainingEvent($user);
 
                         $event = $this->addEventDefaults($event);
 
-                        $event->setParticipantId($user->getId());
                         $event->setEventDate(new DateTime('June 10th, 2021'));
                         $event->setTaskTitle('Bake Apple Pie');
                         $event->setStartTime(new DateTime('June 10th, 2021 5:00pm'));
@@ -332,15 +325,14 @@ class PagesController extends AbstractController
 
                     // Event 1
                     $eventRepo = $doctrine->getRepository(TrainingEvent::class);
-                    $event = $eventRepo->findOneBy(array('participantId' => $user->getId(), 'taskTitle' => 'Empty Dishwasher', 'eventDate' => new DateTime('June 10th, 2021')));
+                    $event = $eventRepo->findOneBy(array('user' => $user, 'taskTitle' => 'Empty Dishwasher', 'eventDate' => new DateTime('June 10th, 2021')));
 
                     if (!$event) {
                         $entityManager = $this->getDoctrine()->getManager();
-                        $event = new TrainingEvent();
+                        $event = new TrainingEvent($user);
 
                         $event = $this->addEventDefaults($event);
 
-                        $event->setParticipantId($user->getId());
                         $event->setEventDate(new DateTime('June 10th, 2021'));
                         $event->setTaskTitle('Empty Dishwasher');
                         $event->setNoSpecifiedTime(1);
@@ -351,15 +343,14 @@ class PagesController extends AbstractController
 
                     // Event 2
                     $eventRepo = $doctrine->getRepository(TrainingEvent::class);
-                    $event = $eventRepo->findOneBy(array('participantId' => $user->getId(), 'taskTitle' => 'Pick up prescription', 'eventDate' => new DateTime('June 9th, 2021')));
+                    $event = $eventRepo->findOneBy(array('user' => $user, 'taskTitle' => 'Pick up prescription', 'eventDate' => new DateTime('June 9th, 2021')));
 
                     if (!$event) {
                         $entityManager = $this->getDoctrine()->getManager();
-                        $event = new TrainingEvent();
+                        $event = new TrainingEvent($user);
 
                         $event = $this->addEventDefaults($event);
 
-                        $event->setParticipantId($user->getId());
                         $event->setEventDate(new DateTime('June 9th, 2021'));
                         $event->setTaskTitle('Pick up prescription');
                         $event->setNoSpecifiedTime(1);
@@ -370,15 +361,14 @@ class PagesController extends AbstractController
 
                     // Event 3
                     $eventRepo = $doctrine->getRepository(TrainingEvent::class);
-                    $event = $eventRepo->findOneBy(array('participantId' => $user->getId(), 'taskTitle' => 'Bake cookies', 'eventDate' => new DateTime('June 10th, 2021')));
+                    $event = $eventRepo->findOneBy(array('user' => $user, 'taskTitle' => 'Bake cookies', 'eventDate' => new DateTime('June 10th, 2021')));
 
                     if (!$event) {
                         $entityManager = $this->getDoctrine()->getManager();
-                        $event = new TrainingEvent();
+                        $event = new TrainingEvent($user);
 
                         $event = $this->addEventDefaults($event);
 
-                        $event->setParticipantId($user->getId());
                         $event->setEventDate(new DateTime('June 10th, 2021'));
                         $event->setTaskTitle('Bake cookies');
                         $event->setStartTime(new DateTime('June 10th, 2021 4:00pm'));
@@ -604,11 +594,10 @@ class PagesController extends AbstractController
 		            $this->deleteEventsByUserId();
 
 		            $entityManager = $this->getDoctrine()->getManager();
-		            $event = new TrainingEvent();
+		            $event = new TrainingEvent($user);
 
 		            $event = $this->addEventDefaults($event);
 
-		            $event->setParticipantId($user->getId());
 		            $event->setEventDate(new DateTime('June 10th, 2021'));
 		            $event->setTaskTitle('Blood Pressure');
 		            $event->setTaskDescription('Measure and record blood pressure');
@@ -624,11 +613,10 @@ class PagesController extends AbstractController
                     $this->deleteEventsByUserId();
 
                     $entityManager = $this->getDoctrine()->getManager();
-                    $event = new TrainingEvent();
+                    $event = new TrainingEvent($user);
 
                     $event = $this->addEventDefaults($event);
 
-                    $event->setParticipantId($user->getId());
                     $event->setEventDate(new DateTime('June 10th, 2021'));
                     $event->setTaskTitle('Weight');
                     $event->setTaskDescription('Measure and record weight');
@@ -645,9 +633,8 @@ class PagesController extends AbstractController
 
 		            $entityManager = $this->getDoctrine()->getManager();
 
-		            $event = new TrainingEvent();
+		            $event = new TrainingEvent($user);
 		            $event = $this->addEventDefaults($event);
-		            $event->setParticipantId($user->getId());
 		            $event->setEventDate(new DateTime('June 10th, 2021'));
 		            $event->setTaskTitle('Morning Medications');
 		            $event->setStartTime(new DateTime('June 10th, 2021 7:00am'));
@@ -655,9 +642,8 @@ class PagesController extends AbstractController
 
 		            $entityManager->persist($event);
 
-		            $event2 = new TrainingEvent();
+		            $event2 = new TrainingEvent($user);
 		            $event2 = $this->addEventDefaults($event2);
-		            $event2->setParticipantId($user->getId());
 		            $event2->setEventDate(new DateTime('June 10th, 2021'));
 		            $event2->setTaskTitle('Walk to Library');
 		            $event2->setStartTime(new DateTime('June 10th, 2021 12:30pm'));
@@ -665,9 +651,8 @@ class PagesController extends AbstractController
 
 		            $entityManager->persist($event2);
 
-		            $event3 = new TrainingEvent();
+		            $event3 = new TrainingEvent($user);
 		            $event3 = $this->addEventDefaults($event3);
-		            $event3->setParticipantId($user->getId());
 		            $event3->setEventDate(new DateTime('June 10th, 2021'));
 		            $event3->setTaskTitle('Gratitude Journal');
 		            $event3->setStartTime(new DateTime('June 10th, 2021 2:00pm'));
@@ -682,9 +667,8 @@ class PagesController extends AbstractController
 
 		            $entityManager = $this->getDoctrine()->getManager();
 
-		            $event = new TrainingEvent();
+		            $event = new TrainingEvent($user);
 		            $event = $this->addEventDefaults($event);
-		            $event->setParticipantId($user->getId());
 		            $event->setEventDate(new DateTime('June 10th, 2021'));
 		            $event->setTaskTitle('Morning Medications');
 		            $event->setStartTime(new DateTime('June 10th, 2021 7:00am'));
@@ -692,9 +676,8 @@ class PagesController extends AbstractController
 
 		            $entityManager->persist($event);
 
-		            $event2 = new TrainingEvent();
+		            $event2 = new TrainingEvent($user);
 		            $event2 = $this->addEventDefaults($event2);
-		            $event2->setParticipantId($user->getId());
 		            $event2->setEventDate(new DateTime('June 10th, 2021'));
 		            $event2->setTaskTitle('Blood Pressure Reading');
 		            $event2->setStartTime(new DateTime('June 10th, 2021 12:30pm'));
@@ -702,9 +685,8 @@ class PagesController extends AbstractController
 
 		            $entityManager->persist($event2);
 
-		            $event3 = new TrainingEvent();
+		            $event3 = new TrainingEvent($user);
 		            $event3 = $this->addEventDefaults($event3);
-		            $event3->setParticipantId($user->getId());
 		            $event3->setEventDate(new DateTime('June 10th, 2021'));
 		            $event3->setTaskTitle('Gratitude Journal');
 		            $event3->setStartTime(new DateTime('June 10th, 2021 2:00pm'));
@@ -745,17 +727,9 @@ class PagesController extends AbstractController
      */
     private function addEventDefaults(TrainingEvent $event)
     {
-//        $event->setEventToken('');
         $event->setAction('create');
-        $event->set_timestamp_local(new DateTime());
-        $event->set_timestamp_utcoffset('UTCo');
         $event->setEventType('');
-        $event->setEventDate(new DateTime());
         $event->setNoSpecifiedTime(0);
-        $event->setStartTime(NULL);
-        $event->setEndTime(NULL);
-        $event->setTaskTitle('');
-        $event->setTaskDescription('');
         $event->setPriority(0);
         $event->setReminderPriorSixth(0);
         $event->setReminderPriorQuarter(0);
@@ -766,7 +740,6 @@ class PagesController extends AbstractController
         $event->setRecurring(0);
         $event->setRecurringStartDate(NULL);
         $event->setRecurringEndDate(NULL);
-        $event->setRecurringFrequency('');
         $event->setRecurringSunday(0);
         $event->setRecurringMonday(0);
         $event->setRecurringTuesday(0);
@@ -809,7 +782,7 @@ class PagesController extends AbstractController
         $user = $this->getUser();
 
         $eventRepo = $doctrine->getRepository(TrainingEvent::class);
-        $event = $eventRepo->findOneBy(array('participantId' => $user->getId(), 'taskTitle' => $title, 'eventDate' => $dateTime));
+        $event = $eventRepo->findOneBy(array('user' => $user, 'taskTitle' => $title, 'eventDate' => $dateTime));
         if ($event) {
             $entityManager->remove($event);
         }
@@ -844,7 +817,7 @@ class PagesController extends AbstractController
 		$user = $this->getUser();
 
 		$eventRepo = $doctrine->getRepository(TrainingEvent::class);
-		$events = $eventRepo->findBy(array('participantId' => $user->getId()));
+		$events = $eventRepo->findBy(array('user' => $user));
 
 		foreach ($events as $event)
 		{
