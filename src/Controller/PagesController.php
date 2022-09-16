@@ -8,6 +8,7 @@
 
 namespace App\Controller;
 
+use App\Entity\BaseEvent;
 use App\Entity\Entry;
 use App\Entity\TrainingEntry;
 use App\Entity\TrainingEvent;
@@ -639,6 +640,8 @@ class PagesController extends BaseController
 		            $event->setTaskTitle('Morning Medications');
 		            $event->setStartTime(new DateTime('June 10th, 2021 7:00am'));
 		            $event->setEndTime(new DateTime('June 10th, 2021 7:30am'));
+		            $event->setIsHealthTrack(1);
+		            $event->setHealthTrackType( BaseEvent::TRACK_TYPE_MEDICATION);
 
 		            $entityManager->persist($event);
 
@@ -648,6 +651,8 @@ class PagesController extends BaseController
 		            $event2->setTaskTitle('Walk to Library');
 		            $event2->setStartTime(new DateTime('June 10th, 2021 12:30pm'));
 		            $event2->setEndTime(new DateTime('June 10th, 2021 1:15pm'));
+		            $event->setIsHealthTrack(1);
+		            $event->setHealthTrackType( BaseEvent::TRACK_TYPE_PHYSICAL);
 
 		            $entityManager->persist($event2);
 
@@ -673,6 +678,8 @@ class PagesController extends BaseController
 		            $event->setTaskTitle('Morning Medications');
 		            $event->setStartTime(new DateTime('June 10th, 2021 7:00am'));
 		            $event->setEndTime(new DateTime('June 10th, 2021 7:30am'));
+		            $event->setIsHealthTrack(1);
+		            $event->setHealthTrackType( BaseEvent::TRACK_TYPE_MEDICATION);
 
 		            $entityManager->persist($event);
 
@@ -682,6 +689,8 @@ class PagesController extends BaseController
 		            $event2->setTaskTitle('Blood Pressure Reading');
 		            $event2->setStartTime(new DateTime('June 10th, 2021 12:30pm'));
 		            $event2->setEndTime(new DateTime('June 10th, 2021 1:15pm'));
+		            $event->setIsHealthTrack(1);
+		            $event->setHealthTrackType( BaseEvent::TRACK_TYPE_BLOOD_PRESSURE);
 
 		            $entityManager->persist($event2);
 
