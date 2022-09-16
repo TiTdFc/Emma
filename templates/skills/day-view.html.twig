@@ -612,6 +612,7 @@
       // This is called when the todo-list item has the "view" button clicked.
       function openEventViewPopup(event)
       {
+         const eventId = event.id;
          $("#eventTitle").text(event.title);
          $("#eventDesc").text(event.description);
          $("#eventDate").text(event.date);

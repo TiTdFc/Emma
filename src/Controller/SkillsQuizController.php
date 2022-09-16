@@ -603,11 +603,11 @@ class SkillsQuizController extends BaseController
 			new GroupItem('repeatDaysSa', 'Sat', '1', ($event->getRecurringSaturday() == 1)));
 		$repeatDaysGroup = new RadioGroup('repeatDays', $repeatDays);
 		
-		$remStart =  ($event->getReminderAtEvent() == 1);
-		$remTen =  ($event->getReminderPriorSixth() == 1);
-		$remFifteen =  ($event->getReminderPriorQuarter() == 1);
-		$remThirty =  ($event->getReminderPriorHalf() == 1);
-		$remSixty =  ($event->getReminderPriorWhole() == 1);
+		$remStart =  $event->hasReminderAtEvent();
+		$remTen =  $event->getReminderPriorSixth();
+		$remFifteen =  $event->getReminderPriorQuarter();
+		$remThirty =  $event->getReminderPriorHalf();
+		$remSixty = $event->getReminderPriorWhole();
 		$someRem = ($remStart || $remTen || $remFifteen || $remThirty || $remSixty);
 		$reminderSpanItems = array(
 			new GroupItem('reminderSpanNone', 'None', '1', ($someRem == false)),
@@ -701,11 +701,9 @@ class SkillsQuizController extends BaseController
 			
 			$participantId = $user->getId();
 			
-			$event->setParticipantId($participantId);
 			$event->setEventToken('');
 			$event->setAction('create');
-			$event->set_timestamp_local(new DateTime());
-			$event->set_timestamp_utcoffset('UTCo');
+			$event->setTimestampLocal(new DateTime());
 			$event->setEventType('');
 			$event->setEventDate(new DateTime());
 			$event->setNoSpecifiedTime($nosTime ? 1 : 0);
