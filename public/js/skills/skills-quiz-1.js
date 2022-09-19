@@ -2534,6 +2534,36 @@ function notesView(quiz_num, folderNotes) {
             ];
             break;
 
+        // Page 507
+        case 25:
+            var enjoyhint_script_data = [
+                {
+                    // Step 1
+                    onBeforeStart: function() {
+                        $(document).ready(function(){
+                            $("#calendar-link").css("cssText", "pointer-events: none !important;");
+                            $("#health-link").css("cssText", "pointer-events: none !important;");
+                            $("#notes-link").css("cssText", "pointer-events: none !important;");
+                            $("#help-link").css("cssText", "pointer-events: none !important;");
+                            $("#healthActivities").css("cssText", "pointer-events: none !important;");
+                            $("#medicalInfo").css("cssText", "pointer-events: none !important;");
+                        })
+                        startTimer("today-link");
+                        setTimeout( function() {
+                            incorrectClick("today-link", 1, quiz_num);
+                        }, 10);
+                    },
+                    selector: '#today-link',
+                    event: 'click',
+                    description: 'We need to click on the Today link.',
+                    shape: 'rectangle',
+                    timeout: 0,
+                    showSkip: false,
+                    arrowColor: 'transparent',
+                }
+            ];
+            break;
+
         default:
             break;
     }
@@ -3180,6 +3210,8 @@ function healthView(quiz_num) {
                 }
             ];
             break;
+
+
     }
 
 
