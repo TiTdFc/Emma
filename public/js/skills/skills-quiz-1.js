@@ -2545,8 +2545,6 @@ function notesView(quiz_num, folderNotes) {
                             $("#health-link").css("cssText", "pointer-events: none !important;");
                             $("#notes-link").css("cssText", "pointer-events: none !important;");
                             $("#help-link").css("cssText", "pointer-events: none !important;");
-                            $("#healthActivities").css("cssText", "pointer-events: none !important;");
-                            $("#medicalInfo").css("cssText", "pointer-events: none !important;");
                         })
                         startTimer("today-link");
                         setTimeout( function() {
