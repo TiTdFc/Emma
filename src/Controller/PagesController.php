@@ -716,7 +716,7 @@ class PagesController extends BaseController
 
             // need to make sure the last events created by skills quizzes are removed
             if ($page->getId() === 144 || $page->getId() === 43 || $page->getId() === 245 || $page->getId() === 435 || $page->getId() === 531) {
-                $this->deleteEvents();
+                $this->deleteEventsByUserId();
                 $this->deleteEntriesByUserId();
             }
 
@@ -766,43 +766,6 @@ class PagesController extends BaseController
         $event->setIsHealthTrack(0);
 
         return $event;
-    }
-
-    /**
-     * Function for removing all of the skills quiz events
-     *
-     * @throws \Exception
-     */
-    private function deleteEvents()
-    {
-        $this->deleteHelper('Lunch with Mary', new DateTime('July 3rd, 2021'));
-        $this->deleteHelper('Breakfast with John', new DateTime('August 3rd, 2021'));
-        $this->deleteHelper('Blood Donation Volunteer Shift', new DateTime('June 10th, 2021'));
-        $this->deleteHelper('Homeless Shelter Volunteer Shift', new DateTime('June 10th, 2021'));
-        $this->deleteHelper('Laundry', new DateTime('June 10th, 2021'));
-        $this->deleteHelper('Mail Letter to Sarah', new DateTime('June 10th, 2021'));
-        $this->deleteHelper('Mail Letter to Sarah', new DateTime('June 9th, 2021'));
-        $this->deleteHelper('Bake Apple Pie', new DateTime('June 10th, 2021'));
-        $this->deleteHelper('Empty Dishwasher', new DateTime('June 10th, 2021'));
-        $this->deleteHelper('Pick up prescription', new DateTime('June 9th, 2021'));
-        $this->deleteHelper('Pick up prescription', new DateTime('June 10th, 2021'));
-        $this->deleteHelper('Bake cookies', new DateTime('June 10th, 2021'));
-
-    }
-
-    private function deleteHelper($title, $dateTime)
-    {
-        $doctrine = $this->getDoctrine();
-        $entityManager = $this->getDoctrine()->getManager();
-        $user = $this->getUser();
-
-        $eventRepo = $doctrine->getRepository(TrainingEvent::class);
-        $event = $eventRepo->findOneBy(array('user' => $user, 'taskTitle' => $title, 'eventDate' => $dateTime));
-        if ($event) {
-            $entityManager->remove($event);
-        }
-
-        $entityManager->flush();
     }
 
     private function deleteEntriesByUserId()
