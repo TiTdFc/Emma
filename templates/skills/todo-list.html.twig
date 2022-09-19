@@ -8,7 +8,8 @@
           data-event-date="{{ e.eventDate|date('F j, Y') }}"
           data-health-track-type="{{ e.healthTrackType }}"
           data-health-track-type-display="{{ e.healthTrackTypeDisplay }}"
-          data-health-track-data="{{ e.healthTrackData }}">
+          data-health-track-data="{{ e.healthTrackData }}"
+          id="todo-view-{{ loop.index }}">
          <td class="stack-item todo-body text-left">
             {% if e.endTime is not null %}
                <label for="event-{{ loop.index }}-check" class="static-fat-box">
