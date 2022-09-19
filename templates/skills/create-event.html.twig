@@ -867,7 +867,7 @@
             type: "POST",
             data: $(this).serialize(),
             success: function (data) {
-               window.location.href = "/skills/?y="+ year + "&m=" + (newMonth+1) + "&d=" + day + "&sq=" + sq + "&rc=" + rc;
+               window.location.href = "/skills/?y="+ year + "&m=" + newMonth + "&d=" + day + "&sq=" + sq + "&rc=" + rc;
             },
             error: function (jXHR, textStatus, errorThrown) {
                console.log(errorThrown);

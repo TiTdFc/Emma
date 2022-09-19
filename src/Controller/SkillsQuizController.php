@@ -48,7 +48,7 @@ class SkillsQuizController extends BaseController
 		if ($hasClientDate)
 		{
 			$y = $_GET['y'];
-			$m = $_GET['m'];
+			$m = $_GET['m'] + 1;
 			$d = $_GET['d'];
 
             $now = new DateTime("$y-$m-$d");
