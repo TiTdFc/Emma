@@ -2,17 +2,15 @@
 
 namespace App\Controller;
 
-use App\Entity\ClientDate;
+use App\Entity\EventDate;
 use App\Entity\TimedEvent;
 use App\Entity\TrainingEvent;
 use App\Entity\TrainingEventDate;
 use App\Repository\TrainingEventRepository;
 use App\Utility\ButtonItem;
 use App\Entity\Buttons;
+use App\Utility\DateUtil;
 use App\Utility\EventCollection;
-use App\Utility\EventInternal;
-use App\Utility\EventsFilter;
-use App\Utility\TrainingEventsFilter;
 use App\Utility\GridCol;
 use App\Utility\GridRow;
 use App\Utility\GroupItem;
@@ -40,76 +38,48 @@ class SkillsQuizController extends BaseController
      *
      * @return Response
      */
-    public function home()
+    public function home(Request $request)
     {
 		$hasYear = array_key_exists('y', $_GET);
 		$hasMonth = array_key_exists('m', $_GET);
 		$hasDay = array_key_exists('d', $_GET);
-		$hasClientDate = ($hasYear && $hasMonth && $hasDay);
-		
-		$clientDate = new ClientDate();
-		
+		$hasClientDate = $hasYear && $hasMonth && $hasDay;
+
 		if ($hasClientDate)
 		{
 			$y = $_GET['y'];
 			$m = $_GET['m'];
 			$d = $_GET['d'];
 
-			$clientDate->set = true;
-			$clientDate->y = $y;
-			$clientDate->m = $m;
-			$clientDate->d = $d;
+            $now = new DateTime("$y-$m-$d");
 		}
 		else
 		{
-			$clientDate->set = false;
+            $now = DateUtil::dateTimeWithTimezoneOffset(new DateTime(), $this->getUser()->getRegisteredUtcOffset());
 		}
-		
+
+        $clientDate = EventDate::fromDateTime($now);
+
+        $when = DateUtil::dateTimeWithTimezoneOffset($clientDate->toDateTime(), $this->getUser()->getRegisteredUtcOffset());
 		
 		$buttons = new Buttons();
-		$buttons->items = array();
-		$buttons->navs = array();
-		$buttons->others = array();
+		$buttons->addNav(ButtonItem::Home(false));
+		$buttons->addNav(ButtonItem::Calendar(true));
+		$buttons->addNav(ButtonItem::Heart(true));
+		$buttons->addNav(ButtonItem::Note(true));
 		
-		// navigation buttons:
-		
-		array_push($buttons->navs, new ButtonItem(
-			'home',
-			'TODAY',
-			'/',
-			false));
-		
-		array_push($buttons->navs, new ButtonItem(
-			'calendar',
-			'CALENDAR',
-			'/calendar',
-			true));
-		
-		array_push($buttons->navs, new ButtonItem(
-			'heart-icon',
-			'HEALTH',
-			'/health',
-			true));
-		
-		array_push($buttons->navs, new ButtonItem(
-			'note',
-			'NOTES',
-			'/notes',
-			true));
-		
-		array_push($buttons->others, new ButtonItem(
-			'circle-question',
-			'',
-			'/help',
-			true));
+		$buttons->addOther(ButtonItem::Help(true));
 
         return $this->render(
             'skills/day-view.html.twig',
-            array(
-				'clientDate' => $clientDate,
+            [
 				'navs' => $buttons->navs,
 				'others' => $buttons->others,
-				'items' => $buttons->items));
+				'items' => $buttons->items,
+                'when' => $when,
+                'clientDateSet' => $hasClientDate
+            ]
+        );
 	}
 	
 	/**
@@ -117,12 +87,8 @@ class SkillsQuizController extends BaseController
 	 * @return Response
 	 */
 	// format: y=yyyy m=mm d=dd h=hh i=ii
-	public function create()
+	public function create(EntityManagerInterface $entityManager)
 	{
-		$doctrine = $this->getDoctrine();
-		
-		$entityManager = $doctrine->getManager();
-		
 		$year =  $_GET['y'] ?? '2021';
 		$month = $_GET['m'] ?? '6';
 		$day = $_GET['d'] ?? '10';
@@ -282,15 +248,6 @@ class SkillsQuizController extends BaseController
 		{
 			$nosTime = array_key_exists('nos-time', $_POST);
 			$remNone = array_key_exists('reminderSpanNone', $_POST);
-			
-			// event-date
-			$hasDate = array_key_exists('event-date', $_POST);
-
-			// start-time
-			$hasStartTime = array_key_exists('start-time', $_POST);
-			
-			// end-time
-			$hasEndTime = array_key_exists('end-time', $_POST);
 			
 			$timeless = $nosTime || $remNone;
 			
@@ -696,7 +653,7 @@ class SkillsQuizController extends BaseController
 					$_POST);
 			
 			$timeless = ($nosTime || $remNone);
-			
+
 			$user = $this->getUser();
 
 			$event->setAction('create');
@@ -1362,7 +1319,7 @@ class SkillsQuizController extends BaseController
 
         $allEvents = $trainingEventRepository->findBy(['user' => $this->getUser()]);
         $eventCollection = new EventCollection($allEvents);
-        $events = $eventCollection->getAll();
+        $events = $eventCollection->getForDate(new DateTime($datestring));
 
         $relevantEvents = [];
         foreach ($events as $eventInternal)

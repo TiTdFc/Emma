@@ -219,6 +219,7 @@ class Keypad {
         this.$element = $(element);
         this.valueAsString = '';
         this.$input = $('.js-keypad-input-control');
+        this.onChange = () => {};
 
         this.$element.find('.number-pad-item[data-value]').on('click', (event) => {
             const value = event.currentTarget.dataset.value;
@@ -246,40 +247,11 @@ class Keypad {
         this.$input.html(value);
         this.$input[0].dataset.value = value;
         this.$input.trigger('change');
-
-        if (this.onChange) {
-            this.onChange(value);
-        }
+        this.onChange(value);
     }
 
     clearInput() {
         this.setInput('');
-    }
-
-    open(data) {
-        this.data = data;
-
-        let initialValue = '';
-        if (data.value) {
-            initialValue = data.value;
-        }
-
-        this.setInput(initialValue);
-
-        this.$element.modal('show');
-    }
-
-    close(onFinish) {
-        if (onFinish) {
-            const callback = () => {
-                onFinish();
-                this.$element.off('hidden.bs.modal', callback);
-            };
-
-            this.$element.on('hidden.bs.modal', callback);
-        }
-
-        this.$element.modal('hide');
     }
 }
 
@@ -1512,3 +1484,130 @@ class ModalSwitcher {
         $current.modal('show');
     }
 }
+
+/**
+ * BaseKeypadModal is a keypad inside a modal.
+ * It provides the logic to interact with the keys and the cancel/save behavior.
+ */
+class BaseKeypadModal {
+    constructor(element) {
+        this.$element = $(element);
+        this.$saveButton = this.$element.find('.js-save');
+        this.$cancelButton = this.$element.find('.js-cancel');
+        this.keypad = this.createKeypad(this.$element.find('[data-controller="keypad"]'));
+
+        this.closeEvent = null;
+        this.closeValue = undefined;
+        this.closeCallback = () => {};
+
+        this.keypad.onChange = (value) => {
+            this.setSaveEnabled(value !== '');
+        }
+
+        this.$saveButton.on('click', (event) => {
+            this.onSaveClick(event);
+        })
+
+        this.$cancelButton.on('click', (event) => {
+            this.onCancelClick(event);
+        });
+    }
+
+    createKeypad(element) {
+        throw new Error("Not implemented");
+    }
+
+    onSaveClick(event) {
+        this.closeEvent = event;
+        this.closeValue = this.keypad.valueAsString;
+    }
+
+    onCancelClick(event) {
+        this.closeEvent = event;
+        this.closeValue = undefined;
+    }
+
+    setSaveEnabled(enabled) {
+        if (enabled) {
+            this.$saveButton.removeAttr('disabled');
+        } else {
+            this.$saveButton.attr('disabled', true);
+        }
+    }
+
+    open(data) {
+        this.data = data;
+
+        let initialValue = '';
+        if (data.value) {
+            initialValue = data.value;
+        }
+
+        this.keypad.setInput(initialValue);
+        this.$element.find('.js-health-tracking-exercise-type').html(data.healthTrackTypeDisplay);
+    }
+}
+
+/**
+ * KeypadModal is a BaseKeypadModal that assumes Bootstrap is not loaded, or used for the modal logic.
+ * It will hide/show the modal setting the css display style to "none" / "block"
+ */
+class KeypadModal extends BaseKeypadModal {
+    onSaveClick(event) {
+        super.onSaveClick(event);
+        this.$element.css('display', 'none');
+        this.closeCallback(this.closeEvent, this.closeValue);
+    }
+
+    onCancelClick(event) {
+        super.onCancelClick(event);
+        this.$element.css('display', 'none');
+        this.closeCallback(this.closeEvent, this.closeValue);
+    }
+
+    open(data) {
+        super.open(data);
+        this.$element.css('display', 'block');
+    }
+
+    createKeypad(element) {
+        return new Keypad(element);
+    }
+}
+
+/**
+ * BootstrapKeypadModal is a BaseKeypadModal that assumes Bootstrap is used for the modal.
+ * It will show/hide the modal with .modal("hide"/"show"). Further, it will call the closeCallback when the bootstrap
+ * modal finishes its animation.
+ */
+class BootstrapKeypadModal extends BaseKeypadModal {
+    constructor(element) {
+        super(element);
+        this.$element.on('hidden.bs.modal', () => {
+            this.closeCallback(this.closeEvent, this.closeValue);
+            this.closeEvent = null;
+            this.closeValue = undefined;
+        })
+    }
+
+    onSaveClick(event) {
+        super.onSaveClick(event);
+        this.$element.modal('hide');
+    }
+
+    onCancelClick(event) {
+        super.onCancelClick(event);
+        this.$element.modal('hide');
+    }
+
+    open(data) {
+        super.open(data);
+        this.$element.modal('show');
+    }
+
+    createKeypad(element) {
+        return new BootstrapKeypad(element);
+    }
+}
+
+// TODO-Andrey use the new keypads in replacement of HealthTrackingInputModal for views\day-view.html.twig

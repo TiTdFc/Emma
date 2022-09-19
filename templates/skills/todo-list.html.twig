@@ -1,13 +1,14 @@
 <table class="vert-answers concise">
    {% for eventInternal in events %}
       {% set e = eventInternal.event %}
-      <tr class="todo-vert js-todo"
+      <tr class="todo-vert js-todo {% if e.completed %}bg-event-complete{% endif %}"
           data-id="{{ e.eventId }}"
           data-title="{{ e.taskTitle }}"
           data-description="{{ e.taskDescription }}"
           data-event-date="{{ e.eventDate|date('F j, Y') }}"
           data-health-track-type="{{ e.healthTrackType }}"
-          data-health-track-type-display="{{ e.healthTrackTypeDisplay }}">
+          data-health-track-type-display="{{ e.healthTrackTypeDisplay }}"
+          data-health-track-data="{{ e.healthTrackData }}">
          <td class="stack-item todo-body text-left">
             {% if e.endTime is not null %}
                <label for="event-{{ loop.index }}-check" class="static-fat-box">
@@ -61,7 +62,7 @@
                </tr>
                <tr>
                   <td>
-                     {% if e.recurring %}
+                     {% if eventInternal.basedOnRecurringEvent %}
                         <img class="todo-icon" src="/img/recurring_icon_100x100.png">
                      {% endif %}
                   </td>

@@ -275,3 +275,10 @@ body.modal-open {
 .bg-cyan {
     background-color: cyan;
 }
+.bg-event-complete {
+    background-color: #939292;
+}
+
+.bg-event-complete .static-fat-box {
+    background-color: inherit !important;
+}
