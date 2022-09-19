@@ -1234,10 +1234,10 @@
                return pArr[1];
          }
       }
-      var year = parseInt(getQueryDate("y"));
-      var month = parseInt(getQueryDate("m"));
-      var newMonth = month - 1;
-      var day = parseInt(getQueryDate("d"));
+      year = parseInt(getQueryDate("y"));
+      month = parseInt(getQueryDate("m"));
+      newMonth = month - 1;
+      day = parseInt(getQueryDate("d"));
 
       // Reference: https://stackoverflow.com/questions/28295870/how-to-pass-parameters-through-iframe-from-parent-html?noredirect=1&lq=1
       function getRunCount(runCount) {
@@ -1249,7 +1249,7 @@
                return pArr[1];
          }
       }
-      var rc = parseInt(getRunCount("rc"));  //rc = run count: how many times a page has been run to determine the steps needed
+      rc = parseInt(getRunCount("rc"));  //rc = run count: how many times a page has been run to determine the steps needed
 
       if (rc == 4) {
          // Get Skills Quiz number from query string
@@ -1262,7 +1262,7 @@
                   return pArr[1];
             }
          }
-         var sq = parseInt(getSkillsQuiz("sq"));
+         sq = parseInt(getSkillsQuiz("sq"));
          dayView5(sq); // sq = skills quiz id num
       }  else if (rc == 3) {
          // Get Skills Quiz number from query string
@@ -1275,7 +1275,7 @@
                   return pArr[1];
             }
          }
-         var sq = parseInt(getSkillsQuiz("sq"));
+         sq = parseInt(getSkillsQuiz("sq"));
          dayView4(sq); // sq = skills quiz id num
       }  else if (rc == 2) { // run the third set of steps from SQ
          // Get Skills Quiz number from query string
@@ -1288,7 +1288,7 @@
                   return pArr[1];
             }
          }
-         var sq = parseInt(getSkillsQuiz("sq"));
+         sq = parseInt(getSkillsQuiz("sq"));
          dayView3(sq); // sq = skills quiz id num
       }  else if (rc == 1) { // run the second set of steps from SQ
          // Get Skills Quiz number from query string
@@ -1301,7 +1301,7 @@
                   return pArr[1];
             }
          }
-         var sq = parseInt(getSkillsQuiz("sq"));
+         sq = parseInt(getSkillsQuiz("sq"));
          dayView2(sq); // sq = skills quiz id num
       }  else { // run the first set of steps from SQ or SQ from lesson 2
          // Get Skills Quiz number from query string
@@ -1314,7 +1314,7 @@
                   return pArr[1];
             }
          }
-         var sq = parseInt(getSkillsQuiz("sq"));
+         sq = parseInt(getSkillsQuiz("sq"));
          dayView(sq); // sq = skills quiz id num
       }
 

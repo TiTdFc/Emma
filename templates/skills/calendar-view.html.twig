@@ -345,8 +345,8 @@
                return pArr[1];
          }
       }
-      var old_rc = parseInt(getRunCount("rc"));  //rc = run count: how many times a page has been run to determine the steps needed
-      var rc = old_rc + 1;
+      old_rc = parseInt(getRunCount("rc"));  //rc = run count: how many times a page has been run to determine the steps needed
+      rc = old_rc + 1;
       
       if (old_rc == 3) {
          // Get Skills Quiz number from query string
@@ -359,7 +359,7 @@
                   return pArr[1];
             }
          }
-         var sq = parseInt(getSkillsQuiz("sq"));
+         sq = parseInt(getSkillsQuiz("sq"));
          calendarView3(sq); // sq = skills quiz id num
       }  else if (old_rc == 1) { // run the second set of steps from SQ
          // Get Skills Quiz number from query string
@@ -372,7 +372,7 @@
                   return pArr[1];
             }
          }
-         var sq = parseInt(getSkillsQuiz("sq"));
+         sq = parseInt(getSkillsQuiz("sq"));
          calendarView2(sq); // sq = skills quiz id num
       }  else { // run the first set of steps from SQ or SQ from lesson 2
          // Get Skills Quiz number from query string 
@@ -386,7 +386,7 @@
             }
          }
          
-         var sq = parseInt(getSkillsQuiz("sq"));
+         sq = parseInt(getSkillsQuiz("sq"));
          calendarView(sq); // sq = skills quiz id num
       }
    </script>
