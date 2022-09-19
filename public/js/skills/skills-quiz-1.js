@@ -2545,6 +2545,13 @@ function notesView(quiz_num, folderNotes) {
                             $("#health-link").css("cssText", "pointer-events: none !important;");
                             $("#notes-link").css("cssText", "pointer-events: none !important;");
                             $("#help-link").css("cssText", "pointer-events: none !important;");
+                            $("#healthActivities").css("cssText", "pointer-events: none !important;");
+                            $("#note-search").css("cssText", "pointer-events: none !important;");
+                            $("#sort-button").css("cssText", "pointer-events: none !important;");
+                            $("#folder-2").css("cssText", "pointer-events: none !important;");
+                            $("#folder-1").css("cssText", "pointer-events: none !important;");
+                            $("#add-new-folder").css("cssText", "pointer-events: none !important;");
+                            $("#add-new-note").css("cssText", "pointer-events: none !important;");
                         })
                         startTimer("today-link");
                         setTimeout( function() {
@@ -3628,6 +3635,129 @@ function dayView(quiz_num) {
                     showNext: false,
                     arrowColor: 'transparent',
                 }
+            ];
+            break;
+
+        // Page 507
+        case 25:
+            var enjoyhint_script_data = [
+                {
+                    // Step 2
+                    onBeforeStart: function() {
+                        $(document).ready(function() {
+                            $("#day-a-1").css("cssText", "pointer-events: none !important;");
+                            $("#day-a-2").css("cssText", "pointer-events: none !important;");
+                            $("#day-a-3").css("cssText", "pointer-events: none !important;");
+                            $("#day-a-4").css("cssText", "pointer-events: none !important;");
+                            $("#day-help").css("cssText", "pointer-events: none !important;");
+                            $("#new-event-link").css("cssText", "pointer-events: none !important;");
+                            $("#todo-view-1").css("cssText", "pointer-events: none !important;");
+                            $("#todo-view-3").css("cssText", "pointer-events: none !important;");
+                        })
+                        startTimer("todo-view-2");
+                        setTimeout( function() {
+                            incorrectClick("todo-view-2", 2, quiz_num);
+                        }, 10);
+                    },
+                    selector: '#todo-view-2',
+                    event: 'click',
+                    description: 'We need to select \"Walk to Library\" on the right hand side',
+                    shape: 'rectangle',
+                    timeout: 1000,
+                    showSkip: false,
+                    arrowColor: 'transparent',
+                },
+                {
+                    // Step 3
+                    onBeforeStart: function() {
+                        $(document).ready(function() {
+                            $("#day-a-1").css("cssText", "pointer-events: none !important;");
+                        })
+                        startTimer("goalInput");
+                        setTimeout( function() {
+                            incorrectClick("goalInput", 3, quiz_num);
+                        }, 10);
+                    },
+                    selector: '#goalInput',
+                    event: 'click',
+                    description: 'We need to click on the \"Tap Here\" input',
+                    shape: 'rectangle',
+                    timeout: 0,
+                    showSkip: false,
+                    arrowColor: 'transparent',
+                },
+                {
+                    // Step 4
+                    onBeforeStart: function() {
+                        $(document).ready(function() {
+                            $("#keypad-one").css("cssText", "pointer-events: none !important;");
+                            $("#keypad-two").css("cssText", "pointer-events: none !important;");
+                            $("#keypad-four").css("cssText", "pointer-events: none !important;");
+                            $("#keypad-five").css("cssText", "pointer-events: none !important;");
+                            $("#keypad-six").css("cssText", "pointer-events: none !important;");
+                            $("#keypad-seven").css("cssText", "pointer-events: none !important;");
+                            $("#keypad-eight").css("cssText", "pointer-events: none !important;");
+                            $("#keypad-nine").css("cssText", "pointer-events: none !important;");
+                            $("#keypad-zero").css("cssText", "pointer-events: none !important;");
+                            $("#keypad-cancel").css("cssText", "pointer-events: none !important;");
+                            $("#keypad-backspace").css("cssText", "pointer-events: none !important;");
+                            $("#numpad-cancel").css("cssText", "pointer-events: none !important;");
+                            $("#numpad-save").css("cssText", "pointer-events: none !important;");
+                        })
+                        startTimer("keypad-three");
+                        setTimeout( function() {
+                            incorrectClick("keypad-three", 4, quiz_num);
+                        }, 10);
+                    },
+                    selector: '#keypad-three',
+                    event: 'click',
+                    description: 'We need to click on the 3 button',
+                    shape: 'rectangle',
+                    timeout: 0,
+                    showSkip: false,
+                    arrowColor: 'transparent',
+                },
+                {
+                    // Step 5
+                    onBeforeStart: function() {
+                        $(document).ready(function() {
+                            $("#keypad-three").css("cssText", "pointer-events: none !important;");
+                            $("#keypad-zero").css("cssText", "pointer-events: auto !important;");
+                            $("#numpad-save").css("cssText", "pointer-events: none !important;");
+                        })
+                        startTimer("keypad-zero");
+                        setTimeout( function() {
+                            incorrectClick("keypad-zero", 5, quiz_num);
+                        }, 10);
+                    },
+                    selector: '#keypad-zero',
+                    event: 'click',
+                    description: 'We need to click on the 0 button',
+                    shape: 'rectangle',
+                    timeout: 0,
+                    showSkip: false,
+                    arrowColor: 'transparent',
+                },
+                {
+                    // Step 6
+                    onBeforeStart: function() {
+                        $(document).ready(function() {
+                            $("#keypad-zero").css("cssText", "pointer-events: none !important;");
+                            $("#numpad-save").css("cssText", "pointer-events: auto !important;");
+                        })
+                        startTimer("numpad-save");
+                        setTimeout( function() {
+                            incorrectClick("numpad-save", 6, quiz_num);
+                        }, 10);
+                    },
+                    selector: '#numpad-save',
+                    event: 'click',
+                    description: 'We need to click on the Save button',
+                    shape: 'rectangle',
+                    timeout: 0,
+                    showSkip: false,
+                    arrowColor: 'transparent',
+                },
             ];
             break;
 
