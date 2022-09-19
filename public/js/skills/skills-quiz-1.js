@@ -3758,6 +3758,46 @@ function dayView(quiz_num) {
                     showSkip: false,
                     arrowColor: 'transparent',
                 },
+                {
+                    // Step 7
+                    onBeforeStart: function() {
+                        $(document).ready(function() {
+                            $("#goalInputCancel").css("cssText", "pointer-events: none !important;");
+                            $("#goalInput").css("cssText", "pointer-events: none !important;");
+                        })
+                        startTimer("goalInputSave");
+                        setTimeout( function() {
+                            incorrectClick("goalInputSave", 7, quiz_num);
+                        }, 10);
+                    },
+                    selector: '#goalInputSave',
+                    event: 'click',
+                    description: 'We need to click on the Save button',
+                    shape: 'rectangle',
+                    timeout: 0,
+                    showSkip: false,
+                    arrowColor: 'transparent',
+                },
+                {
+                    // Step 8
+                    onBeforeStart: function() {
+                        $(document).ready(function() {
+                            $("#todo-view-3").css("cssText", "pointer-events: auto !important;");
+                            $("#goalInput").css("cssText", "pointer-events: none !important;");
+                        })
+                        startTimer("todo-view-3");
+                        setTimeout( function() {
+                            incorrectClick("todo-view-3", 8, quiz_num);
+                        }, 10);
+                    },
+                    selector: '#todo-view-3',
+                    event: 'click',
+                    description: 'We need to click on \"Gratitude Journal\"',
+                    shape: 'rectangle',
+                    timeout: 0,
+                    showSkip: false,
+                    arrowColor: 'transparent',
+                },
             ];
             break;
 
