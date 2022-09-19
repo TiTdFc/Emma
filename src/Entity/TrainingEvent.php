@@ -16,4 +16,22 @@ use Doctrine\ORM\Mapping as ORM;
  */
 class TrainingEvent extends BaseEvent
 {
+    public function getMedicationsData() {
+        $existingData = json_decode($this->healthTrackData, true);
+        if (null === $existingData) {
+            return null;
+        }
+
+        return [
+            'slot' => $existingData['slot'],
+            'value' => $existingData['value']
+        ];
+    }
+
+    public function setMedicationData(string $slot, bool $on) {
+        $this->healthTrackData = json_encode([
+            'slot' => $slot,
+            'value' => $on
+        ]);
+    }
 }
