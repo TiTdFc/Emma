@@ -1124,6 +1124,15 @@
             case "ert":
                healthTrackingCompleteEmotionModal.open(event);
                break
+            case "meds":
+               const when = document.getElementById('day-view').dataset.date;
+
+               $.post(`/skills/events/json/${event.id}/complete`, {
+                  when: when
+               }, (data, status) => {
+                  reloadTodo();
+               }, 'json');
+               break;
             default:
                healthTrackingCompleteModal.open(event);
          }
