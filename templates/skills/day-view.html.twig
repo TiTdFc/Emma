@@ -459,7 +459,7 @@
                <div class="d-flex flex-column flex-grow-1 align-items-center">
                   <div class="font-medium font-weight-bold">Diastolic</div>
                   <div
-                          id="input-blood-pressure-systolic"
+                          id="input-blood-pressure-diastolic"
                           class="mt-2 keypad-input-control black-gray-text flex-grow-1 w-100 js-input js-input-container"
                           data-value-key="diastolic"
                           data-value="0">
@@ -472,18 +472,21 @@
             <button
                     type="button"
                     class="btn btn-primary app-bs-btn app-bs-btn-primary font-weight-bold ignore-button js-cancel"
-                    data-dismiss="modal">
+                    data-dismiss="modal"
+                    id="blood-pressure-cancel">
                Cancel
             </button>
             <button
                     type="button"
-                    class="btn btn-primary app-bs-btn app-bs-btn-primary flex-grow-1 font-weight-bold js-save-and-view-graph invisible ignore-button">
+                    class="btn btn-primary app-bs-btn app-bs-btn-primary flex-grow-1 font-weight-bold js-save-and-view-graph invisible ignore-button"
+                    id="blood-pressure-save-and-view">
                <span class="spinner-border spinner-border-sm js-loader d-none" role="status" aria-hidden="true"></span>
                Save and View Graph
             </button>
             <button
                     type="button"
-                    class="btn btn-primary app-bs-btn app-bs-btn-primary font-weight-bold js-save ignore-button">
+                    class="btn btn-primary app-bs-btn app-bs-btn-primary font-weight-bold js-save ignore-button"
+                    id="blood-pressure-save">
                <span class="spinner-border spinner-border-sm js-loader d-none" role="status" aria-hidden="true"></span>
                Save
             </button>
