@@ -43,6 +43,45 @@
          background-color: black;
          color: white;
       }
+
+      .black-white-btn-group {
+         border: solid 2px black !important;
+         border-radius: 6px;
+         overflow: hidden;
+      }
+
+      .black-white-btn-group .btn {
+         padding-left: 20px;
+         padding-right: 20px;
+         border: none !important;
+         background-color: white !important;
+         color: black !important;
+         z-index: 0 !important;
+      }
+
+      .black-white-btn-group .btn:active {
+         border-radius: 0 !important;
+         border: none !important;
+         box-shadow: none !important;
+      }
+
+      .black-white-btn-group .btn.active {
+         border-radius: 0 !important;
+         box-shadow: none !important;
+      }
+
+      .black-white-btn-group .btn:hover {
+         z-index: 0 !important;
+      }
+
+      .black-white-btn-group .btn:focus {
+         box-shadow: none !important;
+      }
+
+      .black-white-btn-group .btn.active {
+         background-color: black !important;
+         color: white !important;
+      }
    </style>
 
 {% endblock %}
@@ -494,6 +533,64 @@
       </div>
    </div>
 </div>
+
+<div
+     id="health-tracking-complete-medication"
+     class="modal fade show popup"
+     tabindex="-1"
+     aria-labelledby="health-tracking-complete-rating"
+     aria-hidden="true">
+   <div class="modal-dialog modal-dialog-centered app-bs-modal app-bs-modal-fullscreen p-3">
+      <div class="modal-content">
+         <div class="modal-header">
+            <h5 class="modal-title font-medium w-100 text-center font-weight-bold">Health Tracking: Medications</h5>
+         </div>
+         <div class="modal-body d-flex flex-wrap flex-column align-items-center justify-content-center">
+            <div class="keypad-input-label js-keypad-input-label text-center p-2">Did you take all of your medications?</div>
+            <div class="d-flex">
+               <div class="btn-group btn-group-toggle black-white-btn-group d-flex" data-toggle="buttons">
+                  <label class="btn app-bs-btn btn-secondary app-bs-btn-secondary active">
+                     <input
+                             type="radio"
+                             name="health-tracking-complete-medication-option"
+                             value="false"
+                             checked>
+                     No
+                  </label>
+                  <label class="btn app-bs-btn btn-secondary app-bs-btn-secondary">
+                     <input
+                             type="radio"
+                             name="health-tracking-complete-medication-option"
+                             value="true">
+                     Yes
+                  </label>
+               </div>
+            </div>
+         </div>
+         <div class="modal-footer d-flex flex-column align-items-stretch align-items-md-baseline flex-md-row  pt-1">
+            <button
+                    type="button"
+                    class="btn btn-primary app-bs-btn app-bs-btn-primary font-weight-bold js-cancel ignore-button"
+                    data-dismiss="modal">
+               Cancel
+            </button>
+            <button
+                    type="button"
+                    class="btn btn-primary app-bs-btn app-bs-btn-primary flex-grow-1 font-weight-bold js-save-and-view-graph invisible ignore-button">
+               <span class="spinner-border spinner-border-sm js-loader d-none" role="status" aria-hidden="true"></span>
+               Save and View Graph
+            </button>
+            <button
+                    type="button"
+                    class="btn btn-primary app-bs-btn app-bs-btn-primary font-weight-bold js-save ignore-button">
+               <span class="spinner-border spinner-border-sm js-loader d-none" role="status" aria-hidden="true"></span>
+               Save
+            </button>
+         </div>
+      </div>
+   </div>
+</div>
+
 
 {% endblock %}
 
@@ -972,6 +1069,128 @@
          });
       }
 
+      class MedicationTrackingModal {
+         constructor(element) {
+            this.element = element;
+            this.healthTrackType = null;
+            this.$healthTrackingComplete = $(element);
+
+            this.$healthTrackingComplete.find(".js-cancel").on("click", () => {
+               this.$healthTrackingComplete.css("display", "none");
+            });
+
+            const $saveButtonElement = this.$healthTrackingComplete.find('.js-save');
+            this.saveButton = new LoadingButton($saveButtonElement[0]);
+            this.saveButton.on('click', (event) => {
+               this.save();
+            })
+
+            const $saveAndCancelButtonElement = this.$healthTrackingComplete.find('.js-save-and-view-graph');
+            this.saveAndCancelButton = new LoadingButton($saveAndCancelButtonElement[0]);
+            this.saveAndCancelButton.on('click', (event) => {
+               this.saveAndViewGraph();
+            });
+
+            $(this.element).find('input[name=health-tracking-complete-medication-option][value="true"]').on("click", () => {
+               this.setToggleState(true);
+            });
+
+            $(this.element).find('input[name=health-tracking-complete-medication-option][value="false"]').on("click", () => {
+               this.setToggleState(false);
+            });
+         }
+
+         onRatingItemSelected(event) {
+            $(this.element).find('.rating-item').removeClass('active');
+            $(event.currentTarget).addClass('active');
+
+            this.setValue(event.currentTarget.dataset.value);
+         }
+
+         save() {
+            this.saveButton.startLoading();
+            const eventId = this.data.id;
+            const healthTrackData = this.getData();
+
+            const when = document.getElementById('day-view').dataset.date;
+
+            // // TODO replace url
+            $.post(`/skills/events/json/${eventId}/complete`, {
+               data: healthTrackData,
+               when: when
+            }, (data, status) => {
+               $(this.element).css("display", "none");
+               reloadTodo();
+               this.saveButton.stopLoading();
+            }, 'json');
+         }
+
+         saveAndViewGraph() {
+            this.saveAndCancelButton.startLoading();
+            const eventId = this.data.id;
+
+            const healthTrackData = this.getData();
+            const graphUrl = this.data.graphUrl;
+
+            const when = document.getElementById('day-view').dataset.date;
+            $.post(`/events/json/${eventId}/complete`, {
+               data: healthTrackData,
+               when: when
+            }, (data, status) => {
+               this.saveAndCancelButton.stopLoading();
+               window.location.href = graphUrl;
+            }, 'json');
+         }
+
+         setSaveEnabled(enabled) {
+            const $healthTrackingComplete = $(this.element);
+
+            if (enabled) {
+               $healthTrackingComplete.find('.js-save-and-view-graph').removeAttr('disabled');
+               $healthTrackingComplete.find('.js-save').removeAttr('disabled');
+            } else {
+               $healthTrackingComplete.find('.js-save-and-view-graph').attr('disabled', true);
+               $healthTrackingComplete.find('.js-save').attr('disabled', true);
+            }
+         }
+
+         setValue(value) {
+            this.setSaveEnabled(true);
+         }
+
+         setToggleState(value) {
+            $(this.element).find('input[name=health-tracking-complete-medication-option][value="true"]').prop('checked', false);
+            $(this.element).find('input[name=health-tracking-complete-medication-option][value="true"]').parent().removeClass("active");
+            $(this.element).find('input[name=health-tracking-complete-medication-option][value="false"]').prop('checked', false);
+            $(this.element).find('input[name=health-tracking-complete-medication-option][value="false"]').parent().removeClass("active");
+
+            if (value) {
+               $(this.element).find('input[name=health-tracking-complete-medication-option][value="true"]').prop('checked', true);
+               $(this.element).find('input[name=health-tracking-complete-medication-option][value="true"]').parent().addClass("active");
+            } else {
+               $(this.element).find('input[name=health-tracking-complete-medication-option][value="false"]').prop('checked', true);
+               $(this.element).find('input[name=health-tracking-complete-medication-option][value="false"]').parent().addClass("active");
+            }
+         }
+
+         getData() {
+            const value = $(this.element).find('input[name=health-tracking-complete-medication-option]:checked').val();
+            return value;
+         }
+
+         open(data) {
+            this.data = data;
+            this.element.dataset.eventId = data.id;
+
+            const $element = $(this.element);
+            $element.find('.js-health-tracking-exercise-type').text(data.healthTrackTypeDisplay);
+            $element.find('[health-tracking-type]').val(data.healthTrackType);
+            this.setToggleState(false);
+
+            $(this.element).css("display", "block");
+         }
+      }
+
       let months =
               [  "January",
                  "February",
@@ -1042,6 +1261,11 @@
        * @type {HealthRatingTrackingModal}
        */
       let healthTrackingCompleteEmotionModal = null;
+
+      /**
+       * @type {MedicationTrackingModal}
+       */
+      let healthTrackingCompleteMedicationModal = null;
 
 
       function initFrames(x)
@@ -1125,13 +1349,7 @@
                healthTrackingCompleteEmotionModal.open(event);
                break
             case "meds":
-               const when = document.getElementById('day-view').dataset.date;
-
-               $.post(`/skills/events/json/${event.id}/complete`, {
-                  when: when
-               }, (data, status) => {
-                  reloadTodo();
-               }, 'json');
+               healthTrackingCompleteMedicationModal.open(event);
                break;
             default:
                healthTrackingCompleteModal.open(event);
@@ -1202,6 +1420,7 @@
          healthTrackingCompleteModal = new HealthTrackingModal(document.getElementById('health-tracking-complete'), healthTrackingInputModal);
          healthTrackingCompleteBloodPressureModal = new BloodPressureHealthTrackingModal(document.getElementById('health-tracking-complete-blood-pressure'), healthTrackingInputModal);
          healthTrackingCompleteEmotionModal = new HealthRatingTrackingModal(document.getElementById('emotion-tracking-complete-rating'), healthTrackingInputModal);
+         healthTrackingCompleteMedicationModal = new MedicationTrackingModal(document.getElementById('health-tracking-complete-medication'));
 
          $("#todo-container").on("click", ".js-view", (event) => {
             const root = $(event.currentTarget).parent().parent();
