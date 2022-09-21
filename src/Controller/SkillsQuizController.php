@@ -401,48 +401,32 @@ class SkillsQuizController extends BaseController
 							break;
 						}
 					case 'healthTrack':
-						{
-							$event->setIsHealthTrack(($val == 'YES') ? 1 : 0);
-							break;
-						}
+                        $event->setIsHealthTrack(($val == 'YES') ? 1 : 0);
+                        break;
                     case 'healthTrackType':
-                    {
                         $event->setHealthTrackType($val);
                         break;
-                    }
-                    case 'healthTrackTypeEmotionRating': {
+                    case 'healthTrackTypeEmotionRating':
                         $event->setHealthTrackData('{"ert":"' . $val . '"}');
                         break;
-                    }
+                    case 'healthTrackTypeHealthRating':
+                        $event->setHealthTrackData('{"hrt":"' . $val . '"}');
+                        break;
 					case 'reminderSpanStart':
-						{
-							$event->setReminderAtEvent($timeless ? 0 : $val);
-							break;
-						}
+                        $event->setReminderAtEvent($timeless ? 0 : $val);
+                        break;
 					case 'reminderSpanTen':
-						{
-							$event->setReminderPriorSixth($timeless ? 0 : $val);
-							
-							break;
-						}
+                        $event->setReminderPriorSixth($timeless ? 0 : $val);
+                        break;
 					case 'reminderSpanFifteen':
-						{
-							$event->setReminderPriorQuarter($timeless ? 0 : $val);
-							
-							break;
-						}
+                        $event->setReminderPriorQuarter($timeless ? 0 : $val);
+                        break;
 					case 'reminderSpanThirty':
-						{
-							$event->setReminderPriorHalf($timeless ? 0 : $val);
-							
-							break;
-						}
+                        $event->setReminderPriorHalf($timeless ? 0 : $val);
+                        break;
 					case 'reminderSpanSixty':
-						{
-							$event->setReminderPriorWhole($timeless ? 0 : $val);
-							
-							break;
-						}
+                        $event->setReminderPriorWhole($timeless ? 0 : $val);
+                        break;
 				}
 			}
 			

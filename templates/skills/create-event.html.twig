@@ -338,6 +338,7 @@
       </table>
       <input type="hidden" name="healthTrackType" value="{% if action != 'create' %}{{ healthTrackType }}{% endif %}" />
       <input type="hidden" name="healthTrackTypeEmotionRating" value="" />
+      <input type="hidden" name="healthTrackTypeHealthRating" value="" />
    </form>
 
    {# time edit popup form #}
@@ -827,6 +828,48 @@
                   <label for="emotion-loneliness" class="emotion-rating">Loneliness</label>
                   <input id="emotion-other" type="radio" name="ert" value="4"/>
                   <label for="emotion-other" class="emotion-rating">Other</label>
+               </div>
+            </div>
+            <div class="modal-footer d-flex justify-content-between">
+               <button
+                       type="button"
+                       class="btn btn-primary app-bs-btn app-bs-btn-primary js-cancel ignore-button"
+               >
+                  Cancel
+               </button>
+               <button
+                       type="button"
+                       class="btn btn-primary app-bs-btn app-bs-btn-primary ignore-button js-save"
+               >
+                  Select
+               </button>
+            </div>
+         </div>
+      </div>
+   </div>
+
+   <div id="health-rating-modal"
+        class="js-goal modal fade show popup"
+        tabindex="-1"
+        aria-labelledby="health-rating-modal"
+        aria-hidden="true">
+      <div id="emotion-rating-modal-content" class="modal-dialog modal-dialog-centered app-bs-modal app-bs-modal-fullscreen p-3">
+         <div class="modal-content">
+            <div class="modal-header">
+               <h5 class="modal-title w-100 text-center font-medium font-weight-bold mt-0">Select Health Rating Question</h5>
+            </div>
+            <div class="modal-body d-flex flex-wrap flex-column align-items-center justify-content-center">
+               <div class="emotion-container">
+                  <input id="health-sleep" type="radio" name="hrt" value="0"/>
+                  <label for="health-sleep" class="emotion-rating">Quality Sleep</label>
+                  <input id="health-healthy-eating" type="radio" name="hrt" value="1"/>
+                  <label for="health-healthy-eating" class="emotion-rating">Healthy Eating</label>
+                  <input id="health-fatigue" type="radio" name="hrt" value="2"/>
+                  <label for="health-fatigue" class="emotion-rating">Fatigue</label>
+                  <input id="health-pain" type="radio" name="hrt" value="3"/>
+                  <label for="health-pain" class="emotion-rating">Pain</label>
+                  <input id="health-other" type="radio" name="hrt" value="4"/>
+                  <label for="health-other" class="emotion-rating">Other</label>
                </div>
             </div>
             <div class="modal-footer d-flex justify-content-between">
@@ -1660,6 +1703,20 @@
          }
       }
 
+      class HealthRatingModal extends HealthModal {
+         constructor(element) {
+            super(element);
+
+            this.$element.find('input[name=hrt]').on("click", (event) => {
+               const value = $(event.currentTarget).val();
+               $("input[name=healthTrackTypeHealthRating]").val(value);
+            });
+         }
+         save() {
+            this.close();
+         }
+      }
+
       class HealthTrackingModal {
          /**
           * @param element { HTMLElement }
@@ -1967,6 +2024,7 @@
          const healthTrackingCompleteBloodPressureModal = new BloodPressureHealthTrackingModal(document.getElementById('health-tracking-complete-blood-pressure'), healthTrackingInputModal);
          const healthTrackingCompleteWeightModal = new WeightHealthTrackingModal(document.getElementById("weight-goal-modal"), healthTrackingInputModal);
          const emotionRatingModal = new EmotionRatingModal(document.getElementById("emotion-rating-modal"));
+         const healthRatingModal = new HealthRatingModal(document.getElementById("health-rating-modal"));
 
          jQuery("[name=healthTrack]").on("click", function(event) {
             const on = event.currentTarget.value === "YES";
@@ -2000,12 +2058,12 @@
             const healthTrackType = event.currentTarget.dataset.value;
             $("input[name=healthTrackType]").val(healthTrackType);
 
-            console.log(healthTrackType);
             switch(healthTrackType) {
                case "ert":
-                  // TODO-Andrey
-                  // Open the modal, and then based on the option set an additional field that must be processed in the create event method
                  emotionRatingModal.open();
+                  break;
+               case "hrt":
+                  healthRatingModal.open();
                   break;
                default:
                   $("#health-activities-modal").css("display", "none");
