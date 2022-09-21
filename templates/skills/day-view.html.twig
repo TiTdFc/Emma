@@ -375,6 +375,55 @@
 </div>
 
 <div
+        id="health-tracking-complete-rating"
+        class="modal fade show popup"
+        tabindex="-1"
+        aria-labelledby="health-tracking-complete-rating"
+        aria-hidden="true">
+   <div class="modal-dialog modal-dialog-centered app-bs-modal app-bs-modal-fullscreen p-3">
+      <div class="modal-content">
+         <div class="modal-header">
+            <h5 class="modal-title font-medium w-100 text-center font-weight-bold"></h5>
+         </div>
+         <div class="modal-body d-flex flex-wrap flex-column align-items-center justify-content-center">
+            <div class="keypad-input-label js-keypad-input-label p-2"></div>
+            <div class="d-flex justify-content-between w-100">
+               <div>Low</div>
+               <div>High</div>
+            </div>
+            <div class="d-flex w-100 rating-control mt-1">
+               <div class="flex-grow-1 rating-item br w-100 text-center js-rating-item" data-value="0" data-element="{{ elements.buttonSurveyLevel1Health }}">1</div>
+               <div class="flex-grow-1 rating-item br w-100 text-center js-rating-item" data-value="1" data-element="{{ elements.buttonSurveyLevel2Health }}">2</div>
+               <div class="flex-grow-1 rating-item br w-100 text-center js-rating-item" data-value="2" data-element="{{ elements.buttonSurveyLevel3Health }}">3</div>
+               <div class="flex-grow-1 rating-item br w-100 text-center js-rating-item" data-value="3" data-element="{{ elements.buttonSurveyLevel4Health }}">4</div>
+               <div class="flex-grow-1 rating-item w-100 text-center js-rating-item" data-value="4" data-element="{{ elements.buttonSurveyLevel5Health }}">5</div>
+            </div>
+         </div>
+         <div class="modal-footer d-flex flex-column align-items-stretch align-items-md-baseline flex-md-row pt-1">
+            <button
+                    type="button"
+                    class="btn btn-primary app-bs-btn app-bs-btn-primary font-weight-bold ignore-button js-cancel"
+                    data-dismiss="modal">
+               Cancel
+            </button>
+            <button
+                    type="button"
+                    class="btn btn-primary app-bs-btn app-bs-btn-primary flex-grow-1 font-weight-bold js-save-and-view-graph invisible ignore-button">
+               <span class="spinner-border spinner-border-sm js-loader d-none" role="status" aria-hidden="true"></span>
+               Save and View Graph
+            </button>
+            <button
+                    type="button"
+                    class="btn btn-primary app-bs-btn app-bs-btn-primary font-weight-bold js-save ignore-button">
+               <span class="spinner-border spinner-border-sm js-loader d-none" role="status" aria-hidden="true"></span>
+               Save
+            </button>
+         </div>
+      </div>
+   </div>
+</div>
+
+<div
         id="health-tracking-complete-value"
         class="modal fade show popup"
         tabindex="-1"
@@ -905,6 +954,10 @@
                this.onRatingItemSelected(event);
             })
 
+            this.$healthTrackingComplete.find('.js-cancel').on("click", () => {
+               this.$healthTrackingComplete.css("display", "none");
+            })
+
             const $saveButtonElement = this.$healthTrackingComplete.find('.js-save');
             this.saveButton = new LoadingButton($saveButtonElement[0]);
             this.saveButton.on('click', (event) => {
@@ -1007,10 +1060,13 @@
             let message = '';
 
             switch(data.healthTrackType) {
-               case 'hrt':
-                  message = this.getHealthGoalMessage(this.userHealthGoal);
+               case 'hrt': {
+                  const jsonData = JSON.parse(data.healthTrackData);
+                  const healthGoal = parseInt(jsonData.hrt, 10);
+                  message = this.getHealthGoalMessage(healthGoal);
                   $exerciseTypeMessage.text('Rate your level of ' + message + ':');
                   break;
+               }
                case 'ert':
                   const jsonData = JSON.parse(data.healthTrackData);
                   const emotionGoal = parseInt(jsonData.ert, 10);
@@ -1263,6 +1319,11 @@
       let healthTrackingCompleteEmotionModal = null;
 
       /**
+       * @type {HealthRatingTrackingModal}
+       */
+      let healthTrackingCompleteHealthModal = null;
+
+      /**
        * @type {MedicationTrackingModal}
        */
       let healthTrackingCompleteMedicationModal = null;
@@ -1348,6 +1409,9 @@
             case "ert":
                healthTrackingCompleteEmotionModal.open(event);
                break
+            case "hrt":
+               healthTrackingCompleteHealthModal.open(event);
+               break;
             case "meds":
                healthTrackingCompleteMedicationModal.open(event);
                break;
@@ -1420,6 +1484,7 @@
          healthTrackingCompleteModal = new HealthTrackingModal(document.getElementById('health-tracking-complete'), healthTrackingInputModal);
          healthTrackingCompleteBloodPressureModal = new BloodPressureHealthTrackingModal(document.getElementById('health-tracking-complete-blood-pressure'), healthTrackingInputModal);
          healthTrackingCompleteEmotionModal = new HealthRatingTrackingModal(document.getElementById('emotion-tracking-complete-rating'), healthTrackingInputModal);
+         healthTrackingCompleteHealthModal = new HealthRatingTrackingModal(document.getElementById('health-tracking-complete-rating'), healthTrackingInputModal);
          healthTrackingCompleteMedicationModal = new MedicationTrackingModal(document.getElementById('health-tracking-complete-medication'));
 
          $("#todo-container").on("click", ".js-view", (event) => {
