@@ -711,6 +711,36 @@ class PagesController extends BaseController
 		            $entityManager->flush();
 	            }
 
+                if ($page->getModelId() === 27) {
+                    $this->deleteEventsByUserId();
+
+                    $entityManager = $this->getDoctrine()->getManager();
+
+                    $event = new TrainingEvent($user);
+                    $event->setEventDate(new DateTime('June 10th, 2021'));
+                    $event->setTaskTitle('Optimism Rating');
+                    $event->setTaskDescription('Rate how optimistic I felt today');
+                    $event->setNoSpecifiedTime(true);
+
+                    $entityManager->persist($event);
+                    $entityManager->flush();
+                }
+
+                if ($page->getModelId() === 28) {
+                    $this->deleteEventsByUserId();
+
+                    $entityManager = $this->getDoctrine()->getManager();
+
+                    $event = new TrainingEvent($user);
+                    $event->setEventDate(new DateTime('June 10th, 2021'));
+                    $event->setTaskTitle('Loneliness Rating');
+                    $event->setTaskDescription('Rate how lonely I felt today');
+                    $event->setNoSpecifiedTime(true);
+
+                    $entityManager->persist($event);
+                    $entityManager->flush();
+                }
+
 
             } // end skills quiz check
 

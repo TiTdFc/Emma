@@ -2963,7 +2963,6 @@ function healthView(quiz_num) {
                 }
             ];
             break;
-
         // Page 422
         case 22:
             var enjoyhint_script_data = [
@@ -3324,6 +3323,7 @@ function dayView(quiz_num) {
                 },
             ];
             break;
+
         case 7: // SKILLS QUIZ 7 -----------------------------------------------------------------------------------------------------------------
             var enjoyhint_script_data = [
                 {
@@ -3400,6 +3400,7 @@ function dayView(quiz_num) {
                 }
             ];
             break;
+
         case 9: // SKILLS QUIZ 9 -----------------------------------------------------------------------------------------------------------------
             var enjoyhint_script_data = [
                 {
@@ -3632,7 +3633,6 @@ function dayView(quiz_num) {
                 }
             ];
             break;
-
         // Page 432
         case 24:
             var enjoyhint_script_data = [
@@ -3944,7 +3944,6 @@ function dayView(quiz_num) {
 
             ];
             break;
-
         // Page 510
         case 26:
             var enjoyhint_script_data = [
@@ -4278,6 +4277,139 @@ function dayView(quiz_num) {
                     showPrev: false,
                     arrowColor: 'transparent',
                 }
+
+
+            ];
+            break;
+
+        // Page 526
+        case 27:
+            var enjoyhint_script_data = [
+                {
+                    // Step 1
+                    onBeforeStart: function() {
+                        $(document).ready(function() {
+                            $("#day-a-1").css("cssText", "pointer-events: none !important;");
+                            $("#day-a-2").css("cssText", "pointer-events: none !important;");
+                            $("#day-a-3").css("cssText", "pointer-events: none !important;");
+                            $("#day-a-4").css("cssText", "pointer-events: none !important;");
+                            $("#day-help").css("cssText", "pointer-events: none !important;");
+                            $("#new-event-link").css("cssText", "pointer-events: none !important;");
+                        })
+                        startTimer("todo-view-1");
+                        setTimeout( function() {
+                            incorrectClick("todo-view-1", 1, quiz_num);
+                        }, 10);
+                    },
+                    selector: '#todo-view-1',
+                    event: 'click',
+                    description: 'We need to select \"Optimism Rating\"',
+                    shape: 'rectangle',
+                    timeout: 1000,
+                    showSkip: false,
+                    arrowColor: 'transparent',
+                },
+                {
+                    // Step 2
+                    onBeforeStart: function() {
+                        $(document).ready(function() {
+                            $("#day-a-1").css("cssText", "pointer-events: none !important;");
+                        })
+                        resetTimer("goalInput");
+                        setTimeout( function() {
+                            incorrectClick("goalInput", 2, quiz_num);
+                        }, 10);
+                    },
+                    selector: '#goalInput',
+                    event: 'click',
+                    description: 'We need to click on the \"Tap Here\" input',
+                    shape: 'rectangle',
+                    timeout: 0,
+                    showSkip: false,
+                    arrowColor: 'transparent',
+                },
+                // {
+                //     // End Step
+                //     onBeforeStart: function(){
+                //         $(document).ready(function(){
+                //             parent.nextPage();
+                //         });
+                //     },
+                //     selector: '#todo-view-2',
+                //     event: 'click',
+                //     description: '',
+                //     shape: 'rectangle',
+                //     timeout: 0,
+                //     showSkip: false,
+                //     showPrev: false,
+                //     arrowColor: 'transparent',
+                // }
+
+
+            ];
+            break;
+        // Page 529
+        case 28:
+            var enjoyhint_script_data = [
+                {
+                    // Step 1
+                    onBeforeStart: function() {
+                        $(document).ready(function() {
+                            $("#day-a-1").css("cssText", "pointer-events: none !important;");
+                            $("#day-a-2").css("cssText", "pointer-events: none !important;");
+                            $("#day-a-3").css("cssText", "pointer-events: none !important;");
+                            $("#day-a-4").css("cssText", "pointer-events: none !important;");
+                            $("#day-help").css("cssText", "pointer-events: none !important;");
+                            $("#new-event-link").css("cssText", "pointer-events: none !important;");
+                        })
+                        startTimer("todo-view-1");
+                        setTimeout( function() {
+                            incorrectClick("todo-view-1", 1, quiz_num);
+                        }, 10);
+                    },
+                    selector: '#todo-view-1',
+                    event: 'click',
+                    description: 'We need to select \"Loneliness Rating\"',
+                    shape: 'rectangle',
+                    timeout: 1000,
+                    showSkip: false,
+                    arrowColor: 'transparent',
+                },
+                {
+                    // Step 2
+                    onBeforeStart: function() {
+                        $(document).ready(function() {
+                            $("#day-a-1").css("cssText", "pointer-events: none !important;");
+                        })
+                        resetTimer("goalInput");
+                        setTimeout( function() {
+                            incorrectClick("goalInput", 2, quiz_num);
+                        }, 10);
+                    },
+                    selector: '#goalInput',
+                    event: 'click',
+                    description: 'We need to click on the \"Tap Here\" input',
+                    shape: 'rectangle',
+                    timeout: 0,
+                    showSkip: false,
+                    arrowColor: 'transparent',
+                },
+                // {
+                //     // End Step
+                //     onBeforeStart: function(){
+                //         $(document).ready(function(){
+                //             parent.nextPage();
+                //         });
+                //     },
+                //     selector: '#todo-view-2',
+                //     event: 'click',
+                //     description: '',
+                //     shape: 'rectangle',
+                //     timeout: 0,
+                //     showSkip: false,
+                //     showPrev: false,
+                //     arrowColor: 'transparent',
+                // }
 
 
             ];
