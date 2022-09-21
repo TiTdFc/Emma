@@ -29,7 +29,7 @@
                   <input
                           type="checkbox"
                           name="event-{{ e.eventId }}-check"
-                          id="event-{{ e.eventId }}-check"
+                          id="event-{{ loop.index }}-check"
                           {% if e.completed %}checked{% endif %}
                   >
                   <span class="static-fat-check"></span>
@@ -39,7 +39,7 @@
                   <input
                           type="checkbox"
                           name="event-{{ e.eventId }}-check"
-                          id="event-{{ e.eventId }}-check"
+                          id="event-{{ loop.index }}-check"
                           {% if e.completed %}checked{% endif %}
                   >
                   <span class="static-fat-check"></span>
