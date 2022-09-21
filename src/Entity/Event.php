@@ -2,21 +2,7 @@
 
 namespace App\Entity;
 
-use App\Traits\LocalTimestampableTrait;
-use App\Utility\BloodPressure;
-use App\Utility\CategoryValue;
-use App\Utility\CognitiveTestResult;
-use App\Utility\DateRange;
-use App\Utility\DateUtil;
-use App\Utility\EmotionRating;
-use App\Utility\HealthRating;
-use App\Utility\OpenDateRange;
-use App\Utility\Uuid;
-use DateTime;
-use DateTimeZone;
 use Doctrine\ORM\Mapping as ORM;
-use Exception;
-use LogicException;
 
 /**
  * Event
