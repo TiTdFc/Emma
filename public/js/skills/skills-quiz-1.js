@@ -4329,6 +4329,109 @@ function dayView(quiz_num) {
                     showSkip: false,
                     arrowColor: 'transparent',
                 },
+                {
+                    // Step 3
+                    onBeforeStart: function() {
+                        $(document).ready(function() {
+                            $("#event-date").css("cssText", "pointer-events: none !important;");
+                            $("#start-time").css("cssText", "pointer-events: none !important;");
+                            $("#nos-time-check").css("cssText", "pointer-events: none !important;");
+                            $("#event-title").css("cssText", "pointer-events: none !important;");
+                            $("#event-description").css("cssText", "pointer-events: none !important;");
+                            $("#hiPriNo").css("cssText", "pointer-events: none !important;");
+                            $("#hiPriYes").css("cssText", "pointer-events: none !important;");
+                            $("#td-1").css("cssText", "pointer-events: none !important;");
+                            $("#td-2").css("cssText", "pointer-events: none !important;");
+                            $("#td-3").css("cssText", "pointer-events: none !important;");
+                            $("#td-4").css("cssText", "pointer-events: none !important;");
+                            $("#td-5").css("cssText", "pointer-events: none !important;");
+                            $("#td-6").css("cssText", "pointer-events: none !important;");
+                            $("#repeat-options").css("cssText", "pointer-events: none !important;");
+                            $("#healthTrackNo").css("cssText", "pointer-events: none !important;");
+                        })
+                        resetTimer("healthTrackYes");
+                        setTimeout( function() {
+                            incorrectClick("healthTrackYes", 3, quiz_num);
+                        }, 10);
+                    },
+                    selector: '#healthTrackYes',
+                    event: 'click',
+                    description: 'We need to click Yes for \"Health Tracking\"',
+                    shape: 'rectangle',
+                    timeout: 0,
+                    showSkip: false,
+                    arrowColor: 'transparent',
+                },
+                {
+                    // Step 4
+                    onBeforeStart: function() {
+                        $(document).ready(function() {
+                            $("#modal-weight").css("cssText", "pointer-events: none !important;");
+                            $("#modal-blood-pressure").css("cssText", "pointer-events: none !important;");
+                            $("#modal-blood-medications").css("cssText", "pointer-events: none !important;");
+                            $("#modal-physical-exercise").css("cssText", "pointer-events: none !important;");
+                            $("#modal-cognitive-exercise").css("cssText", "pointer-events: none !important;");
+                            $("#modal-wellbeing").css("cssText", "pointer-events: none !important;");
+                            $("#modal-health-rating").css("cssText", "pointer-events: none !important;");
+                            $("#health-activities-modal-cancel").css("cssText", "pointer-events: none !important;");
+                        })
+                        resetTimer("modal-emotion-rating");
+                        setTimeout( function() {
+                            incorrectClick("modal-emotion-rating", 4, quiz_num);
+                        }, 10);
+                    },
+                    selector: '#modal-emotion-rating',
+                    event: 'click',
+                    description: 'We need to click on \"Emotion Rating\"',
+                    shape: 'rectangle',
+                    timeout: 0,
+                    showSkip: false,
+                    arrowColor: 'transparent',
+                },
+                {
+                    // Step 5
+                    onBeforeStart: function() {
+                        $(document).ready(function() {
+                            $("#emotion-cancel").css("cssText", "pointer-events: none !important;");
+                            $("#emotion-select").css("cssText", "pointer-events: none !important;");
+                            $("#emotion-happiness").css("cssText", "pointer-events: none !important;");
+                            $("#emotion-stress").css("cssText", "pointer-events: none !important;");
+                            $("#emotion-loneliness").css("cssText", "pointer-events: none !important;");
+                            $("#emotion-other").css("cssText", "pointer-events: none !important;");
+                        })
+                        resetTimer("emotion-optimism");
+                        setTimeout( function() {
+                            incorrectClick("emotion-optimism", 5, quiz_num);
+                        }, 10);
+                    },
+                    selector: '#emotion-optimism',
+                    event: 'click',
+                    description: 'We need to click on \"Optimism\"',
+                    shape: 'rectangle',
+                    timeout: 0,
+                    showSkip: false,
+                    arrowColor: 'transparent',
+                },
+                {
+                    // Step 6
+                    onBeforeStart: function() {
+                        $(document).ready(function() {
+                            $("#emotion-optimism").css("cssText", "pointer-events: none !important;");
+                            $("#emotion-select").css("cssText", "pointer-events: auto !important;");
+                        })
+                        resetTimer("emotion-select");
+                        setTimeout( function() {
+                            incorrectClick("emotion-select", 6, quiz_num);
+                        }, 10);
+                    },
+                    selector: '#emotion-select',
+                    event: 'click',
+                    description: 'We need to click on \"Select\" button',
+                    shape: 'rectangle',
+                    timeout: 0,
+                    showSkip: false,
+                    arrowColor: 'transparent',
+                },
                 // {
                 //     // End Step
                 //     onBeforeStart: function(){
@@ -4391,6 +4494,109 @@ function dayView(quiz_num) {
                     selector: '#eventViewEdit',
                     event: 'click',
                     description: 'We need to click on the \"Edit\" button',
+                    shape: 'rectangle',
+                    timeout: 0,
+                    showSkip: false,
+                    arrowColor: 'transparent',
+                },
+                {
+                    // Step 3
+                    onBeforeStart: function() {
+                        $(document).ready(function() {
+                            $("#event-date").css("cssText", "pointer-events: none !important;");
+                            $("#start-time").css("cssText", "pointer-events: none !important;");
+                            $("#nos-time-check").css("cssText", "pointer-events: none !important;");
+                            $("#event-title").css("cssText", "pointer-events: none !important;");
+                            $("#event-description").css("cssText", "pointer-events: none !important;");
+                            $("#hiPriNo").css("cssText", "pointer-events: none !important;");
+                            $("#hiPriYes").css("cssText", "pointer-events: none !important;");
+                            $("#td-1").css("cssText", "pointer-events: none !important;");
+                            $("#td-2").css("cssText", "pointer-events: none !important;");
+                            $("#td-3").css("cssText", "pointer-events: none !important;");
+                            $("#td-4").css("cssText", "pointer-events: none !important;");
+                            $("#td-5").css("cssText", "pointer-events: none !important;");
+                            $("#td-6").css("cssText", "pointer-events: none !important;");
+                            $("#repeat-options").css("cssText", "pointer-events: none !important;");
+                            $("#healthTrackNo").css("cssText", "pointer-events: none !important;");
+                        })
+                        resetTimer("healthTrackYes");
+                        setTimeout( function() {
+                            incorrectClick("healthTrackYes", 3, quiz_num);
+                        }, 10);
+                    },
+                    selector: '#healthTrackYes',
+                    event: 'click',
+                    description: 'We need to click Yes for \"Health Tracking\"',
+                    shape: 'rectangle',
+                    timeout: 0,
+                    showSkip: false,
+                    arrowColor: 'transparent',
+                },
+                {
+                    // Step 4
+                    onBeforeStart: function() {
+                        $(document).ready(function() {
+                            $("#modal-weight").css("cssText", "pointer-events: none !important;");
+                            $("#modal-blood-pressure").css("cssText", "pointer-events: none !important;");
+                            $("#modal-blood-medications").css("cssText", "pointer-events: none !important;");
+                            $("#modal-physical-exercise").css("cssText", "pointer-events: none !important;");
+                            $("#modal-cognitive-exercise").css("cssText", "pointer-events: none !important;");
+                            $("#modal-wellbeing").css("cssText", "pointer-events: none !important;");
+                            $("#modal-health-rating").css("cssText", "pointer-events: none !important;");
+                            $("#health-activities-modal-cancel").css("cssText", "pointer-events: none !important;");
+                        })
+                        resetTimer("modal-emotion-rating");
+                        setTimeout( function() {
+                            incorrectClick("modal-emotion-rating", 4, quiz_num);
+                        }, 10);
+                    },
+                    selector: '#modal-emotion-rating',
+                    event: 'click',
+                    description: 'We need to click on \"Emotion Rating\"',
+                    shape: 'rectangle',
+                    timeout: 0,
+                    showSkip: false,
+                    arrowColor: 'transparent',
+                },
+                {
+                    // Step 5
+                    onBeforeStart: function() {
+                        $(document).ready(function() {
+                            $("#emotion-cancel").css("cssText", "pointer-events: none !important;");
+                            $("#emotion-select").css("cssText", "pointer-events: none !important;");
+                            $("#emotion-happiness").css("cssText", "pointer-events: none !important;");
+                            $("#emotion-stress").css("cssText", "pointer-events: none !important;");
+                            $("#emotion-optimism").css("cssText", "pointer-events: none !important;");
+                            $("#emotion-other").css("cssText", "pointer-events: none !important;");
+                        })
+                        resetTimer("emotion-loneliness");
+                        setTimeout( function() {
+                            incorrectClick("emotion-loneliness", 5, quiz_num);
+                        }, 10);
+                    },
+                    selector: '#emotion-loneliness',
+                    event: 'click',
+                    description: 'We need to click on \"Optimism\"',
+                    shape: 'rectangle',
+                    timeout: 0,
+                    showSkip: false,
+                    arrowColor: 'transparent',
+                },
+                {
+                    // Step 6
+                    onBeforeStart: function() {
+                        $(document).ready(function() {
+                            $("#emotion-loneliness").css("cssText", "pointer-events: none !important;");
+                            $("#emotion-select").css("cssText", "pointer-events: auto !important;");
+                        })
+                        resetTimer("emotion-select");
+                        setTimeout( function() {
+                            incorrectClick("emotion-select", 6, quiz_num);
+                        }, 10);
+                    },
+                    selector: '#emotion-select',
+                    event: 'click',
+                    description: 'We need to click on \"Select\" button',
                     shape: 'rectangle',
                     timeout: 0,
                     showSkip: false,
