@@ -602,6 +602,7 @@
                      <input
                              type="radio"
                              name="health-tracking-complete-medication-option"
+                             id="health-tracking-no"
                              value="false"
                              checked>
                      No
@@ -610,6 +611,7 @@
                      <input
                              type="radio"
                              name="health-tracking-complete-medication-option"
+                             id="health-tracking-yes"
                              value="true">
                      Yes
                   </label>
@@ -620,18 +622,21 @@
             <button
                     type="button"
                     class="btn btn-primary app-bs-btn app-bs-btn-primary font-weight-bold js-cancel ignore-button"
+                    id="health-tracking-modal-cancel"
                     data-dismiss="modal">
                Cancel
             </button>
             <button
                     type="button"
-                    class="btn btn-primary app-bs-btn app-bs-btn-primary flex-grow-1 font-weight-bold js-save-and-view-graph invisible ignore-button">
+                    class="btn btn-primary app-bs-btn app-bs-btn-primary flex-grow-1 font-weight-bold js-save-and-view-graph invisible ignore-button"
+                    id="health-tracking-modal-save-and-view">
                <span class="spinner-border spinner-border-sm js-loader d-none" role="status" aria-hidden="true"></span>
                Save and View Graph
             </button>
             <button
                     type="button"
-                    class="btn btn-primary app-bs-btn app-bs-btn-primary font-weight-bold js-save ignore-button">
+                    class="btn btn-primary app-bs-btn app-bs-btn-primary font-weight-bold js-save ignore-button"
+                    id="health-tracking-modal-save">
                <span class="spinner-border spinner-border-sm js-loader d-none" role="status" aria-hidden="true"></span>
                Save
             </button>
