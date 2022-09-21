@@ -4213,7 +4213,7 @@ function dayView(quiz_num) {
                             incorrectClick("todo-view-1", 12, quiz_num);
                         }, 10);
                     },
-                    selector: '#todo-view-3',
+                    selector: '#todo-view-1',
                     event: 'click',
                     description: 'We need to click on \"Morning Medications\"',
                     shape: 'rectangle',
@@ -4221,6 +4221,65 @@ function dayView(quiz_num) {
                     showSkip: false,
                     arrowColor: 'transparent',
                 },
+                {
+                    // Step 13
+                    onBeforeStart: function() {
+                        $(document).ready(function() {
+                            $("#health-tracking-modal-save").css("cssText", "pointer-events: none !important;");
+                            $("#health-tracking-modal-cancel").css("cssText", "pointer-events: none !important;");
+                        })
+                        resetTimer("health-tracking-yes");
+                        setTimeout( function() {
+                            incorrectClick("health-tracking-yes", 13, quiz_num);
+                        }, 10);
+                    },
+                    selector: '#health-tracking-yes',
+                    event: 'click',
+                    description: 'We need to click on \"Yes\"',
+                    shape: 'rectangle',
+                    timeout: 0,
+                    showSkip: false,
+                    arrowColor: 'transparent',
+                },
+                {
+                    // Step 14
+                    onBeforeStart: function() {
+                        $(document).ready(function() {
+                            $("#health-tracking-modal-save").css("cssText", "pointer-events: auto !important;");
+                            $("#health-tracking-yes").css("cssText", "pointer-events: none !important;");
+                            $("#health-tracking-no").css("cssText", "pointer-events: none !important;");
+                        })
+                        resetTimer("health-tracking-modal-save");
+                        setTimeout( function() {
+                            incorrectClick("health-tracking-modal-save", 14, quiz_num);
+                        }, 10);
+                    },
+                    selector: '#health-tracking-modal-save',
+                    event: 'click',
+                    description: 'We need to click on \"Save\"',
+                    shape: 'rectangle',
+                    timeout: 0,
+                    showSkip: false,
+                    arrowColor: 'transparent',
+                },
+                {
+                    // End Step
+                    onBeforeStart: function(){
+                        $(document).ready(function(){
+                            parent.nextPage();
+                        });
+                    },
+                    selector: '#todo-view-2',
+                    event: 'click',
+                    description: '',
+                    shape: 'rectangle',
+                    timeout: 0,
+                    showSkip: false,
+                    showPrev: false,
+                    arrowColor: 'transparent',
+                }
+
+
             ];
             break;
 
