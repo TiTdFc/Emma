@@ -4296,14 +4296,14 @@ function dayView(quiz_num) {
                             $("#day-help").css("cssText", "pointer-events: none !important;");
                             $("#new-event-link").css("cssText", "pointer-events: none !important;");
                         })
-                        startTimer("todo-view-1");
+                        startTimer("event-1-view");
                         setTimeout( function() {
-                            incorrectClick("todo-view-1", 1, quiz_num);
+                            incorrectClick("event-1-view", 1, quiz_num);
                         }, 10);
                     },
-                    selector: '#todo-view-1',
+                    selector: '#event-1-view',
                     event: 'click',
-                    description: 'We need to select \"Optimism Rating\"',
+                    description: 'We need to select \"Optimism Rating\" View button',
                     shape: 'rectangle',
                     timeout: 1000,
                     showSkip: false,
@@ -4313,16 +4313,17 @@ function dayView(quiz_num) {
                     // Step 2
                     onBeforeStart: function() {
                         $(document).ready(function() {
-                            $("#day-a-1").css("cssText", "pointer-events: none !important;");
+                            $("#eventViewCancel").css("cssText", "pointer-events: none !important;");
+                            $("#eventViewDelete").css("cssText", "pointer-events: none !important;");
                         })
-                        resetTimer("goalInput");
+                        resetTimer("eventViewEdit");
                         setTimeout( function() {
-                            incorrectClick("goalInput", 2, quiz_num);
+                            incorrectClick("eventViewEdit", 2, quiz_num);
                         }, 10);
                     },
-                    selector: '#goalInput',
+                    selector: '#eventViewEdit',
                     event: 'click',
-                    description: 'We need to click on the \"Tap Here\" input',
+                    description: 'We need to click on the \"Edit\" button',
                     shape: 'rectangle',
                     timeout: 0,
                     showSkip: false,
@@ -4362,14 +4363,14 @@ function dayView(quiz_num) {
                             $("#day-help").css("cssText", "pointer-events: none !important;");
                             $("#new-event-link").css("cssText", "pointer-events: none !important;");
                         })
-                        startTimer("todo-view-1");
+                        startTimer("event-1-view");
                         setTimeout( function() {
-                            incorrectClick("todo-view-1", 1, quiz_num);
+                            incorrectClick("event-1-view", 1, quiz_num);
                         }, 10);
                     },
-                    selector: '#todo-view-1',
+                    selector: '#event-1-view',
                     event: 'click',
-                    description: 'We need to select \"Loneliness Rating\"',
+                    description: 'We need to select \"Loneliness Rating\" View button',
                     shape: 'rectangle',
                     timeout: 1000,
                     showSkip: false,
@@ -4379,16 +4380,17 @@ function dayView(quiz_num) {
                     // Step 2
                     onBeforeStart: function() {
                         $(document).ready(function() {
-                            $("#day-a-1").css("cssText", "pointer-events: none !important;");
+                            $("#eventViewCancel").css("cssText", "pointer-events: none !important;");
+                            $("#eventViewDelete").css("cssText", "pointer-events: none !important;");
                         })
-                        resetTimer("goalInput");
+                        resetTimer("eventViewEdit");
                         setTimeout( function() {
-                            incorrectClick("goalInput", 2, quiz_num);
+                            incorrectClick("eventViewEdit", 2, quiz_num);
                         }, 10);
                     },
-                    selector: '#goalInput',
+                    selector: '#eventViewEdit',
                     event: 'click',
-                    description: 'We need to click on the \"Tap Here\" input',
+                    description: 'We need to click on the \"Edit\" button',
                     shape: 'rectangle',
                     timeout: 0,
                     showSkip: false,
