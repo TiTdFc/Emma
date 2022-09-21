@@ -1406,22 +1406,30 @@
       // This is called when the todo-list item is clicked (excluding the "view" button)
       function select(event, currentTarget)
       {
-         // console.log(event);
-         switch(event.healthTrackType) {
-            case "bp":
-               healthTrackingCompleteBloodPressureModal.open(event);
-               break;
-            case "ert":
-               healthTrackingCompleteEmotionModal.open(event);
-               break
-            case "hrt":
-               healthTrackingCompleteHealthModal.open(event);
-               break;
-            case "meds":
-               healthTrackingCompleteMedicationModal.open(event);
-               break;
-            default:
-               healthTrackingCompleteModal.open(event);
+         if (event.isHealthTrack) {
+            switch (event.healthTrackType) {
+               case "bp":
+                  healthTrackingCompleteBloodPressureModal.open(event);
+                  break;
+               case "ert":
+                  healthTrackingCompleteEmotionModal.open(event);
+                  break
+               case "hrt":
+                  healthTrackingCompleteHealthModal.open(event);
+                  break;
+               case "meds":
+                  healthTrackingCompleteMedicationModal.open(event);
+                  break;
+               default:
+                  healthTrackingCompleteModal.open(event);
+            }
+         } else {
+            const when = document.getElementById('day-view').dataset.date;
+            $.post(`/skills/events/json/${event.id}/complete`, {
+               when: when
+            }, (data, status) => {
+               reloadTodo();
+            }, 'json');
          }
       }
 
