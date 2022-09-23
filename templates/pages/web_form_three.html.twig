@@ -162,16 +162,19 @@
 
             jQuery('.option').click(function ()
             {
-                var selected = $( ".lightblue-selected" ).length;
+                // var selected = $( ".lightblue-selected" ).length;
+
+                $( ".lightblue-selected" ).removeClass('lightblue-selected');
+                $(this).toggleClass('lightblue-selected');
 
                 // if 4 items are selected only allow user to deselect
-                if (selected < 4) {
-                    $(this).toggleClass('lightblue-selected');
-                } else {
-                    if ($(this).hasClass('lightblue-selected')) {
-                        $(this).toggleClass('lightblue-selected');
-                    }
-                }
+                // if (selected < 4) {
+                //     $(this).toggleClass('lightblue-selected');
+                // } else {
+                //     if ($(this).hasClass('lightblue-selected')) {
+                //         $(this).toggleClass('lightblue-selected');
+                //     }
+                // }
             });
 
             jQuery('#hint').click(function ()
