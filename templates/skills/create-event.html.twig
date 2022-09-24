@@ -1674,6 +1674,7 @@
             this.saveButton = new LoadingButton(this.$element.find('.js-save')[0]);
             this.saveButton.on("click", () => {
                this.save();
+               $("#health-activities-modal").css("display", "none");
             })
 
             this.$closeButton.on("click", () => {
@@ -1707,6 +1708,7 @@
          }
          save() {
             this.close();
+            $("#health-activities-modal").css("display", "none");
          }
       }
 
