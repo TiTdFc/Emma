@@ -408,10 +408,14 @@ class SkillsQuizController extends BaseController
                         $event->setHealthTrackType($val);
                         break;
                     case 'healthTrackTypeEmotionRating':
-                        $event->setHealthTrackData('{"ert":"' . $val . '"}');
+                        if ($val != "") {
+                            $event->setHealthTrackData('{"ert":"'.$val.'"}');
+                        }
                         break;
                     case 'healthTrackTypeHealthRating':
-                        $event->setHealthTrackData('{"hrt":"' . $val . '"}');
+                        if ($val != "") {
+                            $event->setHealthTrackData('{"hrt":"'.$val.'"}');
+                        }
                         break;
 					case 'reminderSpanStart':
                         $event->setReminderAtEvent($timeless ? 0 : $val);
@@ -842,10 +846,14 @@ class SkillsQuizController extends BaseController
                         $event->setHealthTrackType($val);
                         break;
                     case 'healthTrackTypeEmotionRating':
-                        $event->setHealthTrackData('{"ert":"' . $val . '"}');
+                        if ($val != "") {
+                            $event->setHealthTrackData('{"ert":"'.$val.'"}');
+                        }
                         break;
                     case 'healthTrackTypeHealthRating':
-                        $event->setHealthTrackData('{"hrt":"' . $val . '"}');
+                        if ($val != "") {
+                            $event->setHealthTrackData('{"hrt":"'.$val.'"}');
+                        }
                         break;
 					case 'reminderSpanStart':
 						{
