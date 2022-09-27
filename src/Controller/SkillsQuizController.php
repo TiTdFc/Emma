@@ -842,6 +842,12 @@ class SkillsQuizController extends BaseController
 							
 							break;
 						}
+                    case 'healthTrackTypeEmotionRating':
+                        $event->setHealthTrackData('{"ert":"' . $val . '"}');
+                        break;
+                    case 'healthTrackTypeHealthRating':
+                        $event->setHealthTrackData('{"hrt":"' . $val . '"}');
+                        break;
 					case 'reminderSpanStart':
 						{
 							$event->setReminderAtEvent(
