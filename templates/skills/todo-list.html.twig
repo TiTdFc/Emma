@@ -1,6 +1,28 @@
 <table class="vert-answers concise">
    {% for eventInternal in events %}
       {% set e = eventInternal.event %}
+
+      {% if e.healthTrackType == 'phex' %}
+         {% set graphUrl = path('sq_app_health_physical_exercise_graph_report') %}
+      {% elseif e.healthTrackType == 'meex' %}
+         {% set graphUrl = path('sq_app_health_cognitive_exercise_graph_report') %}
+      {% elseif e.healthTrackType == 'wellx' %}
+         {% set graphUrl = path('sq_app_health_wellbeing_exercise_graph_report') %}
+      {% elseif e.healthTrackType == 'weight' %}
+         {% set graphUrl = path('sq_app_health_weight_graph_report') %}
+      {% elseif e.healthTrackType == 'bp' %}
+         {% set graphUrl = path('sq_app_health_blood_pressure_graph_report') %}
+      {% elseif e.healthTrackType == 'hrt' %}
+         {% set graphUrl = path('sq_app_health_health_graph_report') %}
+      {% elseif e.healthTrackType == 'ert' %}
+         {% set graphUrl = path('sq_app_health_emotion_graph_report') %}
+      {% elseif e.healthTrackType == 'meds' %}
+         {% set graphUrl = path('sq_app_health_medication_graph_report') %}
+      {% else %}
+         {% set graphUrl = '#' %}
+      {% endif %}
+
+
       <tr class="todo-vert js-todo {% if e.completed %}bg-event-complete{% endif %}"
           data-id="{{ e.eventId }}"
           data-title="{{ e.taskTitle }}"
@@ -10,6 +32,8 @@
           data-health-track-type-display="{{ e.healthTrackTypeDisplay }}"
           data-health-track-data="{{ e.healthTrackData }}"
           data-is-health-track="{{ e.isHealthTrack }}"
+          data-graph-url="{{ graphUrl }}"
+          data-completed="{{ eventInternal.completed }}"
           id="todo-view-{{ loop.index }}">
          <td class="stack-item todo-body text-left">
             {% if e.endTime is not null %}

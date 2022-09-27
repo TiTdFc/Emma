@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Report;
 
+use App\Entity\BaseEvent;
 use App\Entity\Event;
 use App\Utility\DatedValue;
 use App\Utility\DayOfWeek;
@@ -50,7 +51,7 @@ class WeekCategoryReport
         return $this->end;
     }
 
-    public function addEvent(Event $event)
+    public function addEvent(BaseEvent $event)
     {
         $value = $event->getHealthTrackCategoryValue();
         if (null === $value) {

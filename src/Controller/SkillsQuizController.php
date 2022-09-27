@@ -2,6 +2,7 @@
 
 namespace App\Controller;
 
+use App\Entity\BaseEvent;
 use App\Entity\EventDate;
 use App\Entity\TimedEvent;
 use App\Entity\TrainingEvent;
@@ -1231,13 +1232,12 @@ class SkillsQuizController extends BaseController
             $on = $medicationsDatum['on'];
             $slot = $medicationsDatum['slot'];
 
-            $medicationEvent = new TrainingEvent();
-            $medicationEvent->setParticipantId($this->getUser()->getId());
+            $medicationEvent = new TrainingEvent($this->getUser());
             $medicationEvent->setTaskTitle($title);
             $medicationEvent->setTaskDescription($description);
             $medicationEvent->setMedicationData($slot, $on);
             $medicationEvent->setIsHealthTrack(1);
-            $medicationEvent->setMedication();
+            $medicationEvent->setHealthTrackType(BaseEvent::TRACK_TYPE_MEDICATION);
 
             $startTime = new DateTime();
             $parts = explode(':', $value);

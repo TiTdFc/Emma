@@ -511,7 +511,7 @@ abstract class BaseEvent
 
         if ($this->healthTrackType !== self::TRACK_TYPE_HEALTH &&
             $this->healthTrackType !== self::TRACK_TYPE_EMOTION) {
-            throw new LogicException("Event is not tracking blood pressure, unable to convert '{$this->healthTrackType}' to category value.");
+            throw new LogicException("Event is not tracking health or emotion, unable to convert '{$this->healthTrackType}' to category value.");
         }
 
         $data = json_decode($this->healthTrackData, true);

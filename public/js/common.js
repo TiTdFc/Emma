@@ -310,46 +310,6 @@ class HealthGoalUpdater {
     }
 }
 
-class HealthReportUpdater {
-    constructor() {
-        const graphFrame = new FrameWrapper(document.getElementById('frame-container'));
-        const goalInput = new GoalValue(document.getElementById('goalInput'));
-        const keypadModal = new Keypad(document.getElementById('keypad'));
-        const healthGoalUpdater = new HealthGoalUpdater(document.getElementById('healthTrackingGoalModal'));
-
-        healthGoalUpdater.onSaveSuccess = () => {
-            goalInput.commit();
-            graphFrame.reload();
-        }
-
-        $('.js-keypad-modal-save').on('click', () => {
-            goalInput.setValue(keypadModal.valueAsString);
-            keypadModal.close(() => {
-                document.body.classList.add('modal-open');
-            });
-            $("#healthTrackingGoalModal").removeClass('d-none');
-        });
-
-        $('.js-keypad-modal-cancel').on('click', () => {
-            keypadModal.close(() => {
-                document.body.classList.add('modal-open');
-            });
-            $("#healthTrackingGoalModal").removeClass('d-none');
-        });
-
-        $('#healthTrackingGoalModal .js-cancel').on('click', () => {
-            goalInput.reset();
-            healthGoalUpdater.close();
-        })
-
-        goalInput.on('click', (event) => {
-            const value = goalInput.getValue();
-            $("#healthTrackingGoalModal").addClass('d-none');
-            keypadModal.open({value});
-        });
-    }
-}
-
 class Timeline {
     constructor(element, width) {
         this.width = width;
@@ -1606,8 +1566,40 @@ class BootstrapKeypadModal extends BaseKeypadModal {
     }
 
     createKeypad(element) {
-        return new BootstrapKeypad(element);
+        return new Keypad(element);
     }
 }
 
 // TODO-Andrey use the new keypads in replacement of HealthTrackingInputModal for views\day-view.html.twig
+class HealthReportUpdater {
+    constructor() {
+        const graphFrame = new FrameWrapper(document.getElementById('frame-container'));
+        const goalInput = new GoalValue(document.getElementById('goalInput'));
+        const keypadModal = new BootstrapKeypadModal(document.getElementById('keypad'));
+        const healthGoalUpdater = new HealthGoalUpdater(document.getElementById('healthTrackingGoalModal'));
+        keypadModal.closeCallback = (closeEvent, closeValue) => {
+            document.body.classList.add('modal-open');
+            if (closeValue) {
+                goalInput.setValue(closeValue);
+            }
+
+            $("#healthTrackingGoalModal").removeClass('d-none');
+        };
+
+        healthGoalUpdater.onSaveSuccess = () => {
+            goalInput.commit();
+            graphFrame.reload();
+        };
+
+        $('#healthTrackingGoalModal .js-cancel').on('click', () => {
+            goalInput.reset();
+            healthGoalUpdater.close();
+        })
+
+        goalInput.on('click', (event) => {
+            const value = goalInput.getValue();
+            $("#healthTrackingGoalModal").addClass('d-none');
+            keypadModal.open({value});
+        });
+    }
+}

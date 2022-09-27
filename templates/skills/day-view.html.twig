@@ -359,7 +359,7 @@
             </button>
             <button
                     type="button"
-                    class="btn btn-primary app-bs-btn app-bs-btn-primary flex-grow-1 font-weight-bold js-save-and-view-graph invisible ignore-button">
+                    class="btn btn-primary app-bs-btn app-bs-btn-primary flex-grow-1 font-weight-bold js-save-and-view-graph ignore-button">
                <span class="spinner-border spinner-border-sm js-loader d-none" role="status" aria-hidden="true"></span>
                Save and View Graph
             </button>
@@ -408,7 +408,7 @@
             </button>
             <button
                     type="button"
-                    class="btn btn-primary app-bs-btn app-bs-btn-primary flex-grow-1 font-weight-bold js-save-and-view-graph invisible ignore-button">
+                    class="btn btn-primary app-bs-btn app-bs-btn-primary flex-grow-1 font-weight-bold js-save-and-view-graph ignore-button">
                <span class="spinner-border spinner-border-sm js-loader d-none" role="status" aria-hidden="true"></span>
                Save and View Graph
             </button>
@@ -497,7 +497,7 @@
             </button>
             <button
                     type="button"
-                    class="btn btn-primary app-bs-btn app-bs-btn-primary flex-grow-1 font-weight-bold js-save-and-view-graph ignore-button invisible"
+                    class="btn btn-primary app-bs-btn app-bs-btn-primary flex-grow-1 font-weight-bold js-save-and-view-graph ignore-button"
                     id="goalInputSaveAndView">
                <span class="spinner-border spinner-border-sm js-loader d-none" role="status" aria-hidden="true"></span>
                Save and View Graph
@@ -566,7 +566,7 @@
             </button>
             <button
                     type="button"
-                    class="btn btn-primary app-bs-btn app-bs-btn-primary flex-grow-1 font-weight-bold js-save-and-view-graph invisible ignore-button"
+                    class="btn btn-primary app-bs-btn app-bs-btn-primary flex-grow-1 font-weight-bold js-save-and-view-graph ignore-button"
                     id="blood-pressure-save-and-view">
                <span class="spinner-border spinner-border-sm js-loader d-none" role="status" aria-hidden="true"></span>
                Save and View Graph
@@ -628,7 +628,7 @@
             </button>
             <button
                     type="button"
-                    class="btn btn-primary app-bs-btn app-bs-btn-primary flex-grow-1 font-weight-bold js-save-and-view-graph invisible ignore-button"
+                    class="btn btn-primary app-bs-btn app-bs-btn-primary flex-grow-1 font-weight-bold js-save-and-view-graph ignore-button"
                     id="health-tracking-modal-save-and-view">
                <span class="spinner-border spinner-border-sm js-loader d-none" role="status" aria-hidden="true"></span>
                Save and View Graph
@@ -1194,7 +1194,7 @@
             const graphUrl = this.data.graphUrl;
 
             const when = document.getElementById('day-view').dataset.date;
-            $.post(`/events/json/${eventId}/complete`, {
+            $.post(`/skills/events/json/${eventId}/complete`, {
                data: healthTrackData,
                when: when
             }, (data, status) => {
@@ -1406,7 +1406,7 @@
       // This is called when the todo-list item is clicked (excluding the "view" button)
       function select(event, currentTarget)
       {
-         if (event.isHealthTrack) {
+         if (event.isHealthTrack && !event.completed) {
             switch (event.healthTrackType) {
                case "bp":
                   healthTrackingCompleteBloodPressureModal.open(event);
@@ -1423,7 +1423,7 @@
                default:
                   healthTrackingCompleteModal.open(event);
             }
-         } else {
+         } else if (!event.isHealthTrack) {
             const when = document.getElementById('day-view').dataset.date;
             $.post(`/skills/events/json/${event.id}/complete`, {
                when: when
