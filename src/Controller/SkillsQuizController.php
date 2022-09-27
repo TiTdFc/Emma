@@ -836,12 +836,11 @@ class SkillsQuizController extends BaseController
 							break;
 						}
 					case 'healthTrack':
-						{
-							$event->setIsHealthTrack(
-								($val == 'YES') ? 1 : 0);
-							
-							break;
-						}
+                        $event->setIsHealthTrack(($val == 'YES') ? 1 : 0);
+                        break;
+                    case 'healthTrackType':
+                        $event->setHealthTrackType($val);
+                        break;
                     case 'healthTrackTypeEmotionRating':
                         $event->setHealthTrackData('{"ert":"' . $val . '"}');
                         break;
