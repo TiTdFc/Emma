@@ -8215,6 +8215,46 @@ function createEvent(quiz_num) { // requires parameter to determine which steps 
                     showSkip: false,
                     arrowColor: 'transparent',
                 },
+                {
+                    // Step 7
+                    onBeforeStart: function() {
+                        $(document).ready(function() {
+                            $("#p-healthTrackYes").css("cssText", "pointer-events: none !important;");
+                            $("#event-save").css("cssText", "pointer-events: auto !important;");
+                        })
+                        resetTimer("event-save");
+                        setTimeout( function() {
+                            incorrectClick("event-save", 7, quiz_num);
+                        }, 10);
+                    },
+                    selector: '#event-save',
+                    event: 'click',
+                    description: 'We need to click on \"Save\" button',
+                    shape: 'rectangle',
+                    timeout: 0,
+                    showSkip: false,
+                    arrowColor: 'transparent',
+                },
+                {
+                    // Step 8
+                    onBeforeStart: function() {
+                        $(document).ready(function() {
+                            $("#todo-view-1").css("cssText", "pointer-events: auto !important;");
+                        })
+                        resetTimer("todo-view-1");
+                        setTimeout( function() {
+                            incorrectClick("todo-view-1", 8, quiz_num);
+                        }, 10);
+                    },
+                    selector: '#todo-view-1',
+                    event: 'click',
+                    description: 'We need to click on \"Optimism Rating\"',
+                    shape: 'rectangle',
+                    timeout: 0,
+                    showSkip: false,
+                    arrowColor: 'transparent',
+                },
+
                 // {
                 //     // End Step
                 //     onBeforeStart: function(){
@@ -8336,6 +8376,45 @@ function createEvent(quiz_num) { // requires parameter to determine which steps 
                     selector: '#emotion-select',
                     event: 'click',
                     description: 'We need to click on \"Select\" button',
+                    shape: 'rectangle',
+                    timeout: 0,
+                    showSkip: false,
+                    arrowColor: 'transparent',
+                },
+                {
+                    // Step 7
+                    onBeforeStart: function() {
+                        $(document).ready(function() {
+                            $("#p-healthTrackYes").css("cssText", "pointer-events: none !important;");
+                            $("#event-save").css("cssText", "pointer-events: auto !important;");
+                        })
+                        resetTimer("event-save");
+                        setTimeout( function() {
+                            incorrectClick("event-save", 7, quiz_num);
+                        }, 10);
+                    },
+                    selector: '#event-save',
+                    event: 'click',
+                    description: 'We need to click on \"Save\" button',
+                    shape: 'rectangle',
+                    timeout: 0,
+                    showSkip: false,
+                    arrowColor: 'transparent',
+                },
+                {
+                    // Step 8
+                    onBeforeStart: function() {
+                        $(document).ready(function() {
+                            $("#todo-view-1").css("cssText", "pointer-events: auto !important;");
+                        })
+                        resetTimer("todo-view-1");
+                        setTimeout( function() {
+                            incorrectClick("todo-view-1", 8, quiz_num);
+                        }, 10);
+                    },
+                    selector: '#todo-view-1',
+                    event: 'click',
+                    description: 'We need to click on \"Loneliness Rating\"',
                     shape: 'rectangle',
                     timeout: 0,
                     showSkip: false,
