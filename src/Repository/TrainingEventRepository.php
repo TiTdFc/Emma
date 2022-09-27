@@ -6,9 +6,6 @@ namespace App\Repository;
 
 use App\Entity\TrainingEvent;
 use App\Entity\User;
-use App\Traits\FindOrExceptionTrait;
-use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
-use Doctrine\ORM\QueryBuilder;
 use Doctrine\Persistence\ManagerRegistry;
 
 /**
@@ -19,18 +16,11 @@ use Doctrine\Persistence\ManagerRegistry;
  * @method TrainingEvent      findOrException($id, $lockMode = null, $lockVersion = null)
  * @method TrainingEvent      findOneByOrException(array $criteria, array $orderBy = null)
  */
-class TrainingEventRepository extends ServiceEntityRepository
+class TrainingEventRepository extends BaseEventRepository
 {
-    use FindOrExceptionTrait;
-
     public function __construct(ManagerRegistry $registry)
     {
         parent::__construct($registry, TrainingEvent::class);
-    }
-
-    public function createDefaultQueryBuilder(): QueryBuilder
-    {
-        return $this->createQueryBuilder('trainingEvent');
     }
 
     /**
@@ -40,8 +30,8 @@ class TrainingEventRepository extends ServiceEntityRepository
     public function getMedicationEvents(User $user)
     {
         return $this->createDefaultQueryBuilder()
-            ->andWhere('trainingEvent.healthTrackType = :healthTrackType')
-            ->andWhere('trainingEvent.user = :user')
+            ->andWhere('event.healthTrackType = :healthTrackType')
+            ->andWhere('event.user = :user')
             ->setParameters([
                 'healthTrackType' => 'meds',
                 'user' => $user
