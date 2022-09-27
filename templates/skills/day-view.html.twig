@@ -343,29 +343,32 @@
                <div>High</div>
             </div>
             <div class="d-flex w-100 rating-control mt-1">
-               <div class="flex-grow-1 rating-item br w-100 text-center js-rating-item" data-value="0" data-element="{{ elements.buttonSurveyLevel1Emotion }}">1</div>
-               <div class="flex-grow-1 rating-item br w-100 text-center js-rating-item" data-value="1" data-element="{{ elements.buttonSurveyLevel2Emotion }}">2</div>
-               <div class="flex-grow-1 rating-item br w-100 text-center js-rating-item" data-value="2" data-element="{{ elements.buttonSurveyLevel3Emotion }}">3</div>
-               <div class="flex-grow-1 rating-item br w-100 text-center js-rating-item" data-value="3" data-element="{{ elements.buttonSurveyLevel4Emotion }}">4</div>
-               <div class="flex-grow-1 rating-item w-100 text-center js-rating-item" data-value="4" data-element="{{ elements.buttonSurveyLevel5Emotion }}">5</div>
+               <div class="flex-grow-1 rating-item br w-100 text-center js-rating-item" data-value="0" id="rating-1" data-element="{{ elements.buttonSurveyLevel1Emotion }}">1</div>
+               <div class="flex-grow-1 rating-item br w-100 text-center js-rating-item" data-value="1" id="rating-2" data-element="{{ elements.buttonSurveyLevel2Emotion }}">2</div>
+               <div class="flex-grow-1 rating-item br w-100 text-center js-rating-item" data-value="2" id="rating-3" data-element="{{ elements.buttonSurveyLevel3Emotion }}">3</div>
+               <div class="flex-grow-1 rating-item br w-100 text-center js-rating-item" data-value="3" id="rating-4" data-element="{{ elements.buttonSurveyLevel4Emotion }}">4</div>
+               <div class="flex-grow-1 rating-item w-100 text-center js-rating-item" data-value="4" id="rating-5" data-element="{{ elements.buttonSurveyLevel5Emotion }}">5</div>
             </div>
          </div>
          <div class="modal-footer d-flex flex-column align-items-stretch align-items-md-baseline flex-md-row  pt-1">
             <button
                     type="button"
                     class="btn btn-primary app-bs-btn app-bs-btn-primary font-weight-bold ignore-button js-cancel"
-                    data-dismiss="modal">
+                    data-dismiss="modal"
+                    id="rating-cancel">
                Cancel
             </button>
             <button
                     type="button"
-                    class="btn btn-primary app-bs-btn app-bs-btn-primary flex-grow-1 font-weight-bold js-save-and-view-graph ignore-button">
+                    class="btn btn-primary app-bs-btn app-bs-btn-primary flex-grow-1 font-weight-bold js-save-and-view-graph ignore-button"
+                    id="rating-save-and-view">
                <span class="spinner-border spinner-border-sm js-loader d-none" role="status" aria-hidden="true"></span>
                Save and View Graph
             </button>
             <button
                     type="button"
-                    class="btn btn-primary app-bs-btn app-bs-btn-primary font-weight-bold js-save ignore-button">
+                    class="btn btn-primary app-bs-btn app-bs-btn-primary font-weight-bold js-save ignore-button"
+                    id="rating-cancel">
                <span class="spinner-border spinner-border-sm js-loader d-none" role="status" aria-hidden="true"></span>
                Save
             </button>
