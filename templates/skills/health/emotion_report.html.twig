@@ -1,0 +1,41 @@
+{% extends 'mobileframe_base_bootstrap.html.twig' %}
+
+{% block title %}Emotion Rating{% endblock %}
+
+{% block body %}
+    <div class="d-flex flex-column vh-100">
+        <div id="frame-container" class="w-100 flex-grow-1 js-content-time">
+            <div id="time-frame-spinner" class="w-100 h-100 d-flex align-items-center justify-content-center js-loading-indicator">
+                <span class="spinner-border" role="status" aria-hidden="true"></span>
+            </div>
+            <iframe
+                    src="{{ path('sq_app_api_graph_emotion_graph') }}"
+                    class="w-100 h-100 border-0 d-none">
+            </iframe>
+        </div>
+        <div class="d-flex justify-content-between m-2">
+            <button
+                    data-controller="back-link"
+                    data-key="health-emotion-graph-report"
+                    data-back-url="{{ app.request.headers.get('referer') }}"
+                    data-back-query="show_modal=true"
+                    class="btn btn-primary font-weight-bold app-bs-btn app-bs-btn-primary">
+                Close
+            </button>
+            <a href="{{ path('sq_app_health_emotion_progress_report') }}"
+               class="btn btn-primary font-weight-bold app-bs-btn app-bs-btn-primary">
+                View Progress
+            </a>
+        </div>
+    </div>
+{% endblock %}
+
+{% block javascripts %}
+    {{ parent() }}
+
+    <script>
+        $(document).ready(() => {
+            const graphFrame = new FrameWrapper(document.getElementById('frame-container'));
+        });
+    </script>
+{% endblock %}

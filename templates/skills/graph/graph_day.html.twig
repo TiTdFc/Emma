@@ -1,0 +1,21 @@
+{% extends 'graph/graph_base.html.twig' %}
+
+{% block javascripts %}
+    {{ parent() }}
+
+    <script src="{{ absolute_url(asset('js/graph/goal-graph.js')) }}"></script>
+    <script src="{{ absolute_url(asset('js/graph/day-graph.js')) }}"></script>
+    <script src="{{ absolute_url(asset('js/fireworks.js')) }}"></script>
+    <script src="{{ absolute_url(asset('js/graph/category-value-graph.js')) }}"></script>
+
+    <script>
+        $(document).ready( () => {
+            $('[data-controller=apex-graph]').each((index, element) => {
+                const graph = new CategoryValueGraph(element);
+                graph.render();
+            });
+
+            showFireworksForReport();
+        });
+    </script>
+{% endblock %}

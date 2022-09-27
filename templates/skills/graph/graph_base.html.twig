@@ -1,0 +1,36 @@
+{# graph_base.html.twig is a temporary placeholder that includes the basic styling/javascript graphs need #}
+{# some of these, like bootstrap, might be moved into the base.html.twig file and then removed from here #}
+{% extends 'mobileframe_base_bootstrap.html.twig' %}
+
+{% block metas %}
+    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+{% endblock %}
+
+{% block javascripts %}
+    {{ parent() }}
+
+    <script src="{{ absolute_url(asset('js/apexcharts.js')) }}"></script>
+
+    <script>
+        $(document).ready(() => {
+            $('.js-date-range .js-submit').on('click', (event) => {
+                const $target = $(event.currentTarget);
+                const $parent = $target.parent();
+                const targetElement = document.getElementById($parent.data('target'));
+
+                const startValue = $parent.find('input[name=start]').val();
+                const endValue = $parent.find('input[name=end]').val();
+
+                targetElement.dataset.start = startValue;
+                targetElement.dataset.end = endValue;
+                targetElement.dataset.load = 'true';
+            });
+        });
+    </script>
+{% endblock %}
+
+{% block stylesheets %}
+    {{ parent() }}
+
+    <link rel="stylesheet" href="{{ absolute_url(asset('css/graph.css')) }}">
+{% endblock %}

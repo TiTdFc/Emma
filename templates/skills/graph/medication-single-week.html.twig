@@ -1,0 +1,64 @@
+{% extends 'graph/graph_weekly.html.twig' %}
+
+{% block title %}Medications{% endblock %}
+
+{% block body %}
+    <div class="p-3">
+        {% if show_breadcrumbs %}
+        <nav aria-label="breadcrumb">
+            <ol class="breadcrumb">
+                <li class="breadcrumb-item"><a href="{{ path('app_graph_index') }}">Graphs</a></li>
+                <li class="breadcrumb-item active" aria-current="page">Medications Weekly</li>
+            </ol>
+        </nav>
+        {% endif %}
+
+        {% if show_form %}
+            {{ include('graph/partials/_date_range.html.twig') }}
+        {% endif %}
+
+        <div class="goal-title goal-box text-center">Daily Medications Adherence</div>
+        <div class="graph-header mt-3">
+            <div class="graph-title">{{ start|date('M j, Y') }} - {{ end|date('M j, Y', false) }}</div>
+        </div>
+        <div class="d-flex justify-content-center w-100 mt-3">
+            <div class="medication-single-week-graph border-left border-bottom border-dark">
+                {% for segment, segmentValue in report.segmentsOfDay %}
+                    <div class="segment-row">
+                        <div class="segment-title border-top border-right border-dark">{{ segment }}</div>
+                        {% for day, dayValue in report.daysOfWeek %}
+                            {% set mark = report.data(dayValue,segmentValue) %}
+                            {% if mark == 'check' %}
+                                {% set mark_symbol = '✓' %}
+                                {% set mark_class = 'check' %}
+                                {% set mark_color = 'bg-green' %}
+                            {% elseif mark == 'x' %}
+                                {% set mark_symbol = 'x' %}
+                                {% set mark_class = 'cross' %}
+                                {% set mark_color = 'bg-red' %}
+                            {% else %}
+                                {% set mark_symbol = '' %}
+                                {% set mark_class = '' %}
+                                {% set mark_color = '' %}
+                            {% endif %}
+
+                            <div
+                                class="segment-value border-top border-right border-dark">
+                                <div class="segment-mark circle {{ mark_class }} {{ mark_color }}">
+                                {{ mark_symbol }}
+                                </div>
+                            </div>
+                        {% endfor %}
+                    </div>
+                {% endfor %}
+
+                <div class="day-row d-flex">
+                    <div class="day-blank border-top border-right border-dark"></div>
+                    {% for day, dayValue in report.daysOfWeek %}
+                    <div class="day-value border-top border-right border-dark text-center">{{ day }}</div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+    </div>
+{% endblock %}
