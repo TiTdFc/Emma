@@ -1158,7 +1158,7 @@ abstract class BaseGraphController extends BaseController
      * @Route("/api/graph/health/progress", name="app_api_graph_health_progress", methods={"GET", "POST"})
      * @Route("/api/graph/health/weekly", name="app_api_graph_health_weekly", methods={"GET", "POST"})
      */
-    public function apiHealthProgress(Request $request,): Response {
+    public function apiHealthProgress(Request $request): Response {
         $form = $this->createAndSubmitDateRangeForm($request, 'app_api_graph_health_progress');
         $dateRange = $this->getDateRangeFromForm($form);
         $loadedUser = $this->getUserFromPostOrCurrentUser($request);
