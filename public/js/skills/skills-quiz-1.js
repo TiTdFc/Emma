@@ -4467,6 +4467,111 @@ function dayView2(quiz_num) {
                 }
             ];
             break;
+
+        // Page 526
+        case 27:
+            var enjoyhint_script_data = [
+                {
+                    // Step 8
+                    onBeforeStart: function() {
+                        $(document).ready(function() {
+                            $("#todo-view-1").css("cssText", "pointer-events: auto !important;");
+                        })
+                        resetTimer("todo-view-1");
+                        setTimeout( function() {
+                            incorrectClick("todo-view-1", 8, quiz_num);
+                        }, 10);
+                    },
+                    selector: '#todo-view-1',
+                    event: 'click',
+                    description: 'We need to click on \"Optimism Rating\"',
+                    shape: 'rectangle',
+                    timeout: 0,
+                    showSkip: false,
+                    arrowColor: 'transparent',
+                },
+                {
+                    // Step 9
+                    onBeforeStart: function() {
+                        $(document).ready(function() {
+                            // $("#todo-view-1").css("cssText", "pointer-events: none !important;");
+                        })
+                        resetTimer("todo-view-1");
+                        setTimeout( function() {
+                            incorrectClick("todo-view-1", 9, quiz_num);
+                        }, 10);
+                    },
+                    selector: '#todo-view-1',
+                    event: 'click',
+                    description: 'We need to click on \"Optimism Rating\"',
+                    shape: 'rectangle',
+                    timeout: 0,
+                    showSkip: false,
+                    arrowColor: 'transparent',
+                },
+
+                // {
+                //     // End Step
+                //     onBeforeStart: function(){
+                //         $(document).ready(function(){
+                //             parent.nextPage();
+                //         });
+                //     },
+                //     selector: '#todo-view-2',
+                //     event: 'click',
+                //     description: '',
+                //     shape: 'rectangle',
+                //     timeout: 0,
+                //     showSkip: false,
+                //     showPrev: false,
+                //     arrowColor: 'transparent',
+                // }
+
+
+            ];
+            break;
+        // Page 529
+        case 28:
+            var enjoyhint_script_data = [
+                {
+                    // Step 8
+                    onBeforeStart: function() {
+                        $(document).ready(function() {
+                            $("#todo-view-1").css("cssText", "pointer-events: auto !important;");
+                        })
+                        resetTimer("todo-view-1");
+                        setTimeout( function() {
+                            incorrectClick("todo-view-1", 8, quiz_num);
+                        }, 10);
+                    },
+                    selector: '#todo-view-1',
+                    event: 'click',
+                    description: 'We need to click on \"Loneliness Rating\"',
+                    shape: 'rectangle',
+                    timeout: 0,
+                    showSkip: false,
+                    arrowColor: 'transparent',
+                },
+                // {
+                //     // End Step
+                //     onBeforeStart: function(){
+                //         $(document).ready(function(){
+                //             parent.nextPage();
+                //         });
+                //     },
+                //     selector: '#todo-view-2',
+                //     event: 'click',
+                //     description: '',
+                //     shape: 'rectangle',
+                //     timeout: 0,
+                //     showSkip: false,
+                //     showPrev: false,
+                //     arrowColor: 'transparent',
+                // }
+
+            ];
+            break;
+
     } // end of switch 
 
     // run the array of step(s)
@@ -8235,44 +8340,6 @@ function createEvent(quiz_num) { // requires parameter to determine which steps 
                     showSkip: false,
                     arrowColor: 'transparent',
                 },
-                {
-                    // Step 8
-                    onBeforeStart: function() {
-                        $(document).ready(function() {
-                            $("#todo-view-1").css("cssText", "pointer-events: auto !important;");
-                        })
-                        resetTimer("todo-view-1");
-                        setTimeout( function() {
-                            incorrectClick("todo-view-1", 8, quiz_num);
-                        }, 10);
-                    },
-                    selector: '#todo-view-1',
-                    event: 'click',
-                    description: 'We need to click on \"Optimism Rating\"',
-                    shape: 'rectangle',
-                    timeout: 0,
-                    showSkip: false,
-                    arrowColor: 'transparent',
-                },
-
-                // {
-                //     // End Step
-                //     onBeforeStart: function(){
-                //         $(document).ready(function(){
-                //             parent.nextPage();
-                //         });
-                //     },
-                //     selector: '#todo-view-2',
-                //     event: 'click',
-                //     description: '',
-                //     shape: 'rectangle',
-                //     timeout: 0,
-                //     showSkip: false,
-                //     showPrev: false,
-                //     arrowColor: 'transparent',
-                // }
-
-
             ];
             break;
         // Page 529
@@ -8401,42 +8468,6 @@ function createEvent(quiz_num) { // requires parameter to determine which steps 
                     showSkip: false,
                     arrowColor: 'transparent',
                 },
-                {
-                    // Step 8
-                    onBeforeStart: function() {
-                        $(document).ready(function() {
-                            $("#todo-view-1").css("cssText", "pointer-events: auto !important;");
-                        })
-                        resetTimer("todo-view-1");
-                        setTimeout( function() {
-                            incorrectClick("todo-view-1", 8, quiz_num);
-                        }, 10);
-                    },
-                    selector: '#todo-view-1',
-                    event: 'click',
-                    description: 'We need to click on \"Loneliness Rating\"',
-                    shape: 'rectangle',
-                    timeout: 0,
-                    showSkip: false,
-                    arrowColor: 'transparent',
-                },
-                // {
-                //     // End Step
-                //     onBeforeStart: function(){
-                //         $(document).ready(function(){
-                //             parent.nextPage();
-                //         });
-                //     },
-                //     selector: '#todo-view-2',
-                //     event: 'click',
-                //     description: '',
-                //     shape: 'rectangle',
-                //     timeout: 0,
-                //     showSkip: false,
-                //     showPrev: false,
-                //     arrowColor: 'transparent',
-                // }
-
             ];
             break;
 
