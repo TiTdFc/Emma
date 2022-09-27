@@ -8,6 +8,7 @@ use App\Entity\User;
 use App\Repository\ElementRepository;
 use App\Utility\DateUtil;
 use App\Utility\ElementReference;
+use App\Utility\LoadedUser;
 use DateTime;
 use DateTimeZone;
 use Doctrine\ORM\EntityManagerInterface;
@@ -37,11 +38,32 @@ class InteractionTracker
     }
 
     /**
+     * @param LoadedUser $loadedUser
+     * @param string $graphType
+     * @param DateTime|null $when
+     * @return Interaction|null
+     */
+    public function trackGraphVisitForLoadedUser(LoadedUser $loadedUser, string $graphType, DateTime $when = null)
+    {
+        if ($loadedUser->loadedFromSession()) {
+            return null;
+        }
+
+        $user = $loadedUser->getUser();
+
+        if ($loadedUser->fromMobileApp()) {
+            return $this->trackGraphVisit($user, $graphType, InteractionTracker::SOURCE_APP);
+        } else {
+            return $this->trackGraphVisit($user, $graphType, InteractionTracker::SOURCE_WEB);
+        }
+    }
+
+    /**
      * @param User $user
      * @param string $graphType
      * @param string $source either 'web' or 'app'
      * @param DateTime|null $when
-     * @return Interaction
+     * @return Interaction|null
      */
     public function trackGraphVisit(User $user, string $graphType, string $source = self::SOURCE_WEB, DateTime $when = null): Interaction
     {

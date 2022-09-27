@@ -17,6 +17,10 @@ class LoadedUser
     /** @var string */
     private $source;
 
+    public static function fromWeb(User $user) {
+        return new LoadedUser($user, self::SOURCE_WEB);
+    }
+
     /**
      * @param User $user
      * @param string $source
