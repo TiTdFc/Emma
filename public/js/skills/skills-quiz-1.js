@@ -4475,9 +4475,10 @@ function dayView2(quiz_num) {
                     // Step 8
                     onBeforeStart: function() {
                         $(document).ready(function() {
+                            // probably need to add all the other page elements
                             $("#todo-view-1").css("cssText", "pointer-events: auto !important;");
                         })
-                        resetTimer("todo-view-1");
+                        startTimer("todo-view-1");
                         setTimeout( function() {
                             incorrectClick("todo-view-1", 8, quiz_num);
                         }, 10);
@@ -4486,7 +4487,7 @@ function dayView2(quiz_num) {
                     event: 'click',
                     description: 'We need to click on \"Optimism Rating\"',
                     shape: 'rectangle',
-                    timeout: 0,
+                    timeout: 1000,
                     showSkip: false,
                     arrowColor: 'transparent',
                 },
@@ -4494,16 +4495,20 @@ function dayView2(quiz_num) {
                     // Step 9
                     onBeforeStart: function() {
                         $(document).ready(function() {
-                            // $("#todo-view-1").css("cssText", "pointer-events: none !important;");
+                            $("#rating-1").css("cssText", "pointer-events: none !important;");
+                            $("#rating-2").css("cssText", "pointer-events: none !important;");
+                            $("#rating-3").css("cssText", "pointer-events: none !important;");
+                            $("#rating-5").css("cssText", "pointer-events: none !important;");
+                            $("#rating-cancel").css("cssText", "pointer-events: none !important;");
                         })
-                        resetTimer("todo-view-1");
+                        resetTimer("rating-4");
                         setTimeout( function() {
-                            incorrectClick("todo-view-1", 9, quiz_num);
+                            incorrectClick("rating-4", 9, quiz_num);
                         }, 10);
                     },
-                    selector: '#todo-view-1',
+                    selector: '#rating-4',
                     event: 'click',
-                    description: 'We need to click on \"Optimism Rating\"',
+                    description: 'We need to click on \"4\"',
                     shape: 'rectangle',
                     timeout: 0,
                     showSkip: false,
@@ -4539,7 +4544,7 @@ function dayView2(quiz_num) {
                         $(document).ready(function() {
                             $("#todo-view-1").css("cssText", "pointer-events: auto !important;");
                         })
-                        resetTimer("todo-view-1");
+                        startTimer("todo-view-1");
                         setTimeout( function() {
                             incorrectClick("todo-view-1", 8, quiz_num);
                         }, 10);
@@ -4547,6 +4552,29 @@ function dayView2(quiz_num) {
                     selector: '#todo-view-1',
                     event: 'click',
                     description: 'We need to click on \"Loneliness Rating\"',
+                    shape: 'rectangle',
+                    timeout: 1000,
+                    showSkip: false,
+                    arrowColor: 'transparent',
+                },
+                {
+                    // Step 9
+                    onBeforeStart: function() {
+                        $(document).ready(function() {
+                            $("#rating-1").css("cssText", "pointer-events: none !important;");
+                            $("#rating-4").css("cssText", "pointer-events: none !important;");
+                            $("#rating-3").css("cssText", "pointer-events: none !important;");
+                            $("#rating-5").css("cssText", "pointer-events: none !important;");
+                            $("#rating-cancel").css("cssText", "pointer-events: none !important;");
+                        })
+                        resetTimer("rating-2");
+                        setTimeout( function() {
+                            incorrectClick("rating-2", 9, quiz_num);
+                        }, 10);
+                    },
+                    selector: '#rating-2',
+                    event: 'click',
+                    description: 'We need to click on \"2\"',
                     shape: 'rectangle',
                     timeout: 0,
                     showSkip: false,
