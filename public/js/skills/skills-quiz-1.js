@@ -4514,24 +4514,27 @@ function dayView2(quiz_num) {
                     showSkip: false,
                     arrowColor: 'transparent',
                 },
-
-                // {
-                //     // End Step
-                //     onBeforeStart: function(){
-                //         $(document).ready(function(){
-                //             parent.nextPage();
-                //         });
-                //     },
-                //     selector: '#todo-view-2',
-                //     event: 'click',
-                //     description: '',
-                //     shape: 'rectangle',
-                //     timeout: 0,
-                //     showSkip: false,
-                //     showPrev: false,
-                //     arrowColor: 'transparent',
-                // }
-
+                {
+                    // Step 10
+                    onBeforeStart: function() {
+                        $(document).ready(function() {
+                            $("#rating-save").css("cssText", "pointer-events: none !important;");
+                            $("#rating-cancel").css("cssText", "pointer-events: none !important;");
+                            $("#rating-2").css("cssText", "pointer-events: none !important;");
+                        })
+                        resetTimer("rating-save-and-view");
+                        setTimeout( function() {
+                            incorrectClick("rating-save-and-view", 10, quiz_num);
+                        }, 10);
+                    },
+                    selector: '#rating-save-and-view',
+                    event: 'click',
+                    description: 'We need to click on \"Save and View Graph\"',
+                    shape: 'rectangle',
+                    timeout: 0,
+                    showSkip: false,
+                    arrowColor: 'transparent',
+                },
 
             ];
             break;
@@ -4580,22 +4583,27 @@ function dayView2(quiz_num) {
                     showSkip: false,
                     arrowColor: 'transparent',
                 },
-                // {
-                //     // End Step
-                //     onBeforeStart: function(){
-                //         $(document).ready(function(){
-                //             parent.nextPage();
-                //         });
-                //     },
-                //     selector: '#todo-view-2',
-                //     event: 'click',
-                //     description: '',
-                //     shape: 'rectangle',
-                //     timeout: 0,
-                //     showSkip: false,
-                //     showPrev: false,
-                //     arrowColor: 'transparent',
-                // }
+                {
+                    // Step 10
+                    onBeforeStart: function() {
+                        $(document).ready(function() {
+                            $("#rating-save").css("cssText", "pointer-events: none !important;");
+                            $("#rating-cancel").css("cssText", "pointer-events: none !important;");
+                            $("#rating-2").css("cssText", "pointer-events: none !important;");
+                        })
+                        resetTimer("rating-save-and-view");
+                        setTimeout( function() {
+                            incorrectClick("rating-save-and-view", 10, quiz_num);
+                        }, 10);
+                    },
+                    selector: '#rating-save-and-view',
+                    event: 'click',
+                    description: 'We need to click on \"Save and View Graph\"',
+                    shape: 'rectangle',
+                    timeout: 0,
+                    showSkip: false,
+                    arrowColor: 'transparent',
+                },
 
             ];
             break;
@@ -9419,4 +9427,162 @@ function createEvent3(quiz_num) {
         enjoyhint_instance.setScript(enjoyhint_script_data);
         enjoyhint_instance.runScript();
      });
+}
+
+// Emotion Report
+function emotionReport(quiz_num) {
+
+    // switch statement to determine which steps to load based of which quiz is called
+    switch(quiz_num) {
+        case 27:
+            var enjoyhint_script_data = [
+                {
+                    // Step 11
+                    onBeforeStart: function() {
+                        $(document).ready(function() {
+                            $("#emotion-close").css("cssText", "pointer-events: none !important;");
+                        })
+                        startTimer("emotion-view-progress");
+                        setTimeout( function() {
+                            incorrectClick("emotion-view-progress", 11, quiz_num);
+                        }, 10);
+                    },
+                    selector: '#emotion-view-progress',
+                    event: 'click',
+                    description: 'We need to click on \"View Progress\"',
+                    shape: 'rectangle',
+                    timeout: 0,
+                    showSkip: false,
+                    arrowColor: 'transparent',
+                },
+
+            ];
+            break;
+        case 28:
+            var enjoyhint_script_data = [
+                {
+                    // Step 11
+                    onBeforeStart: function() {
+                        $(document).ready(function() {
+                            $("#emotion-close").css("cssText", "pointer-events: none !important;");
+                        })
+                        startTimer("emotion-view-progress");
+                        setTimeout( function() {
+                            incorrectClick("emotion-view-progress", 11, quiz_num);
+                        }, 10);
+                    },
+                    selector: '#emotion-view-progress',
+                    event: 'click',
+                    description: 'We need to click on \"View Progress\"',
+                    shape: 'rectangle',
+                    timeout: 0,
+                    showSkip: false,
+                    arrowColor: 'transparent',
+                },
+
+            ];
+            break;
+    } // end of switch
+
+    $(document).ready(function() {
+        enjoyhint_instance = new EnjoyHint({});
+        enjoyhint_instance.setScript(enjoyhint_script_data);
+        enjoyhint_instance.runScript();
+    });
+}
+
+// Emotion Progress Report
+function emotionProgressReport(quiz_num) {
+
+    console.log(quiz_num);
+
+    // switch statement to determine which steps to load based of which quiz is called
+    switch(quiz_num) {
+        case 27:
+            var enjoyhint_script_data = [
+                {
+                    // Step 12
+                    onBeforeStart: function() {
+                        $(document).ready(function() {
+                            // $("#emotion-close").css("cssText", "pointer-events: none !important;");
+                        })
+                        startTimer("emotion-graph-close");
+                        setTimeout( function() {
+                            incorrectClick("emotion-graph-close", 12, quiz_num);
+                        }, 10);
+                    },
+                    selector: '#emotion-graph-close',
+                    event: 'click',
+                    description: 'We need to click on \"Close\"',
+                    shape: 'rectangle',
+                    timeout: 0,
+                    showSkip: false,
+                    arrowColor: 'transparent',
+                },
+                {
+                    // End Step
+                    onBeforeStart: function(){
+                        $(document).ready(function(){
+                            parent.nextPage();
+                        });
+                    },
+                    selector: '#emotion-close',
+                    event: 'click',
+                    description: '',
+                    shape: 'rectangle',
+                    timeout: 0,
+                    showSkip: false,
+                    showPrev: false,
+                    arrowColor: 'transparent',
+                }
+
+            ];
+            break;
+        case 28:
+            var enjoyhint_script_data = [
+                {
+                    // Step 12
+                    onBeforeStart: function() {
+                        $(document).ready(function() {
+                            // $("#emotion-close").css("cssText", "pointer-events: none !important;");
+                        })
+                        startTimer("emotion-graph-close");
+                        setTimeout( function() {
+                            incorrectClick("emotion-graph-close", 12, quiz_num);
+                        }, 10);
+                    },
+                    selector: '#emotion-graph-close',
+                    event: 'click',
+                    description: 'We need to click on \"Close\"',
+                    shape: 'rectangle',
+                    timeout: 0,
+                    showSkip: false,
+                    arrowColor: 'transparent',
+                },
+                {
+                    // End Step
+                    onBeforeStart: function(){
+                        $(document).ready(function(){
+                            parent.nextPage();
+                        });
+                    },
+                    selector: '#emotion-close',
+                    event: 'click',
+                    description: '',
+                    shape: 'rectangle',
+                    timeout: 0,
+                    showSkip: false,
+                    showPrev: false,
+                    arrowColor: 'transparent',
+                }
+
+            ];
+            break;
+    } // end of switch
+
+    $(document).ready(function() {
+        enjoyhint_instance = new EnjoyHint({});
+        enjoyhint_instance.setScript(enjoyhint_script_data);
+        enjoyhint_instance.runScript();
+    });
 }
