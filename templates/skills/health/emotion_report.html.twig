@@ -2,6 +2,14 @@
 
 {% block title %}Emotion Rating{% endblock %}
 
+{% block stylesheets %}
+   {{ parent() }}
+
+<!-- Enjoyhint library -->
+<link href="/css/enjoyhint/enjoyhint.css" rel="stylesheet">
+
+{% endblock %}
+
 {% block body %}
     <div class="d-flex flex-column vh-100">
         <div id="frame-container" class="w-100 flex-grow-1 js-content-time">
@@ -23,9 +31,10 @@
                     id="emotion-close">
                 Close
             </button>
-            <a href="{{ path('sq_app_health_emotion_progress_report') }}"
+            <a href="/skills/health/emotion/progress/report"
                class="btn btn-primary font-weight-bold app-bs-btn app-bs-btn-primary"
-               id="emotion-view-progress">
+               id="emotion-view-progress"
+               onclick="location.href=this.href+'?y=2021&m=5&d='+day+'&sq='+sq+'&rc='+rc;return false">
                 View Progress
             </a>
         </div>
@@ -35,12 +44,36 @@
 {% block javascripts %}
     {{ parent() }}
 
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/kineticjs/5.2.0/kinetic.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery-scrollTo/2.1.2/jquery.scrollTo.min.js"></script>
+    <!-- EnjoyHint -->
+    <script src="{{ asset('css/enjoyhint/enjoyhint.min.js') }}"></script>
+
+    <!-- Skills Quizes -->
+    <script src="{{ asset('js/skills/skills-quiz-1.js') }}"></script>
+
     <script>
         $(document).ready(() => {
             const graphFrame = new FrameWrapper(document.getElementById('frame-container'));
         });
     </script>
 
+    <script>
+        // Get Skills Quiz number from query string
+        function getSkillsQuiz(quizNum) {
+            var url = window.location.search.substring(1);
+            var qArray = url.split('&');
+            for (var i = 0; i < qArray.length; i++) {
+                var pArr = qArray[i].split('=');
+                if (pArr[0] == quizNum)
+                    return pArr[1];
+            }
+        }
+
+        sq = parseInt(getSkillsQuiz("sq"));
+        emotionReport(sq); // sq = skills quiz id num
+
+    </script>
 
 
 

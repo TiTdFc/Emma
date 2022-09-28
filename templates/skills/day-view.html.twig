@@ -1025,7 +1025,7 @@
                when: when
             }, (data, status) => {
                this.saveAndCancelButton.stopLoading();
-               window.location.href = graphUrl;
+               window.location.href = graphUrl + "?sq=" + sq;
             }, 'json');
          }
 
