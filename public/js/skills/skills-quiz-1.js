@@ -9494,8 +9494,6 @@ function emotionReport(quiz_num) {
 // Emotion Progress Report
 function emotionProgressReport(quiz_num) {
 
-    console.log(quiz_num);
-
     // switch statement to determine which steps to load based of which quiz is called
     switch(quiz_num) {
         case 27:
