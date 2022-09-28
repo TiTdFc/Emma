@@ -2,12 +2,16 @@
 
 namespace App\Controller;
 
+use App\Entity\BaseEvent;
+use App\Entity\User;
 use App\Repository\BaseEventRepository;
 use App\Repository\EventRepository;
 use App\Repository\TrainingEventRepository;
 use App\Repository\UserRepository;
+use App\Utility\DateRange;
 use App\Utility\UserService;
-use Symfony\Component\EventDispatcher\EventDispatcher;
+use DateTime;
+use LogicException;
 use Symfony\Component\EventDispatcher\EventDispatcherInterface;
 use Symfony\Component\Form\FormFactoryInterface;
 use Symfony\Component\Form\FormInterface;
@@ -45,6 +49,112 @@ class SkillsQuizGraphController extends BaseGraphController
     protected function getEventRepository(): BaseEventRepository
     {
         return $this->eventRepository;
+    }
+
+    private function firstEventForRoute(User $user, string $routeName): ?DateTime {
+        switch ($routeName) {
+            case "sq_app_graph_physical_weekly":
+            case "sq_app_api_graph_physical_progress":
+            case "sq_app_api_graph_physical_weekly":
+            case "sq_app_api_graph_physical_back":
+            case "sq_app_api_graph_physical_graph":
+            case "sq_app_api_graph_physical":
+                return $this->eventRepository->getFirstActivity($user, BaseEvent::TRACK_TYPE_PHYSICAL);
+            case "sq_app_graph_mental_weekly":
+            case "sq_app_api_graph_mental_progress":
+            case "sq_app_api_graph_mental_weekly":
+            case "sq_app_graph_mental":
+            case "sq_app_api_graph_mental_back":
+            case "sq_app_api_graph_mental_graph":
+            case "sq_app_api_graph_mental":
+                return $this->eventRepository->getFirstActivity($user, BaseEvent::TRACK_TYPE_MENTAL);
+            case "sq_app_graph_wellbeing_weekly":
+            case "sq_app_api_graph_wellbeing_progress":
+            case "sq_app_api_graph_wellbeing_weekly":
+            case "sq_app_graph_wellbeing":
+            case "sq_app_api_graph_wellbeing_back":
+            case "sq_app_api_graph_wellbeing_graph":
+            case "sq_app_api_graph_wellbeing":
+                return $this->eventRepository->getFirstActivity($user, BaseEvent::TRACK_TYPE_WELLBEING);
+            case "sq_app_graph_weight_progress":
+            case "sq_app_graph_weight_weekly":
+            case "sq_app_api_graph_weight_progress":
+            case "sq_app_api_graph_weight_weekly":
+            case "sq_app_graph_weight_graph":
+            case "sq_app_graph_weight_single_week":
+            case "sq_app_api_graph_weight_graph":
+            case "sq_app_api_graph_weight_single_week":
+                return $this->eventRepository->getFirstActivity($user, BaseEvent::TRACK_TYPE_WEIGHT);
+            case "sq_app_graph_blood_pressure_progress":
+            case "sq_app_graph_blood_pressure_weekly":
+            case "sq_app_api_graph_blood_pressure_progress":
+            case "sq_app_api_graph_blood_pressure_weekly":
+            case "sq_app_graph_blood_pressure_graph":
+            case "sq_app_graph_blood_pressure_single_week":
+            case "sq_app_api_graph_blood_pressure_graph":
+            case "sq_app_api_graph_blood_pressure_single_week":
+                return $this->eventRepository->getFirstActivity($user, BaseEvent::TRACK_TYPE_BLOOD_PRESSURE);
+            case "sq_app_graph_medication_month":
+            case "sq_app_graph_medication_progress":
+            case "sq_app_graph_medication_weekly":
+            case "sq_app_api_graph_medication_progress":
+            case "sq_app_api_graph_medication_month":
+            case "sq_app_api_graph_medication_weekly":
+            case "sq_app_graph_medication_single_week":
+            case "sq_app_api_graph_medication_graph":
+            case "sq_app_api_graph_medication_single_week":
+                return $this->eventRepository->getFirstActivity($user, BaseEvent::TRACK_TYPE_MEDICATION);
+            case "sq_app_graph_cognitive_test_progress":
+            case "sq_app_graph_cognitive_test_month":
+            case "sq_app_api_graph_cognitive_testing_progress":
+            case "sq_app_api_graph_cognitive_testing_month":
+            case "sq_app_graph_cognitive_testing_graph":
+            case "sq_app_graph_cognitive_testing_single_week":
+            case "sq_app_api_graph_cognitive_testing_graph":
+            case "sq_app_api_graph_cognitive_testing_single_week":
+                return $this->eventRepository->getFirstActivity($user, BaseEvent::TRACK_TYPE_COGNITIVE);
+            case "sq_app_graph_health_progress":
+            case "sq_app_graph_health_weekly":
+            case "sq_app_api_graph_health_progress":
+            case "sq_app_api_graph_health_weekly":
+            case "sq_app_graph_health_graph":
+            case "sq_app_graph_health_single_week":
+            case "sq_app_api_graph_health_graph":
+            case "sq_app_api_graph_health_single_week":
+                return $this->eventRepository->getFirstActivity($user, BaseEvent::TRACK_TYPE_HEALTH);
+            case "sq_app_graph_emotion_progress":
+            case "sq_app_graph_emotion_weekly":
+            case "sq_app_api_graph_emotion_progress":
+            case "sq_app_api_graph_emotion_weekly":
+            case "sq_app_api_graph_emotion_graph":
+            case "sq_app_graph_emotion_graph":
+            case "sq_app_graph_emotion_single_week":
+            case "sq_app_api_graph_emotion_single_week":
+                return $this->eventRepository->getFirstActivity($user, BaseEvent::TRACK_TYPE_EMOTION);
+            default:
+                return null;
+        }
+    }
+
+    protected function getDateRangeFromForm(Request $request, User $user, FormInterface $form, ?string $timeRange = null): ?DateRange
+    {
+        // For the SkillsQuizGraph controller, there will only be a few events for a specified time.
+        // This will get the first event based on the route name and create a date range from that.
+        $routeName = $request->attributes->get('_route');
+
+        $now = $this->firstEventForRoute($user, $routeName);
+
+        if (null === $timeRange) {
+            return null;
+        } elseif($timeRange === 'week') {
+            return DateRange::weekFromDateTime($now);
+        } elseif($timeRange === 'month') {
+            return DateRange::monthFromDateTime($now);
+        } elseif($timeRange === 'year') {
+            return DateRange::yearFromDateTime($now);
+        }
+
+        throw new LogicException("Unknown state or time range '{$timeRange}'");
     }
 
     /**

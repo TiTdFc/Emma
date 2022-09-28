@@ -3,6 +3,7 @@
 namespace App\Controller;
 
 use App\Entity\Event;
+use App\Entity\User;
 use App\Events\GraphEvent;
 use App\Form\DateRangeFormType;
 use App\Form\Model\DateRangeModel;
@@ -116,7 +117,7 @@ abstract class BaseGraphController extends BaseController
         return $form;
     }
 
-    protected function getDateRangeFromForm(FormInterface $form, ?string $timeRange = null): ?DateRange
+    protected function getDateRangeFromForm(Request $request, User $user, FormInterface $form, ?string $timeRange = null): ?DateRange
     {
         $timezone = null;
 
@@ -194,7 +195,7 @@ abstract class BaseGraphController extends BaseController
         $user = $userRepository->findOrException($userId);
 
         $form = $this->createAndSubmitDateRangeForm($request);
-        $dateRange = $this->getDateRangeFromForm($form, 'week');
+        $dateRange = $this->getDateRangeFromForm($request, $user, $form, 'week');
 
         $start = $dateRange->getStart();
         $end = $dateRange->getEnd();
@@ -221,13 +222,13 @@ abstract class BaseGraphController extends BaseController
     public function apiPhysicalReport(Request $request): Response
     {
         $form = $this->createAndSubmitDateRangeForm($request, 'app_api_graph_physical');
-        $dateRange = $this->getDateRangeFromForm($form, 'week');
+        $loadedUser = $this->getUserFromPostOrCurrentUser($request);
+        $user = $loadedUser->getUser();
+
+        $dateRange = $this->getDateRangeFromForm($request, $user, $form, 'week');
 
         $start = $dateRange->getStart();
         $end = $dateRange->getEnd();
-
-        $loadedUser = $this->getUserFromPostOrCurrentUser($request);
-        $user = $loadedUser->getUser();
 
         $report = $this->getReportService()->physicalExerciseReport($user, $start, $end);
 
@@ -254,7 +255,7 @@ abstract class BaseGraphController extends BaseController
         $user = $userRepository->findOrException($userId);
 
         $form = $this->createAndSubmitDateRangeForm($request);
-        $dateRange = $this->getDateRangeFromForm($form, 'week');
+        $dateRange = $this->getDateRangeFromForm($request, $user, $form, 'week');
         $start = $dateRange->getStart();
         $end = $dateRange->getEnd();
 
@@ -279,14 +280,14 @@ abstract class BaseGraphController extends BaseController
      */
     public function apiMentalReport(Request $request): Response
     {
+        $loadedUser = $this->getUserFromPostOrCurrentUser($request);
+        $user = $loadedUser->getUser();
+
         $form = $this->createAndSubmitDateRangeForm($request, 'app_api_graph_mental');
-        $dateRange = $this->getDateRangeFromForm($form, 'week');
+        $dateRange = $this->getDateRangeFromForm($request, $user, $form, 'week');
 
         $start = $dateRange->getStart();
         $end = $dateRange->getEnd();
-
-        $loadedUser = $this->getUserFromPostOrCurrentUser($request);
-        $user = $loadedUser->getUser();
 
         $report = $this->getReportService()->mentalExerciseReport($user, $start, $end);
 
@@ -313,7 +314,7 @@ abstract class BaseGraphController extends BaseController
         $user = $userRepository->findOrException($userId);
 
         $form = $this->createAndSubmitDateRangeForm($request);
-        $dateRange = $this->getDateRangeFromForm($form, 'week');
+        $dateRange = $this->getDateRangeFromForm($request, $user, $form, 'week');
         $start = $dateRange->getStart();
         $end = $dateRange->getEnd();
 
@@ -338,14 +339,15 @@ abstract class BaseGraphController extends BaseController
      */
     public function apiWellbeingReport(Request $request): Response
     {
+        $loadedUser = $this->getUserFromPostOrCurrentUser($request);
+        $user = $loadedUser->getUser();
+
         $form = $this->createAndSubmitDateRangeForm($request, 'app_api_graph_wellbeing');
-        $dateRange = $this->getDateRangeFromForm($form, 'week');
+        $dateRange = $this->getDateRangeFromForm($request, $user, $form, 'week');
 
         $start = $dateRange->getStart();
         $end = $dateRange->getEnd();
 
-        $loadedUser = $this->getUserFromPostOrCurrentUser($request);
-        $user = $loadedUser->getUser();
         $report = $this->getReportService()->wellbeingExerciseReport($user, $start, $end);
 
         $this->eventDispatcher->dispatch(new GraphEvent($request, $loadedUser), GraphEvent::GRAPH);
@@ -371,7 +373,7 @@ abstract class BaseGraphController extends BaseController
         $user = $userRepository->findOrException($userId);
 
         $form = $this->createAndSubmitDateRangeForm($request);
-        $dateRange = $this->getDateRangeFromForm($form, 'year');
+        $dateRange = $this->getDateRangeFromForm($request, $user, $form, 'year');
         $start = $dateRange->getStart();
         $end = $dateRange->getEnd();
 
@@ -395,10 +397,11 @@ abstract class BaseGraphController extends BaseController
      */
     public function apiWeeklyPhysicalReport(Request $request): Response
     {
-        $form = $this->createAndSubmitDateRangeForm($request, 'app_api_graph_physical_weekly');
-        $dateRange = $this->getDateRangeFromForm($form);
         $loadedUser = $this->getUserFromPostOrCurrentUser($request);
         $user = $loadedUser->getUser();
+
+        $form = $this->createAndSubmitDateRangeForm($request, 'app_api_graph_physical_weekly');
+        $dateRange = $this->getDateRangeFromForm($request, $user, $form);
 
         if (null === $dateRange) {
             $newStart = $this->getEventRepository()->getFirstActivity($user, Event::TRACK_TYPE_PHYSICAL);
@@ -433,7 +436,7 @@ abstract class BaseGraphController extends BaseController
         $user = $userRepository->findOrException($userId);
 
         $form = $this->createAndSubmitDateRangeForm($request);
-        $dateRange = $this->getDateRangeFromForm($form, 'year');
+        $dateRange = $this->getDateRangeFromForm($request, $user, $form, 'year');
 
         $start = $dateRange->getStart();
         $end = $dateRange->getEnd();
@@ -458,10 +461,11 @@ abstract class BaseGraphController extends BaseController
      */
     public function apiWeeklyMentalReport(Request $request): Response
     {
-        $form = $this->createAndSubmitDateRangeForm($request, 'app_api_graph_mental_weekly');
-        $dateRange = $this->getDateRangeFromForm($form);
         $loadedUser = $this->getUserFromPostOrCurrentUser($request);
         $user = $loadedUser->getUser();
+
+        $form = $this->createAndSubmitDateRangeForm($request, 'app_api_graph_mental_weekly');
+        $dateRange = $this->getDateRangeFromForm($request, $user, $form);
 
         if (null === $dateRange) {
             $newStart = $this->getEventRepository()->getFirstActivity($user, Event::TRACK_TYPE_MENTAL);
@@ -496,7 +500,7 @@ abstract class BaseGraphController extends BaseController
         $user = $userRepository->findOrException($userId);
 
         $form = $this->createAndSubmitDateRangeForm($request);
-        $dateRange = $this->getDateRangeFromForm($form, 'year');
+        $dateRange = $this->getDateRangeFromForm($request, $user, $form, 'year');
         $start = $dateRange->getStart();
         $end = $dateRange->getEnd();
 
@@ -520,10 +524,11 @@ abstract class BaseGraphController extends BaseController
      */
     public function apiWeeklyWellbeingReport(Request $request): Response
     {
-        $form = $this->createAndSubmitDateRangeForm($request, 'app_api_graph_wellbeing_weekly');
-        $dateRange = $this->getDateRangeFromForm($form);
         $loadedUser = $this->getUserFromPostOrCurrentUser($request);
         $user = $loadedUser->getUser();
+
+        $form = $this->createAndSubmitDateRangeForm($request, 'app_api_graph_wellbeing_weekly');
+        $dateRange = $this->getDateRangeFromForm($request, $user, $form);
 
         if (null === $dateRange) {
             $newStart = $this->getEventRepository()->getFirstActivity($user, Event::TRACK_TYPE_WELLBEING);
@@ -559,7 +564,7 @@ abstract class BaseGraphController extends BaseController
         $user = $userRepository->findOrException($userId);
 
         $form = $this->createAndSubmitDateRangeForm($request);
-        $dateRange = $this->getDateRangeFromForm($form, 'week');
+        $dateRange = $this->getDateRangeFromForm($request, $user, $form, 'week');
         $start = $dateRange->getStart();
         $end = $dateRange->getEnd();
 
@@ -584,16 +589,18 @@ abstract class BaseGraphController extends BaseController
      */
     public function apiWeightWeeklyReport(Request $request): Response
     {
+        $loadedUser = $this->getUserFromPostOrCurrentUser($request);
+        $user = $loadedUser->getUser();
+
         $form = $this->createAndSubmitDateRangeForm($request, 'app_api_graph_weight_single_week');
-        $dateRange = $this->getDateRangeFromForm($form, 'week');
-        $user = $this->getUserFromPostOrCurrentUser($request)->getUser();
+        $dateRange = $this->getDateRangeFromForm($request, $user, $form, 'week');
 
         $start = $dateRange->getStart();
         $end = $dateRange->getEnd();
 
         $report = $this->getReportService()->weightSingleWeekReport($user, $start, $end);
 
-        $this->eventDispatcher->dispatch(new GraphEvent($request, LoadedUser::fromWeb($this->getUser())), GraphEvent::GRAPH);
+        $this->eventDispatcher->dispatch(new GraphEvent($request, $loadedUser), GraphEvent::GRAPH);
 
         return $this->renderForm('graph/weight-single-week.html.twig', [
             'report' => $report,
@@ -615,7 +622,7 @@ abstract class BaseGraphController extends BaseController
         $user = $userRepository->findOrException($userId);
 
         $form = $this->createAndSubmitDateRangeForm($request);
-        $dateRange = $this->getDateRangeFromForm($form, 'year');
+        $dateRange = $this->getDateRangeFromForm($request, $user, $form, 'year');
         $start = $dateRange->getStart();
         $end = $dateRange->getEnd();
 
@@ -639,10 +646,11 @@ abstract class BaseGraphController extends BaseController
      */
     public function apiWeeklyWeightReport(Request $request): Response
     {
-        $form = $this->createAndSubmitDateRangeForm($request, 'app_api_graph_weight_weekly');
-        $dateRange = $this->getDateRangeFromForm($form);
         $loadedUser = $this->getUserFromPostOrCurrentUser($request);
         $user = $loadedUser->getUser();
+
+        $form = $this->createAndSubmitDateRangeForm($request, 'app_api_graph_weight_weekly');
+        $dateRange = $this->getDateRangeFromForm($request, $user, $form);
 
         if (null === $dateRange) {
             $newStart = $this->getEventRepository()->getFirstActivity($user, Event::TRACK_TYPE_WEIGHT);
@@ -675,7 +683,7 @@ abstract class BaseGraphController extends BaseController
         $user = $userRepository->findOrException($userId);
 
         $form = $this->createAndSubmitDateRangeForm($request);
-        $dateRange = $this->getDateRangeFromForm($form, 'week');
+        $dateRange = $this->getDateRangeFromForm($request, $user, $form, 'week');
         $start = $dateRange->getStart();
         $end = $dateRange->getEnd();
 
@@ -699,16 +707,18 @@ abstract class BaseGraphController extends BaseController
      */
     public function apiBloodPressureSingleWeekReport(Request $request): Response
     {
+        $loadedUser = $this->getUserFromPostOrCurrentUser($request);
+        $user = $loadedUser->getUser();
+
         $form = $this->createAndSubmitDateRangeForm($request, 'app_api_graph_blood_pressure_single_week');
-        $dateRange = $this->getDateRangeFromForm($form, 'week');
-        $user = $this->getUserFromPostOrCurrentUser($request)->getUser();
+        $dateRange = $this->getDateRangeFromForm($request, $user, $form, 'week');
 
         $start = $dateRange->getStart();
         $end = $dateRange->getEnd();
 
         $report = $this->getReportService()->bloodPressureSingleWeekReport($user, $start, $end);
 
-        $this->eventDispatcher->dispatch(new GraphEvent($request, LoadedUser::fromWeb($this->getUser())), GraphEvent::GRAPH);
+        $this->eventDispatcher->dispatch(new GraphEvent($request, $loadedUser), GraphEvent::GRAPH);
 
         return $this->renderForm('graph/blood-pressure-single-week.html.twig', [
             'report' => $report,
@@ -729,7 +739,7 @@ abstract class BaseGraphController extends BaseController
         $user = $userRepository->findOrException($userId);
 
         $form = $this->createAndSubmitDateRangeForm($request);
-        $dateRange = $this->getDateRangeFromForm($form, 'month');
+        $dateRange = $this->getDateRangeFromForm($request, $user, $form, 'month');
         $start = $dateRange->getStart();
         $end = $dateRange->getEnd();
 
@@ -753,10 +763,11 @@ abstract class BaseGraphController extends BaseController
      */
     public function apiWeeklyBloodPressureReport(Request $request): Response
     {
-        $form = $this->createAndSubmitDateRangeForm($request, 'app_api_graph_blood_pressure_weekly');
-        $dateRange = $this->getDateRangeFromForm($form);
         $loadedUser = $this->getUserFromPostOrCurrentUser($request);
         $user = $loadedUser->getUser();
+
+        $form = $this->createAndSubmitDateRangeForm($request, 'app_api_graph_blood_pressure_weekly');
+        $dateRange = $this->getDateRangeFromForm($request, $user, $form);
 
         if (null === $dateRange) {
             $newStart = $this->getEventRepository()->getFirstActivity($user, Event::TRACK_TYPE_BLOOD_PRESSURE);
@@ -790,7 +801,7 @@ abstract class BaseGraphController extends BaseController
         $user = $userRepository->findOrException($userId);
 
         $form = $this->createAndSubmitDateRangeForm($request);
-        $dateRange = $this->getDateRangeFromForm($form, 'week');
+        $dateRange = $this->getDateRangeFromForm($request, $user, $form, 'week');
         $start = $dateRange->getStart();
         $end = $dateRange->getEnd();
 
@@ -814,16 +825,18 @@ abstract class BaseGraphController extends BaseController
      */
     public function apiMedicationSingleWeekReport(Request $request): Response
     {
+        $loadedUser = $this->getUserFromPostOrCurrentUser($request);
+        $user = $loadedUser->getUser();
+
         $form = $this->createAndSubmitDateRangeForm($request, 'app_api_graph_medication_single_week');
-        $dateRange = $this->getDateRangeFromForm($form, 'week');
-        $user = $this->getUserFromPostOrCurrentUser($request)->getUser();
+        $dateRange = $this->getDateRangeFromForm($request, $user, $form, 'week');
 
         $start = $dateRange->getStart();
         $end = $dateRange->getEnd();
 
         $report = $this->getReportService()->medicationSingleWeekReport($user, $start, $end);
 
-        $this->eventDispatcher->dispatch(new GraphEvent($request, LoadedUser::fromWeb($this->getUser())), GraphEvent::GRAPH);
+        $this->eventDispatcher->dispatch(new GraphEvent($request, $loadedUser), GraphEvent::GRAPH);
 
         return $this->renderForm('graph/medication-single-week.html.twig', [
             'report' => $report,
@@ -843,7 +856,7 @@ abstract class BaseGraphController extends BaseController
         $user = $userRepository->findOrException($userId);
 
         $form = $this->createAndSubmitDateRangeForm($request);
-        $dateRange = $this->getDateRangeFromForm($form, 'month');
+        $dateRange = $this->getDateRangeFromForm($request, $user, $form, 'month');
         $start = $dateRange->getStart();
         $end = $dateRange->getEnd();
 
@@ -875,7 +888,7 @@ abstract class BaseGraphController extends BaseController
         $user = $userRepository->findOrException($userId);
 
         $form = $this->createAndSubmitDateRangeForm($request);
-        $dateRange = $this->getDateRangeFromForm($form, 'year');
+        $dateRange = $this->getDateRangeFromForm($request, $user, $form, 'year');
         $start = $dateRange->getStart();
         $end = $dateRange->getEnd();
 
@@ -910,7 +923,7 @@ abstract class BaseGraphController extends BaseController
         }
 
         $form = $this->createAndSubmitDateRangeForm($request, 'app_api_graph_medication_month', $timezone);
-        $dateRange = $this->getDateRangeFromForm($form, 'month');
+        $dateRange = $this->getDateRangeFromForm($request, $user, $form, 'month');
 
         $start = $dateRange->getStart();
         $end = $dateRange->getEnd();
@@ -939,7 +952,7 @@ abstract class BaseGraphController extends BaseController
         $user = $userRepository->findOrException($userId);
 
         $form = $this->createAndSubmitDateRangeForm($request);
-        $dateRange = $this->getDateRangeFromForm($form, 'month');
+        $dateRange = $this->getDateRangeFromForm($request, $user, $form, 'month');
         $start = $dateRange->getStart();
         $end = $dateRange->getEnd();
 
@@ -966,7 +979,7 @@ abstract class BaseGraphController extends BaseController
         $user = $userRepository->findOrException($userId);
 
         $form = $this->createAndSubmitDateRangeForm($request);
-        $dateRange = $this->getDateRangeFromForm($form, 'week');
+        $dateRange = $this->getDateRangeFromForm($request, $user, $form, 'week');
         $start = $dateRange->getStart();
         $end = $dateRange->getEnd();
 
@@ -991,7 +1004,7 @@ abstract class BaseGraphController extends BaseController
     public function apiCognitiveTestingSingleWeekReport(Request $request): Response
     {
         $form = $this->createAndSubmitDateRangeForm($request, 'app_api_graph_cognitive_testing_single_week');
-        $dateRange = $this->getDateRangeFromForm($form, 'week');
+        $dateRange = $this->getDateRangeFromForm($request, $user, $form, 'week');
         $user = $this->getUserFromPostOrCurrentUser($request)->getUser();
 
         $start = $dateRange->getStart();
@@ -1017,10 +1030,11 @@ abstract class BaseGraphController extends BaseController
      */
     public function apiCognitiveTestingWeeklyReport(Request $request): Response
     {
-        $form = $this->createAndSubmitDateRangeForm($request, 'app_api_graph_cognitive_testing_progress');
-        $dateRange = $this->getDateRangeFromForm($form);
         $loadedUser = $this->getUserFromPostOrCurrentUser($request);
         $user = $loadedUser->getUser();
+
+        $form = $this->createAndSubmitDateRangeForm($request, 'app_api_graph_cognitive_testing_progress');
+        $dateRange = $this->getDateRangeFromForm($request, $user, $form);
 
         if (null === $dateRange) {
             $newStart = $this->getEventRepository()->getFirstActivity($user, Event::TRACK_TYPE_COGNITIVE);
@@ -1052,7 +1066,7 @@ abstract class BaseGraphController extends BaseController
         $loadedUser = $this->getUserFromPostOrCurrentUser($request);
         $user = $loadedUser->getUser();
         $form = $this->createAndSubmitDateRangeForm($request, 'app_api_graph_medication_weekly');
-        $dateRange = $this->getDateRangeFromForm($form);
+        $dateRange = $this->getDateRangeFromForm($request, $user, $form);
         if (null === $dateRange) {
             $newStart = $this->getEventRepository()->getFirstActivity($user, Event::TRACK_TYPE_MEDICATION);
             $dateRange = DateRange::fromInterval($newStart, 'P12M');
@@ -1084,7 +1098,7 @@ abstract class BaseGraphController extends BaseController
         $user = $userRepository->findOrException($userId);
 
         $form = $this->createAndSubmitDateRangeForm($request);
-        $dateRange = $this->getDateRangeFromForm($form, 'week');
+        $dateRange = $this->getDateRangeFromForm($request, $user, $form, 'week');
         $start = $dateRange->getStart();
         $end = $dateRange->getEnd();
 
@@ -1108,15 +1122,16 @@ abstract class BaseGraphController extends BaseController
      */
     public function apiHealthGraph(Request $request): Response
     {
-        $user = $this->getUserFromPostOrCurrentUser($request)->getUser();
+        $loadedUser = $this->getUserFromPostOrCurrentUser($request);
+        $user = $loadedUser->getUser();
         $form = $this->createAndSubmitDateRangeForm($request, 'app_api_graph_health_graph');
-        $dateRange = $this->getDateRangeFromForm($form, 'week');
+        $dateRange = $this->getDateRangeFromForm($request, $user, $form, 'week');
         $start = $dateRange->getStart();
         $end = $dateRange->getEnd();
 
         $report = $this->getReportService()->healthSingleWeekReport($user, $start, $end);
 
-        $this->eventDispatcher->dispatch(new GraphEvent($request, LoadedUser::fromWeb($this->getUser())), GraphEvent::GRAPH);
+        $this->eventDispatcher->dispatch(new GraphEvent($request, $user), GraphEvent::GRAPH);
 
         return $this->renderForm('graph/health-single-week.html.twig', [
             'report' => $report,
@@ -1136,7 +1151,7 @@ abstract class BaseGraphController extends BaseController
         $user = $userRepository->findOrException($userId);
 
         $form = $this->createAndSubmitDateRangeForm($request);
-        $dateRange = $this->getDateRangeFromForm($form, 'year');
+        $dateRange = $this->getDateRangeFromForm($request, $user, $form, 'year');
         $start = $dateRange->getStart();
         $end = $dateRange->getEnd();
 
@@ -1159,10 +1174,11 @@ abstract class BaseGraphController extends BaseController
      * @Route("/api/graph/health/weekly", name="app_api_graph_health_weekly", methods={"GET", "POST"})
      */
     public function apiHealthProgress(Request $request): Response {
-        $form = $this->createAndSubmitDateRangeForm($request, 'app_api_graph_health_progress');
-        $dateRange = $this->getDateRangeFromForm($form);
         $loadedUser = $this->getUserFromPostOrCurrentUser($request);
         $user = $loadedUser->getUser();
+
+        $form = $this->createAndSubmitDateRangeForm($request, 'app_api_graph_health_progress');
+        $dateRange = $this->getDateRangeFromForm($request, $user, $form);
 
         if (null === $dateRange) {
             $newStart = $this->getEventRepository()->getFirstActivity($user, Event::TRACK_TYPE_HEALTH);
@@ -1194,7 +1210,7 @@ abstract class BaseGraphController extends BaseController
         $user = $userRepository->findOrException($userId);
 
         $form = $this->createAndSubmitDateRangeForm($request);
-        $dateRange = $this->getDateRangeFromForm($form, 'week');
+        $dateRange = $this->getDateRangeFromForm($request, $user, $form, 'week');
         $start = $dateRange->getStart();
         $end = $dateRange->getEnd();
 
@@ -1220,8 +1236,9 @@ abstract class BaseGraphController extends BaseController
     {
         $loadedUser = $this->getUserFromPostOrCurrentUser($request);
         $user = $loadedUser->getUser();
+
         $form = $this->createAndSubmitDateRangeForm($request, 'app_api_graph_emotion_graph');
-        $dateRange = $this->getDateRangeFromForm($form, 'week');
+        $dateRange = $this->getDateRangeFromForm($request, $user, $form, 'week');
 
         $start = $dateRange->getStart();
         $end = $dateRange->getEnd();
@@ -1248,7 +1265,7 @@ abstract class BaseGraphController extends BaseController
         $user = $userRepository->findOrException($userId);
 
         $form = $this->createAndSubmitDateRangeForm($request);
-        $dateRange = $this->getDateRangeFromForm($form, 'year');
+        $dateRange = $this->getDateRangeFromForm($request, $user, $form, 'year');
         $start = $dateRange->getStart();
         $end = $dateRange->getEnd();
 
@@ -1271,10 +1288,11 @@ abstract class BaseGraphController extends BaseController
      * @Route("/api/graph/emotion/weekly", name="app_api_graph_emotion_weekly", methods={"GET", "POST"})
      */
     public function apiEmotionProgress(Request $request): Response {
-        $form = $this->createAndSubmitDateRangeForm($request, 'app_api_graph_emotion_progress');
-        $dateRange = $this->getDateRangeFromForm($form);
         $loadedUser = $this->getUserFromPostOrCurrentUser($request);
         $user = $loadedUser->getUser();
+
+        $form = $this->createAndSubmitDateRangeForm($request, 'app_api_graph_emotion_progress');
+        $dateRange = $this->getDateRangeFromForm($request, $user, $form);
 
         if (null === $dateRange) {
             $newStart = $this->getEventRepository()->getFirstActivity($user, Event::TRACK_TYPE_EMOTION);

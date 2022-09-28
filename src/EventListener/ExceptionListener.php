@@ -86,6 +86,10 @@ class ExceptionListener
         }
 
         $data = json_decode($this->requestStack->getCurrentRequest()->getContent(), true);
+        if (null === $data) {
+            return null;
+        }
+
         if (array_key_exists('user', $data)) {
             $userId = $data['user']['participantId'];
             $userToken = $data['user']['token'];

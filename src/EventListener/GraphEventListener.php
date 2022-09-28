@@ -77,7 +77,6 @@ class GraphEventListener
             case "app_api_graph_emotion_weekly":
                 $this->interactionTracker->trackGraphVisitForLoadedUser($user, Event::TRACK_TYPE_EMOTION);
                 break;
-            // TODO-Andrey create an event listener for this in the services and then emit these events in the base  controlller
         }
     }
 }
