@@ -8401,12 +8401,12 @@ function createEvent(quiz_num) { // requires parameter to determine which steps 
                             $("#repeat-options").css("cssText", "pointer-events: none !important;");
                             $("#healthTrackNo").css("cssText", "pointer-events: none !important;");
                         })
-                        resetTimer("healthTrackYes");
+                        startTimer("p-healthTrackYes");
                         setTimeout( function() {
-                            incorrectClick("healthTrackYes", 3, quiz_num);
+                            incorrectClick("p-healthTrackYes", 3, quiz_num);
                         }, 10);
                     },
-                    selector: '#healthTrackYes',
+                    selector: '#p-healthTrackYes',
                     event: 'click',
                     description: 'We need to click Yes for \"Health Tracking\"',
                     shape: 'rectangle',
