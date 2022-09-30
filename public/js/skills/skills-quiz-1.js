@@ -3988,6 +3988,13 @@ function dayView(quiz_num) {
                             $("#new-event-link").css("cssText", "pointer-events: none !important;");
                             $("#todo-view-1").css("cssText", "pointer-events: none !important;");
                             $("#todo-view-3").css("cssText", "pointer-events: none !important;");
+
+                            waitForExistence({
+                                selectors: ["#todo-view-1", "#todo-view-2"]
+                            }, () => {
+                                $("#todo-view-1").css("cssText", "pointer-events: none !important;");
+                                $("#todo-view-3").css("cssText", "pointer-events: none !important;");
+                            });
                         })
                         startTimer("todo-view-2");
                         setTimeout( function() {
@@ -4389,6 +4396,17 @@ function dayView(quiz_num) {
                             $("#day-a-4").css("cssText", "pointer-events: none !important;");
                             $("#day-help").css("cssText", "pointer-events: none !important;");
                             $("#new-event-link").css("cssText", "pointer-events: none !important;");
+
+                            waitForExistence({selectors: ["#todo-view-1"]}, () => {
+                                $("#todo-view-1").on("click", (event) => {
+                                    if (event.target.id === "event-1-view") {
+                                        return true;
+                                    } else {
+                                        return false;
+                                    }
+                                });
+                            });
+
                         })
                         startTimer("event-1-view");
                         setTimeout( function() {
