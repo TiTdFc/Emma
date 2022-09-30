@@ -1,6 +1,30 @@
 // Sills Quiz walkthrough 
 // steps defiend in functions broken up by what page they occur on
 
+/**
+ * waitForExistence will go through all of the data.selectors and wait until
+ * they are found in the DOM. Once they are all found in the DOM, the onReady callback will be called.
+ *
+ * properties:
+ * data.selectors - an array of strings that are used to identify an element
+ * onReady - a function that will be called when all data.selectors exist in the DOM.
+ * @param data
+ * @param onReady
+ */
+function waitForExistence(data, onReady) {
+    for(const selector of data.selectors) {
+        if ($(selector).length === 0) {
+            setTimeout(() => {
+                waitForExistence(data, onReady);
+            }, 100)
+
+            return;
+        }
+    }
+
+    onReady();
+}
+
 // Timer functions 
 function startTimer(elem_id) {
     timeOut = window.setTimeout(function(){ // wait 30 seconds before showing hint
@@ -3686,8 +3710,13 @@ function dayView(quiz_num) {
                             $("#day-a-4").css("cssText", "pointer-events: none !important;");
                             $("#day-help").css("cssText", "pointer-events: none !important;");
                             $("#new-event-link").css("cssText", "pointer-events: none !important;");
-                            $("#todo-view-1").css("cssText", "pointer-events: none !important;");
-                            $("#todo-view-3").css("cssText", "pointer-events: none !important;");
+
+                            waitForExistence({
+                                selectors: ["#todo-view-1", "#todo-view-2"]
+                            }, () => {
+                                $("#todo-view-1").css("cssText", "pointer-events: none !important;");
+                                $("#todo-view-3").css("cssText", "pointer-events: none !important;");
+                            });
                         })
                         startTimer("todo-view-2");
                         setTimeout( function() {
