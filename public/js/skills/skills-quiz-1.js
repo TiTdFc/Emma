@@ -4324,6 +4324,21 @@ function dayView(quiz_num) {
                             $("#day-a-4").css("cssText", "pointer-events: none !important;");
                             $("#day-help").css("cssText", "pointer-events: none !important;");
                             $("#new-event-link").css("cssText", "pointer-events: none !important;");
+
+                            waitForExistence({selectors: ["#todo-view-1"]}, () => {
+                                // Listen for clicks on the event row
+                                $("#todo-view-1").on("click", (event) => {
+                                    // If it is the view button that was clicked
+                                    if (event.target.id === "event-1-view") {
+                                        // Allow normal event handling
+                                        return true;
+                                    } else {
+                                        // Otherwise, don't let anything else handle the event
+                                        // same as event.preventDefault()
+                                        return false;
+                                    }
+                                });
+                            });
                         })
                         startTimer("event-1-view");
                         setTimeout( function() {
