@@ -3827,6 +3827,7 @@ function dayView(quiz_num) {
                     onBeforeStart: function() {
                         $(document).ready(function() {
                             $("#goalInputCancel").css("cssText", "pointer-events: none !important;");
+                            $("#goalInputSaveAndView").css("cssText", "pointer-events: none !important;");
                             $("#goalInput").css("cssText", "pointer-events: none !important;");
                         })
                         resetTimer("goalInputSave");
@@ -3847,7 +3848,6 @@ function dayView(quiz_num) {
                     onBeforeStart: function() {
                         $(document).ready(function() {
                             $("#todo-view-3").css("cssText", "pointer-events: auto !important;");
-                            $("#goalInput").css("cssText", "pointer-events: none !important;");
                         })
                         resetTimer("todo-view-3");
                         setTimeout( function() {
@@ -3858,7 +3858,7 @@ function dayView(quiz_num) {
                     event: 'click',
                     description: 'We need to click on \"Gratitude Journal\"',
                     shape: 'rectangle',
-                    timeout: 0,
+                    timeout: 1000,
                     showSkip: false,
                     arrowColor: 'transparent',
                 },
@@ -3868,6 +3868,7 @@ function dayView(quiz_num) {
                         $(document).ready(function() {
                             $("#goalInputCancel").css("cssText", "pointer-events: none !important;");
                             $("#goalInputSave").css("cssText", "pointer-events: none !important;");
+                            $("#goalInput").css("cssText", "pointer-events: auto !important;");
                         })
                         resetTimer("goalInput");
                         setTimeout( function() {
@@ -3899,6 +3900,7 @@ function dayView(quiz_num) {
                             $("#keypad-backspace").css("cssText", "pointer-events: none !important;");
                             $("#numpad-cancel").css("cssText", "pointer-events: none !important;");
                             $("#numpad-save").css("cssText", "pointer-events: none !important;");
+                            $("#keypad-one").css("cssText", "pointer-events: auto !important;");
                         })
                         resetTimer("keypad-one");
                         setTimeout( function() {
@@ -3939,6 +3941,7 @@ function dayView(quiz_num) {
                         $(document).ready(function() {
                             $("#goalInputCancel").css("cssText", "pointer-events: none !important;");
                             $("#goalInput").css("cssText", "pointer-events: none !important;");
+                            $("#goalInputSave").css("cssText", "pointer-events: auto !important;");
                         })
                         resetTimer("goalInputSave");
                         setTimeout( function() {
@@ -4221,6 +4224,7 @@ function dayView(quiz_num) {
                         $(document).ready(function() {
                             $("#blood-pressure-cancel").css("cssText", "pointer-events: none !important;");
                             $("#input-blood-pressure-diastolic").css("cssText", "pointer-events: none !important;");
+                            $("#blood-pressure-save-and-view").css("cssText", "pointer-events: none !important;");
                             $("#blood-pressure-save").css("cssText", "pointer-events: auto !important;");
                         })
                         resetTimer("blood-pressure-save");
@@ -4242,6 +4246,15 @@ function dayView(quiz_num) {
                         $(document).ready(function() {
                             $("#todo-view-2").css("cssText", "pointer-events: none !important;");
                             $("#todo-view-3").css("cssText", "pointer-events: none !important;");
+                            $("#todo-view-1").css("cssText", "pointer-events: auto !important;");
+
+                            waitForExistence({
+                                selectors: ["#todo-view-3", "#todo-view-2"]
+                            }, () => {
+                                $("#todo-view-2").css("cssText", "pointer-events: none !important;");
+                                $("#todo-view-3").css("cssText", "pointer-events: none !important;");
+                                $("#todo-view-1").css("cssText", "pointer-events: auto !important;");
+                            });
                         })
                         resetTimer("todo-view-1");
                         setTimeout( function() {
@@ -4262,6 +4275,7 @@ function dayView(quiz_num) {
                         $(document).ready(function() {
                             $("#health-tracking-modal-save").css("cssText", "pointer-events: none !important;");
                             $("#health-tracking-modal-cancel").css("cssText", "pointer-events: none !important;");
+                            $("#health-tracking-yes").css("cssText", "pointer-events: auto !important;");
                         })
                         resetTimer("health-tracking-yes");
                         setTimeout( function() {
