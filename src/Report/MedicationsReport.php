@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Report;
 
+use App\Entity\BaseEvent;
 use App\Entity\Event;
 use App\Utility\DateRange;
 use App\Utility\MedicationDay;
