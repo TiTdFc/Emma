@@ -4277,7 +4277,12 @@ function dayView(quiz_num) {
                             $("#health-tracking-modal-cancel").css("cssText", "pointer-events: none !important;");
                             $("#health-tracking-modal-save-and-view").css("cssText", "pointer-events: none !important;");
                             $("#health-tracking-yes").css("cssText", "pointer-events: auto !important;");
-                            $("#health-tracking-yes-label").css("cssText", "pointer-events: auto !important;");
+
+                            $("#health-tracking-yes-label").click(function(){
+                                $('#health-tracking-yes-label').addClass('active');
+                                $('#health-tracking-no-label').removeClass('active');
+                            });
+
                         })
                         resetTimer("health-tracking-yes-label");
                         setTimeout( function() {
