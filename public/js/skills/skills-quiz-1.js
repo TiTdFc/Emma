@@ -4279,12 +4279,12 @@ function dayView(quiz_num) {
                             $("#health-tracking-yes").css("cssText", "pointer-events: auto !important;");
                             $("#health-tracking-yes-label").css("cssText", "pointer-events: auto !important;");
                         })
-                        resetTimer("health-tracking-yes");
+                        resetTimer("health-tracking-yes-label");
                         setTimeout( function() {
                             incorrectClick("health-tracking-yes-label", 13, quiz_num);
                         }, 10);
                     },
-                    selector: '#health-tracking-yes',
+                    selector: '#health-tracking-yes-label',
                     event: 'click',
                     description: 'We need to click on \"Yes\"',
                     shape: 'rectangle',
