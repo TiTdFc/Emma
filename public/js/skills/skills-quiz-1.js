@@ -4265,7 +4265,7 @@ function dayView(quiz_num) {
                     event: 'click',
                     description: 'We need to click on \"Morning Medications\"',
                     shape: 'rectangle',
-                    timeout: 0,
+                    timeout: 1000,
                     showSkip: false,
                     arrowColor: 'transparent',
                 },
@@ -4275,11 +4275,13 @@ function dayView(quiz_num) {
                         $(document).ready(function() {
                             $("#health-tracking-modal-save").css("cssText", "pointer-events: none !important;");
                             $("#health-tracking-modal-cancel").css("cssText", "pointer-events: none !important;");
+                            $("#health-tracking-modal-save-and-view").css("cssText", "pointer-events: none !important;");
                             $("#health-tracking-yes").css("cssText", "pointer-events: auto !important;");
+                            $("#health-tracking-yes-label").css("cssText", "pointer-events: auto !important;");
                         })
                         resetTimer("health-tracking-yes");
                         setTimeout( function() {
-                            incorrectClick("health-tracking-yes", 13, quiz_num);
+                            incorrectClick("health-tracking-yes-label", 13, quiz_num);
                         }, 10);
                     },
                     selector: '#health-tracking-yes',
