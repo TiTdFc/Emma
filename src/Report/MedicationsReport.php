@@ -92,7 +92,7 @@ class MedicationsReport
         }
     }
 
-    public function addEvent(Event $event)
+    public function addEvent(BaseEvent $event)
     {
         $dayOfWeek = intval($event->getEventDate()->format('w'));
 
