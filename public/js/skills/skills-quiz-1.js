@@ -3710,13 +3710,21 @@ function dayView(quiz_num) {
                             $("#day-a-4").css("cssText", "pointer-events: none !important;");
                             $("#day-help").css("cssText", "pointer-events: none !important;");
                             $("#new-event-link").css("cssText", "pointer-events: none !important;");
+                            $("#todo-view-2").css("cssText", "pointer-events: none !important;");
 
                             waitForExistence({
-                                selectors: ["#todo-view-1", "#todo-view-2"]
+                                selectors: ["#todo-view-1", "#todo-view-3"]
                             }, () => {
                                 $("#todo-view-1").css("cssText", "pointer-events: none !important;");
                                 $("#todo-view-3").css("cssText", "pointer-events: none !important;");
+
+                                $("#todo-view-2").on("click", (event) => {
+                                    if (event.target.id === "event-2-view") {
+                                        return false;
+                                    }
+                                });
                             });
+
                         })
                         startTimer("todo-view-2");
                         setTimeout( function() {
@@ -3735,7 +3743,8 @@ function dayView(quiz_num) {
                     // Step 3
                     onBeforeStart: function() {
                         $(document).ready(function() {
-                            $("#day-a-1").css("cssText", "pointer-events: none !important;");
+                            $("#goalInputCancel").css("cssText", "pointer-events: none !important;");
+                            $("#goalInputSaveAndView").css("cssText", "pointer-events: none !important;");
                         })
                         resetTimer("goalInput");
                         setTimeout( function() {
@@ -3993,11 +4002,18 @@ function dayView(quiz_num) {
                             $("#todo-view-3").css("cssText", "pointer-events: none !important;");
 
                             waitForExistence({
-                                selectors: ["#todo-view-1", "#todo-view-2"]
+                                selectors: ["#todo-view-1", "#todo-view-3"]
                             }, () => {
                                 $("#todo-view-1").css("cssText", "pointer-events: none !important;");
                                 $("#todo-view-3").css("cssText", "pointer-events: none !important;");
+
+                                $("#todo-view-2").on("click", (event) => {
+                                    if (event.target.id === "event-2-view") {
+                                        return false;
+                                    }
+                                });
                             });
+
                         })
                         startTimer("todo-view-2");
                         setTimeout( function() {
