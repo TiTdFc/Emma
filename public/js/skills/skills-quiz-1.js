@@ -3724,7 +3724,7 @@ function dayView(quiz_num) {
                     },
                     selector: '#todo-view-2',
                     event: 'click',
-                    description: 'We need to select \"Walk to Library\" on the right hand side',
+                    description: 'We need to select \"Walk to Library\"',
                     shape: 'rectangle',
                     timeout: 0,
                     waitForExistence: '#todo-view-2',
@@ -3846,11 +3846,22 @@ function dayView(quiz_num) {
                 },
                 {
                     // Step 8
-                    onBeforeStart: function() {
-                        $(document).ready(function() {
-                            $("#todo-view-3").css("cssText", "pointer-events: auto !important;");
-                        })
-                        resetTimer("todo-view-3");
+                    onAfterLoad: function() {
+                        $("#todo-view-3 .js-view").on("click", (event) => {
+                            return false;
+                        });
+
+                        $("#day-a-1").css("cssText", "pointer-events: none !important;");
+                        $("#day-a-2").css("cssText", "pointer-events: none !important;");
+                        $("#day-a-3").css("cssText", "pointer-events: none !important;");
+                        $("#day-a-4").css("cssText", "pointer-events: none !important;");
+                        $("#day-help").css("cssText", "pointer-events: none !important;");
+                        $("#new-event-link").css("cssText", "pointer-events: none !important;");
+                        $("#todo-view-1").css("cssText", "pointer-events: none !important;");
+                        $("#todo-view-2").css("cssText", "pointer-events: none !important;");
+                        $("#todo-view-3").css("cssText", "pointer-events: auto !important;");
+
+                        startTimer("todo-view-3");
                         setTimeout( function() {
                             incorrectClick("todo-view-3", 8, quiz_num);
                         }, 10);
@@ -3859,7 +3870,8 @@ function dayView(quiz_num) {
                     event: 'click',
                     description: 'We need to click on \"Gratitude Journal\"',
                     shape: 'rectangle',
-                    timeout: 1000,
+                    timeout: 0,
+                    waitForExistence: '#todo-view-3',
                     showSkip: false,
                     arrowColor: 'transparent',
                 },
@@ -3982,31 +3994,21 @@ function dayView(quiz_num) {
             var enjoyhint_script_data = [
                 {
                     // Step 2
-                    onBeforeStart: function() {
-                        $(document).ready(function() {
-                            $("#day-a-1").css("cssText", "pointer-events: none !important;");
-                            $("#day-a-2").css("cssText", "pointer-events: none !important;");
-                            $("#day-a-3").css("cssText", "pointer-events: none !important;");
-                            $("#day-a-4").css("cssText", "pointer-events: none !important;");
-                            $("#day-help").css("cssText", "pointer-events: none !important;");
-                            $("#new-event-link").css("cssText", "pointer-events: none !important;");
-                            $("#todo-view-1").css("cssText", "pointer-events: none !important;");
-                            $("#todo-view-3").css("cssText", "pointer-events: none !important;");
+                    onAfterLoad: function() {
+                        $("#todo-view-2 .js-view").on("click", (event) => {
+                            return false;
+                        });
 
-                            waitForExistence({
-                                selectors: ["#todo-view-1", "#todo-view-3"]
-                            }, () => {
-                                $("#todo-view-1").css("cssText", "pointer-events: none !important;");
-                                $("#todo-view-3").css("cssText", "pointer-events: none !important;");
+                        $("#day-a-1").css("cssText", "pointer-events: none !important;");
+                        $("#day-a-2").css("cssText", "pointer-events: none !important;");
+                        $("#day-a-3").css("cssText", "pointer-events: none !important;");
+                        $("#day-a-4").css("cssText", "pointer-events: none !important;");
+                        $("#day-help").css("cssText", "pointer-events: none !important;");
+                        $("#new-event-link").css("cssText", "pointer-events: none !important;");
 
-                                $("#todo-view-2").on("click", (event) => {
-                                    if (event.target.id === "event-2-view") {
-                                        return false;
-                                    }
-                                });
-                            });
+                        $("#todo-view-1").css("cssText", "pointer-events: none !important;");
+                        $("#todo-view-3").css("cssText", "pointer-events: none !important;");
 
-                        })
                         startTimer("todo-view-2");
                         setTimeout( function() {
                             incorrectClick("todo-view-2", 2, quiz_num);
@@ -4014,9 +4016,10 @@ function dayView(quiz_num) {
                     },
                     selector: '#todo-view-2',
                     event: 'click',
-                    description: 'We need to select \"Blood Pressure Reading\"',
+                    description: 'We need to select \"Blood Pressure Reading\" on the right hand side',
                     shape: 'rectangle',
-                    timeout: 1000,
+                    timeout: 0,
+                    waitForExistence: '#todo-view-2',
                     showSkip: false,
                     arrowColor: 'transparent',
                 },
