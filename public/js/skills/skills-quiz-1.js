@@ -3847,30 +3847,33 @@ function dayView(quiz_num) {
                 {
                     // Step 8
                     onAfterLoad: function() {
-                        $("#todo-view-3 .js-view").on("click", (event) => {
-                            return false;
-                        });
+                        $("#todo-container").on("reload", () => {
+                            console.log("reloaded");
+                            $("#todo-view-3 .js-view").on("click", (event) => {
+                                return false;
+                            });
 
-                        $("#day-a-1").css("cssText", "pointer-events: none !important;");
-                        $("#day-a-2").css("cssText", "pointer-events: none !important;");
-                        $("#day-a-3").css("cssText", "pointer-events: none !important;");
-                        $("#day-a-4").css("cssText", "pointer-events: none !important;");
-                        $("#day-help").css("cssText", "pointer-events: none !important;");
-                        $("#new-event-link").css("cssText", "pointer-events: none !important;");
-                        $("#todo-view-1").css("cssText", "pointer-events: none !important;");
-                        $("#todo-view-2").css("cssText", "pointer-events: none !important;");
-                        $("#todo-view-3").css("cssText", "pointer-events: auto !important;");
+                            $("#day-a-1").css("cssText", "pointer-events: none !important;");
+                            $("#day-a-2").css("cssText", "pointer-events: none !important;");
+                            $("#day-a-3").css("cssText", "pointer-events: none !important;");
+                            $("#day-a-4").css("cssText", "pointer-events: none !important;");
+                            $("#day-help").css("cssText", "pointer-events: none !important;");
+                            $("#new-event-link").css("cssText", "pointer-events: none !important;");
+                            $("#todo-view-1").css("cssText", "pointer-events: none !important;");
+                            $("#todo-view-2").css("cssText", "pointer-events: none !important;");
+                            $("#todo-view-3").css("cssText", "pointer-events: auto !important;");
 
-                        startTimer("todo-view-3");
-                        setTimeout( function() {
-                            incorrectClick("todo-view-3", 8, quiz_num);
-                        }, 10);
+                            startTimer("todo-view-3");
+                            setTimeout( function() {
+                                incorrectClick("todo-view-3", 8, quiz_num);
+                            }, 10);
+                        })
                     },
                     selector: '#todo-view-3',
                     event: 'click',
                     description: 'We need to click on \"Gratitude Journal\"',
                     shape: 'rectangle',
-                    timeout: 0,
+                    timeout: 5000,
                     waitForExistence: '#todo-view-3',
                     showSkip: false,
                     arrowColor: 'transparent',

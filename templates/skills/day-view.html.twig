@@ -1130,6 +1130,8 @@
             $('#todo-container .js-content').html(data);
             $('#todo-frame-spinner').removeClass('d-flex');
             $('#todo-frame-spinner').addClass('d-none');
+
+            $(todoContainer).trigger("reload", {});
          });
       }
 
@@ -1512,7 +1514,6 @@
 
          $("#todo-container").on("click", ".js-todo", (event) => {
             select(event.currentTarget.dataset, event.currentTarget);
-            return false;
          });
 
          jQuery("#eventViewCancel").click(function()
