@@ -1017,11 +1017,11 @@
 
                 this.actionButton.off('click');
                 this.actionButton.on('click', () => {
-                    this.#transitionToEditMode(dataset);
+                    this._transitionToEditMode(dataset);
                 });
             }
 
-            #transitionToEditMode(dataset) {
+            _transitionToEditMode(dataset) {
                 this.mode = 'edit';
                 this.$title.text("Editing Folder");
                 this.$title.addClass('text-danger');
@@ -1033,23 +1033,23 @@
                 this.actionButton.setText("SAVE");
                 this.actionButton.off('click');
                 this.actionButton.on('click', () => {
-                    this.#update(dataset.token);
+                    this._update(dataset.token);
                 });
             }
 
-            #isCreating() {
+            _isCreating() {
                 return this.mode === 'create';
             }
 
-            #isUpdating() {
+            _isUpdating() {
                 return this.mode === 'edit';
             }
 
-            #isViewing() {
+            _isViewing() {
                 return this.mode === 'view';
             }
 
-            #create() {
+            _create() {
                 const title = this.getTitleValue();
 
                 if (title.length === 0) {
@@ -1089,7 +1089,7 @@
                 });
             }
 
-            #update(folderToken) {
+            _update(folderToken) {
                 const title = this.getTitleValue();
 
                 if (title.length === 0) {
@@ -1129,10 +1129,10 @@
             }
 
             save() {
-                if (this.#isCreating()) {
-                    this.#create();
-                } else if (this.#isUpdating()) {
-                    this.#update();
+                if (this._isCreating()) {
+                    this._create();
+                } else if (this._isUpdating()) {
+                    this._update();
                 } else {
                     throw new Error('Unsupported state ' + this.mode);
                 }
@@ -1193,12 +1193,12 @@
                 this.actionButton = new LoadingButton(this.$modal.find('.js-action')[0], true);
                 this.$moveButton = this.$modal.find('.js-move-note');
                 this.$moveButton.on('click', () => {
-                    this.#onMoveClick();
+                    this._onMoveClick();
                 });
 
                 this.$deleteButton = this.$modal.find('.js-delete');
                 this.$deleteButton.on('click', () => {
-                    this.#onDeleteClick();
+                    this._onDeleteClick();
                 });
 
                 this.$modal.find('.js-close').on('click', () => {
@@ -1219,7 +1219,7 @@
 
                 this.deleteModal = new DeleteNoteModal(this.modalSwitcher);
                 this.deleteModal.onDeleted = () => {
-                    this.#setDeleteVisible(false);
+                    this._setDeleteVisible(false);
                     this.onDeleted();
                     this.close();
                 }
@@ -1231,12 +1231,12 @@
                 }
             }
 
-            #onDeleteClick() {
+            _onDeleteClick() {
                 this.modalSwitcher.switchTo('delete');
                 this.deleteModal.setData(this.data);
             }
 
-            #setDeleteVisible(visible) {
+            _setDeleteVisible(visible) {
                 if (visible) {
                     this.$deleteButton.removeClass('invisible');
                 } else {
@@ -1244,12 +1244,12 @@
                 }
             }
 
-            #onMoveClick() {
+            _onMoveClick() {
                 this.moveModal.setData(this.data, this.folder);
                 this.modalSwitcher.switchTo('move');
             }
 
-            #setMoveVisible(visible) {
+            _setMoveVisible(visible) {
                 // Don't allow moving notes for static folders
                 if (visible && this.folder.isStatic !== "1") {
                     this.$moveButton.removeClass('invisible');
@@ -1262,11 +1262,11 @@
                 return this.$noteTitleInput.val();
             }
 
-            #getContentValue() {
+            _getContentValue() {
                 return this.$noteContentInput.val();
             }
 
-            #openNewNote() {
+            _openNewNote() {
                 this.actionButton.off();
 
                 this.$title.text('New Note');
@@ -1286,13 +1286,13 @@
 
                 this.actionButton.setText('SAVE');
                 this.actionButton.on('click', () => {
-                    this.#createNote();
+                    this._createNote();
                 });
 
-                // this.#setMoveVisible(false);
+                // this._setMoveVisible(false);
             }
 
-            #transitionToEditMode(dataset) {
+            _transitionToEditMode(dataset) {
                 this.data = dataset;
                 this.$editLabel.addClass('invisible');
                 this.$title.text('Editing Note');
@@ -1303,17 +1303,17 @@
                 this.$noteTitleInputButton.addClass('d-none');
                 this.$noteContentInputButton.addClass('d-none');
 
-                this.#setDeleteVisible(true);
+                this._setDeleteVisible(true);
                 this.actionButton.off('click');
                 this.actionButton.setText('SAVE');
                 this.actionButton.on('click', () => {
-                    this.#update(dataset.token);
+                    this._update(dataset.token);
                 })
 
-                this.#setMoveVisible(true);
+                this._setMoveVisible(true);
             }
 
-            #openViewNote(dataset) {
+            _openViewNote(dataset) {
                 this.data = dataset;
                 this.actionButton.stopLoading();
                 this.actionButton.off();
@@ -1335,30 +1335,30 @@
                 this.$noteContentInput.addClass('d-none');
                 this.$noteContentInputButton.removeClass('d-none');
 
-                this.#setDeleteVisible(false);
-                this.#setMoveVisible(true);
+                this._setDeleteVisible(false);
+                this._setMoveVisible(true);
 
                 this.actionButton.setText('EDIT');
                 this.actionButton.on('click', () => {
-                    this.#transitionToEditMode(dataset);
+                    this._transitionToEditMode(dataset);
                 });
             }
 
-            #isCreatingNote() {
+            _isCreatingNote() {
                 return this.mode === 'create';
             }
 
-            #isEditingNote() {
+            _isEditingNote() {
                 return this.mode === 'edit';
             }
 
-            #isViewingNote() {
+            _isViewingNote() {
                 return this.mode === 'view';
             }
 
-            #createNote() {
+            _createNote() {
                 const title = this.getTitleValue();
-                const content = this.#getContentValue();
+                const content = this._getContentValue();
 
                 if (title.length === 0) {
                     this.$title.addClass('text-danger');
@@ -1381,7 +1381,7 @@
                     data: JSON.stringify(body),
                     success: (res, data) => {
                         this.mode = 'view';
-                        this.#openViewNote(res);
+                        this._openViewNote(res);
                         this.$title.addClass('text-success');
                         this.$title.text('Note Saved');
 
@@ -1391,9 +1391,9 @@
                 });
             }
 
-            #update(noteToken) {
+            _update(noteToken) {
                 const title = this.getTitleValue();
-                const content = this.#getContentValue();
+                const content = this._getContentValue();
 
                 if (title.length === 0) {
                     this.$title.addClass('text-danger');
@@ -1416,7 +1416,7 @@
                     data: JSON.stringify(body),
                     success: (res, data) => {
                         this.mode = 'view';
-                        this.#openViewNote(res);
+                        this._openViewNote(res);
 
                         this.onUpdate();
                     },
@@ -1440,9 +1440,9 @@
 
 
                 if (mode === 'create') {
-                    this.#openNewNote();
+                    this._openNewNote();
                 } else if(mode === 'view') {
-                    this.#openViewNote(dataset);
+                    this._openViewNote(dataset);
                 }
 
                 this.$modal.modal('show');
