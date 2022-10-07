@@ -3707,12 +3707,12 @@ function dayView(quiz_num) {
                             return false;
                         });
 
-                        $("#day-a-1").css("cssText", "pointer-events: none !important;");
-                        $("#day-a-2").css("cssText", "pointer-events: none !important;");
-                        $("#day-a-3").css("cssText", "pointer-events: none !important;");
-                        $("#day-a-4").css("cssText", "pointer-events: none !important;");
+                        $("#day-div-1").css("cssText", "pointer-events: none !important;");
+                        $("#day-div-2").css("cssText", "pointer-events: none !important;");
+                        $("#day-div-3").css("cssText", "pointer-events: none !important;");
+                        $("#day-div-4").css("cssText", "pointer-events: none !important;");
                         $("#day-help").css("cssText", "pointer-events: none !important;");
-                        $("#new-event-link").css("cssText", "pointer-events: none !important;");
+                        $("#add-entry-event").css("cssText", "pointer-events: none !important;");
 
                         $("#todo-view-1").css("cssText", "pointer-events: none !important;");
                         $("#todo-view-3").css("cssText", "pointer-events: none !important;");
@@ -3853,12 +3853,13 @@ function dayView(quiz_num) {
                                 return false;
                             });
 
-                            $("#day-a-1").css("cssText", "pointer-events: none !important;");
-                            $("#day-a-2").css("cssText", "pointer-events: none !important;");
-                            $("#day-a-3").css("cssText", "pointer-events: none !important;");
-                            $("#day-a-4").css("cssText", "pointer-events: none !important;");
+                            $("#day-div-1").css("cssText", "pointer-events: none !important;");
+                            $("#day-div-2").css("cssText", "pointer-events: none !important;");
+                            $("#day-div-3").css("cssText", "pointer-events: none !important;");
+                            $("#day-div-4").css("cssText", "pointer-events: none !important;");
                             $("#day-help").css("cssText", "pointer-events: none !important;");
-                            $("#new-event-link").css("cssText", "pointer-events: none !important;");
+                            $("#add-entry-event").css("cssText", "pointer-events: none !important;");
+
                             $("#todo-view-1").css("cssText", "pointer-events: none !important;");
                             $("#todo-view-2").css("cssText", "pointer-events: none !important;");
                             $("#todo-view-3").css("cssText", "pointer-events: auto !important;");
@@ -4002,12 +4003,12 @@ function dayView(quiz_num) {
                             return false;
                         });
 
-                        $("#day-a-1").css("cssText", "pointer-events: none !important;");
-                        $("#day-a-2").css("cssText", "pointer-events: none !important;");
-                        $("#day-a-3").css("cssText", "pointer-events: none !important;");
-                        $("#day-a-4").css("cssText", "pointer-events: none !important;");
+                        $("#day-div-1").css("cssText", "pointer-events: none !important;");
+                        $("#day-div-2").css("cssText", "pointer-events: none !important;");
+                        $("#day-div-3").css("cssText", "pointer-events: none !important;");
+                        $("#day-div-4").css("cssText", "pointer-events: none !important;");
                         $("#day-help").css("cssText", "pointer-events: none !important;");
-                        $("#new-event-link").css("cssText", "pointer-events: none !important;");
+                        $("#add-entry-event").css("cssText", "pointer-events: none !important;");
 
                         $("#todo-view-1").css("cssText", "pointer-events: none !important;");
                         $("#todo-view-3").css("cssText", "pointer-events: none !important;");
@@ -4263,12 +4264,12 @@ function dayView(quiz_num) {
                                 return false;
                             });
 
-                            $("#day-a-1").css("cssText", "pointer-events: none !important;");
-                            $("#day-a-2").css("cssText", "pointer-events: none !important;");
-                            $("#day-a-3").css("cssText", "pointer-events: none !important;");
-                            $("#day-a-4").css("cssText", "pointer-events: none !important;");
+                            $("#day-div-1").css("cssText", "pointer-events: none !important;");
+                            $("#day-div-2").css("cssText", "pointer-events: none !important;");
+                            $("#day-div-3").css("cssText", "pointer-events: none !important;");
+                            $("#day-div-4").css("cssText", "pointer-events: none !important;");
                             $("#day-help").css("cssText", "pointer-events: none !important;");
-                            $("#new-event-link").css("cssText", "pointer-events: none !important;");
+                            $("#add-entry-event").css("cssText", "pointer-events: none !important;");
                             $("#todo-view-1").css("cssText", "pointer-events: auto !important;");
                             $("#todo-view-2").css("cssText", "pointer-events: none !important;");
                             $("#todo-view-3").css("cssText", "pointer-events: none !important;");
@@ -4365,12 +4366,12 @@ function dayView(quiz_num) {
                     // Step 1
                     onBeforeStart: function() {
                         $(document).ready(function() {
-                            $("#day-a-1").css("cssText", "pointer-events: none !important;");
-                            $("#day-a-2").css("cssText", "pointer-events: none !important;");
-                            $("#day-a-3").css("cssText", "pointer-events: none !important;");
-                            $("#day-a-4").css("cssText", "pointer-events: none !important;");
+                            $("#day-div-1").css("cssText", "pointer-events: none !important;");
+                            $("#day-div-2").css("cssText", "pointer-events: none !important;");
+                            $("#day-div-3").css("cssText", "pointer-events: none !important;");
+                            $("#day-div-4").css("cssText", "pointer-events: none !important;");
                             $("#day-help").css("cssText", "pointer-events: none !important;");
-                            $("#new-event-link").css("cssText", "pointer-events: none !important;");
+                            $("#add-entry-event").css("cssText", "pointer-events: none !important;");
 
                             waitForExistence({selectors: ["#todo-view-1"]}, () => {
                                 // Listen for clicks on the event row
@@ -4430,12 +4431,12 @@ function dayView(quiz_num) {
                     // Step 1
                     onBeforeStart: function() {
                         $(document).ready(function() {
-                            $("#day-a-1").css("cssText", "pointer-events: none !important;");
-                            $("#day-a-2").css("cssText", "pointer-events: none !important;");
-                            $("#day-a-3").css("cssText", "pointer-events: none !important;");
-                            $("#day-a-4").css("cssText", "pointer-events: none !important;");
+                            $("#day-div-1").css("cssText", "pointer-events: none !important;");
+                            $("#day-div-2").css("cssText", "pointer-events: none !important;");
+                            $("#day-div-3").css("cssText", "pointer-events: none !important;");
+                            $("#day-div-4").css("cssText", "pointer-events: none !important;");
                             $("#day-help").css("cssText", "pointer-events: none !important;");
-                            $("#new-event-link").css("cssText", "pointer-events: none !important;");
+                            $("#add-entry-event").css("cssText", "pointer-events: none !important;");
 
                             waitForExistence({selectors: ["#todo-view-1"]}, () => {
                                 $("#todo-view-1").on("click", (event) => {
@@ -4577,7 +4578,13 @@ function dayView2(quiz_num) {
                     // Step 8
                     onBeforeStart: function() {
                         $(document).ready(function() {
-                            // probably need to add all the other page elements
+                            $("#day-div-1").css("cssText", "pointer-events: none !important;");
+                            $("#day-div-2").css("cssText", "pointer-events: none !important;");
+                            $("#day-div-3").css("cssText", "pointer-events: none !important;");
+                            $("#day-div-4").css("cssText", "pointer-events: none !important;");
+                            $("#day-help").css("cssText", "pointer-events: none !important;");
+                            $("#add-entry-event").css("cssText", "pointer-events: none !important;");
+
                             $("#todo-view-1").css("cssText", "pointer-events: auto !important;");
                         })
                         startTimer("todo-view-1");
@@ -4647,6 +4654,13 @@ function dayView2(quiz_num) {
                     // Step 8
                     onBeforeStart: function() {
                         $(document).ready(function() {
+                            $("#day-div-1").css("cssText", "pointer-events: none !important;");
+                            $("#day-div-2").css("cssText", "pointer-events: none !important;");
+                            $("#day-div-3").css("cssText", "pointer-events: none !important;");
+                            $("#day-div-4").css("cssText", "pointer-events: none !important;");
+                            $("#day-help").css("cssText", "pointer-events: none !important;");
+                            $("#add-entry-event").css("cssText", "pointer-events: none !important;");
+                            
                             $("#todo-view-1").css("cssText", "pointer-events: auto !important;");
                         })
                         startTimer("todo-view-1");
