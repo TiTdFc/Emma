@@ -178,15 +178,16 @@ class ExceptionListener
         $url = $event->getRequest()->getUri();
         $userAgent = $event->getRequest()->headers->get('user-agent');
         $appVersion = $event->getRequest()->headers->get('dmn-app-version');
+        $ip = $event->getRequest()->getClientIp();
 
         try {
-            $this->sendSlackMessage($exception, $url, $userAgent, $appVersion);
+            $this->sendSlackMessage($exception, $url, $userAgent, $appVersion, $ip);
         } catch (Exception $e) {
             $this->sendSlackMessage($e, null, "PHP", null);
         }
     }
 
-    public function sendSlackMessage(Throwable $exception, ?string $url = null, ?string $userAgent = null, ?string $appVersion = null)
+    public function sendSlackMessage(Throwable $exception, ?string $url = null, ?string $userAgent = null, ?string $appVersion = null, ?string $ip = null)
     {
         $header = "Exception";
         // HttpExceptionInterface is a special type of exception that
@@ -232,6 +233,11 @@ class ExceptionListener
 
         $userMessage = "User ID: " . $userId;
         $options = $options->block((new SlackSectionBlock())->text($userMessage));
+
+        if (null !== $ip) {
+            $ipAddressMessage = "IP: " . $ip;
+            $options = $options->block((new SlackSectionBlock())->text($ipAddressMessage));
+        }
 
         if (null !== $userAgent) {
             $deviceMessage = "User Agent: " . $userAgent;
