@@ -8388,6 +8388,8 @@ function createEvent(quiz_num) { // requires parameter to determine which steps 
                             $("#td-6").css("cssText", "pointer-events: none !important;");
                             $("#repeat-options").css("cssText", "pointer-events: none !important;");
                             $("#healthTrackNo").css("cssText", "pointer-events: none !important;");
+                            $("#event-cancel").css("cssText", "pointer-events: none !important;");
+                            $("#event-save").css("cssText", "pointer-events: none !important;");
                         })
                         startTimer("p-healthTrackYes");
                         setTimeout( function() {
@@ -8516,6 +8518,8 @@ function createEvent(quiz_num) { // requires parameter to determine which steps 
                             $("#td-6").css("cssText", "pointer-events: none !important;");
                             $("#repeat-options").css("cssText", "pointer-events: none !important;");
                             $("#healthTrackNo").css("cssText", "pointer-events: none !important;");
+                            $("#event-cancel").css("cssText", "pointer-events: none !important;");
+                            $("#event-save").css("cssText", "pointer-events: none !important;");
                         })
                         startTimer("p-healthTrackYes");
                         setTimeout( function() {
