@@ -7743,6 +7743,11 @@ function createEvent(quiz_num) { // requires parameter to determine which steps 
                         $(document).ready(function() {
                             $("#modal-weight").css("cssText", "pointer-events: none !important;");
                             $("#health-activities-modal-cancel").css("cssText", "pointer-events: none !important;");
+                            $("#modal-physical-exercise").css("cssText", "pointer-events: none !important;");
+                            $("#modal-cognitive-exercise").css("cssText", "pointer-events: none !important;");
+                            $("#modal-wellbeing").css("cssText", "pointer-events: none !important;");
+                            $("#modal-health-rating").css("cssText", "pointer-events: none !important;");
+                            $("#modal-emotion-rating").css("cssText", "pointer-events: none !important;");
                         });
                         resetTimer("modal-blood-pressure");
                         setTimeout( function() {
@@ -8201,6 +8206,11 @@ function createEvent(quiz_num) { // requires parameter to determine which steps 
                         $(document).ready(function() {
                             $("#modal-blood-pressure").css("cssText", "pointer-events: none !important;");
                             $("#health-activities-modal-cancel").css("cssText", "pointer-events: none !important;");
+                            $("#modal-physical-exercise").css("cssText", "pointer-events: none !important;");
+                            $("#modal-cognitive-exercise").css("cssText", "pointer-events: none !important;");
+                            $("#modal-wellbeing").css("cssText", "pointer-events: none !important;");
+                            $("#modal-health-rating").css("cssText", "pointer-events: none !important;");
+                            $("#modal-emotion-rating").css("cssText", "pointer-events: none !important;");
                         });
                         resetTimer("modal-weight");
                         setTimeout( function() {
