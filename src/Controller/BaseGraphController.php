@@ -1131,7 +1131,7 @@ abstract class BaseGraphController extends BaseController
 
         $report = $this->getReportService()->healthSingleWeekReport($user, $start, $end);
 
-        $this->eventDispatcher->dispatch(new GraphEvent($request, $user), GraphEvent::GRAPH);
+        $this->eventDispatcher->dispatch(new GraphEvent($request, $loadedUser), GraphEvent::GRAPH);
 
         return $this->renderForm('graph/health-single-week.html.twig', [
             'report' => $report,
