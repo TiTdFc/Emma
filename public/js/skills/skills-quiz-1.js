@@ -117,6 +117,7 @@ function notesView(quiz_num, folderNotes) {
                             $("#note-search").prop("disabled",true);
                             $("#folder-1").prop("disabled",true);
                             $("#folder-2").prop("disabled",true);
+                            $("#add-new-folder").prop("disabled",true);
                         })
                         startTimer("today-link");
                         setTimeout( function() {
