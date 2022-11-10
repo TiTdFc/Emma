@@ -8,6 +8,7 @@ use App\Traits\FindOrExceptionTrait;
 use App\Utility\DateRange;
 use App\Utility\EventsFilter;
 use DateTime;
+use DateTimeInterface;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
 use Doctrine\ORM\QueryBuilder;
 
@@ -188,9 +189,11 @@ abstract class BaseEventRepository extends ServiceEntityRepository
 
     /**
      * @param int|User $participant either the user id as an integer, or the User entity
+     * @param DateTime|DateTimeInterface $start
+     * @param DateTime|DateTimeInterface $end
      * @return Event[]
      */
-    public function findForUserInTimeRange($participant, DateTimeInterface $start, DateTimeInterface $end)
+    public function findForUserInTimeRange($participant, $start, $end)
     {
         $queryBuilder = $this->createQueryBuilder('event')
             ->andWhere('event.user = :user')
