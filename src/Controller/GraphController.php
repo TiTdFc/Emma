@@ -6,7 +6,6 @@ use App\Entity\Event;
 use App\Entity\User;
 use App\Form\DateRangeFormType;
 use App\Form\Model\DateRangeModel;
-use App\Report\ReportService;
 use App\Repository\BaseEventRepository;
 use App\Repository\EventRepository;
 use App\Repository\UserRepository;

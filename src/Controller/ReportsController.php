@@ -121,9 +121,10 @@ class ReportsController extends AbstractController
         UserRepository $userRepository,
         EventRepository $eventRepository,
         EntryRepository $entryRepository,
-        ReportService $reportService,
         int $userId)
     {
+        $reportService = new ReportService($eventRepository);
+
         $user = $userRepository->findOrException($userId);
         $events = $eventRepository->findBy(array('user' => $userId), array('eventToken' => 'ASC'));
         $entries = $entryRepository->findBy(array('user' => $userId), array('entryToken' => 'ASC'));
@@ -166,10 +167,11 @@ class ReportsController extends AbstractController
         UserRepository $userRepository,
         EventRepository $eventRepository,
         EntryRepository $entryRepository,
-        ReportService $reportService,
         \Knp\Snappy\Pdf $knpSnappyPdf,
         int $userId)
     {
+        $reportService = new ReportService($eventRepository);
+
         $user = $userRepository->findOrException($userId);
         $events = $eventRepository->findBy(array('user' => $userId), array('eventToken' => 'ASC'));
         $entries = $entryRepository->findBy(array('user' => $userId), array('entryToken' => 'ASC'));
