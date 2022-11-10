@@ -15,8 +15,8 @@
             <h2>Download Data</h2>
 
             <form action="{{ path('downloads_table_download') }}" method="GET">
-                Participant Id:
-                <input type="text" name="participantId"><br /><br />
+                Participant Id (numeric):
+                <input type="number" name="participantId"><br /><br />
                 Data:
                 <select name="tableName" required>
                     <option value="entries">Entries</option>
