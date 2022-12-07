@@ -82,6 +82,18 @@
 
     </div>
 
+    {% if page.getId() == 301 %}
+        <audio autoplay>
+            <source src="/audio/Lesson-1-Pg-301.mp3">
+        </audio>
+    {% endif %}
+
+    {% if page.getId() == 305 %}
+        <audio autoplay>
+            <source src="/audio/Lesson-1-pg-305.mp3">
+        </audio>
+    {% endif %}
+
 {% endblock %}
 
 {% block javascripts %}
