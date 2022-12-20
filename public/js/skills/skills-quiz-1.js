@@ -7598,16 +7598,18 @@ function createEvent(quiz_num) { // requires parameter to determine which steps 
                         $(document).ready(function() {
                             $("#repeat-popup-save").css("cssText", "pointer-events: none !important;");
                             $("#repeat-popup-cancel").css("cssText", "pointer-events: none !important;");
+                            $("#p-repeatDaysTh").css("cssText", "pointer-events: auto !important;");
+                            $("#p-repeatDaysMo").css("cssText", "pointer-events: none !important;");
 
                         });
-                        resetTimer("p-repeatDaysMo");
+                        resetTimer("p-repeatDaysTh");
                         setTimeout( function() {
-                            incorrectClick("p-repeatDaysMo", 3, quiz_num);
+                            incorrectClick("p-repeatDaysTh", 3, quiz_num);
                         }, 10);
                     },
-                    selector: '#p-repeatDaysMo',
+                    selector: '#p-repeatDaysTh',
                     event: 'click',
-                    description: 'Need to click on the Weekdays: Monday button',
+                    description: 'Need to click on the Weekdays: Thursday button',
                     shape: 'rectangle',
                     timeout: 0,
                     showSkip: false,
