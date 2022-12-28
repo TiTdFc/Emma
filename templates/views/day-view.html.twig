@@ -1400,13 +1400,22 @@
          });
 
          $("#event-view-delete").on('click', () => {
-            $("#event-view-popup").modal('hide');
-            $('#event-delete-modal').modal('show');
+            const eventViewPopup = $("#event-view-popup");
+            eventViewPopup.on('hidden.bs.modal', () => {
+               eventViewPopup.off('hidden.bs.modal');
+               $('#event-delete-modal').modal('show');
+            });
+
+            eventViewPopup.modal('hide');
          });
 
          $("#delete-event-cancel").on('click', () => {
-            $('#event-delete-modal').modal('hide');
-            $("#event-view-popup").modal('show');
+            const eventDeleteModal = $('#event-delete-modal');
+            eventDeleteModal.on('hidden.bs.modal', () => {
+               eventDeleteModal.off('hidden.bs.modal');
+               $("#event-view-popup").modal('show');
+            });
+            eventDeleteModal.modal('hide');
          });
 
          $('.js-rating-item').on('click', (event) => {
