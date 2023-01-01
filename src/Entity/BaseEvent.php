@@ -447,6 +447,8 @@ abstract class BaseEvent
                 return 'Health Rating';
             case self::TRACK_TYPE_EMOTION:
                 return 'Emotion Rating';
+            case self::TRACK_TYPE_COGNITIVE:
+                return 'Cognitive Testing';
         }
 
         return null;

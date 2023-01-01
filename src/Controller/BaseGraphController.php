@@ -1004,8 +1004,8 @@ abstract class BaseGraphController extends BaseController
     public function apiCognitiveTestingSingleWeekReport(Request $request): Response
     {
         $form = $this->createAndSubmitDateRangeForm($request, 'app_api_graph_cognitive_testing_single_week');
-        $dateRange = $this->getDateRangeFromForm($request, $user, $form, 'week');
         $user = $this->getUserFromPostOrCurrentUser($request)->getUser();
+        $dateRange = $this->getDateRangeFromForm($request, $user, $form, 'week');
 
         $start = $dateRange->getStart();
         $end = $dateRange->getEnd();
