@@ -8,12 +8,16 @@
 
 namespace App\Controller;
 
+use App\Entity\BaseEvent;
+use App\Entity\Entry;
+use App\Entity\TrainingEntry;
 use App\Entity\TrainingEvent;
 use App\Entity\GoalSettingDataExample;
 use App\Entity\MachineLearningDecision;
 use App\Entity\Page;
 use App\Entity\UserLog;
 use App\Repository\UserLogRepository;
+use App\Utility\Uuid;
 use DateTime;
 use PhpParser\Node\Expr\Array_;
 use Symfony\Component\HttpFoundation\Request;
@@ -29,7 +33,7 @@ use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
  * @package App\Controller
  * @Route("/pages")
  */
-class PagesController extends AbstractController
+class PagesController extends BaseController
 {
 	/**
 	 * @Route("/load/{id}", name="pages_load")
@@ -158,19 +162,18 @@ class PagesController extends AbstractController
             if ($modelName === 'SkillsQuiz') {
                 if ($page->getModelId() === 5) {
                     //remove all events
-                    $this->deleteEvents();
+                    $this->deleteEventsByUserId();
 
                     // check if event exists
                     $eventRepo = $doctrine->getRepository(TrainingEvent::class);
-                    $event = $eventRepo->findOneBy(array('participantId' => $user->getId(), 'taskTitle' => 'Lunch with Mary', 'eventDate' => new DateTime('July 3rd, 2021')));
+                    $event = $eventRepo->findOneBy(array('user' => $user, 'taskTitle' => 'Lunch with Mary', 'eventDate' => new DateTime('July 3rd, 2021')));
 
                     if (!$event) {
                         $entityManager = $this->getDoctrine()->getManager();
-                        $event = new TrainingEvent();
+                        $event = new TrainingEvent($user);
 
                         $event = $this->addEventDefaults($event);
 
-                        $event->setParticipantId($user->getId());
                         $event->setEventDate(new DateTime('July 3rd, 2021'));
                         $event->setTaskTitle('Lunch with Mary');
                         $event->setStartTime(new DateTime('July 3rd, 2021 12:30pm'));
@@ -183,19 +186,18 @@ class PagesController extends AbstractController
 
                 if ($page->getModelId() === 6) {
                     //remove all events
-                    $this->deleteEvents();
+                    $this->deleteEventsByUserId();
 
                     // check if event exists
                     $eventRepo = $doctrine->getRepository(TrainingEvent::class);
-                    $event = $eventRepo->findOneBy(array('participantId' => $user->getId(), 'taskTitle' => 'Breakfast with John', 'eventDate' => new DateTime('August 3rd, 2021')));
+                    $event = $eventRepo->findOneBy(array('user' => $user, 'taskTitle' => 'Breakfast with John', 'eventDate' => new DateTime('August 3rd, 2021')));
 
                     if (!$event) {
                         $entityManager = $this->getDoctrine()->getManager();
-                        $event = new TrainingEvent();
+                        $event = new TrainingEvent($user);
 
                         $event = $this->addEventDefaults($event);
 
-                        $event->setParticipantId($user->getId());
                         $event->setEventDate(new DateTime('August 3rd, 2021'));
                         $event->setTaskTitle('Breakfast with John');
                         $event->setStartTime(new DateTime('August 3rd, 2021 12:30pm'));
@@ -208,19 +210,18 @@ class PagesController extends AbstractController
 
                 if ($page->getModelId() === 7) {
                     //remove all events
-                    $this->deleteEvents();
+                    $this->deleteEventsByUserId();
 
                     // check if event exists
                     $eventRepo = $doctrine->getRepository(TrainingEvent::class);
-                    $event = $eventRepo->findOneBy(array('participantId' => $user->getId(), 'taskTitle' => 'Blood Donation Volunteer Shift', 'eventDate' => new DateTime('June 10th, 2021')));
+                    $event = $eventRepo->findOneBy(array('user' => $user, 'taskTitle' => 'Blood Donation Volunteer Shift', 'eventDate' => new DateTime('June 10th, 2021')));
 
                     if (!$event) {
                         $entityManager = $this->getDoctrine()->getManager();
-                        $event = new TrainingEvent();
+                        $event = new TrainingEvent($user);
 
                         $event = $this->addEventDefaults($event);
 
-                        $event->setParticipantId($user->getId());
                         $event->setEventDate(new DateTime('June 10th, 2021'));
                         $event->setTaskTitle('Blood Donation Volunteer Shift');
                         $event->setStartTime(new DateTime('June 10th, 2021 2:00pm'));
@@ -233,19 +234,18 @@ class PagesController extends AbstractController
 
                 if ($page->getModelId() === 8) {
                     //remove all events
-                    $this->deleteEvents();
+                    $this->deleteEventsByUserId();
 
                     // check if event exists
                     $eventRepo = $doctrine->getRepository(TrainingEvent::class);
-                    $event = $eventRepo->findOneBy(array('participantId' => $user->getId(), 'taskTitle' => 'Homeless Shelter Volunteer Shift', 'eventDate' => new DateTime('June 10th, 2021')));
+                    $event = $eventRepo->findOneBy(array('user' => $user, 'taskTitle' => 'Homeless Shelter Volunteer Shift', 'eventDate' => new DateTime('June 10th, 2021')));
 
                     if (!$event) {
                         $entityManager = $this->getDoctrine()->getManager();
-                        $event = new TrainingEvent();
+                        $event = new TrainingEvent($user);
 
                         $event = $this->addEventDefaults($event);
 
-                        $event->setParticipantId($user->getId());
                         $event->setEventDate(new DateTime('June 10th, 2021'));
                         $event->setTaskTitle('Homeless Shelter Volunteer Shift');
                         $event->setStartTime(new DateTime('June 10th, 2021 1:00pm'));
@@ -258,21 +258,20 @@ class PagesController extends AbstractController
 
                 if ($page->getModelId() === 9) {
                     //remove all events
-                    $this->deleteEvents();
+                    $this->deleteEventsByUserId();
 
                     // Three events need to be added for steps 9 and 10
 
                     // Event 1
                     $eventRepo = $doctrine->getRepository(TrainingEvent::class);
-                    $event = $eventRepo->findOneBy(array('participantId' => $user->getId(), 'taskTitle' => 'Laundry', 'eventDate' => new DateTime('June 10th, 2021')));
+                    $event = $eventRepo->findOneBy(array('user' => $user, 'taskTitle' => 'Laundry', 'eventDate' => new DateTime('June 10th, 2021')));
 
                     if (!$event) {
                         $entityManager = $this->getDoctrine()->getManager();
-                        $event = new TrainingEvent();
+                        $event = new TrainingEvent($user);
 
                         $event = $this->addEventDefaults($event);
 
-                        $event->setParticipantId($user->getId());
                         $event->setEventDate(new DateTime('June 10th, 2021'));
                         $event->setTaskTitle('Laundry');
                         $event->setNoSpecifiedTime(1);
@@ -283,15 +282,14 @@ class PagesController extends AbstractController
 
                     // Event 2
                     $eventRepo = $doctrine->getRepository(TrainingEvent::class);
-                    $event = $eventRepo->findOneBy(array('participantId' => $user->getId(), 'taskTitle' => 'Mail Letter to Sarah', 'eventDate' => new DateTime('June 9th, 2021')));
+                    $event = $eventRepo->findOneBy(array('user' => $user, 'taskTitle' => 'Mail Letter to Sarah', 'eventDate' => new DateTime('June 9th, 2021')));
 
                     if (!$event) {
                         $entityManager = $this->getDoctrine()->getManager();
-                        $event = new TrainingEvent();
+                        $event = new TrainingEvent($user);
 
                         $event = $this->addEventDefaults($event);
 
-                        $event->setParticipantId($user->getId());
                         $event->setEventDate(new DateTime('June 9th, 2021'));
                         $event->setTaskTitle('Mail Letter to Sarah');
                         $event->setNoSpecifiedTime(1);
@@ -302,15 +300,14 @@ class PagesController extends AbstractController
 
                     // Event 3
                     $eventRepo = $doctrine->getRepository(TrainingEvent::class);
-                    $event = $eventRepo->findOneBy(array('participantId' => $user->getId(), 'taskTitle' => 'Bake Apple Pie', 'eventDate' => new DateTime('June 10th, 2021')));
+                    $event = $eventRepo->findOneBy(array('user' => $user, 'taskTitle' => 'Bake Apple Pie', 'eventDate' => new DateTime('June 10th, 2021')));
 
                     if (!$event) {
                         $entityManager = $this->getDoctrine()->getManager();
-                        $event = new TrainingEvent();
+                        $event = new TrainingEvent($user);
 
                         $event = $this->addEventDefaults($event);
 
-                        $event->setParticipantId($user->getId());
                         $event->setEventDate(new DateTime('June 10th, 2021'));
                         $event->setTaskTitle('Bake Apple Pie');
                         $event->setStartTime(new DateTime('June 10th, 2021 5:00pm'));
@@ -323,21 +320,20 @@ class PagesController extends AbstractController
 
                 if ($page->getModelId() === 10) {
                     //remove all events
-                    $this->deleteEvents();
+                    $this->deleteEventsByUserId();
 
                     // Three events need to be added for steps 9 and 10
 
                     // Event 1
                     $eventRepo = $doctrine->getRepository(TrainingEvent::class);
-                    $event = $eventRepo->findOneBy(array('participantId' => $user->getId(), 'taskTitle' => 'Empty Dishwasher', 'eventDate' => new DateTime('June 10th, 2021')));
+                    $event = $eventRepo->findOneBy(array('user' => $user, 'taskTitle' => 'Empty Dishwasher', 'eventDate' => new DateTime('June 10th, 2021')));
 
                     if (!$event) {
                         $entityManager = $this->getDoctrine()->getManager();
-                        $event = new TrainingEvent();
+                        $event = new TrainingEvent($user);
 
                         $event = $this->addEventDefaults($event);
 
-                        $event->setParticipantId($user->getId());
                         $event->setEventDate(new DateTime('June 10th, 2021'));
                         $event->setTaskTitle('Empty Dishwasher');
                         $event->setNoSpecifiedTime(1);
@@ -348,15 +344,14 @@ class PagesController extends AbstractController
 
                     // Event 2
                     $eventRepo = $doctrine->getRepository(TrainingEvent::class);
-                    $event = $eventRepo->findOneBy(array('participantId' => $user->getId(), 'taskTitle' => 'Pick up prescription', 'eventDate' => new DateTime('June 9th, 2021')));
+                    $event = $eventRepo->findOneBy(array('user' => $user, 'taskTitle' => 'Pick up prescription', 'eventDate' => new DateTime('June 9th, 2021')));
 
                     if (!$event) {
                         $entityManager = $this->getDoctrine()->getManager();
-                        $event = new TrainingEvent();
+                        $event = new TrainingEvent($user);
 
                         $event = $this->addEventDefaults($event);
 
-                        $event->setParticipantId($user->getId());
                         $event->setEventDate(new DateTime('June 9th, 2021'));
                         $event->setTaskTitle('Pick up prescription');
                         $event->setNoSpecifiedTime(1);
@@ -367,15 +362,14 @@ class PagesController extends AbstractController
 
                     // Event 3
                     $eventRepo = $doctrine->getRepository(TrainingEvent::class);
-                    $event = $eventRepo->findOneBy(array('participantId' => $user->getId(), 'taskTitle' => 'Bake cookies', 'eventDate' => new DateTime('June 10th, 2021')));
+                    $event = $eventRepo->findOneBy(array('user' => $user, 'taskTitle' => 'Bake cookies', 'eventDate' => new DateTime('June 10th, 2021')));
 
                     if (!$event) {
                         $entityManager = $this->getDoctrine()->getManager();
-                        $event = new TrainingEvent();
+                        $event = new TrainingEvent($user);
 
                         $event = $this->addEventDefaults($event);
 
-                        $event->setParticipantId($user->getId());
                         $event->setEventDate(new DateTime('June 10th, 2021'));
                         $event->setTaskTitle('Bake cookies');
                         $event->setStartTime(new DateTime('June 10th, 2021 4:00pm'));
@@ -386,11 +380,374 @@ class PagesController extends AbstractController
                     }
                 }
 
+                if ($page->getModelId() === 11) {
+                    // make sure there are no previous entries
+                    $this->deleteEntriesByUserId();
+                }
+
+                if ($page->getModelId() === 12) {
+                    // remove notes / folders created from previous skills quiz
+                    $this->deleteEntriesByUserId();
+                }
+
+                if ($page->getModelId() === 13) {
+                    $this->deleteEntriesByUserId();
+                }
+
+                if ($page->getModelId() === 14) {
+                    $this->deleteEntriesByUserId();
+                }
+
+                if ($page->getModelId() === 15) {
+                    $this->deleteEntriesByUserId();
+
+                    // Need to add a folder
+                    $entityManager = $this->getDoctrine()->getManager();
+                    $folderToken = Uuid::guidv4();
+
+                    $folder = new TrainingEntry();
+                    $folder->setUser($user);
+                    $folder->setEntryType(Entry::TYPE_FOLDER);
+                    $folder->setTitle('Lawn Ideas');
+                    $folder->setEntryToken($folderToken);
+                    $folder->setFolderSetId(1);
+                    $entityManager->persist($folder);
+
+                    // Need to add some notes to the folder above
+                    $note = new TrainingEntry();
+                    $note->setUser($user);
+                    $note->setTitle('Tree: Apple');
+                    $note->setEntryToken(Uuid::guidv4());
+                    $note->setFolderSetId(1);
+                    $note->setFolderToken($folderToken);
+                    $entityManager->persist($note);
+
+                    $note = new TrainingEntry();
+                    $note->setUser($user);
+                    $note->setTitle('Tree: Pear');
+                    $note->setEntryToken(Uuid::guidv4());
+                    $note->setFolderSetId(1);
+                    $note->setFolderToken($folderToken);
+                    $entityManager->persist($note);
+
+                    $note = new TrainingEntry();
+                    $note->setUser($user);
+                    $note->setTitle('Flower: Rose');
+                    $note->setEntryToken(Uuid::guidv4());
+                    $note->setFolderSetId(1);
+                    $note->setFolderToken($folderToken);
+                    $entityManager->persist($note);
+
+                    $note = new TrainingEntry();
+                    $note->setUser($user);
+                    $note->setTitle('Decor: Garden Gnome');
+                    $note->setEntryToken(Uuid::guidv4());
+                    $note->setFolderSetId(1);
+                    $note->setFolderToken($folderToken);
+                    $entityManager->persist($note);
+
+                    $entityManager->flush();
+                }
+
+                if ($page->getModelId() === 16) {
+                    $this->deleteEntriesByUserId();
+
+                    // Need to add a folder
+                    $entityManager = $this->getDoctrine()->getManager();
+                    $folderToken = Uuid::guidv4();
+
+                    $folder = new TrainingEntry();
+                    $folder->setUser($user);
+                    $folder->setEntryType(Entry::TYPE_FOLDER);
+                    $folder->setTitle('Holiday Gifts');
+                    $folder->setEntryToken($folderToken);
+                    $folder->setFolderSetId(1);
+                    $entityManager->persist($folder);
+
+                    // Need to add some notes to the folder above
+                    $note = new TrainingEntry();
+                    $note->setUser($user);
+                    $note->setTitle('Pete: Nerf Gun');
+                    $note->setEntryToken(Uuid::guidv4());
+                    $note->setFolderSetId(1);
+                    $note->setFolderToken($folderToken);
+                    $entityManager->persist($note);
+
+                    $note = new TrainingEntry();
+                    $note->setUser($user);
+                    $note->setTitle('Lori: Mittens');
+                    $note->setEntryToken(Uuid::guidv4());
+                    $note->setFolderSetId(1);
+                    $note->setFolderToken($folderToken);
+                    $entityManager->persist($note);
+
+                    $note = new TrainingEntry();
+                    $note->setUser($user);
+                    $note->setTitle('Lori: Scarf');
+                    $note->setEntryToken(Uuid::guidv4());
+                    $note->setFolderSetId(1);
+                    $note->setFolderToken($folderToken);
+                    $entityManager->persist($note);
+
+                    $note = new TrainingEntry();
+                    $note->setUser($user);
+                    $note->setTitle('Taylor: Basketball');
+                    $note->setEntryToken(Uuid::guidv4());
+                    $note->setFolderSetId(1);
+                    $note->setFolderToken($folderToken);
+                    $entityManager->persist($note);
+
+                    $entityManager->flush();
+                }
+
+	            if ($page->getModelId() === 17) {
+		            $this->deleteEntriesByUserId();
+
+		            // Need to add a folder
+		            $entityManager = $this->getDoctrine()->getManager();
+		            $folderToken = Uuid::guidv4();
+
+		            $folder = new TrainingEntry();
+		            $folder->setUser($user);
+		            $folder->setEntryType(Entry::TYPE_FOLDER);
+		            $folder->setTitle('Cookie Recipes');
+		            $folder->setEntryToken(Uuid::guidv4());
+		            $folder->setFolderSetId(1);
+		            $entityManager->persist($folder);
+
+		            $folder = new TrainingEntry();
+		            $folder->setUser($user);
+		            $folder->setEntryType(Entry::TYPE_FOLDER);
+		            $folder->setTitle('Errands');
+		            $folder->setEntryToken($folderToken);
+		            $folder->setFolderSetId(1);
+		            $entityManager->persist($folder);
+
+		            // Need to add some notes to the folder above
+		            $note = new TrainingEntry();
+		            $note->setUser($user);
+		            $note->setTitle('Chocolate Chip Cookies');
+		            $note->setEntryToken(Uuid::guidv4());
+		            $note->setFolderSetId(1);
+		            $note->setFolderToken($folderToken);
+		            $entityManager->persist($note);
+
+		            $note = new TrainingEntry();
+		            $note->setUser($user);
+		            $note->setTitle('Post Office Trip');
+		            $note->setEntryToken(Uuid::guidv4());
+		            $note->setFolderSetId(1);
+		            $note->setFolderToken($folderToken);
+		            $entityManager->persist($note);
+
+		            $entityManager->flush();
+	            }
+
+	            if ($page->getModelId() === 18) {
+		            $this->deleteEntriesByUserId();
+
+		            // Need to add a folder
+		            $entityManager = $this->getDoctrine()->getManager();
+		            $folderToken = Uuid::guidv4();
+
+		            $folder = new TrainingEntry();
+		            $folder->setUser($user);
+		            $folder->setEntryType(Entry::TYPE_FOLDER);
+		            $folder->setTitle('Cookie Recipes');
+		            $folder->setEntryToken(Uuid::guidv4());
+		            $folder->setFolderSetId(1);
+		            $entityManager->persist($folder);
+
+		            $folder = new TrainingEntry();
+		            $folder->setUser($user);
+		            $folder->setEntryType(Entry::TYPE_FOLDER);
+		            $folder->setTitle('Errands');
+		            $folder->setEntryToken($folderToken);
+		            $folder->setFolderSetId(1);
+		            $entityManager->persist($folder);
+
+		            // Need to add some notes to the folder above
+		            $note = new TrainingEntry();
+		            $note->setUser($user);
+		            $note->setTitle('Ginger Snap Cookies');
+		            $note->setEntryToken(Uuid::guidv4());
+		            $note->setFolderSetId(1);
+		            $note->setFolderToken($folderToken);
+		            $entityManager->persist($note);
+
+		            $note = new TrainingEntry();
+		            $note->setUser($user);
+		            $note->setTitle('Tree Farm');
+		            $note->setEntryToken(Uuid::guidv4());
+		            $note->setFolderSetId(1);
+		            $note->setFolderToken($folderToken);
+		            $entityManager->persist($note);
+
+		            $entityManager->flush();
+	            }
+
+                if ($page->getModelId() === 19 || $page->getModelId() === 20 || $page->getModelId() === 21
+                    || $page->getModelId() === 22 || $page->getModelId() === 1 || $page->getModelId() === 2
+                    || $page->getModelId() === 3 || $page->getModelId() === 4) {
+                    $this->deleteEventsByUserId();
+                    $this->deleteEntriesByUserId();
+                }
+
+	            if ($page->getModelId() === 23) {
+		            $this->deleteEventsByUserId();
+
+		            $entityManager = $this->getDoctrine()->getManager();
+		            $event = new TrainingEvent($user);
+
+		            $event = $this->addEventDefaults($event);
+
+		            $event->setEventDate(new DateTime('June 10th, 2021'));
+		            $event->setTaskTitle('Blood Pressure');
+		            $event->setTaskDescription('Measure and record blood pressure');
+		            $event->setStartTime(new DateTime('June 10th, 2021 8:00am'));
+		            $event->setEndTime(new DateTime('June 10th, 2021 8:15am'));
+		            $event->setReminderAtEvent(1);
+
+		            $entityManager->persist($event);
+		            $entityManager->flush();
+	            }
+
+                if ($page->getModelId() === 24) {
+                    $this->deleteEventsByUserId();
+
+                    $entityManager = $this->getDoctrine()->getManager();
+                    $event = new TrainingEvent($user);
+
+                    $event = $this->addEventDefaults($event);
+
+                    $event->setEventDate(new DateTime('June 10th, 2021'));
+                    $event->setTaskTitle('Weight');
+                    $event->setTaskDescription('Measure and record weight');
+                    $event->setStartTime(new DateTime('June 10th, 2021 8:00am'));
+                    $event->setEndTime(new DateTime('June 10th, 2021 8:15am'));
+                    $event->setReminderAtEvent(1);
+
+                    $entityManager->persist($event);
+                    $entityManager->flush();
+                }
+
+	            if ($page->getModelId() === 25) {
+		            $this->deleteEventsByUserId();
+
+		            $entityManager = $this->getDoctrine()->getManager();
+
+		            $event = new TrainingEvent($user);
+		            $event = $this->addEventDefaults($event);
+		            $event->setEventDate(new DateTime('June 10th, 2021'));
+		            $event->setTaskTitle('Morning Medications');
+		            $event->setStartTime(new DateTime('June 10th, 2021 7:00am'));
+		            $event->setEndTime(new DateTime('June 10th, 2021 7:30am'));
+		            $event->setIsHealthTrack(1);
+		            $event->setHealthTrackType( BaseEvent::TRACK_TYPE_MEDICATION);
+
+		            $entityManager->persist($event);
+
+		            $event2 = new TrainingEvent($user);
+		            $event2 = $this->addEventDefaults($event2);
+		            $event2->setEventDate(new DateTime('June 10th, 2021'));
+		            $event2->setTaskTitle('Walk to Library');
+		            $event2->setStartTime(new DateTime('June 10th, 2021 12:30pm'));
+		            $event2->setEndTime(new DateTime('June 10th, 2021 1:15pm'));
+		            $event2->setIsHealthTrack(1);
+		            $event2->setHealthTrackType( BaseEvent::TRACK_TYPE_PHYSICAL);
+
+		            $entityManager->persist($event2);
+
+		            $event3 = new TrainingEvent($user);
+		            $event3 = $this->addEventDefaults($event3);
+		            $event3->setEventDate(new DateTime('June 10th, 2021'));
+		            $event3->setTaskTitle('Gratitude Journal');
+		            $event3->setStartTime(new DateTime('June 10th, 2021 2:00pm'));
+		            $event3->setEndTime(new DateTime('June 10th, 2021 2:30pm'));
+		            $event3->setIsHealthTrack(1);
+		            $event3->setHealthTrackType( BaseEvent::TRACK_TYPE_WELLBEING);
+
+		            $entityManager->persist($event3);
+		            $entityManager->flush();
+	            }
+
+	            if ($page->getModelId() === 26) {
+		            $this->deleteEventsByUserId();
+
+		            $entityManager = $this->getDoctrine()->getManager();
+
+		            $event = new TrainingEvent($user);
+		            $event = $this->addEventDefaults($event);
+		            $event->setEventDate(new DateTime('June 10th, 2021'));
+		            $event->setTaskTitle('Morning Medications');
+		            $event->setStartTime(new DateTime('June 10th, 2021 7:00am'));
+		            $event->setEndTime(new DateTime('June 10th, 2021 7:30am'));
+		            $event->setIsHealthTrack(1);
+		            $event->setHealthTrackType( BaseEvent::TRACK_TYPE_MEDICATION);
+
+		            $entityManager->persist($event);
+
+		            $event2 = new TrainingEvent($user);
+		            $event2 = $this->addEventDefaults($event2);
+		            $event2->setEventDate(new DateTime('June 10th, 2021'));
+		            $event2->setTaskTitle('Blood Pressure Reading');
+		            $event2->setStartTime(new DateTime('June 10th, 2021 12:30pm'));
+		            $event2->setEndTime(new DateTime('June 10th, 2021 1:15pm'));
+		            $event2->setIsHealthTrack(1);
+		            $event2->setHealthTrackType( BaseEvent::TRACK_TYPE_BLOOD_PRESSURE);
+
+		            $entityManager->persist($event2);
+
+		            $event3 = new TrainingEvent($user);
+		            $event3 = $this->addEventDefaults($event3);
+		            $event3->setEventDate(new DateTime('June 10th, 2021'));
+		            $event3->setTaskTitle('Gratitude Journal');
+		            $event3->setStartTime(new DateTime('June 10th, 2021 2:00pm'));
+		            $event3->setEndTime(new DateTime('June 10th, 2021 2:30pm'));
+		            $event3->setIsHealthTrack(1);
+		            $event3->setHealthTrackType( BaseEvent::TRACK_TYPE_WELLBEING);
+
+		            $entityManager->persist($event3);
+		            $entityManager->flush();
+	            }
+
+                if ($page->getModelId() === 27) {
+                    $this->deleteEventsByUserId();
+
+                    $entityManager = $this->getDoctrine()->getManager();
+
+                    $event = new TrainingEvent($user);
+                    $event->setEventDate(new DateTime('June 10th, 2021'));
+                    $event->setTaskTitle('Optimism Rating');
+                    $event->setTaskDescription('Rate how optimistic I felt today');
+                    $event->setNoSpecifiedTime(true);
+
+                    $entityManager->persist($event);
+                    $entityManager->flush();
+                }
+
+                if ($page->getModelId() === 28) {
+                    $this->deleteEventsByUserId();
+
+                    $entityManager = $this->getDoctrine()->getManager();
+
+                    $event = new TrainingEvent($user);
+                    $event->setEventDate(new DateTime('June 10th, 2021'));
+                    $event->setTaskTitle('Loneliness Rating');
+                    $event->setTaskDescription('Rate how lonely I felt today');
+                    $event->setNoSpecifiedTime(true);
+
+                    $entityManager->persist($event);
+                    $entityManager->flush();
+                }
+
+
             } // end skills quiz check
 
             // need to make sure the last events created by skills quizzes are removed
-            if ($page->getId() === 144) {
-                $this->deleteEvents();
+            if ($page->getId() === 144 || $page->getId() === 43 || $page->getId() === 245 || $page->getId() === 435 || $page->getId() === 531) {
+                $this->deleteEventsByUserId();
+                $this->deleteEntriesByUserId();
             }
 
 			return $this->render("pages/$template", array(
@@ -415,17 +772,9 @@ class PagesController extends AbstractController
      */
     private function addEventDefaults(TrainingEvent $event)
     {
-        $event->setEventToken('');
         $event->setAction('create');
-        $event->set_timestamp_local(new DateTime());
-        $event->set_timestamp_utcoffset('UTCo');
         $event->setEventType('');
-        $event->setEventDate(new DateTime());
         $event->setNoSpecifiedTime(0);
-        $event->setStartTime(NULL);
-        $event->setEndTime(NULL);
-        $event->setTaskTitle('');
-        $event->setTaskDescription('');
         $event->setPriority(0);
         $event->setReminderPriorSixth(0);
         $event->setReminderPriorQuarter(0);
@@ -436,7 +785,6 @@ class PagesController extends AbstractController
         $event->setRecurring(0);
         $event->setRecurringStartDate(NULL);
         $event->setRecurringEndDate(NULL);
-        $event->setRecurringFrequency('');
         $event->setRecurringSunday(0);
         $event->setRecurringMonday(0);
         $event->setRecurringTuesday(0);
@@ -450,41 +798,41 @@ class PagesController extends AbstractController
         return $event;
     }
 
-    /**
-     * Function for removing all of the skills quiz events
-     *
-     * @throws \Exception
-     */
-    private function deleteEvents()
-    {
-        $this->deleteHelper('Lunch with Mary', new DateTime('July 3rd, 2021'));
-        $this->deleteHelper('Breakfast with John', new DateTime('August 3rd, 2021'));
-        $this->deleteHelper('Blood Donation Volunteer Shift', new DateTime('June 10th, 2021'));
-        $this->deleteHelper('Homeless Shelter Volunteer Shift', new DateTime('June 10th, 2021'));
-        $this->deleteHelper('Laundry', new DateTime('June 10th, 2021'));
-        $this->deleteHelper('Mail Letter to Sarah', new DateTime('June 10th, 2021'));
-        $this->deleteHelper('Mail Letter to Sarah', new DateTime('June 9th, 2021'));
-        $this->deleteHelper('Bake Apple Pie', new DateTime('June 10th, 2021'));
-        $this->deleteHelper('Empty Dishwasher', new DateTime('June 10th, 2021'));
-        $this->deleteHelper('Pick up prescription', new DateTime('June 9th, 2021'));
-        $this->deleteHelper('Pick up prescription', new DateTime('June 10th, 2021'));
-        $this->deleteHelper('Bake cookies', new DateTime('June 10th, 2021'));
-
-    }
-
-    private function deleteHelper($title, $dateTime)
+    private function deleteEntriesByUserId()
     {
         $doctrine = $this->getDoctrine();
         $entityManager = $this->getDoctrine()->getManager();
         $user = $this->getUser();
 
-        $eventRepo = $doctrine->getRepository(TrainingEvent::class);
-        $event = $eventRepo->findOneBy(array('participantId' => $user->getId(), 'taskTitle' => $title, 'eventDate' => $dateTime));
-        if ($event) {
-            $entityManager->remove($event);
+        $entryRepo = $doctrine->getRepository(TrainingEntry::class);
+        $entries = $entryRepo->findBy(array('user' => $user));
+
+        foreach ($entries as $entry)
+        {
+            $entityManager->remove($entry);
         }
 
         $entityManager->flush();
     }
+
+	/**
+	 * Function for removing all of a users events
+	 */
+	private function deleteEventsByUserId()
+	{
+		$doctrine = $this->getDoctrine();
+		$entityManager = $this->getDoctrine()->getManager();
+		$user = $this->getUser();
+
+		$eventRepo = $doctrine->getRepository(TrainingEvent::class);
+		$events = $eventRepo->findBy(array('user' => $user));
+
+		foreach ($events as $event)
+		{
+			$entityManager->remove($event);
+		}
+
+		$entityManager->flush();
+	}
 
 }

@@ -397,3 +397,11 @@ body {
 .red-text {
     color: #eb3223;
 }
+
+.video-frame {
+    width: 70%;
+    display: block;
+    margin-left: auto;
+    margin-right: auto;
+    max-width: 1000px;
+}

@@ -1,0 +1,51 @@
+{% extends 'graph/graph_weekly.html.twig' %}
+
+{% block title %}Health Progress{% endblock %}
+
+{% block body %}
+    <div class="p-3">
+        {% if show_breadcrumbs %}
+            <nav aria-label="breadcrumb">
+                <ol class="breadcrumb">
+                    <li class="breadcrumb-item"><a href="{{ path('app_graph_index') }}">Graphs</a></li>
+                    <li class="breadcrumb-item active" aria-current="page">Weekly Average Health Rating</li>
+                </ol>
+            </nav>
+        {% endif %}
+
+        {% if show_form %}
+            {{ include('graph/partials/_date_range.html.twig') }}
+        {% endif %}
+
+        <div class="goal-title goal-box text-center mt-4">Weekly Average Health Rating</div>
+        <div class="graph-header mt-3">
+            <div class="graph-subtitle">{{ start|date('M j, Y') }} - {{ end|date('M j, Y') }}</div>
+        </div>
+        <div
+            data-controller="apex-graph"
+            data-options="{{ report.toArray|json_encode|e('html_attr') }}">
+        </div>
+        <div class="d-flex">
+            <div class="d-flex align-items-center mr-2">
+                <div class="small-box bg-blue m-1"></div>
+                <div>Quality Sleep</div>
+            </div>
+            <div class="d-flex align-items-center mr-2">
+                <div class="small-box bg-orange m-1"></div>
+                <div>Healthy Eating</div>
+            </div>
+            <div class="d-flex align-items-center mr-2">
+                <div class="small-box bg-red m-1"></div>
+                <div>Fatigue</div>
+            </div>
+            <div class="d-flex align-items-center mr-2">
+                <div class="small-box bg-green m-1"></div>
+                <div>Pain</div>
+            </div>
+            <div class="d-flex align-items-center mr-2">
+                <div class="small-box bg-purple m-1"></div>
+                <div>Other</div>
+            </div>
+        </div>
+    </div>
+{% endblock %}

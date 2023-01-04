@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Report;
 
-use App\Entity\Event;
+use App\Entity\BaseEvent;
 use DateTime;
 
 class AggregateEvent
@@ -12,13 +12,13 @@ class AggregateEvent
     private $when;
     private $value;
 
-    public function __construct(Event $event)
+    public function __construct(BaseEvent $event)
     {
         $this->when = $event->getEventDate();
         $this->value = $event->getHealthTrackDataFloat();
     }
 
-    public function addEvent(Event $event)
+    public function addEvent(BaseEvent  $event)
     {
         $this->value += $event->getHealthTrackDataFloat();
     }

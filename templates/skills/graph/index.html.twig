@@ -1,0 +1,30 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Graphs{% endblock %}
+
+{% block body %}
+    <div class="p-3">
+        <h2>Quick Links to Graphs</h2>
+        <ul>
+            <li><a href="{{ path('app_graph_physical', { userId: 6 }) }}">Physical Day Graph</a></li>
+            <li><a href="{{ path('app_graph_physical_weekly', { userId: 6 }) }}">Physical Weekly Graph</a></li>
+            <li><a href="{{ path('app_graph_mental', { userId: 6 }) }}">Cognitive Day Graph</a></li>
+            <li><a href="{{ path('app_graph_mental_weekly', { userId: 6 }) }}">Cognitive Weekly Graph</a></li>
+            <li><a href="{{ path('app_graph_wellbeing', { userId: 6 }) }}">Wellbeing Day Graph</a></li>
+            <li><a href="{{ path('app_graph_wellbeing_weekly', { userId: 6 }) }}">Wellbeing Week Graph</a></li>
+            <li><a href="{{ path('app_graph_weight_single_week', { userId: 6 }) }}">Weight Single Week Graph</a></li>
+            <li><a href="{{ path('app_graph_weight_weekly', { userId: 6 }) }}">Weight Week Graph</a></li>
+            <li><a href="{{ path('app_graph_blood_pressure_single_week', { userId: 6 }) }}">Blood Pressure Single Week Graph</a></li>
+            <li><a href="{{ path('app_graph_blood_pressure_weekly', { userId: 6 }) }}">Blood Pressure Weekly Graph</a></li>
+            <li><a href="{{ path('app_graph_medication_single_week', { userId: 6 }) }}">Medication Single Week Graph</a></li>
+            <li><a href="{{ path('app_graph_medication_weekly', { userId: 6 }) }}">Medication Weekly</a></li>
+            <li><a href="{{ path('app_graph_medication_month', { userId: 6 }) }}">Medication Month Graph</a></li>
+            <li><a href="{{ path('app_graph_cognitive_testing_single_week', { userId: 6 }) }}">Cognitive Test Single Week Graph</a></li>
+            <li><a href="{{ path('app_graph_cognitive_test_month', { userId: 6 }) }}">Cognitive Test Weekly Graph</a></li>
+            <li><a href="{{ path('app_graph_health_single_week', { userId: 6 }) }}">Health Single Week</a></li>
+            <li><a href="{{ path('app_graph_health_weekly', { userId: 6 }) }}">Health Weekly</a></li>
+            <li><a href="{{ path('app_graph_emotion_single_week', { userId: 6 }) }}">Emotion Single Week</a></li>
+            <li><a href="{{ path('app_graph_emotion_weekly', { userId: 6 }) }}">Emotion Weekly</a></li>
+        </ul>
+    </div>
+{% endblock %}

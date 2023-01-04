@@ -44,3 +44,7 @@ services:
         arguments: ['%env(APP_ENV)%']
         tags:
             - { name: kernel.event_subscriber, event: kernel.exception }
+
+    App\EventListener\GraphEventListener:
+        tags:
+            - { name: kernel.event_listener, event: graph }

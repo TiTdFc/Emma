@@ -132,7 +132,7 @@
 
                 let path = "/api/gs-data/add/how?how1=" + how1 + "&how2=" + how2 + "&how3=" + how3 + "&how4=" + how4 + "&how5=" + how5 + "&how6=" + how6 + "&lesson=" + {{ page.getLessonId }};
 
-                if (how1.length < 6) {
+                if (how1.length < 4) {
                     $('#warning').show();
                 } else {
                     $.post(path, null, function(data){

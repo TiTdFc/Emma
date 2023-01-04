@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Report;
 
+use App\Entity\BaseEvent;
 use App\Entity\Event;
 use App\Utility\DateRange;
 use App\Utility\MedicationDay;
@@ -91,7 +92,7 @@ class MedicationsReport
         }
     }
 
-    public function addEvent(Event $event)
+    public function addEvent(BaseEvent $event)
     {
         $dayOfWeek = intval($event->getEventDate()->format('w'));
 

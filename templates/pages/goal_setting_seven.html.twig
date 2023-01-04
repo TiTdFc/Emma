@@ -104,7 +104,7 @@
 
                 let path = "/api/gs-data/add/barriers-alternatives?barriers=" + barriers + "&alternatives=" + alternatives + "&lesson=" + {{ page.getLessonId }};
 
-                if (barriers.length < 6 || alternatives.length < 6) {
+                if (barriers.length < 4 || alternatives.length < 4) {
                     $('#warning').show();
                 } else {
                     $.post(path, null, function(data){

@@ -1,0 +1,46 @@
+{% extends 'graph/graph_day.html.twig' %}
+
+{% block title %}Cognitive Single Week Results{% endblock %}
+
+{% block body %}
+    <div class="p-3">
+        {% if show_breadcrumbs %}
+        <nav aria-label="breadcrumb">
+            <ol class="breadcrumb">
+                <li class="breadcrumb-item"><a href="{{ path('app_graph_index') }}">Graphs</a></li>
+                <li class="breadcrumb-item active" aria-current="page">Cognitive Test Results</li>
+            </ol>
+        </nav>
+        {% endif %}
+
+        {% if show_form %}
+            {{ include('graph/partials/_date_range.html.twig') }}
+        {% endif %}
+
+        <div class="goal-title goal-box text-center">Weekly Cognitive Testing Goal: {{ report.goal }}</div>
+        <div
+            class="border border-dark mt-3">
+            <div
+                    data-controller="apex-graph"
+                    data-options="{{ report.toArray|json_encode|e('html_attr') }}">
+            </div>
+            {% if report.miscData %}
+                <div
+                        style="position: relative; left: 55px; width: calc(100vw - 56px - 42px); top: -21px"
+                        class="graph-box-grid">
+                    {% for row in report.miscData.rows %}
+                        {% set rowClasses = '' %}
+                        {% if not loop.last %}
+                            {% set rowClasses = 'border-bottom-0' %}
+                        {% endif %}
+                        <div class="graph-box-row graph-border-left">
+                            {% for rowItem in row %}
+                                <div class="graph-box {{ rowClasses }}">{{ rowItem }}</div>
+                            {% endfor %}
+                        </div>
+                    {% endfor %}
+                </div>
+            {% endif %}
+        </div>
+    </div>
+{% endblock %}

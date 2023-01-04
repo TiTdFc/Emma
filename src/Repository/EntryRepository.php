@@ -9,6 +9,7 @@ use App\Entity\User;
 use App\Form\Model\FilterEntryModel;
 use App\Traits\FindOrExceptionTrait;
 use App\Utility\EntityFilter;
+use App\Utility\NoteRepositoryInterface;
 use DateTimeInterface;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
 use Doctrine\ORM\QueryBuilder;
@@ -22,7 +23,7 @@ use Doctrine\Persistence\ManagerRegistry;
  * @method Entry      findOrException($id, $lockMode = null, $lockVersion = null)
  * @method Entry      findOneByOrException(array $criteria, array $orderBy = null)
  */
-class EntryRepository extends ServiceEntityRepository
+class EntryRepository extends ServiceEntityRepository implements NoteRepositoryInterface
 {
     use FindOrExceptionTrait;
 
@@ -31,7 +32,7 @@ class EntryRepository extends ServiceEntityRepository
         parent::__construct($registry, Entry::class);
     }
 
-    public function createDefaultQueryBuilder()
+    public function createDefaultQueryBuilder(): QueryBuilder
     {
         return $this->createQueryBuilder('entry');
     }
@@ -161,7 +162,10 @@ class EntryRepository extends ServiceEntityRepository
         return $queryBuilder->getQuery()->getResult();
     }
 
-    public function createNotesForUserQueryBuilder(User $user, bool $allowNoUser = true, ?string $query = null) {
+    public function createNotesForUserQueryBuilder(
+        User $user,
+        bool $allowNoUser = true,
+        ?string $query = null): QueryBuilder {
         $queryBuilder = $this->createDefaultQueryBuilder();
         $queryBuilder = $this->forUser($queryBuilder, $user, $allowNoUser);
         $queryBuilder = $this->forNotes($queryBuilder);
@@ -182,7 +186,7 @@ class EntryRepository extends ServiceEntityRepository
      * @param string[] $tokens
      * @return Entry[]
      */
-    public function findByTokens($tokens)
+    public function findByTokens($tokens): array
     {
         return $this->createQueryBuilder('entry')
                              ->andWhere('entry.entryToken IN (:tokens)')

@@ -515,6 +515,7 @@
       </div>
    </div>
 
+
    <div
         id="health-tracking-complete-medication"
         class="modal fade show"
@@ -1113,7 +1114,7 @@
          getHealthGoalMessage(value) {
             switch (value) {
                case 0:
-                  return 'mental alertness';
+                  return 'quality sleep';
                case 1:
                   return 'healthy eating';
                case 2:
@@ -1128,11 +1129,11 @@
          getEmotionGoalMessage(value) {
             switch (value) {
                case 0:
-                  return 'motivation';
+                  return 'happiness';
                case 1:
                   return 'optimism';
                case 2:
-                  return 'distress';
+                  return 'stress';
                case 3:
                   return 'loneliness';
                case 4:
@@ -1399,13 +1400,22 @@
          });
 
          $("#event-view-delete").on('click', () => {
-            $("#event-view-popup").modal('hide');
-            $('#event-delete-modal').modal('show');
+            const eventViewPopup = $("#event-view-popup");
+            eventViewPopup.on('hidden.bs.modal', () => {
+               eventViewPopup.off('hidden.bs.modal');
+               $('#event-delete-modal').modal('show');
+            });
+
+            eventViewPopup.modal('hide');
          });
 
          $("#delete-event-cancel").on('click', () => {
-            $('#event-delete-modal').modal('hide');
-            $("#event-view-popup").modal('show');
+            const eventDeleteModal = $('#event-delete-modal');
+            eventDeleteModal.on('hidden.bs.modal', () => {
+               eventDeleteModal.off('hidden.bs.modal');
+               $("#event-view-popup").modal('show');
+            });
+            eventDeleteModal.modal('hide');
          });
 
          $('.js-rating-item').on('click', (event) => {

@@ -1,0 +1,38 @@
+{% extends 'graph/graph_weekly.html.twig' %}
+
+{% block title %}Blood Pressure{% endblock %}
+
+{% block body %}
+    <div class="p-3">
+        {% if show_breadcrumbs %}
+        <nav aria-label="breadcrumb">
+            <ol class="breadcrumb">
+                <li class="breadcrumb-item"><a href="{{ path('app_graph_index') }}">Graphs</a></li>
+                <li class="breadcrumb-item active" aria-current="page">Blood Pressure Weekly</li>
+            </ol>
+        </nav>
+        {% endif %}
+
+        {% if show_form %}
+            {{ include('graph/partials/_date_range.html.twig') }}
+        {% endif %}
+
+        <div class="goal-title goal-box text-center mt-4">Blood Pressure Goal:  {{ report.goal.systolic }}/{{ report.goal.diastolic }}</div>
+        <div class="graph-header mt-3">
+            <div class="graph-title">Daily Blood Pressure</div>
+            <div class="graph-subtitle">{{ start|date('M j, Y') }} - {{ end|date('M j, Y') }}</div>
+        </div>
+        <div
+                data-controller="apex-graph"
+                data-options="{{ report.toArray|json_encode|e('html_attr') }}">
+        </div>
+        <div class="d-flex align-items-center justify-content-center">
+            <div class="small-box bg-blue m-1"></div>
+            <div>Systolic</div>
+        </div>
+        <div class="d-flex align-items-center justify-content-center">
+            <div class="small-box bg-orange m-1"></div>
+            <div>Diastolic</div>
+        </div>
+    </div>
+{% endblock %}

@@ -33,7 +33,7 @@
 
         <div class="bottom-bar">
             <div class="clearfix center width-70">
-                <div id="previous" class="float-left left-arrow-black" onclick="logClick('previous-page', 'click')">BACK</div>
+{#                <div id="previous" class="float-left left-arrow-black" onclick="logClick('previous-page', 'click')">BACK</div>#}
                 <div id="next" class="float-right right-arrow-black" onclick="logClick('next-page', 'click')">FORWARD</div>
             </div>
         </div>
@@ -57,10 +57,10 @@
                 window.location.href = "/pages/load/{{ page.getNextId() }}";
             });
 
-            jQuery('#previous').click(function ()
-            {
-                window.location.href = "/pages/load/{{ page.getPreviousId() }}";
-            });
+            {#jQuery('#previous').click(function ()#}
+            {#{#}
+            {#    window.location.href = "/pages/load/{{ page.getPreviousId() }}";#}
+            {#});#}
 
         });
 

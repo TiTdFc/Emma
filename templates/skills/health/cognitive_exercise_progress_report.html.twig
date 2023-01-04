@@ -1,0 +1,21 @@
+{% extends 'mobileframe_base_bootstrap.html.twig' %}
+
+{% block title %}Cognitive Exercise Progress{% endblock %}
+
+{% block body %}
+    <div class="d-flex flex-column vh-100">
+        <iframe
+                src="{{ path('sq_app_api_graph_mental_progress') }}"
+                class="w-100 h-100 flex-grow-1 border-0">
+        </iframe>
+        <div class="d-flex justify-content-center m-2">
+            <button
+                    data-controller="back-link"
+                    data-key="health-cognitive-exercise-progress-report"
+                    data-back-url="{{ app.request.headers.get('referer') }}"
+                    class="btn btn-primary font-weight-bold app-bs-btn app-bs-btn-primary">
+                Close
+            </button>
+        </div>
+    </div>
+{% endblock %}

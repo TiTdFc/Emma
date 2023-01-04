@@ -1,0 +1,34 @@
+{% extends 'graph/graph_weekly.html.twig' %}
+
+{% block title %}Cognitive Test Results{% endblock %}
+
+{% block body %}
+    <div class="p-3">
+        {% if show_breadcrumbs %}
+        <nav aria-label="breadcrumb">
+            <ol class="breadcrumb">
+                <li class="breadcrumb-item"><a href="{{ path('app_graph_index') }}">Graphs</a></li>
+                <li class="breadcrumb-item active" aria-current="page">Cognitive Test Results</li>
+            </ol>
+        </nav>
+        {% endif %}
+
+        {% if show_form %}
+            {{ include('graph/partials/_date_range.html.twig') }}
+        {% endif %}
+
+        <div class="goal-title goal-box text-center mt-4">Cognitive Goal: {{ report.goal }}</div>
+        <div class="graph-header mt-3">
+            <div class="graph-title">Cognitive Test Results</div>
+            <div class="graph-subtitle">{{ start|date('M j, Y') }} - {{ end|date('M j, Y') }}</div>
+        </div>
+
+        <div
+            class="border border-dark mt-3">
+            <div
+                    data-controller="apex-graph"
+                    data-options="{{ report.toArray|json_encode|e('html_attr') }}">
+            </div>
+        </div>
+    </div>
+{% endblock %}

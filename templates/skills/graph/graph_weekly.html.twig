@@ -1,0 +1,44 @@
+{% extends 'graph/graph_base.html.twig' %}
+
+{% block javascripts %}
+    {{ parent() }}
+
+    <script src="{{ absolute_url(asset('js/graph/goal-graph.js')) }}"></script>
+    <script src="{{ absolute_url(asset('js/graph/weekly-graph.js')) }}"></script>
+    <script src="{{ absolute_url(asset('js/graph/single-week-graph.js')) }}"></script>
+    <script src="{{ absolute_url(asset('js/graph/blood-pressure.js')) }}"></script>
+    <script src="{{ absolute_url(asset('js/graph/category-value-graph.js')) }}"></script>
+
+    <script>
+        $(document).ready( () => {
+            const element = document.querySelector('.js-goal-graph');
+            if (element) {
+                const exerciseGraph = GoalGraphFromElementAndDataset(element);
+                exerciseGraph.render();
+            }
+
+            const weeklyElement = document.querySelector('.js-weekly-graph');
+            if (weeklyElement) {
+                const weeklyGraph = WeeklyGraphFromElementAndDataset(weeklyElement);
+                weeklyGraph.render();
+            }
+
+            const bloodPressureElement = document.querySelector('.js-blood-pressure-graph');
+            if (bloodPressureElement) {
+                const bloodPressureGraph = BloodPressureGraphFromElementAndDataset(bloodPressureElement);
+                bloodPressureGraph.render();
+            }
+
+            const singleWeekElement = document.querySelector('.js-single-week-graph');
+            if (singleWeekElement) {
+                const singleWeekGraph = SingleWeekGraphFromElementAndDataset(singleWeekElement);
+                singleWeekGraph.render();
+            }
+
+            $('[data-controller=apex-graph]').each((index, element) => {
+                const graph = new CategoryValueGraph(element);
+                graph.render();
+            });
+        });
+    </script>
+{% endblock %}

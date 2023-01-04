@@ -1,0 +1,1628 @@
+{% extends 'mobileframe_base_bootstrap.html.twig' %}
+
+{% block title %}Notes{% endblock %}
+
+{% block stylesheets %}
+    {{ parent() }}
+
+    <style>
+        .notes-navbar {
+            padding: 5px;
+            gap: 2px;
+            font-size: 27px;
+            font-weight: 700;
+            height: 70px;
+            font-family: Arial, Helvetica, sans-serif;
+        }
+
+        .notes-navbar a {
+            color: black;
+        }
+
+        img.icon {
+            height: 50px;
+            width: 50px;
+        }
+
+        a.old-link {
+            border: 3px solid black;
+            border-radius: 6px;
+            background-color: cyan;
+        }
+
+        a.old-link.active {
+            background-color: lightgray;
+        }
+
+        a.old-link .icon {
+            margin-left: 2px;
+            margin-right: 2px;
+        }
+
+        .help-link {
+            width: 60px;
+            height: 60px;
+            flex-shrink: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .help-link img {
+            width: 50px;
+            height: 50px;
+        }
+
+        .add-resource {
+            font-size: 20px;
+            font-weight: 500;
+        }
+
+        .add-resource img {
+            width: 30px;
+            height: 30px;
+        }
+
+        .js-note-title-button {
+            min-height: 42px;
+        }
+        .modal {
+            z-index: 10;
+        }
+
+        .modal-backdrop {
+            z-index: 9;
+        }
+
+        #note-delete .modal-content {
+            background-color: rgb(242, 242, 247);
+        }
+
+        #note-move .modal-content {
+            background-color: rgb(242, 242, 247);
+        }
+
+        #note-delete .modal-content .note-icon {
+            height: 40px;
+        }
+
+        #note-move .modal-content .folder-icon, .note-icon {
+            height: 40px;
+        }
+
+        .move-folder-selected {
+            background-color: rgb(209, 209, 214);
+        }
+
+    </style>
+
+    <link rel="stylesheet" href="{{ asset('css/skills.css') }}">
+    <!-- Enjoyhint library -->
+    <link href="{{ asset('css/enjoyhint/enjoyhint.css') }}" rel="stylesheet">
+
+{% endblock %}
+
+{% block body %}
+<div id="notes-index"
+    data-category="{{ category }}"
+    data-create-folder-url="{{ path('sq_notes_create_folder') }}"
+    data-update-folder-url="{{ path('sq_notes_update_folder') }}"
+    data-create-note-url="{{ path('sq_notes_create_note') }}"
+    data-update-note-url="{{ path('sq_notes_update_note') }}"
+    data-delete-note-url="{{ path('sq_notes_delete', { token: 'TOKEN' }) }}"
+    data-move-note-url="{{ path('sq_notes_move', {token: 'TOKEN'}) }}">
+    <div class="d-flex notes-navbar">
+        <a href="{{ path('sq_home') }}" class="flex-grow-1 w-100 old-link d-inline-flex align-items-center" id="today-link" onclick="location.href=this.href+'?y=2021&m=5&d=10&sq='+sq;return false">
+            <img src="{{ asset('img/home.png') }}" class="icon">
+            TODAY
+        </a>
+        <a href="{{ path('sq_calendar') }}" class="flex-grow-1 w-100 old-link d-inline-flex align-items-center" id="calendar-link" onclick="location.href=this.href+'?y=2021&m=5&d=10&sq='+sq;return false">
+            <img src="{{ asset('img/calendar.png') }}" class="icon">
+            CALENDAR
+        </a>
+        <a href="{{ path('sq_health') }}" class="flex-grow-1 w-100 old-link d-inline-flex align-items-center" id="health-link" onclick="location.href=this.href+'?y=2021&m=5&d=10&sq='+sq;return false">
+            <img src="{{ asset('img/heart-icon.png') }}" class="icon">
+            HEALTH
+        </a>
+        <a href="{{ path('sq_notes') }}" class="flex-grow-1 w-100 old-link d-inline-flex align-items-center active" id="notes-link" onclick="location.href=this.href+'?y=2021&m=5&d=10&sq='+sq;return false">
+            <img src="{{ asset('img/note.png') }}" class="icon">
+            NOTES
+        </a>
+        <a href="{{ path('sq_help') }}" class="old-link help-link" id="help-link" onclick="location.href=this.href+'?y=2021&m=5&d=10&sq='+sq;return false">
+            <img src="{{ asset('img/circle-question.png') }}">
+        </a>
+    </div>
+
+    <div class="p-1">
+        <h1 class="h3 text-center mt-2">
+            {% if app.user.davisProgram and category == 'medical' %}
+                Well-being Journal
+            {% else %}
+                Notes
+            {% endif %}
+        </h1>
+    </div>
+
+    <div id="notes-container" class="d-flex p-1" data-category="{{ category }}">
+        <div class="d-flex align-items-center flex-grow-1 w-100">
+            <div class="font-weight-bold mr-2">Sort by:</div>
+            <button
+                    id="sort-button"
+                    type="button"
+                    class="app-input-btn text-left flex-grow-1 mr-3"
+                    data-toggle="modal"
+                    data-target="#sort-modal">Relevant</button>
+            <div class="font-weight-bold mr-2">Search</div>
+        </div>
+        <div id="entry-search" class="d-flex align-items-center flex-grow-1 w-100">
+            <div class="flex-grow-1 mr-2 ios-search">
+                <input
+                    class="w-100"
+                    type="search"
+                    id="note-search"
+                />
+            </div>
+            <button
+                    id="entry-search-clear"
+                    type="button"
+                    class="btn btn-tertiary app-bs-btn app-bs-btn-tertiary"
+                    disabled
+            >
+                Clear
+            </button>
+        </div>
+    </div>
+
+    <div class="d-flex" style="height: calc(100vh - 3.25rem - 120px);">
+        <div
+            id="folders"
+            class="d-flex flex-grow-1 w-100 flex-column"
+            data-url="{{ path('sq_notes_partial_folders') }}"
+            data-selected-folder="{% if selectedFolder %}{{ selectedFolder.entryToken }}{% endif %}">
+            <button class="btn app-bs-btn btn-secondary app-bs-btn-secondary m-1 js-add-new-folder" id="add-new-folder">
+                <span class="d-flex align-items-center justify-content-center add-resource">
+                    <img class="mr-1" alt="folder icon" src="{{ asset('img/FolderPlus50.png') }}"/>
+                    Add New Folder
+                </span>
+            </button>
+            <div id="folder-list" class="d-flex h-100 overflow-auto">
+                <div class="spinner-border js-loading d-none" role="status">
+                    <span class="sr-only">Loading...</span>
+                </div>
+                <div class="js-content js-folders w-100">
+                    {{ include('skills/notes/_folders.html.twig', { entries: folders }) }}
+                </div>
+            </div>
+        </div>
+        <div
+            id="notes"
+            class="d-flex flex-grow-1 w-100 flex-column bg-manilla"
+            data-url="{{ path('sq_notes_partial_notes', {folderToken: '_FOLDER_ID_'}) }}">
+            <button
+                    class="btn app-bs-btn btn-secondary app-bs-btn-secondary m-1 js-add-new-note" id="add-new-note"
+                    {% if folders|length == 0 %}disabled{% endif %}
+            >
+                <span class="d-flex align-items-center justify-content-center add-resource">
+                    <img class="mr-1" src="{{ asset('img/NotePlus50.png') }}"/>
+                    Add New Note
+                </span>
+            </button>
+            <div id="note-list" class="d-flex h-100 overflow-auto">
+                <div class="spinner-border js-loading d-none" role="status">
+                    <span class="sr-only">Loading...</span>
+                </div>
+                <div class="js-content w-100">
+                    {{ include('skills/notes/_notes.html.twig', { entries: notes }) }}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade show" id="note-detail-doctor-information" tabindex="-1" aria-labelledby="note-detail-doctor-information" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered app-bs-modal app-bs-modal-fullscreen p-3">
+        <div class="modal-content">
+            <div class="modal-header d-flex flex-column pb-2">
+                <div class="d-flex w-100">
+                    <div class="flex-grow-1 w-100 text-danger js-edit-label invisible">Press Edit</div>
+                    <h5 class="modal-title w-100 text-center font-weight-bold js-title">Viewing Doctor Note</h5>
+                    <div class="flex-grow-1 w-100"></div>
+                </div>
+
+                <h5 class="modal-title w-100 text-center font-weight-bold js-subtitle">Doctors Information</h5>
+            </div>
+            <div class="modal-body pb-0 m-3">
+                <div class="row border-bottom align-items-center input-note-row no-gutters">
+                    <div class="col-4 font-weight-bold">Specialty</div>
+                    <input autocomplete="off" class="app-input-btn js-note-specialty col-8" id="noteSpecialty" />
+                    <button class="app-input-btn text-left js-note-specialty-button col-8 d-none"></button>
+                </div>
+                <div class="row border-bottom align-items-center input-note-row no-gutters">
+                    <div class="col-4 font-weight-bold">Name</div>
+                    <input autocomplete="off" class="app-input-btn js-note-name col-8" id="noteName" />
+                    <button class="app-input-btn text-left js-note-name-button col-8 d-none"></button>
+                </div>
+                <div class="row border-bottom align-items-center input-note-row no-gutters">
+                    <div class="col-4 font-weight-bold">Phone Number</div>
+                    <input autocomplete="off" class="app-input-btn js-note-phone-number col-8" id="notePhone" />
+                    <button class="app-input-btn text-left js-note-phone-number-button col-8 d-none"></button>
+                </div>
+                <div class="row border-bottom align-items-center input-note-row no-gutters">
+                    <div class="col-4 font-weight-bold">Address</div>
+                    <input autocomplete="off" class="app-input-btn js-note-address col-8" id="noteAddress" />
+                    <button class="app-input-btn text-left js-note-address-button col-8 d-none"></button>
+                </div>
+                <div class="row border-bottom align-items-center input-note-row no-gutters">
+                    <div class="col-4 font-weight-bold">Details</div>
+                    <input autocomplete="off" class="app-input-btn js-note-details col-8" id="noteDetails" />
+                    <button class="app-input-btn text-left js-note-details-button col-8 d-none"></button>
+                </div>
+            </div>
+            <div class="modal-footer d-flex justify-content-between">
+                <div>
+                    <button
+                            type="button"
+                            class="btn btn-primary app-bs-btn app-bs-btn-primary font-weight-bold js-close"
+                            data-type="folder"
+                            id="doctors-modal-note-close">
+                        Close
+                    </button>
+                    <button
+                            type="button"
+                            class="btn btn-danger app-bs-btn app-bs-btn-danger font-weight-bold js-delete invisible"
+                            data-type="folder"
+                            id="doctors-modal-note-delete">
+                        Delete
+                    </button>
+                    {# Blank space for consistent spacing #}
+                    <div></div>
+                    <div></div>
+                </div>
+                <button
+                        type="button"
+                        class="btn btn-primary app-bs-btn app-bs-btn-primary font-weight-bold js-action"
+                        data-type="folder"
+                        id="doctors-modal-note-save">
+                    <span class="spinner-border spinner-border-sm d-none js-loader" role="status" aria-hidden="true"></span>
+                    <span class="js-action-text">Save</span>
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade show" id="note-detail-medical-history" tabindex="-1" aria-labelledby="note-detail-medical-history" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered app-bs-modal app-bs-modal-fullscreen p-3">
+        <div class="modal-content">
+            <div class="modal-header d-flex flex-column pb-2">
+                <div class="d-flex w-100">
+                    <div class="flex-grow-1 w-100 text-danger js-edit-label invisible">Press Edit</div>
+                    <h5 class="modal-title w-100 text-center font-weight-bold js-title">New Immunization Note</h5>
+                    <div class="flex-grow-1 w-100"></div>
+                </div>
+
+                <h5 class="modal-title w-100 text-center font-weight-bold js-subtitle">Immunization Record</h5>
+            </div>
+
+            <div class="modal-body pb-0 m-3">
+                <div class="row border-bottom align-items-center input-note-row no-gutters">
+                    <div class="col-4 font-weight-bold">Vaccine</div>
+                    <input autocomplete="off" class="app-input-btn js-note-vaccine col-8" />
+                    <button class="app-input-btn text-left js-note-vaccine-button col-8 d-none"></button>
+                </div>
+                <div class="row border-bottom align-items-center input-note-row no-gutters">
+                    <div class="col-4 font-weight-bold">Last Date Received</div>
+                    <input autocomplete="off" class="app-input-btn js-note-last-date col-8" />
+                    <button class="app-input-btn text-left js-note-last-date-button col-8 d-none"></button>
+                </div>
+                <div class="row border-bottom align-items-center input-note-row no-gutters">
+                    <div class="col-4 font-weight-bold">Next Date Needed</div>
+                    <input autocomplete="off" class="app-input-btn js-note-next-date col-8" />
+                    <button class="app-input-btn text-left js-note-next-date-button col-8 d-none"></button>
+                </div>
+                <div class="row border-bottom align-items-center input-note-row no-gutters">
+                    <div class="col-4 font-weight-bold">Details</div>
+                    <input autocomplete="off" class="app-input-btn js-note-details col-8" />
+                    <button class="app-input-btn text-left js-note-details-button col-8 d-none"></button>
+                </div>
+            </div>
+            <div class="modal-footer d-flex justify-content-between">
+                <div>
+                    <button
+                            type="button"
+                            class="btn btn-primary app-bs-btn app-bs-btn-primary font-weight-bold js-close"
+                            data-type="folder"
+                            id="immunization-modal-note-close">
+                        Close
+                    </button>
+                    <button
+                            type="button"
+                            class="btn btn-danger app-bs-btn app-bs-btn-danger font-weight-bold js-delete invisible"
+                            data-type="folder"
+                            id="immunization-modal-note-delete">
+                        Delete
+                    </button>
+                    {# Blank space for consistent spacing #}
+                    <div></div>
+                    <div></div>
+                </div>
+                <button
+                        type="button"
+                        class="btn btn-primary app-bs-btn app-bs-btn-primary font-weight-bold js-action"
+                        data-type="folder"
+                        id="immunization-modal-note-save">
+                    <span class="spinner-border spinner-border-sm d-none js-loader" role="status" aria-hidden="true"></span>
+                    <span class="js-action-text">Save</span>
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade show" id="note-detail-medical-conditions" tabindex="-1" aria-labelledby="note-detail-medical-conditions" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered app-bs-modal app-bs-modal-fullscreen p-3">
+        <div class="modal-content">
+            <div class="modal-header d-flex flex-column pb-2">
+                <div class="d-flex w-100">
+                    <div class="flex-grow-1 w-100 text-danger js-edit-label invisible">Press Edit</div>
+                    <h5 class="modal-title w-100 text-center font-weight-bold js-title">Viewing Condition Note</h5>
+                    <div class="flex-grow-1 w-100"></div>
+                </div>
+
+                <h5 class="modal-title w-100 text-center font-weight-bold js-subtitle">Medical Conditions/Allergies</h5>
+            </div>
+            <div class="modal-body pb-0 m-3">
+                <div class="row border-bottom align-items-center input-note-row no-gutters">
+                    <div class="col-4 font-weight-bold">Name</div>
+                    <input autocomplete="off" class="app-input-btn js-note-name col-8" />
+                    <button class="app-input-btn text-left js-note-name-button col-8 d-none"></button>
+                </div>
+                <div class="row border-bottom align-items-center input-note-row no-gutters">
+                    <div class="col-4 font-weight-bold">Date</div>
+                    <input autocomplete="off" class="app-input-btn js-note-date col-8" />
+                    <button class="app-input-btn text-left js-note-date-button col-8 d-none"></button>
+                </div>
+                <div class="row border-bottom align-items-center input-note-row no-gutters">
+                    <div class="col-4 font-weight-bold">Details</div>
+                    <input autocomplete="off" class="app-input-btn js-note-details col-8" />
+                    <button class="app-input-btn text-left js-note-details-button col-8 d-none"></button>
+                </div>
+            </div>
+            <div class="modal-footer d-flex justify-content-between">
+                <div>
+                    <button
+                            type="button"
+                            class="btn btn-primary app-bs-btn app-bs-btn-primary font-weight-bold js-close"
+                            data-type="folder"
+                            id="conditions-modal-note-close">
+                        Close
+                    </button>
+                    <button
+                            type="button"
+                            class="btn btn-danger app-bs-btn app-bs-btn-danger font-weight-bold js-delete invisible"
+                            data-type="folder"
+                            id="conditions-modal-note-delete">
+                        Delete
+                    </button>
+                    {# Blank space for consistent spacing #}
+                    <div></div>
+                    <div></div>
+                </div>
+                <button
+                        type="button"
+                        class="btn btn-primary app-bs-btn app-bs-btn-primary font-weight-bold js-action"
+                        data-type="folder"
+                        id="conditions-modal-note-save">
+                    <span class="spinner-border spinner-border-sm d-none js-loader" role="status" aria-hidden="true"></span>
+                    <span class="js-action-text">Save</span>
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade show" id="note-detail-medication-list" tabindex="-1" aria-labelledby="note-detail-medication-list" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered app-bs-modal app-bs-modal-fullscreen p-3">
+        <div class="modal-content">
+            <div class="modal-header d-flex flex-column pb-2">
+                <div class="d-flex w-100">
+                    <div class="flex-grow-1 w-100 text-danger js-edit-label invisible">Press Edit</div>
+                    <h5 class="modal-title w-100 text-center font-weight-bold js-title">Viewing Medication Note</h5>
+                    <div class="flex-grow-1 w-100"></div>
+                </div>
+
+                <h5 class="modal-title w-100 text-center font-weight-bold js-subtitle">Medication List</h5>
+            </div>
+            <div class="modal-body pb-0 m-3">
+                <div class="row border-bottom align-items-center input-note-row no-gutters">
+                    <div class="col-4 font-weight-bold">Name</div>
+                    <input autocomplete="off" class="app-input-btn js-note-name col-8" />
+                    <button class="app-input-btn text-left js-note-name-button col-8 d-none"></button>
+                </div>
+                <div class="row border-bottom align-items-center input-note-row no-gutters">
+                    <div class="col-4 font-weight-bold">Dr. Prescribed</div>
+                    <input autocomplete="off" class="app-input-btn js-note-doctor col-8" />
+                    <button class="app-input-btn text-left js-note-doctor-button col-8 d-none"></button>
+                </div>
+                <div class="row border-bottom align-items-center input-note-row no-gutters">
+                    <div class="col-4 font-weight-bold">Dosage</div>
+                    <input autocomplete="off" class="app-input-btn js-note-dosage col-8" />
+                    <button class="app-input-btn text-left js-note-dosage-button col-8 d-none"></button>
+                </div>
+                <div class="row border-bottom align-items-center input-note-row no-gutters">
+                    <div class="col-4 font-weight-bold">Date Prescribed</div>
+                    <input autocomplete="off" class="app-input-btn js-note-date-prescribed col-8" />
+                    <button class="app-input-btn text-left js-note-date-prescribed-button col-8 d-none"></button>
+                </div>
+                <div class="row border-bottom align-items-center input-note-row no-gutters">
+                    <div class="col-4 font-weight-bold">Details</div>
+                    <input autocomplete="off" class="app-input-btn js-note-details col-8" />
+                    <button class="app-input-btn text-left js-note-details-button col-8 d-none"></button>
+                </div>
+            </div>
+            <div class="modal-footer d-flex justify-content-between">
+                <div>
+                    <button
+                            type="button"
+                            class="btn btn-primary app-bs-btn app-bs-btn-primary font-weight-bold js-close"
+                            data-type="folder"
+                            id="list-modal-note-close">
+                        Close
+                    </button>
+                    <button
+                            type="button"
+                            class="btn btn-danger app-bs-btn app-bs-btn-danger font-weight-bold js-delete invisible"
+                            data-type="folder"
+                            id="list-modal-note-delete">
+                        Delete
+                    </button>
+                    {# Blank space for consistent spacing #}
+                    <div></div>
+                    <div></div>
+                </div>
+                <button
+                        type="button"
+                        class="btn btn-primary app-bs-btn app-bs-btn-primary font-weight-bold js-action"
+                        data-type="folder"
+                        id="list-modal-note-save">
+                    <span class="spinner-border spinner-border-sm d-none js-loader" role="status" aria-hidden="true"></span>
+                    <span class="js-action-text">Save</span>
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade show" id="note-detail-appointment-details" tabindex="-1" aria-labelledby="note-detail-appointment-details" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered app-bs-modal app-bs-modal-fullscreen p-3">
+        <div class="modal-content">
+            <div class="modal-header d-flex flex-column pb-2">
+                <div class="d-flex w-100">
+                    <div class="flex-grow-1 w-100 text-danger js-edit-label invisible">Press Edit</div>
+                    <h5 class="modal-title w-100 text-center font-weight-bold js-title">Viewing Appointment Note</h5>
+                    <div class="flex-grow-1 w-100"></div>
+                </div>
+
+                <h5 class="modal-title w-100 text-center font-weight-bold js-subtitle">Appointment Details</h5>
+            </div>
+            <div class="modal-body pb-0 m-3">
+                <div class="row border-bottom align-items-center input-note-row no-gutters">
+                    <div class="col-4 font-weight-bold">Name</div>
+                    <input autocomplete="off" class="app-input-btn js-note-name col-8" />
+                    <button class="app-input-btn text-left js-note-name-button col-8 d-none"></button>
+                </div>
+                <div class="row border-bottom align-items-center input-note-row no-gutters">
+                    <div class="col-4 font-weight-bold">Date/Time</div>
+                    <input autocomplete="off" class="app-input-btn js-note-date col-8" />
+                    <button class="app-input-btn text-left js-note-date-button col-8 d-none"></button>
+                </div>
+                <div class="row border-bottom align-items-center input-note-row no-gutters">
+                    <div class="col-4 font-weight-bold">Reason</div>
+                    <input autocomplete="off" class="app-input-btn js-note-reason col-8" />
+                    <button class="app-input-btn text-left js-note-reason-button col-8 d-none"></button>
+                </div>
+                <div class="row border-bottom align-items-center input-note-row no-gutters">
+                    <div class="col-4 font-weight-bold">Details</div>
+                    <input autocomplete="off" class="app-input-btn js-note-details col-8" />
+                    <button class="app-input-btn text-left js-note-details-button col-8 d-none"></button>
+                </div>
+                <div class="border-bottom text-center font-weight-bold pt-2 pb-2">
+                    If this is an upcoming appointment, remember to add it to your calendar.
+                </div>
+            </div>
+            <div class="modal-footer d-flex justify-content-between">
+                <div>
+                    <button
+                            type="button"
+                            class="btn btn-primary app-bs-btn app-bs-btn-primary font-weight-bold js-close"
+                            data-type="folder"
+                            id="appointment-modal-note-close">
+                        Close
+                    </button>
+                    <button
+                            type="button"
+                            class="btn btn-danger app-bs-btn app-bs-btn-danger font-weight-bold js-delete invisible"
+                            data-type="folder"
+                            id="appointment-modal-note-delete">
+                        Delete
+                    </button>
+                    {# Blank space for consistent spacing #}
+                    <div></div>
+                    <div></div>
+                </div>
+                <button
+                        type="button"
+                        class="btn btn-primary app-bs-btn app-bs-btn-primary font-weight-bold js-action"
+                        data-type="folder"
+                        id="appointment-modal-note-save">
+                    <span class="spinner-border spinner-border-sm d-none js-loader" role="status" aria-hidden="true"></span>
+                    <span class="js-action-text">Save</span>
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade show" id="sort-modal" tabindex="-1" aria-labelledby="sort-modal" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered app-bs-modal app-bs-modal-full-height p-3">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title w-100 text-center font-medium font-weight-bold">Sort By</h5>
+            </div>
+            <div class="modal-body pb-0">
+                <div class="h-100 w-100 d-flex flex-column border-solid pl-2">
+                    <div class="border-bottom js-sort pt-1 pb-1" data-value="alphabetical" data-display="A - Z" id="sort-alphabetical">
+                        <div class="font-smaller">A - Z</div>
+                        <div class="font-smaller-xs">Alphabetical Order</div>
+                    </div>
+                    <div class="border-bottom js-sort pt-1 pb-1" data-value="relevant" data-display="Relevant" id="sort-relevant">
+                        <div class="font-smaller">Relevant</div>
+                        <div class="font-smaller-xs">Most Often Used</div>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer flex-row-reverse">
+                <button
+                        type="button"
+                        class="btn btn-primary app-bs-btn app-bs-btn-primary font-weight-bold js-close"
+                        data-dismiss="modal"
+                        data-token="dynamic-based-on-note"
+                        data-type="folder"
+                        id="sort-modal-close">
+                    Close
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade show" id="folder-create-edit" tabindex="-1" aria-labelledby="folder-create-edit" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered app-bs-modal app-bs-modal-fullscreen p-3">
+        <div class="modal-content">
+            <div class="modal-header d-flex flex-column">
+                <div class="d-flex w-100">
+                    <div class="flex-grow-1 w-100 text-danger js-edit-label invisible">Press Edit</div>
+                    <h5 class="modal-title flex-grow-1 w-100 text-center font-weight-bold js-title"></h5>
+                    <div class="flex-grow-1 w-100"></div>
+                </div>
+                <h5 class="modal-title w-100 text-center font-weight-bold js-subtitle mt-2"></h5>
+            </div>
+            <div class="modal-body pb-0">
+                <div class="font-weight-bold">Title:</div>
+                <input autocomplete="off" class="app-input js-folder-title mt-1 w-100" id="modal-folder-title" />
+                <button class="app-input-btn text-left js-folder-title-button mt-1 w-100 d-none"></button>
+            </div>
+            <div class="modal-footer d-flex justify-content-between">
+                <button
+                        type="button"
+                        class="btn btn-primary app-bs-btn app-bs-btn-primary font-weight-bold js-close"
+                        data-type="folder"
+                        id="modal-folder-close">
+                    Close
+                </button>
+                <button
+                        type="button"
+                        class="btn btn-primary app-bs-btn app-bs-btn-primary font-weight-bold js-action"
+                        data-type="folder"
+                        id="modal-folder-save">
+                    <span class="spinner-border spinner-border-sm d-none js-loader" role="status" aria-hidden="true"></span>
+                    <span class="js-action-text">Save</span>
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade show" id="note-create-edit" tabindex="-1" aria-labelledby="note-create-edit" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered app-bs-modal app-bs-modal-fullscreen p-3">
+        <div class="modal-content">
+            <div class="modal-header d-flex flex-column pb-2">
+                <div class="d-flex w-100">
+                    <div class="flex-grow-1 w-100 text-danger js-edit-label invisible">Press Edit</div>
+                    <h5 class="modal-title w-100 text-center font-weight-bold js-title"></h5>
+                    <div class="flex-grow-1 w-100"></div>
+                </div>
+
+                <h5 class="modal-title w-100 text-center font-weight-bold js-subtitle"></h5>
+            </div>
+            <div class="modal-body pt-0 d-flex flex-column">
+                <div class="font-weight-bold">Title</div>
+                <input autocomplete="off" class="app-input js-note-title mt-1 w-100" id="modal-note-title" />
+                <button class="app-input-btn text-left js-note-title-button mt-1 w-100 d-none"></button>
+
+                <div class="font-weight-bold mt-3">Content</div>
+                <textarea class="app-input mt-1 w-100 js-note-content flex-grow-1" id="modal-note-content"></textarea>
+                <div class="app-input-btn text-left js-note-content-button mt-1 w-100 flex-grow-1 h-100 d-none">
+                    <span class="pt-2 js-content"></span>
+                </div>
+            </div>
+            <div class="modal-footer d-flex justify-content-between">
+                <div>
+                    <button
+                            type="button"
+                            class="btn btn-primary app-bs-btn app-bs-btn-primary font-weight-bold js-close"
+                            data-type="folder"
+                            id="modal-note-close">
+                        Close
+                    </button>
+                    <button
+                            type="button"
+                            class="btn btn-danger app-bs-btn app-bs-btn-danger font-weight-bold js-delete invisible"
+                            data-type="folder"
+                            id="modal-note-delete">
+                        Delete
+                    </button>
+                    <button
+                            type="button"
+                            class="btn btn-primary app-bs-btn app-bs-btn-primary font-weight-bold js-move-note invisible"
+                            data-type="folder"
+                            id="modal-note-move-note">
+                        Move Note
+                    </button>
+                    {# Blank space for consistent spacing #}
+                    <div></div>
+                </div>
+                <button
+                        type="button"
+                        class="btn btn-primary app-bs-btn app-bs-btn-primary font-weight-bold js-action"
+                        data-type="folder"
+                        id="modal-note-save">
+                    <span class="spinner-border spinner-border-sm d-none js-loader" role="status" aria-hidden="true"></span>
+                    <span class="js-action-text">Save</span>
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade show" id="note-delete" tabindex="-1" aria-labelledby="note-delete" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered app-bs-modal app-bs-modal-fullscreen p-3">
+        <div class="modal-content">
+            <div class="modal-header text-center justify-content-center">
+                Confirm Note Delete
+            </div>
+            <div class="modal-body pt-0 d-flex flex-column">
+                <div class="">Note to Delete:</div>
+                <div class="d-flex mt-1">
+                    <div class="d-flex bg-white flex-grow-1 align-items-center">
+                        <img class="note-icon" src="{{ asset('img/Note50.png') }}"/>
+                        <div class="js-title ml-1"></div>
+                    </div>
+                    <button
+                            type="button"
+                            class="btn btn-primary app-bs-btn app-bs-btn-primary font-weight-bold js-confirm ml-1"
+                            data-type="folder"
+                            id="modal-note-delete-close">
+                        Confirm
+                    </button>
+                </div>
+
+                <div class="font-weight-bold mt-3">Note Content:</div>
+                <div class="js-content bg-white h-100 flex-grow-1 pl-1" id="modal-note-delete-content"></div>
+            </div>
+            <div class="modal-footer d-flex justify-content-between">
+                <button
+                        type="button"
+                        class="btn btn-primary app-bs-btn app-bs-btn-primary font-weight-bold js-cancel"
+                        data-type="folder"
+                        id="modal-note-delete-cancel">
+                    Cancel
+                </button>
+                <button
+                        type="button"
+                        class="btn btn-primary app-bs-btn app-bs-btn-primary font-weight-bold js-action js-delete"
+                        data-type="folder"
+                        id="modal-note-delete-delete">
+                    <span class="spinner-border spinner-border-sm d-none js-loader" role="status" aria-hidden="true"></span>
+                    <span class="js-action-text">Delete</span>
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade show" id="note-move" tabindex="-1" aria-labelledby="note-move" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered app-bs-modal app-bs-modal-fullscreen p-3">
+        <div class="modal-content">
+            <div class="modal-body pt-0 d-flex">
+                <div class="flex-grow-1 w-100 d-flex flex-column pt-2">
+                    <div class="text-center pb-1">Move Note:</div>
+                    <div class="d-flex bg-white align-items-center mt-1">
+                        <img class="note-icon" src="{{ asset('img/Note50.png') }}"/>
+                        <div class="js-note-title ml-1"></div>
+                    </div>
+                    <div class="flex-grow-1"></div>
+                    <div>From Folder:</div>
+                    <div class="d-flex bg-white align-items-center">
+                        <img class="folder-icon" src="{{ asset('img/Folder50.png') }}"/>
+                        <div class="js-folder-title ml-1"></div>
+                    </div>
+                </div>
+                <div class="flex-grow-1 w-100 d-flex flex-column pt-2 ml-2">
+                    <div class="text-center pb-1">To Folder:</div>
+                    <div class="js-folder-list bg-white" id="test-folder-list"></div>
+                </div>
+            </div>
+            <div class="modal-footer d-flex justify-content-between">
+                <button
+                        type="button"
+                        class="btn btn-primary app-bs-btn app-bs-btn-primary font-weight-bold js-cancel"
+                        data-type="folder"
+                        id="modal-note-move-close">
+                    Cancel
+                </button>
+                <button
+                        type="button"
+                        class="btn btn-primary app-bs-btn app-bs-btn-primary font-weight-bold js-action js-move"
+                        data-type="folder"
+                        id="modal-note-move-move">
+                    <span class="spinner-border spinner-border-sm d-none js-loader" role="status" aria-hidden="true"></span>
+                    <span class="js-action-text">Move</span>
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block javascripts %}
+    {{ parent() }}
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/kineticjs/5.2.0/kinetic.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery-scrollTo/2.1.2/jquery.scrollTo.min.js"></script>
+
+    <!-- EnjoyHint -->
+    <script src="{{ asset('css/enjoyhint/enjoyhint.min.js') }}"></script>
+
+    <!-- Skills Quizes -->
+    <script src="{{ asset('js/skills/skills-quiz-1.js') }}"></script>
+
+    <script src="{{ asset('js/notes.js') }}"></script>
+    <script>
+        let folderNotes = null;
+        const modalCache = {};
+
+        class DeleteNoteModal {
+            /**
+             * @param modalSwitcher
+             */
+            constructor(modalSwitcher) {
+                this.setModalSwitcher(modalSwitcher);
+                this.$modal = $("#note-delete");
+                this.$title = this.$modal.find('.js-title');
+                this.$content = this.$modal.find('.js-content');
+                this.$confirmButton = this.$modal.find('.js-confirm');
+                this.$confirmButton.on('click', () => {
+                    this.onConfirmClick();
+                });
+
+                this.$cancelButton = this.$modal.find('.js-cancel');
+                this.$cancelButton.on('click', () => {
+                    this.onCancelClick();
+                });
+
+                this.deleteButton = new LoadingButton(this.$modal.find('.js-action')[0], true);
+                this.deleteButton.on('click', () => {
+                    this.onDeleteClick();
+                });
+
+                this.deleteNoteUrl = document.getElementById("notes-index").dataset.deleteNoteUrl;
+                this.onDeleted = () => {};
+            }
+
+            setModalSwitcher(modalSwitcher) {
+                this.modalSwitcher = modalSwitcher;
+                this.initialModalKey = modalSwitcher.activeKey;
+            }
+
+            onCancelClick() {
+                this.modalSwitcher.switchTo(this.initialModalKey);
+            }
+
+            onConfirmClick() {
+                this.deleteButton.setDisabled(false);
+            }
+
+            onDeleteClick() {
+                this.deleteButton.startLoading();
+                const deleteUrl = this.deleteNoteUrl.replace('TOKEN', this.data.token);
+                $.ajax({
+                    type: "DELETE",
+                    url: deleteUrl,
+                    contentType: 'application/json',
+                    success: (res, data) => {
+                        this.deleteButton.stopLoading();
+                        this.modalSwitcher.onSwitched = () => {
+                            this.onDeleted();
+                        };
+                        // Close this modal
+                        this.modalSwitcher.switchTo(this.initialModalKey);
+                    }
+                });
+            }
+
+            /**
+             *
+             * @param data
+             * @param data.token string
+             * @param data.title string
+             * @param data.content string
+             */
+            setData(data) {
+                this.data = data;
+
+                this.$content.text(data.content);
+                this.$title.text(data.title);
+                this.deleteButton.setDisabled(true);
+            }
+        }
+
+        class MoveNoteModal {
+            constructor(modalSwitcher) {
+                this.modalSwitcher = modalSwitcher;
+                this.$modal = $("#note-move");
+
+                this.moveButton = new LoadingButton(this.$modal.find('.js-move')[0], true);
+                this.moveButton.on('click', () => {
+                    this.onMoveClick();
+                });
+                this.moveButton.setDisabled(true);
+
+                this.$cancelButton = this.$modal.find('.js-cancel');
+                this.$cancelButton.on('click', () => {
+                    this.onCancelClick();
+                });
+
+                this.$noteTitle = this.$modal.find('.js-note-title');
+                this.$folderTitle = this.$modal.find('.js-folder-title');
+                this.$folderList = this.$modal.find('.js-folder-list');
+
+                this.moveUrl = document.getElementById("notes-index").dataset.moveNoteUrl;
+
+                this.onMoved = () => {};
+            }
+
+            setData(note, noteFolder) {
+                this.note = note;
+                this.noteFolder = noteFolder;
+                this.moveButton.setDisabled(true);
+
+                this.$noteTitle.text(note.title);
+                this.$folderTitle.text(noteFolder.title);
+                this.$folderList.html($("#folder-list .js-content").html());
+
+                this.$folderList.find('.js-folder').removeClass('bg-manilla');
+                this.$folderList.find('.js-edit-folder').addClass('d-none');
+                this.$folderList.find('[data-is-static=1]').remove();
+                this.$folderList.find('[data-token=' + noteFolder.token + ']').remove();
+                this.$folderList.find('.js-folder').on('click', (event) => {
+                    this.$folderList.find('.js-folder').removeClass('move-folder-selected');
+                    $(event.currentTarget).addClass('move-folder-selected');
+
+                    const data = event.currentTarget.dataset;
+                    this.onFolderClick(data);
+                });
+            }
+
+            onCancelClick() {
+                this.modalSwitcher.switchTo('edit');
+            }
+
+            onMoveClick() {
+                this.moveButton.startLoading();
+                const moveUrl = this.moveUrl.replace('TOKEN', this.note.token);
+                const body = {
+                    targetFolderToken: this.targetFolder.token
+                };
+
+                $.ajax({
+                    type: "PUT",
+                    url: moveUrl,
+                    contentType: 'application/json',
+                    data: JSON.stringify(body),
+                    success: (res, data) => {
+                        this.onMoved(this.targetFolder);
+                        this.modalSwitcher.switchTo('edit');
+                        this.moveButton.stopLoading();
+                    },
+                    dataType: 'json'
+                });
+            }
+
+            onFolderClick(data) {
+                this.targetFolder = data;
+                this.moveButton.setDisabled(false);
+            }
+        }
+
+        class AddEditFolderModal {
+            constructor(createUrl, updateUrl, category) {
+                this.mode = 'create';
+                this.category = category;
+                this.showing = false;
+
+                this.createUrl = createUrl;
+                this.updateUrl = updateUrl;
+
+                this.$modal = $("#folder-create-edit");
+                this.$editLabel = this.$modal.find('.js-edit-label');
+                this.$title = this.$modal.find('.js-title');
+                this.$subtitle = this.$modal.find('.js-subtitle');
+                this.$titleInput = this.$modal.find('.js-folder-title');
+                this.$titleInputButton = this.$modal.find('.js-folder-title-button');
+                this.$modal.find('.js-close').on('click', () => {
+                    this.close();
+                });
+
+                this.actionButton = new LoadingButton(this.$modal.find('.js-action')[0], true);
+                this.onAdd = () => {};
+                this.onUpdate = () => {};
+            }
+
+            getTitleValue() {
+                return this.$titleInput.val();
+            }
+
+            openCreate() {
+                this.mode = 'create';
+                this.actionButton.off();
+
+                this.$title.text('New Folder');
+                this.$title.removeClass('text-danger');
+                this.$title.removeClass('text-success');
+                this.$titleInput.val('');
+                this.$titleInput.removeClass('d-none');
+                this.$titleInputButton.addClass('d-none');
+                this.$titleInputButton.text('');
+                this.actionButton.setText('SAVE');
+                this.actionButton.on('click', () => {
+                    this.save();
+                });
+            }
+
+            openView(dataset) {
+                this.mode = 'view';
+                this.actionButton.setText('EDIT');
+
+                this.$title.text('Viewing Folder');
+                this.$title.removeClass('text-danger');
+                this.$title.removeClass('text-success');
+
+                this.$editLabel.removeClass('invisible');
+
+                this.$titleInput.addClass('d-none');
+                this.$titleInput.val(dataset.title);
+
+                this.$titleInputButton.text(dataset.title);
+                this.$titleInputButton.removeClass('d-none');
+
+                this.actionButton.off('click');
+                this.actionButton.on('click', () => {
+                    this._transitionToEditMode(dataset);
+                });
+            }
+
+            _transitionToEditMode(dataset) {
+                this.mode = 'edit';
+                this.$title.text("Editing Folder");
+                this.$title.addClass('text-danger');
+                this.$editLabel.addClass('invisible');
+
+                this.$titleInput.removeClass('d-none');
+                this.$titleInputButton.addClass('d-none');
+
+                this.actionButton.setText("SAVE");
+                this.actionButton.off('click');
+                this.actionButton.on('click', () => {
+                    this._update(dataset.token);
+                });
+            }
+
+            _isCreating() {
+                return this.mode === 'create';
+            }
+
+            _isUpdating() {
+                return this.mode === 'edit';
+            }
+
+            _isViewing() {
+                return this.mode === 'view';
+            }
+
+            _create() {
+                const title = this.getTitleValue();
+
+                if (title.length === 0) {
+                    this.$title.addClass('text-danger');
+                    this.$title.text('Please give the folder a title');
+                    return;
+                }
+
+                this.actionButton.startLoading();
+
+                const body = {
+                    title: title,
+                    category: this.category
+                };
+
+                $.ajax({
+                    type: "POST",
+                    url: this.createUrl,
+                    contentType: 'application/json',
+                    data: JSON.stringify(body),
+                    success: (res, data) => {
+                        const token = res.token;
+                        const title = res.title;
+
+                        this.openView({
+                            title: title,
+                            token: token
+                        });
+
+                        this.$title.addClass('text-success');
+                        this.$title.text('Folder Saved');
+                        this.actionButton.stopLoading();
+
+                        this.onAdd();
+                    },
+                    dataType: 'json'
+                });
+            }
+
+            _update(folderToken) {
+                const title = this.getTitleValue();
+
+                if (title.length === 0) {
+                    this.$title.addClass('title-danger');
+                    this.$title.text('Please give the folder a title');
+                    return;
+                }
+
+                if (!folderToken || folderToken.length === 0) {
+                    throw new Error('Missing folder token');
+                }
+
+                this.actionButton.startLoading();
+
+                const body = {
+                    title: title,
+                    token: folderToken
+                };
+
+                $.ajax({
+                    type: "PUT",
+                    url: this.updateUrl,
+                    contentType: 'application/json',
+                    data: JSON.stringify(body),
+                    success: (res, data) => {
+                        this.actionButton.stopLoading();
+
+                        this.openView({
+                            title: title,
+                            token: folderToken
+                        });
+
+                        this.onUpdate();
+                    },
+                    dataType: 'json'
+                });
+            }
+
+            save() {
+                if (this._isCreating()) {
+                    this._create();
+                } else if (this._isUpdating()) {
+                    this._update();
+                } else {
+                    throw new Error('Unsupported state ' + this.mode);
+                }
+            }
+
+            /**
+             * @param {"create" | "view"} mode
+             * @param {object} [dataset={}]
+             */
+            open(mode, dataset) {
+                this.mode = mode;
+
+                if (this.showing) {
+                    return;
+                }
+
+                this.actionButton.off('click');
+
+                switch(mode) {
+                    case "create":
+                        this.openCreate();
+                        break;
+                    case "view":
+                        this.openView(dataset);
+                        break;
+                }
+
+                this.$modal.modal('show');
+            }
+
+            close() {
+                this.showing = false;
+                this.$modal.modal('hide');
+            }
+        }
+
+        class AddEditNoteModal {
+            constructor(createUrl, updateUrl) {
+                this.mode = 'create';
+                this.showing = false;
+                this.data = {};
+
+                this.createUrl = createUrl;
+                this.updateUrl = updateUrl;
+
+                this.$modal = $("#note-create-edit");
+                this.$editLabel = this.$modal.find('.js-edit-label');
+                this.$title = this.$modal.find('.js-title');
+                this.$subtitle = this.$modal.find('.js-subtitle');
+
+                this.$noteTitleInput = this.$modal.find('.js-note-title');
+                this.$noteTitleInputButton = this.$modal.find('.js-note-title-button');
+
+                this.$noteContentInput = this.$modal.find('.js-note-content');
+                this.$noteContentInputButton = this.$modal.find('.js-note-content-button');
+                this.$noteContentInputButtonContent = this.$noteContentInputButton.find('.js-content');
+
+                this.actionButton = new LoadingButton(this.$modal.find('.js-action')[0], true);
+                this.$moveButton = this.$modal.find('.js-move-note');
+                this.$moveButton.on('click', () => {
+                    this._onMoveClick();
+                });
+
+                this.$deleteButton = this.$modal.find('.js-delete');
+                this.$deleteButton.on('click', () => {
+                    this._onDeleteClick();
+                });
+
+                this.$modal.find('.js-close').on('click', () => {
+                    this.close();
+                });
+
+                this.onAdd = () => {};
+                this.onUpdate = () => {};
+                this.onDeleted = () => {};
+                this.onMoved = () => {};
+
+                this.modalSwitcher = new ModalSwitcher({
+                    'edit': '#note-create-edit',
+                    'delete': '#note-delete',
+                    'move': '#note-move'
+                });
+                this.modalSwitcher.activeKey = 'edit';
+
+                this.deleteModal = new DeleteNoteModal(this.modalSwitcher);
+                this.deleteModal.onDeleted = () => {
+                    this._setDeleteVisible(false);
+                    this.onDeleted();
+                    this.close();
+                }
+
+                this.moveModal = new MoveNoteModal(this.modalSwitcher);
+                this.moveModal.onMoved = (targetFolder) => {
+                    this.onMoved();
+                    this.$subtitle.text("Moved to folder: " + targetFolder.title);
+                }
+            }
+
+            _onDeleteClick() {
+                this.modalSwitcher.switchTo('delete');
+                this.deleteModal.setData(this.data);
+            }
+
+            _setDeleteVisible(visible) {
+                if (visible) {
+                    this.$deleteButton.removeClass('invisible');
+                } else {
+                    this.$deleteButton.addClass('invisible');
+                }
+            }
+
+            _onMoveClick() {
+                this.moveModal.setData(this.data, this.folder);
+                this.modalSwitcher.switchTo('move');
+            }
+
+            _setMoveVisible(visible) {
+                // Don't allow moving notes for static folders
+                if (visible && this.folder.isStatic !== "1") {
+                    this.$moveButton.removeClass('invisible');
+                } else {
+                    this.$moveButton.addClass('invisible');
+                }
+            }
+
+            getTitleValue() {
+                return this.$noteTitleInput.val();
+            }
+
+            _getContentValue() {
+                return this.$noteContentInput.val();
+            }
+
+            _openNewNote() {
+                this.actionButton.off();
+
+                this.$title.text('New Note');
+                this.$title.removeClass('text-danger');
+                this.$title.removeClass('text-success');
+                this.$subtitle.text(this.folder.title);
+
+                this.$noteTitleInput.val('');
+                this.$noteTitleInput.removeClass('d-none');
+                this.$noteTitleInputButton.addClass('d-none');
+                this.$noteTitleInputButton.text('');
+
+                this.$noteContentInput.val('');
+                this.$noteContentInput.removeClass('d-none');
+                this.$noteContentInputButtonContent.text('');
+                this.$noteContentInputButton.addClass('d-none');
+
+                this.actionButton.setText('SAVE');
+                this.actionButton.on('click', () => {
+                    this._createNote();
+                });
+
+                // this._setMoveVisible(false);
+            }
+
+            _transitionToEditMode(dataset) {
+                this.data = dataset;
+                this.$editLabel.addClass('invisible');
+                this.$title.text('Editing Note');
+                this.$title.addClass('text-danger');
+                this.$noteTitleInput.removeClass('d-none');
+                this.$noteContentInput.removeClass('d-none');
+
+                this.$noteTitleInputButton.addClass('d-none');
+                this.$noteContentInputButton.addClass('d-none');
+
+                this._setDeleteVisible(true);
+                this.actionButton.off('click');
+                this.actionButton.setText('SAVE');
+                this.actionButton.on('click', () => {
+                    this._update(dataset.token);
+                })
+
+                this._setMoveVisible(true);
+            }
+
+            _openViewNote(dataset) {
+                this.data = dataset;
+                this.actionButton.stopLoading();
+                this.actionButton.off();
+
+                this.$editLabel.removeClass('invisible');
+                this.$title.text('Viewing Note');
+                this.$title.removeClass('text-danger');
+                this.$title.removeClass('text-success');
+
+                this.$subtitle.text(this.folder.title);
+
+                this.$noteTitleInput.val(dataset.title);
+                this.$noteTitleInputButton.text(dataset.title);
+                this.$noteTitleInputButton.removeClass('d-none');
+                this.$noteTitleInput.addClass('d-none');
+
+                this.$noteContentInput.val(dataset.content);
+                this.$noteContentInputButtonContent.text(dataset.content);
+                this.$noteContentInput.addClass('d-none');
+                this.$noteContentInputButton.removeClass('d-none');
+
+                this._setDeleteVisible(false);
+                this._setMoveVisible(true);
+
+                this.actionButton.setText('EDIT');
+                this.actionButton.on('click', () => {
+                    this._transitionToEditMode(dataset);
+                });
+            }
+
+            _isCreatingNote() {
+                return this.mode === 'create';
+            }
+
+            _isEditingNote() {
+                return this.mode === 'edit';
+            }
+
+            _isViewingNote() {
+                return this.mode === 'view';
+            }
+
+            _createNote() {
+                const title = this.getTitleValue();
+                const content = this._getContentValue();
+
+                if (title.length === 0) {
+                    this.$title.addClass('text-danger');
+                    this.$title.text('Please give the note a title');
+                    return;
+                }
+
+                this.actionButton.startLoading();
+
+                const body = {
+                    title: title,
+                    content: content,
+                    folderToken: this.folder.token
+                };
+
+                $.ajax({
+                    type: "POST",
+                    url: this.createUrl,
+                    contentType: 'application/json',
+                    data: JSON.stringify(body),
+                    success: (res, data) => {
+                        this.mode = 'view';
+                        this._openViewNote(res);
+                        this.$title.addClass('text-success');
+                        this.$title.text('Note Saved');
+
+                        this.onAdd();
+                    },
+                    dataType: 'json'
+                });
+            }
+
+            _update(noteToken) {
+                const title = this.getTitleValue();
+                const content = this._getContentValue();
+
+                if (title.length === 0) {
+                    this.$title.addClass('text-danger');
+                    this.$title.text('Please give the note a title');
+                    return;
+                }
+
+                this.actionButton.startLoading();
+
+                const body = {
+                    title: title,
+                    content: content,
+                    token: noteToken
+                };
+
+                $.ajax({
+                    type: "PUT",
+                    url: this.updateUrl,
+                    contentType: 'application/json',
+                    data: JSON.stringify(body),
+                    success: (res, data) => {
+                        this.mode = 'view';
+                        this._openViewNote(res);
+
+                        this.onUpdate();
+                    },
+                    dataType: 'json'
+                });
+            }
+
+            /**
+             * @param mode {string} one of {"create", "edit", "view"}
+             * @param folder
+             * @param dataset
+             */
+            open(mode, folder, dataset) {
+                this.data = dataset;
+                this.mode = mode;
+                this.folder = folder;
+
+                if (this.showing) {
+                    return;
+                }
+
+
+                if (mode === 'create') {
+                    this._openNewNote();
+                } else if(mode === 'view') {
+                    this._openViewNote(dataset);
+                }
+
+                this.$modal.modal('show');
+            }
+
+            close() {
+                this.showing = false;
+                this.$modal.modal('hide');
+            }
+        }
+
+        function _noteViewTypeToModal(noteViewType, createUrl, updateUrl) {
+            switch (noteViewType) {
+                case 'title_content':
+                    return new TitleContentNoteModal(createUrl, updateUrl);
+                case 'doctor_information':
+                    return new DoctorInformationNoteModal(createUrl, updateUrl);
+                case 'medical_history':
+                    return new ImmunizationNoteModal(createUrl, updateUrl);
+                case 'medical_conditions':
+                    return new MedicalConditionsNoteModal(createUrl, updateUrl);
+                case 'medication_list':
+                    return new MedicationListNoteModal(createUrl, updateUrl);
+                case 'appointment_details':
+                    return new AppointmentDetailsNoteModal(createUrl, updateUrl);
+                default:
+                    throw new Error("Unknown type - " + noteViewType);
+            }
+        }
+
+        function noteViewTypeToModal(noteViewType, createUrl, updateUrl) {
+            if (!modalCache[noteViewType]) {
+                modalCache[noteViewType] = _noteViewTypeToModal(noteViewType, createUrl, updateUrl);
+            }
+
+            return modalCache[noteViewType];
+        }
+
+        function noteViewTypeToElementId(noteViewType) {
+            switch (noteViewType) {
+                case 'title_content':
+                    return 'note-create-edit';
+                case 'doctor_information':
+                    return 'note-detail-doctor-information';
+                case 'medical_history':
+                    return 'note-detail-medical-history';
+                case 'medical_conditions':
+                    return 'note-detail-medical-conditions';
+                case 'medication_list':
+                    return 'note-detail-medication-list';
+                case 'appointment_details':
+                    return 'note-detail-appointment-details';
+                default:
+                    throw new Error("Unknown type - " + noteViewType);
+            }
+        }
+
+        $(document).ready(() => {
+            const dataset = document.getElementById('notes-index').dataset;
+            const createNoteUrl = dataset.createNoteUrl;
+            const updateNoteUrl = dataset.updateNoteUrl;
+            const notesContainer = document.getElementById('notes-container');
+            folderNotes = new FolderNotes(notesContainer.dataset.category, dataset);
+            folderNotes.interactions = false;
+
+            const addEditFolderModal = new AddEditFolderModal(dataset.createFolderUrl, dataset.updateFolderUrl, dataset.category);
+            let addEditNoteModal = null;
+
+            $('.js-add-new-folder').on('click', () => {
+                addEditFolderModal.open('create');
+                addEditFolderModal.onAdd = () => {
+                    folderNotes.loadFolders();
+                    $('.js-add-new-note').removeAttr('disabled');
+                };
+
+                addEditFolderModal.onUpdate = () => {
+                    folderNotes.loadFolders();
+                }
+            })
+
+            $('.js-add-new-note').on('click', () => {
+                const modal = noteViewTypeToModal(
+                    folderNotes.selectedFolder.noteViewType,
+                    createNoteUrl,
+                    updateNoteUrl
+                );
+
+                const elementId = noteViewTypeToElementId(folderNotes.selectedFolder.noteViewType);
+                const element = document.getElementById(elementId);
+                modal.open(element, "create", {
+                    note: null,
+                    folder: folderNotes.selectedFolder,
+                    modalSwitcher: new ModalSwitcher({
+                        'current': "#" + elementId,
+                        'delete': '#note-delete',
+                        'move': '#note-move'
+                    }, 'current')
+                });
+
+                modal.onDeleted = () => {
+                    folderNotes.onFolderSelected(folderNotes.selectedFolder, true);
+                };
+                modal.onMoved = () => {
+                    folderNotes.onFolderSelected(folderNotes.selectedFolder, true);
+                };
+                modal.onAdd = () => {
+                    folderNotes.onFolderSelected(folderNotes.selectedFolder, true);
+                };
+            });
+
+            $('.js-folders').on('click', '.js-edit-folder', (event) => {
+                const dataset = event.currentTarget.parentNode.dataset;
+                addEditFolderModal.open('view', dataset);
+                addEditFolderModal.onUpdate = () => {
+                    folderNotes.loadFolders();
+                }
+            });
+
+            folderNotes.onNoteSelectedHook = (folder, dataset) => {
+                const modal = noteViewTypeToModal(
+                    folder.noteViewType,
+                    createNoteUrl,
+                    updateNoteUrl
+                );
+
+                const elementId = noteViewTypeToElementId(folderNotes.selectedFolder.noteViewType);
+                const element = document.getElementById(elementId);
+                modal.open(element, "view", {
+                    note: dataset,
+                    folder: folderNotes.selectedFolder,
+                    modalSwitcher: new ModalSwitcher({
+                        'current': "#" + elementId,
+                        'delete': '#note-delete',
+                        'move': '#note-move'
+                    }, 'current')
+                });
+
+                modal.onDeleted = () => {
+                    folderNotes.onFolderSelected(folderNotes.selectedFolder, true);
+                };
+                modal.onMoved = () => {
+                    folderNotes.onFolderSelected(folderNotes.selectedFolder, true);
+                };
+                modal.onAdd = () => {
+                    folderNotes.onFolderSelected(folderNotes.selectedFolder, true);
+                };
+
+                modal.onUpdate = () => {
+                    folderNotes.onFolderSelected(folderNotes.selectedFolder, true);
+                }
+            };
+
+            function getSkillsQuiz(quizNum) {
+                var url = window.location.search.substring(1);
+                var qArray = url.split('&');
+                for (var i = 0; i < qArray.length; i++) {
+                    var pArr = qArray[i].split('=');
+                    if (pArr[0] == quizNum)
+                        return pArr[1];
+                }
+            }
+            sq = parseInt(getSkillsQuiz("sq"));
+
+            // Skills quiz 17 & 18 require that the 4th folder be selected on pageload
+            if (sq === 17 || sq === 18) {
+                folderNotes.notesLoadedHook = () => {
+                    notesView(sq, folderNotes);
+                    folderNotes.notesLoadedHook = () => {};
+                };
+
+                $(".js-folder").each((index, element) => {
+                    // The fourth element, zero based indexing
+                    if (index === 3) {
+                        folderNotes.onFolderSelected(element.dataset, true);
+                    }
+                })
+            } else {
+                notesView(sq, folderNotes);
+            }
+
+        });
+    </script>
+{% endblock %}

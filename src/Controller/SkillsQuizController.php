@@ -2,14 +2,16 @@
 
 namespace App\Controller;
 
-use App\Entity\ClientDate;
+use App\Entity\BaseEvent;
+use App\Entity\EventDate;
+use App\Entity\TimedEvent;
 use App\Entity\TrainingEvent;
 use App\Entity\TrainingEventDate;
+use App\Repository\TrainingEventRepository;
 use App\Utility\ButtonItem;
 use App\Entity\Buttons;
-use App\Entity\TimedEvent;
-use App\Entity\ToDoEvent;
-use App\Utility\TrainingEventsFilter;
+use App\Utility\DateUtil;
+use App\Utility\EventCollection;
 use App\Utility\GridCol;
 use App\Utility\GridRow;
 use App\Utility\GroupItem;
@@ -17,17 +19,18 @@ use App\Utility\RadioGrid;
 use App\Utility\RadioGroup;
 use App\Utility\TimeSpec;
 use DateTime;
+use Doctrine\ORM\EntityManagerInterface;
+use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Annotation\Route;
-use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 
 /**
  * Class SkillsQuizController
  * @package App\Controller
  * @Route("/skills")
  */
-class SkillsQuizController extends AbstractController
+class SkillsQuizController extends BaseController
 {
     public const dirb = 'dateIntervalRadioButtons';
 
@@ -36,76 +39,48 @@ class SkillsQuizController extends AbstractController
      *
      * @return Response
      */
-    public function home()
+    public function home(Request $request)
     {
 		$hasYear = array_key_exists('y', $_GET);
 		$hasMonth = array_key_exists('m', $_GET);
 		$hasDay = array_key_exists('d', $_GET);
-		$hasClientDate = ($hasYear && $hasMonth && $hasDay);
-		
-		$clientDate = new ClientDate();
-		
+		$hasClientDate = $hasYear && $hasMonth && $hasDay;
+
 		if ($hasClientDate)
 		{
 			$y = $_GET['y'];
-			$m = $_GET['m'];
+			$m = $_GET['m'] + 1;
 			$d = $_GET['d'];
 
-			$clientDate->set = true;
-			$clientDate->y = $y;
-			$clientDate->m = $m;
-			$clientDate->d = $d;
+            $now = new DateTime("$y-$m-$d");
 		}
 		else
 		{
-			$clientDate->set = false;
+            $now = DateUtil::dateTimeWithTimezoneOffset(new DateTime(), $this->getUser()->getRegisteredUtcOffset());
 		}
-		
+
+        $clientDate = EventDate::fromDateTime($now);
+
+        $when = DateUtil::dateTimeWithTimezoneOffset($clientDate->toDateTime(), $this->getUser()->getRegisteredUtcOffset());
 		
 		$buttons = new Buttons();
-		$buttons->items = array();
-		$buttons->navs = array();
-		$buttons->others = array();
+		$buttons->addNav(ButtonItem::Home(false));
+		$buttons->addNav(ButtonItem::Calendar(true));
+		$buttons->addNav(ButtonItem::Heart(true));
+		$buttons->addNav(ButtonItem::Note(true));
 		
-		// navigation buttons:
-		
-		array_push($buttons->navs, new ButtonItem(
-			'home',
-			'TODAY',
-			'/',
-			false));
-		
-		array_push($buttons->navs, new ButtonItem(
-			'calendar',
-			'CALENDAR',
-			'/calendar',
-			true));
-		
-		array_push($buttons->navs, new ButtonItem(
-			'heart-icon',
-			'HEALTH',
-			'/health',
-			true));
-		
-		array_push($buttons->navs, new ButtonItem(
-			'note',
-			'NOTES',
-			'/notes',
-			true));
-		
-		array_push($buttons->others, new ButtonItem(
-			'circle-question',
-			'',
-			'/help',
-			true));
+		$buttons->addOther(ButtonItem::Help(true));
 
         return $this->render(
             'skills/day-view.html.twig',
-            array(
-				'clientDate' => $clientDate,
+            [
 				'navs' => $buttons->navs,
 				'others' => $buttons->others,
-				'items' => $buttons->items));
+				'items' => $buttons->items,
+                'when' => $when,
+                'clientDateSet' => $hasClientDate
+            ]
+        );
 	}
 	
 	/**
@@ -113,17 +88,13 @@ class SkillsQuizController extends AbstractController
 	 * @return Response
 	 */
 	// format: y=yyyy m=mm d=dd h=hh i=ii
-	public function create()
+	public function create(EntityManagerInterface $entityManager)
 	{
-		$doctrine = $this->getDoctrine();
-		
-		$entityManager = $doctrine->getManager();
-		
-		$year = $_GET['y'];
-		$month = $_GET['m'];
-		$day = $_GET['d'];
-		$hour = $_GET['h'];
-		$minute = $_GET['i'];
+		$year =  $_GET['y'] ?? '2021';
+		$month = $_GET['m'] ?? '6';
+		$day = $_GET['d'] ?? '10';
+		$hour = $_GET['h'] ?? '8';
+		$minute = $_GET['i'] ?? '00';
 		
 		$kickoff =
 			$year . '-' .
@@ -276,78 +247,16 @@ class SkillsQuizController extends AbstractController
 		
 		if ($_SERVER['REQUEST_METHOD'] == 'POST')
 		{
-			$nosTime =
-				array_key_exists(
-					'nos-time',
-					$_POST);
+			$nosTime = array_key_exists('nos-time', $_POST);
+			$remNone = array_key_exists('reminderSpanNone', $_POST);
 			
-			$remNone =
-				array_key_exists(
-					'reminderSpanNone',
-					$_POST);
+			$timeless = $nosTime || $remNone;
 			
-			// event-date
-			$hasDate =
-				array_key_exists(
-					'event-date',
-					$_POST);
-
-			// start-time
-			$hasStartTime =
-				array_key_exists(
-					'start-time',
-					$_POST);
-			
-			// end-time
-			$hasEndTime =
-				array_key_exists(
-					'end-time',
-					$_POST);
-			
-			$timeless = ($nosTime || $remNone);
-			
-			$user = $this->getUser();
-			
-			$participantId = $user->getId();
-			
-			$event = new TrainingEvent();
-			$event->setParticipantId($participantId);
-			$event->setEventToken('');
-			$event->setAction('create');
-			$event->set_timestamp_local(new DateTime());
-			$event->set_timestamp_utcoffset('UTCo');
-			$event->setEventType('');
-			$event->setEventDate(new DateTime());
+			$event = new TrainingEvent($this->getUser());
 			$event->setNoSpecifiedTime($nosTime ? 1 : 0);
-			$event->setStartTime(NULL);
-			$event->setEndTime(NULL);
-			$event->setTaskTitle('');
-			$event->setTaskDescription('');
-			$event->setPriority(0);
-			$event->setReminderPriorSixth(0);
-			$event->setReminderPriorQuarter(0);
-			$event->setReminderPriorHalf(0);
-			$event->setReminderPriorWhole(0);
-			$event->setReminderAtEvent(0);
-			$event->setCompleted(0);
-			$event->setRecurring(0);
-			$event->setRecurringStartDate(NULL);
-			$event->setRecurringEndDate(NULL);
-			$event->setRecurringFrequency('');
-			$event->setRecurringSunday(0);
-			$event->setRecurringMonday(0);
-			$event->setRecurringTuesday(0);
-			$event->setRecurringWednesday(0);
-			$event->setRecurringThursday(0);
-			$event->setRecurringFriday(0);
-			$event->setRecurringSaturday(0);
-			$event->setRecurringHide(0);
-			$event->setIsHealthTrack(0);
-			
+
 			foreach ($_POST as $key => $val)
 			{
-				// echo "<p>$key: $val</p>";
-				
 				switch ($key)
 				{
 					case 'event-date':
@@ -380,12 +289,10 @@ class SkillsQuizController extends AbstractController
 						}
 					case 'repeat-frequency':
 						{
-							$repNone = ($val == '');
+							$repNone = $val == 'none';
 							
 							$event->setRecurringFrequency($val);
-							
-							$event->setRecurring(
-								$repNone ? 0 : 1);
+							$event->setRecurring(!$repNone );
 							
 							break;
 						}
@@ -393,8 +300,7 @@ class SkillsQuizController extends AbstractController
 						{
 							$hideIt = ($val == '1');
 							
-							$event->setRecurringHide(
-								$hideIt ? 1 : 0);
+							$event->setRecurringHide($hideIt ? 1 : 0);
 							
 							break;
 						}
@@ -402,8 +308,7 @@ class SkillsQuizController extends AbstractController
 						{
 							$thisDay = ($val == 'true');
 							
-							$event->setRecurringSunday(
-								$thisDay ? 1 : 0);
+							$event->setRecurringSunday($thisDay ? 1 : 0);
 							
 							break;
 						}
@@ -411,8 +316,7 @@ class SkillsQuizController extends AbstractController
 						{
 							$thisDay = ($val == 'true');
 							
-							$event->setRecurringMonday(
-								$thisDay ? 1 : 0);
+							$event->setRecurringMonday($thisDay ? 1 : 0);
 							
 							break;
 						}
@@ -420,8 +324,7 @@ class SkillsQuizController extends AbstractController
 						{
 							$thisDay = ($val == 'true');
 							
-							$event->setRecurringTuesday(
-								$thisDay ? 1 : 0);
+							$event->setRecurringTuesday($thisDay ? 1 : 0);
 							
 							break;
 						}
@@ -429,8 +332,7 @@ class SkillsQuizController extends AbstractController
 						{
 							$thisDay = ($val == 'true');
 							
-							$event->setRecurringWednesday(
-								$thisDay ? 1 : 0);
+							$event->setRecurringWednesday($thisDay ? 1 : 0);
 							
 							break;
 						}
@@ -438,8 +340,7 @@ class SkillsQuizController extends AbstractController
 						{
 							$thisDay = ($val == 'true');
 							
-							$event->setRecurringThursday(
-								$thisDay ? 1 : 0);
+							$event->setRecurringThursday($thisDay ? 1 : 0);
 							
 							break;
 						}
@@ -447,8 +348,7 @@ class SkillsQuizController extends AbstractController
 						{
 							$thisDay = ($val == 'true');
 							
-							$event->setRecurringFriday(
-								$thisDay ? 1 : 0);
+							$event->setRecurringFriday($thisDay ? 1 : 0);
 							
 							break;
 						}
@@ -456,8 +356,7 @@ class SkillsQuizController extends AbstractController
 						{
 							$thisDay = ($val == 'true');
 							
-							$event->setRecurringSaturday(
-								$thisDay ? 1 : 0);
+							$event->setRecurringSaturday($thisDay ? 1 : 0);
 							
 							break;
 						}
@@ -471,12 +370,9 @@ class SkillsQuizController extends AbstractController
 						{
 							if (strlen($val) > 0)
 							{
-								$time =
-									TimeSpec::timeFromTwelveHourString(
-										$val);
+								$time = TimeSpec::timeFromTwelveHourString($val);
 								
-								$event->setStartTime(
-									$nosTime ? NULL : $time);
+								$event->setStartTime($nosTime ? NULL : $time);
 							}
 							else
 							{
@@ -489,12 +385,9 @@ class SkillsQuizController extends AbstractController
 						{
 							if (strlen($val) > 0)
 							{
-								$time =
-									TimeSpec::timeFromTwelveHourString(
-										$val);
+								$time = TimeSpec::timeFromTwelveHourString($val);
 								
-								$event->setEndTime(
-									$nosTime ? NULL : $time);
+								$event->setEndTime($nosTime ? NULL : $time);
 							}
 							else
 							{
@@ -505,53 +398,40 @@ class SkillsQuizController extends AbstractController
 						}
 					case 'hiPri':
 						{
-							$event->setPriority(
-								($val == 'YES') ? 1 : 0);
-							
+							$event->setPriority(($val == 'YES') ? 1 : 0);
 							break;
 						}
 					case 'healthTrack':
-						{
-							$event->setIsHealthTrack(
-								($val == 'YES') ? 1 : 0);
-							
-							break;
-						}
+                        $event->setIsHealthTrack(($val == 'YES') ? 1 : 0);
+                        break;
+                    case 'healthTrackType':
+                        $event->setHealthTrackType($val);
+                        break;
+                    case 'healthTrackTypeEmotionRating':
+                        if ($val != "") {
+                            $event->setHealthTrackData('{"ert":"'.$val.'"}');
+                        }
+                        break;
+                    case 'healthTrackTypeHealthRating':
+                        if ($val != "") {
+                            $event->setHealthTrackData('{"hrt":"'.$val.'"}');
+                        }
+                        break;
 					case 'reminderSpanStart':
-						{
-							$event->setReminderAtEvent(
-								$timeless ? 0 : $val);
-							
-							break;
-						}
+                        $event->setReminderAtEvent($timeless ? 0 : $val);
+                        break;
 					case 'reminderSpanTen':
-						{
-							$event->setReminderPriorSixth(
-								$timeless ? 0 : $val);
-							
-							break;
-						}
+                        $event->setReminderPriorSixth($timeless ? 0 : $val);
+                        break;
 					case 'reminderSpanFifteen':
-						{
-							$event->setReminderPriorQuarter(
-								$timeless ? 0 : $val);
-							
-							break;
-						}
+                        $event->setReminderPriorQuarter($timeless ? 0 : $val);
+                        break;
 					case 'reminderSpanThirty':
-						{
-							$event->setReminderPriorHalf(
-								$timeless ? 0 : $val);
-							
-							break;
-						}
+                        $event->setReminderPriorHalf($timeless ? 0 : $val);
+                        break;
 					case 'reminderSpanSixty':
-						{
-							$event->setReminderPriorWhole(
-								$timeless ? 0 : $val);
-							
-							break;
-						}
+                        $event->setReminderPriorWhole($timeless ? 0 : $val);
+                        break;
 				}
 			}
 			
@@ -594,21 +474,13 @@ class SkillsQuizController extends AbstractController
 	 * @param int $eventId
 	 * @return Response
 	 */
-	public function edit($eventId)
+	public function edit(TrainingEventRepository $trainingEventRepository, $eventId)
 	{
 		$doctrine = $this->getDoctrine();
 		
 		$entityManager = $doctrine->getManager();
 
-		$eventsRepo = $doctrine->getRepository(TrainingEvent::class);
-
-		$eventCriteria =
-			array(
-				'eventId' => $eventId);
-		
-		$event =
-			$eventsRepo->findOneBy(
-				$eventCriteria);
+		$event = $trainingEventRepository->findOneBy(['eventId' => $eventId]);
 		
 		$startTime = NULL;
 		$endTime = NULL;
@@ -677,11 +549,11 @@ class SkillsQuizController extends AbstractController
 			new GroupItem('repeatDaysSa', 'Sat', '1', ($event->getRecurringSaturday() == 1)));
 		$repeatDaysGroup = new RadioGroup('repeatDays', $repeatDays);
 		
-		$remStart =  ($event->getReminderAtEvent() == 1);
-		$remTen =  ($event->getReminderPriorSixth() == 1);
-		$remFifteen =  ($event->getReminderPriorQuarter() == 1);
-		$remThirty =  ($event->getReminderPriorHalf() == 1);
-		$remSixty =  ($event->getReminderPriorWhole() == 1);
+		$remStart =  $event->hasReminderAtEvent();
+		$remTen =  $event->getReminderPriorSixth();
+		$remFifteen =  $event->getReminderPriorQuarter();
+		$remThirty =  $event->getReminderPriorHalf();
+		$remSixty = $event->getReminderPriorWhole();
 		$someRem = ($remStart || $remTen || $remFifteen || $remThirty || $remSixty);
 		$reminderSpanItems = array(
 			new GroupItem('reminderSpanNone', 'None', '1', ($someRem == false)),
@@ -770,16 +642,11 @@ class SkillsQuizController extends AbstractController
 					$_POST);
 			
 			$timeless = ($nosTime || $remNone);
-			
+
 			$user = $this->getUser();
-			
-			$participantId = $user->getId();
-			
-			$event->setParticipantId($participantId);
-			$event->setEventToken('');
+
 			$event->setAction('create');
-			$event->set_timestamp_local(new DateTime());
-			$event->set_timestamp_utcoffset('UTCo');
+			$event->setTimestampLocal(new DateTime());
 			$event->setEventType('');
 			$event->setEventDate(new DateTime());
 			$event->setNoSpecifiedTime($nosTime ? 1 : 0);
@@ -797,7 +664,6 @@ class SkillsQuizController extends AbstractController
 			$event->setRecurring(0);
 			$event->setRecurringStartDate(NULL);
 			$event->setRecurringEndDate(NULL);
-			$event->setRecurringFrequency('');
 			$event->setRecurringSunday(0);
 			$event->setRecurringMonday(0);
 			$event->setRecurringTuesday(0);
@@ -844,12 +710,11 @@ class SkillsQuizController extends AbstractController
 						}
 					case 'repeat-frequency':
 						{
-							$repNone = ($val == '');
+							$repNone = $val == 'none';
 							
 							$event->setRecurringFrequency($val);
 							
-							$event->setRecurring(
-								$repNone ? 0 : 1);
+							$event->setRecurring(!$repNone);
 							
 							break;
 						}
@@ -975,12 +840,21 @@ class SkillsQuizController extends AbstractController
 							break;
 						}
 					case 'healthTrack':
-						{
-							$event->setIsHealthTrack(
-								($val == 'YES') ? 1 : 0);
-							
-							break;
-						}
+                        $event->setIsHealthTrack(($val == 'YES') ? 1 : 0);
+                        break;
+                    case 'healthTrackType':
+                        $event->setHealthTrackType($val);
+                        break;
+                    case 'healthTrackTypeEmotionRating':
+                        if ($val != "") {
+                            $event->setHealthTrackData('{"ert":"'.$val.'"}');
+                        }
+                        break;
+                    case 'healthTrackTypeHealthRating':
+                        if ($val != "") {
+                            $event->setHealthTrackData('{"hrt":"'.$val.'"}');
+                        }
+                        break;
 					case 'reminderSpanStart':
 						{
 							$event->setReminderAtEvent(
@@ -1057,6 +931,7 @@ class SkillsQuizController extends AbstractController
 				'description' => $event->getTaskDescription(),
 				'nostime' => ($event->getNoSpecifiedTime() == 1),
 				'endDate' => $endDate,
+                'healthTrackType' => $event->getHealthTrackType(),
 				'action' => 'edit'
 			));
 	}
@@ -1065,22 +940,13 @@ class SkillsQuizController extends AbstractController
 	 * @Route("/delete", name="sq_delete_event")
 	 * @return Response
 	 */
-	public function delete()
+	public function delete(TrainingEventRepository $trainingEventRepository, EntityManagerInterface $entityManager)
 	{
-		$doctrine = $this->getDoctrine();
-		
-		$entityManager = $doctrine->getManager();
-		$eventsRepo = $doctrine->getRepository(TrainingEvent::class);
-		
 		if ($_SERVER['REQUEST_METHOD'] == 'POST')
 		{
-			$eventsCriteria =
-				array(
-					'eventId' => $_POST["deleteEventId"]);
+			$eventsCriteria = array('eventId' => $_POST["deleteEventId"]);
 			
-			$eventToDelete =
-				$eventsRepo->findOneBy(
-					$eventsCriteria);
+			$eventToDelete = $trainingEventRepository->findOneBy($eventsCriteria);
 			
 			$entityManager->remove($eventToDelete);
 			
@@ -1089,64 +955,6 @@ class SkillsQuizController extends AbstractController
 		
 		return $this->redirectToRoute('sq_home');
 	}
-
-	/**
-     * @Route("/notes", name="sq_notes")
-     *
-     * @return Response
-     */
-    public function notes()
-    {
-        $buttons = new Buttons();
-        $buttons->items = array();
-        $buttons->navs = array();
-        $buttons->others = array();
-
-        // navigation buttons:
-
-        array_push($buttons->navs, new ButtonItem(
-            'home',
-            'TODAY',
-            '/',
-            true));
-
-        array_push($buttons->navs, new ButtonItem(
-            'calendar',
-            'CALENDAR',
-            '/calendar',
-            true));
-
-        array_push($buttons->navs, new ButtonItem(
-            'heart-icon',
-            'HEALTH',
-            '/health',
-            true));
-
-        array_push($buttons->navs, new ButtonItem(
-            'note',
-            'NOTES',
-            '/notes',
-            false));
-
-        // other buttons:
-        /*
-        array_push($buttons->others, new ButtonItem(
-            'profile',
-            ''));
-        */
-        array_push($buttons->others, new ButtonItem(
-            'circle-question',
-            '',
-            '/help',
-            true));
-
-        return $this->render(
-            'skills/notes-view.html.twig',
-            array(
-                'navs' => $buttons->navs,
-                'others' => $buttons->others,
-                'items' => $buttons->items));
-    }
 
     /**
      * @Route("/calendar", name="sq_calendar")
@@ -1224,40 +1032,24 @@ class SkillsQuizController extends AbstractController
 	
 		$eventDates = array();
 	
-		if (true)
-		{
-			$doctrine = $this->getDoctrine();
-		
-			$em = $doctrine->getManager();
-		
-			$eventsRepo = $doctrine->getRepository(TrainingEvent::class);
-		
-			$user = $this->getUser();
-		
-			$participantId = $user->getId();
-		
-			$eventsCriteria =
-				array(
-					'participantId' => $participantId);
-		
-			$events =
-				$eventsRepo->findBy(
-					$eventsCriteria);
-		
-			foreach ($events as $event)
-			{
-				$eventDateField = $event->getEventDate();
-			
-				$eventDate = new TrainingEventDate();
-			
-				$eventDate->y = $eventDateField->format('Y');
-				$eventDate->m = $eventDateField->format('n');
-				$eventDate->d = $eventDateField->format('j');
-			
-				array_push($eventDates, $eventDate);
-			}
-		}
-	
+        $doctrine = $this->getDoctrine();
+        $eventsRepo = $doctrine->getRepository(TrainingEvent::class);
+
+        $events = $eventsRepo->findBy(['user' => $this->getUser()]);
+
+        foreach ($events as $event)
+        {
+            $eventDateField = $event->getEventDate();
+
+            $eventDate = new TrainingEventDate();
+
+            $eventDate->y = $eventDateField->format('Y');
+            $eventDate->m = $eventDateField->format('n');
+            $eventDate->d = $eventDateField->format('j');
+
+            array_push($eventDates, $eventDate);
+        }
+
         return $this->render(
             'skills/calendar-view.html.twig',
             array(
@@ -1273,70 +1065,20 @@ class SkillsQuizController extends AbstractController
      * @Route("/todos/{year}/{month}/{day}", name="sq_todos")
      * @return Response
      */
-    public function todos($year, $month, $day)
+    public function todos(TrainingEventRepository $trainingEventRepository, $year, $month, $day)
     {
         $datestring = $year . '-' . $month . '-' . $day . ' 00:00:00' ;
 
-        $relevantEvents = array();
+        $allEvents = $trainingEventRepository->findBy(["user" =>  $this->getUser()]);
 
-        $doctrine = $this->getDoctrine();
-
-        $eventsRepo = $doctrine->getRepository(TrainingEvent::class);
-
-        $user = $this->getUser();
-
-        $participantId = $user->getId();
-
-        $eventsCriteria =
-            array(
-                'participantId' => $participantId);
-
-        $allEvents =
-            $eventsRepo->findBy(
-                $eventsCriteria);
-
-        $events = TrainingEventsFilter::filtered($allEvents, $datestring);
-
-        foreach ($events as $event)
-        {
-            //echo $event->getEventId();
-
-            $relevantEvent = new ToDoEvent();
-            $relevantEvent->id = $event->getEventId();
-            $relevantEvent->title = $event->getTaskTitle();
-            $relevantEvent->description = $event->getTaskDescription();
-            $relevantEvent->isHiPri = $event->getPriority();
-            $relevantEvent->isHealthTrack = $event->getIsHealthTrack();
-            $relevantEvent->isRepeating = $event->getRecurring();
-            $startTime = $event->getStartTime();
-            $endTime = $event->getEndTime();
-
-            $eventDate = $event->getEventDate();
-            $relevantEvent->eventDate = $eventDate->format(TimeSpec::longDateFormat);
-            $relevantEvent->year = (int)$eventDate->format('Y');
-            $relevantEvent->month = (int)$eventDate->format('n');
-            $relevantEvent->day = (int)$eventDate->format('j');
-
-            if ($startTime)
-            {
-                $relevantEvent->startTime = $startTime->format('g:ia');
-            }
-
-            if ($endTime)
-            {
-                $relevantEvent->endTime = $endTime->format('g:ia');
-            }
-
-            array_push($relevantEvents, $relevantEvent);
-        }
+        $events = new EventCollection($allEvents);
 
         return $this->render(
             'skills/todo-list.html.twig',
-            array(
-                'events' => $relevantEvents,
-                'year' => $year,
-                'month' => $month,
-                'day' => $day));
+            [
+                'events' => $events->getForDate(new DateTime($datestring)),
+            ]
+        );
     }
 
     /**
@@ -1354,4 +1096,263 @@ class SkillsQuizController extends AbstractController
 
     }
 
+    /**
+     * @Route("/health", name="sq_health")
+     */
+    public function health(TrainingEventRepository $trainingEventRepository)
+    {
+        $buttons = new Buttons();
+        $suffix = '';
+        $y = '';
+        $m = '';
+        $d = '';
+
+        $hasYear = array_key_exists('y', $_GET);
+        $hasMonth = array_key_exists('m', $_GET);
+        $hasDay = array_key_exists('d', $_GET);
+        $hasClientDate = ($hasYear && $hasMonth && $hasDay);
+
+        $specifiedDate = new TrainingEventDate();
+
+        if ($hasClientDate)
+        {
+            $y = $_GET['y'];
+            $m = $_GET['m'];
+            $d = $_GET['d'];
+            $suffix = '?y=' . $y . '&m=' . $m .'&d=' . $d;
+
+            $specifiedDate->y = $y;
+            $specifiedDate->m = $m;
+            $specifiedDate->d = $d;
+        }
+
+        // navigation buttons:
+
+        $buttons->navs[] = new ButtonItem(
+            'home',
+            'TODAY',
+            '/',
+            true);
+
+        $buttons->navs[] = new ButtonItem(
+            'calendar',
+            'CALENDAR',
+            '/calendar' . $suffix,
+            false);
+
+        $buttons->navs[] = new ButtonItem(
+            'heart-icon',
+            'HEALTH',
+            '/health',
+            true);
+
+        $buttons->navs[] = new ButtonItem(
+            'note',
+            'NOTES',
+            '/notes',
+            true);
+
+        $buttons->others[] = new ButtonItem(
+            'circle-question',
+            '',
+            '/help',
+            true);
+
+        $defaultDescription = '';
+
+        $medicationsData = [
+            'slot1' => [
+                'time' => '8:00 AM',
+                'value' => '08:00',
+                'title' => 'Morning',
+                'description' => $defaultDescription,
+                'on' => false
+            ],
+            'slot2' => [
+                'time' => '12:00 PM',
+                'value' => '12:00',
+                'title' => 'Noon',
+                'description' => $defaultDescription,
+                'on' => false
+            ],
+            'slot3' => [
+                'time' => '5:00 PM',
+                'value' => '17:00',
+                'title' => 'Evening',
+                'description' => $defaultDescription,
+                'on' => false
+            ],
+            'slot4' => [
+                'time' => '8:00 PM',
+                'value' => '23:00',
+                'title' => 'Night',
+                'description' => $defaultDescription,
+                'on' => false
+            ]
+        ];
+
+
+        $medications = $trainingEventRepository->getMedicationEvents($this->getUser());
+        foreach($medications as $medication) {
+            $data = $this->medicationToArray($medication);
+            if (!$data) {
+                continue;
+            }
+
+            $slot = $data['slot'];
+            $medicationsData[$slot] = $data;
+        }
+
+        return $this->render('skills/health/index.html.twig', [
+            'isDateSpecified' => $hasClientDate,
+            'specifiedDate' => $specifiedDate,
+            'navs' => $buttons->navs,
+            'others' => $buttons->others,
+            'items' => $buttons->items,
+            'medications' => $medicationsData
+        ]);
+    }
+
+    /**
+     * @Route("/help", name="sq_help")
+     */
+    public function help()
+    {
+        return new Response('');
+    }
+
+    /**
+     * @Route("/medications", name="sq_medications_save", methods={"PUT"})
+     */
+    public function saveMedications(
+        Request $request,
+        EntityManagerInterface $entityManager,
+        TrainingEventRepository $trainingEventRepository)
+    {
+        $data = json_decode($request->getContent(), true);
+        $medicationsData = $data['medications'];
+
+        $medications = $trainingEventRepository->getMedicationEvents($this->getUser());
+        foreach($medications as $medication) {
+            $entityManager->remove($medication);
+        }
+
+        foreach($medicationsData as $medicationsDatum) {
+            $title = $medicationsDatum['title'];
+            $description = $medicationsDatum['description'];
+            $time = $medicationsDatum['time'];
+            $value = $medicationsDatum['value'];
+            $on = $medicationsDatum['on'];
+            $slot = $medicationsDatum['slot'];
+
+            $medicationEvent = new TrainingEvent($this->getUser());
+            $medicationEvent->setTaskTitle($title);
+            $medicationEvent->setTaskDescription($description);
+            $medicationEvent->setMedicationData($slot, $on);
+            $medicationEvent->setIsHealthTrack(1);
+            $medicationEvent->setHealthTrackType(BaseEvent::TRACK_TYPE_MEDICATION);
+
+            $startTime = new DateTime();
+            $parts = explode(':', $value);
+            $startTime->setTime($parts[0], $parts[1], 0);
+            $medicationEvent->setStartTime($startTime);
+
+            // We don't actually save these, but in case we need to, just uncomment this
+//            $entityManager->persist($medicationEvent);
+        }
+
+        $entityManager->flush();
+
+        return $this->json($data);
+    }
+
+    /**
+     * @Route("/events/json/{eventId}/complete", name="sq_json_complete_event", methods={"POST"})
+     */
+    public function jsonComplete(
+        Request $request,
+        int $eventId,
+        TrainingEventRepository $eventRepository): Response
+    {
+        $event = $eventRepository->findOrException($eventId);
+
+        if ($event->isCompleted()) {
+            return new JsonResponse(null, Response::HTTP_BAD_REQUEST);
+        }
+
+        $healthTrackData = $request->request->get('data');
+        $when = $request->request->get('when', 'now');
+        $when = new DateTime($when);
+        $copy = $event->complete($healthTrackData, $when);
+
+        $this->persist($copy, true);
+
+        return new JsonResponse();
+    }
+
+    private function medicationToArray(TrainingEvent $medication) {
+        $data = $medication->getMedicationsData();
+        if (!$data) {
+            return null;
+        }
+
+        return [
+            'time' => $medication->getStartTime()->format('g:i A'),
+            'value' => $medication->getStartTime()->format('H:i'),
+            'title' => $medication->getTaskTitle(),
+            'description' => $medication->getTaskDescription(),
+            'on' => $data['value'],
+            'slot' => $data['slot']
+        ];
+    }
+
+    /**
+     * @Route("/timeline/{year}/{month}/{day}", name="sq_timeline")
+     * @return Response
+     */
+    public function timeline(TrainingEventRepository $trainingEventRepository, $year, $month, $day)
+    {
+        $datestring = $year . '-' . $month . '-' . $day . ' 00:00:00' ;
+
+        $allEvents = $trainingEventRepository->findBy(['user' => $this->getUser()]);
+        $eventCollection = new EventCollection($allEvents);
+        $events = $eventCollection->getForDate(new DateTime($datestring));
+
+        $relevantEvents = [];
+        foreach ($events as $eventInternal)
+        {
+            $event = $eventInternal->getEvent();
+            $eventDate = $event->getEventDate();
+            $startTime = $event->getStartTime();
+            $endTime = $event->getEndTime();
+            $hasStart = ($startTime != NULL);
+            $hasEnd = ($endTime != NULL);
+            $hasTimes = ($hasStart && $hasEnd);
+
+            if ($hasTimes)
+            {
+                $relevantEvent = new TimedEvent();
+                $relevantEvent->start = ((int)$startTime->format('H') * 60) + (int)$startTime->format('i');
+                $relevantEvent->end = ((int)$endTime->format('H') * 60) + (int)$endTime->format('i');
+                $relevantEvent->title = $event->getTaskTitle();
+                $relevantEvent->eventId = $event->getEventId();
+                $relevantEvent->description = $event->getTaskDescription();
+                $relevantEvent->eventDate = $eventDate->format(TimeSpec::longDateFormat);
+                $relevantEvent->year = (int)$eventDate->format('Y');
+                $relevantEvent->month = ((int)$eventDate->format('n') - 1);
+                $relevantEvent->day = (int)$eventDate->format('j');
+
+                $relevantEvents[] = $relevantEvent;
+            }
+        }
+
+        return $this->render(
+            'views/timeline-view.html.twig',
+            array(
+                'events' => $relevantEvents,
+                'year' => $year,
+                'month' => $month,
+                'day' => $day)
+        );
+    }
 }

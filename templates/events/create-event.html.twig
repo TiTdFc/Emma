@@ -773,6 +773,16 @@
 
     <script src="{{ asset('js/vanilla-calendar.js') }}"></script>
     <script>
+
+        /**
+         * Returns the current day of the week with 0 being Sunday, 6 being Saturday.
+         * @return number
+         */
+        function getCurrentDayOfWeek() {
+            const now = new Date();
+
+            return now.getDay();
+        }
         {# EventRepeat represents the Event Repeat options modal to help with data back and forth #}
         class EventRepeat {
             constructor(element) {
@@ -1026,6 +1036,7 @@
                 window.location.href = `${homeUrl}?y=${year}&m=${month}&d=${day}`;
             });
 
+            const repeatModalElement = document.getElementById('repeatModal');
             const repeatModal = new EventRepeat(document.getElementById('repeatModal'));
             $('.js-repeat-button').on('click', (event) => {
                 if (event.currentTarget.hasAttribute('disabled')) {
@@ -1036,6 +1047,24 @@
 
                 if (value === 'none') {
                     repeatModal.setFormRepeatValue(value);
+                } else if(value === 'weekly') {
+                    // In addition to opening the modal,
+                    // if no day of the week is set, set the current day of the week by default
+                    const $daysOfWeek = $(document.getElementById(repeatModalElement.dataset.daysOfWeekValue));
+
+                    // An array of strings indicating days of week
+                    // with '0' being sunday, '6' being saturday
+                    const repeatDaysOfWeekValue = $daysOfWeek.val();
+
+                    // If no days of the week set
+                    if (!repeatDaysOfWeekValue.length) {
+                        const dayOfWeek = getCurrentDayOfWeek();
+                        $daysOfWeek.val([dayOfWeek.toString()]);
+                    }
+
+                    repeatModal.open({
+                        repeat: value
+                    });
                 } else {
                     repeatModal.open({
                         repeat: value

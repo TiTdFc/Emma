@@ -162,36 +162,32 @@
 
             jQuery('.option').click(function ()
             {
-                var selected = $( ".lightblue-selected" ).length;
-
-                // if 4 items are selected only allow user to deselect
-                if (selected < 4) {
-                    $(this).toggleClass('lightblue-selected');
-                } else {
-                    if ($(this).hasClass('lightblue-selected')) {
-                        $(this).toggleClass('lightblue-selected');
-                    }
-                }
+                $( ".lightblue-selected" ).removeClass('lightblue-selected');
+                $(this).toggleClass('lightblue-selected');
             });
 
             jQuery('#hint').click(function ()
             {
+                hidePopups();
                 document.getElementById("hint-box").style.display = "block";
             });
 
             {% if model.getIncorrect() %}
                 jQuery('#option1').click(function ()
                 {
+                    hidePopups();
                     document.getElementById("incorrect").style.display = "block";
                 });
 
                 jQuery('#option2').click(function ()
                 {
+                    hidePopups();
                     document.getElementById("incorrect").style.display = "block";
                 });
 
                 jQuery('#option3').click(function ()
                 {
+                    hidePopups();
                     document.getElementById("incorrect").style.display = "block";
                 });
             {% endif %}
@@ -199,19 +195,31 @@
             {% if model.getCorrect() %}
                 jQuery('#option-correct').click(function ()
                 {
+                    hidePopups();
                     document.getElementById("correct").style.display = "block";
                 });
             {% endif %}
 
             jQuery('#next').click(function ()
             {
-                window.location.href = "/pages/load/{{ page.getNextId() }}";
+                // need to check and see if any of the boxes are selected, if so, they can proceed
+                var selected = $( ".lightblue-selected" ).length;
+
+                if (selected > 0) {
+                    window.location.href = "/pages/load/{{ page.getNextId() }}";
+                }
             });
 
             jQuery('#previous').click(function ()
             {
                 window.location.href = "/pages/load/{{ page.getPreviousId() }}";
             });
+
+            function hidePopups() {
+                document.getElementById("correct").style.display = "none";
+                document.getElementById("incorrect").style.display = "none";
+                document.getElementById("hint-box").style.display = "none";
+            }
 
         });
 

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Utility;
 
 use App\Entity\Event;
+use App\Entity\TrainingEvent;
 use DateTime;
 
 class EventCollection {
@@ -15,7 +16,7 @@ class EventCollection {
     private $recurringEvents;
 
     public static function sortByCreation(&$events) {
-        usort($events, function (Event $eventA, Event $eventB) {
+        usort($events, function ($eventA, $eventB) {
             // If first entry doesn't have a timestamp, it should be first
             if (null === $eventA->getTimestampLocal()) {
                 return -1;
@@ -36,7 +37,7 @@ class EventCollection {
     }
 
     /**
-     * @param Event[] $events
+     * @param Event[]|TrainingEvent[] $events
      */
     public function __construct(array $events = [])
     {
@@ -46,7 +47,11 @@ class EventCollection {
         $this->addEvents($events);
     }
 
-    private function addCreateEvent(Event $event)
+    /**
+     * @param Event|TrainingEvent $event
+     * @return void
+     */
+    private function addCreateEvent($event)
     {
         if ($event->isRecurring()) {
             $this->recurringEvents->append($event);
@@ -55,7 +60,11 @@ class EventCollection {
         }
     }
 
-    private function addEditEvent(Event $event)
+    /**
+     * @param Event|TrainingEvent $event
+     * @return void
+     */
+    private function addEditEvent($event)
     {
         if ($event->isRecurring()) {
             $this->recurringEvents->removeByToken($event->getToken());
@@ -66,7 +75,11 @@ class EventCollection {
         }
     }
 
-    private function addCompleteEvent(Event $event)
+    /**
+     * @param Event|TrainingEvent $event
+     * @return void
+     */
+    private function addCompleteEvent($event)
     {
         // A complete event should always be recurring, but just in case it isn't
         if (!$event->isRecurring()) {
@@ -76,7 +89,11 @@ class EventCollection {
         $this->events->append($event);
     }
 
-    private function addDeleteEvent(Event $event)
+    /**
+     * @param Event|TrainingEvent $event
+     * @return void
+     */
+    private function addDeleteEvent($event)
     {
         if ($event->isRecurring()) {
             // Remove the previous recurring events that have been
@@ -92,7 +109,7 @@ class EventCollection {
     /**
      * addEvents will sort the events by timestamp so we get the "correct" order of events
      *
-     * @param Event[] $events
+     * @param Event[]|TrainingEvent[] $events
      * @return void
      */
     public function addEvents(array $events)
@@ -104,7 +121,11 @@ class EventCollection {
         }
     }
 
-    public function addEvent(Event $event)
+    /**
+     * @param Event|TrainingEvent $event
+     * @return void
+     */
+    public function addEvent($event)
     {
         switch($event->getAction()) {
             case Event::ACTION_CREATE:
@@ -124,6 +145,70 @@ class EventCollection {
             default:
                 throw new \LogicException("Unsupported event action '{$event->getAction()}'");
         }
+    }
+
+    /**
+     * @param DateTime $dateTime
+     * @return EventInternal[]
+     */
+    public function getAll(): array {
+        /** @var EventInternal[] $results */
+        $results = [];
+        $tokenToEvent = [];
+
+        foreach($this->recurringEvents->toArray() as $event) {
+            $eventInternal = new EventInternal($event);
+            $tokenToEvent[$event->getEventToken()] = $eventInternal;
+            $results[] = $eventInternal;
+        }
+
+        foreach($this->events->toArray() as $event) {
+            if (!array_key_exists($event->getEventToken(), $tokenToEvent)) {
+                if (!$event->isDeleteAction()) {
+                    $eventInternal = new EventInternal($event);
+                    $tokenToEvent[$event->getEventToken()] = $eventInternal;
+                    $results[] = $eventInternal;
+                }
+                continue;
+            }
+
+            if ($event->isDeleteAction()) {
+                Collections::removeWhere($results, function (EventInternal $existingEvent) use ($event) {
+                    return $existingEvent->getEvent()->getEventToken() === $event->getEventToken();
+                });
+                unset($tokenToEvent[$event->getToken()]);
+                continue;
+            }
+
+            $existing = $tokenToEvent[$event->getEventToken()];
+
+            if ($existing->getEvent()->isRecurring()) {
+                $existing->setSourceRecurring($existing->getEvent());
+                $existing->setEvent($event);
+            } else {
+                $existing->setEvent($event);
+            }
+        }
+
+        // Sort
+        // * scheduled first, then todo
+        // * scheduled - sort by time only, ignore date
+        usort($results, function(EventInternal $internalA, EventInternal $internalB) {
+            $a = $internalA->getEvent();
+            $b = $internalB->getEvent();
+
+            if ($a->isScheduled() && !$b->isScheduled()) {
+                return -1;
+            }
+
+            if (!$a->isScheduled() && $b->isScheduled()) {
+                return 1;
+            }
+
+            return $a->secondsSinceStart() - $b->secondsSinceStart();
+        });
+
+        return $results;
     }
 
     /**

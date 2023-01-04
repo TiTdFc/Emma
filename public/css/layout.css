@@ -430,6 +430,7 @@
     -ms-user-select: none !important;
     user-select: none !important;
     padding-left: 6px;
+    padding-right: 6px;
 }
 
 .app-input {
@@ -698,4 +699,29 @@
 
 .big-button-width {
     min-width: 160px;
+}
+
+.switch {
+    width: 50px;
+    height: 26px;
+    border-radius: 16px;
+    transition: all 0.3s;
+}
+
+.switch.background {
+    background-color: #65C366;
+}
+
+.switch.background[disabled] {
+    background-color: gray;
+}
+
+.switch .element {
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    background-color: white;
+    position: relative;
+    top: 2px;
+    transition: all 0.3s;
 }

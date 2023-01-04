@@ -5,11 +5,12 @@ declare(strict_types=1);
 namespace App\Utility;
 
 use App\Entity\Event;
+use App\Entity\TrainingEvent;
 use DateTime;
 
 class EventArray
 {
-    /** @var Event[] */
+    /** @var Event|TrainingEvent[] */
     private $events;
 
     public function __construct()
@@ -75,7 +76,11 @@ class EventArray
         return $this;
     }
 
-    public function append(Event $event): self
+    /**
+     * @param Event|TrainingEvent $event
+     * @return $this
+     */
+    public function append($event): self
     {
         $this->events[] = $event;
 

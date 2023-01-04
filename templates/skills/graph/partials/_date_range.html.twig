@@ -1,0 +1,30 @@
+{{ form_start(form) }}
+<div class="d-flex align-items-end mb-3 flex-wrap">
+    <div class="mr-3">
+        {{ form_row(form.start, {
+            attr: {
+                value: start|date('Y-m-d'),
+                class: 'form-control',
+                "data-controller": 'interaction',
+                "data-element": elements.buttonGraphTwoStartDateSelected
+            }
+        }) }}
+    </div>
+    <div class="mr-3">
+        {{ form_row(form.end, {
+            attr: {
+                value: end|date('Y-m-d'),
+                class: 'form-control',
+                "data-controller": 'interaction',
+                "data-element": elements.buttonGraphTwoEndDateSelected
+            }
+        }) }}
+    </div>
+
+    <div class="d-none">
+        {{ form_rest(form) }}
+    </div>
+
+    <button type="submit" class="btn app-bs-btn btn-primary app-bs-btn-primary font-weight-bold">Submit</button>
+</div>
+{{ form_end(form) }}

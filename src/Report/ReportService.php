@@ -6,6 +6,7 @@ namespace App\Report;
 
 use App\Entity\Event;
 use App\Entity\User;
+use App\Repository\BaseEventRepository;
 use App\Repository\EventRepository;
 use App\Utility\DateRange;
 use App\Utility\DateUtil;
@@ -23,11 +24,11 @@ use DateTimeZone;
 class ReportService
 {
     /**
-     * @var EventRepository
+     * @var BaseEventRepository
      */
     private $eventRepository;
 
-    public function __construct(EventRepository $eventRepository) {
+    public function __construct(BaseEventRepository $eventRepository) {
         $this->eventRepository = $eventRepository;
     }
 

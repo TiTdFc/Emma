@@ -1,0 +1,80 @@
+{% extends 'mobileframe_base_bootstrap.html.twig' %}
+
+{% block title %}Emotion Rating{% endblock %}
+
+{% block stylesheets %}
+   {{ parent() }}
+
+<!-- Enjoyhint library -->
+<link href="/css/enjoyhint/enjoyhint.css" rel="stylesheet">
+
+{% endblock %}
+
+{% block body %}
+    <div class="d-flex flex-column vh-100">
+        <div id="frame-container" class="w-100 flex-grow-1 js-content-time">
+            <div id="time-frame-spinner" class="w-100 h-100 d-flex align-items-center justify-content-center js-loading-indicator">
+                <span class="spinner-border" role="status" aria-hidden="true"></span>
+            </div>
+            <iframe
+                    src="{{ path('sq_app_api_graph_emotion_graph') }}"
+                    class="w-100 h-100 border-0 d-none">
+            </iframe>
+        </div>
+        <div class="d-flex justify-content-between m-2">
+            <button
+                    data-controller="back-link"
+                    data-key="health-emotion-graph-report"
+                    data-back-url="{{ app.request.headers.get('referer') }}"
+                    data-back-query="show_modal=true"
+                    class="btn btn-primary font-weight-bold app-bs-btn app-bs-btn-primary"
+                    id="emotion-close">
+                Close
+            </button>
+            <a href="/skills/health/emotion/progress/report"
+               class="btn btn-primary font-weight-bold app-bs-btn app-bs-btn-primary"
+               id="emotion-view-progress"
+               onclick="location.href=this.href+'?sq='+sq;return false">
+                View Progress
+            </a>
+        </div>
+    </div>
+{% endblock %}
+
+{% block javascripts %}
+    {{ parent() }}
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/kineticjs/5.2.0/kinetic.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery-scrollTo/2.1.2/jquery.scrollTo.min.js"></script>
+    <!-- EnjoyHint -->
+    <script src="{{ asset('css/enjoyhint/enjoyhint.min.js') }}"></script>
+
+    <!-- Skills Quizes -->
+    <script src="{{ asset('js/skills/skills-quiz-1.js') }}"></script>
+
+    <script>
+        $(document).ready(() => {
+            const graphFrame = new FrameWrapper(document.getElementById('frame-container'));
+        });
+    </script>
+
+    <script>
+        // Get Skills Quiz number from query string
+        function getSkillsQuiz(quizNum) {
+            var url = window.location.search.substring(1);
+            var qArray = url.split('&');
+            for (var i = 0; i < qArray.length; i++) {
+                var pArr = qArray[i].split('=');
+                if (pArr[0] == quizNum)
+                    return pArr[1];
+            }
+        }
+
+        sq = parseInt(getSkillsQuiz("sq"));
+        emotionReport(sq); // sq = skills quiz id num
+
+    </script>
+
+
+
+{% endblock %}

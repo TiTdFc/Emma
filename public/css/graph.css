@@ -398,7 +398,7 @@
 .category-single-week-graph {
     border-left: 1px solid black;
     border-bottom: 1px solid black;
-    overflow-x: scroll;
+    overflow-x: auto;
 }
 
 .category-single-week-graph .category-row {

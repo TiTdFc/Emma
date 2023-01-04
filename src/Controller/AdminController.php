@@ -57,6 +57,9 @@ class AdminController extends BaseController
         // find all files in the csv directory
         $finder->files()->in($dir);
 
+		// sort by name
+	    $finder->sortByName();
+
         return $this->render('admin/admin_files_list.html.twig', array(
             'finder'     => $finder,
         ));

@@ -1,0 +1,64 @@
+{% extends 'graph/graph_day.html.twig' %}
+
+{% from 'graph/_goal_progress-bar.html.twig' import goal_progress_bar  %}
+
+{% block title %}Physical Exercise{% endblock %}
+
+{% block body %}
+    <div class="p-3 js-report"
+         data-report-start="{{ start|date('Y-m-d') }}"
+         data-report-name="physical"
+         data-goal-met="{{ report.goalMet }}">
+
+        {% if show_breadcrumbs %}
+        <nav aria-label="breadcrumb">
+            <ol class="breadcrumb">
+                <li class="breadcrumb-item"><a href="{{ path('app_graph_index') }}">Graphs</a></li>
+                <li class="breadcrumb-item active" aria-current="page">Physical Exercise</li>
+            </ol>
+        </nav>
+        {% endif %}
+
+        {% if show_form %}
+            {{ include('graph/partials/_date_range.html.twig') }}
+        {% endif %}
+
+        {% if report.goalMet %}
+            <div id="goal-met" class="goal-met-backdrop js-goal-met d-none">
+                <div class="goal-met">Congratulations! You've met your goal!</div>
+            </div>
+            <canvas id="canvas" class="fireworks-container js-goal-met d-none" width="0" height="0"></canvas>
+        {% endif %}
+
+        <div class="goal-title goal-box text-center">Weekly Physical Exercise Goal: {{ report.goal }} minutes</div>
+        <div class="graph-wrapper border border-dark mt-3">
+            {{ goal_progress_bar(report.progress) }}
+        </div>
+
+        <div
+            class="border border-dark mt-3">
+            <div
+                data-controller="apex-graph"
+                data-options="{{ report.toArray|json_encode|e('html_attr') }}">
+            </div>
+            {% if report.miscData %}
+                <div
+                    style="position: relative; left: 55px; width: calc(100vw - 56px - 42px); top: -21px"
+                    class="graph-box-grid">
+                    {% for row in report.miscData.rows %}
+                        {% set rowClasses = '' %}
+                        {% if not loop.last %}
+                            {% set rowClasses = 'border-bottom-0' %}
+                        {% endif %}
+                        <div class="graph-box-row graph-border-left">
+                            {% for rowItem in row %}
+                                <div class="graph-box {{ rowClasses }}">{{ rowItem }}</div>
+                            {% endfor %}
+                        </div>
+                    {% endfor %}
+                </div>
+            {% endif %}
+        </div>
+    </div>
+{% endblock %}
+

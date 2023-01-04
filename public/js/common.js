@@ -138,6 +138,12 @@ class LoadingButton {
         this.disableOnLoad = disableOnLoad;
     }
 
+    setText(value) {
+        this.$element.find('.js-action-text').text(value);
+
+        return this;
+    }
+
     startLoading() {
         this.loading = true;
         this.$loader.removeClass('d-none');
@@ -162,6 +168,14 @@ class LoadingButton {
 
     on(event, callback) {
         this.$element.on(event, callback);
+    }
+
+    off(event) {
+        this.$element.off(event);
+    }
+
+    setDisabled(value) {
+        this.$element.attr('disabled', value);
     }
 }
 
@@ -205,6 +219,7 @@ class Keypad {
         this.$element = $(element);
         this.valueAsString = '';
         this.$input = $('.js-keypad-input-control');
+        this.onChange = () => {};
 
         this.$element.find('.number-pad-item[data-value]').on('click', (event) => {
             const value = event.currentTarget.dataset.value;
@@ -232,40 +247,11 @@ class Keypad {
         this.$input.html(value);
         this.$input[0].dataset.value = value;
         this.$input.trigger('change');
-
-        if (this.onChange) {
-            this.onChange(value);
-        }
+        this.onChange(value);
     }
 
     clearInput() {
         this.setInput('');
-    }
-
-    open(data) {
-        this.data = data;
-
-        let initialValue = '';
-        if (data.value) {
-            initialValue = data.value;
-        }
-
-        this.setInput(initialValue);
-
-        this.$element.modal('show');
-    }
-
-    close(onFinish) {
-        if (onFinish) {
-            const callback = () => {
-                onFinish();
-                this.$element.off('hidden.bs.modal', callback);
-            };
-
-            this.$element.on('hidden.bs.modal', callback);
-        }
-
-        this.$element.modal('hide');
     }
 }
 
@@ -320,46 +306,6 @@ class HealthGoalUpdater {
                 }
             },
             dataType: 'json'
-        });
-    }
-}
-
-class HealthReportUpdater {
-    constructor() {
-        const graphFrame = new FrameWrapper(document.getElementById('frame-container'));
-        const goalInput = new GoalValue(document.getElementById('goalInput'));
-        const keypadModal = new Keypad(document.getElementById('keypad'));
-        const healthGoalUpdater = new HealthGoalUpdater(document.getElementById('healthTrackingGoalModal'));
-
-        healthGoalUpdater.onSaveSuccess = () => {
-            goalInput.commit();
-            graphFrame.reload();
-        }
-
-        $('.js-keypad-modal-save').on('click', () => {
-            goalInput.setValue(keypadModal.valueAsString);
-            keypadModal.close(() => {
-                document.body.classList.add('modal-open');
-            });
-            $("#healthTrackingGoalModal").removeClass('d-none');
-        });
-
-        $('.js-keypad-modal-cancel').on('click', () => {
-            keypadModal.close(() => {
-                document.body.classList.add('modal-open');
-            });
-            $("#healthTrackingGoalModal").removeClass('d-none');
-        });
-
-        $('#healthTrackingGoalModal .js-cancel').on('click', () => {
-            goalInput.reset();
-            healthGoalUpdater.close();
-        })
-
-        goalInput.on('click', (event) => {
-            const value = goalInput.getValue();
-            $("#healthTrackingGoalModal").addClass('d-none');
-            keypadModal.open({value});
         });
     }
 }
@@ -701,7 +647,6 @@ class CalendarInputControl {
 
         this.element.addEventListener('click', () => {
             const presentElement = this.element.dataset.calendarInputElementPresent;
-            debugger;
             createPresentationInteraction(presentElement);
 
             this.showCalendarInput();
@@ -874,11 +819,36 @@ class CalendarInputControl {
 // * Bootstrap
 // * jquery.
 class TimeInputControl {
-    constructor(element) {
+    constructor(element, options) {
         this.element = element;
         this.hour = null;
         this.minute = null;
         this.dataset = element.dataset;
+        this.populateWithValue = (options && options.populateWithValue !== undefined) ? options.populateWithValue : true;
+        this.earlyRender = (options && options.earlyRender) || false;
+        this.delegate = {
+            onClick: (event, timeInput) => {
+                this.showInput();
+            },
+            onConfirm: (timeInput) => {
+                const $control = this.getControl();
+
+                // On hide, delete the element, so multiple inputs can use it.
+                $control.on('hidden.bs.modal', function (event) {
+                    $control.remove();
+                })
+                $control.modal('hide');
+            },
+            onCancel: (timeInput) => {
+                const $control = $('#time-input-control');
+
+                // On hide, delete the element, so multiple inputs can use it.
+                $control.on('hidden.bs.modal', function (event) {
+                    $control.remove();
+                })
+                $control.modal('hide');
+            }
+        }
 
         const targetId = this.element.dataset.timeInputTargetId;
         if (targetId) {
@@ -890,12 +860,33 @@ class TimeInputControl {
             this.targetDisplay = $(targetDisplaySelector);
         }
 
-        this.element.addEventListener('click', () => {
-            this.showInput();
+        this.element.addEventListener('click', (event) => {
+            this.delegate.onClick(event, this);
         })
+
+        if (this.earlyRender) {
+            $(document.body).append(this.createInputHtml());
+        }
+    }
+
+    getControl() {
+        return $('#time-input-control');
     }
 
     createInputHtml() {
+        let amHtml = `
+            <label class="btn no-bs-select js-meridian-am active">
+                <input type="radio" name="time-input-meridian" class="js-meridian-input" value="am" checked>AM
+            </label>
+        `;
+        if (!this.populateWithValue) {
+            amHtml = `
+                <label class="btn no-bs-select js-meridian-am" id="timeAMLabel">
+                    <input type="radio" name="time-input-meridian" class="js-meridian-input" value="am" id="timeAM">AM
+                </label>
+            `;
+        }
+
         return `
             <div class="modal fade" id="time-input-control" tabindex="-1" aria-labelledby="time-input-control-title" aria-hidden="true">
               <div class="modal-dialog modal-lg">
@@ -909,46 +900,46 @@ class TimeInputControl {
                         <div class="d-flex flex-column align-items-center">
                             <div class="font-medium">Hour</div>
                             <div class="d-flex flex-column js-hour">
-                                <div class="d-flex">
-                                    <div data-value="1" class="btn app-input time-button m-2 text-center p-0">1</div>
-                                    <div data-value="2" class="btn app-input time-button m-2 text-center p-0">2</div>
-                                    <div data-value="3" class="btn app-input time-button m-2 text-center p-0">3</div>
-                                    <div data-value="4" class="btn app-input time-button m-2 text-center p-0">4</div>
+                                <div class="d-flex" id="hourRowOne">
+                                    <div data-value="1" class="btn app-input time-button m-2 text-center p-0" id="hourOne">1</div>
+                                    <div data-value="2" class="btn app-input time-button m-2 text-center p-0" id="hourTwo">2</div>
+                                    <div data-value="3" class="btn app-input time-button m-2 text-center p-0" id="hourThree">3</div>
+                                    <div data-value="4" class="btn app-input time-button m-2 text-center p-0" id="hourFour">4</div>
                                 </div>
-                                <div class="d-flex">
-                                    <div data-value="5" class="btn app-input time-button m-2 text-center p-0">5</div>
-                                    <div data-value="6" class="btn app-input time-button m-2 text-center p-0">6</div>
-                                    <div data-value="7" class="btn app-input time-button m-2 text-center p-0">7</div>
-                                    <div data-value="8" class="btn app-input time-button m-2 text-center p-0">8</div>
+                                <div class="d-flex" id="hourRowTwo">
+                                    <div data-value="5" class="btn app-input time-button m-2 text-center p-0" id="hourFive">5</div>
+                                    <div data-value="6" class="btn app-input time-button m-2 text-center p-0" id="hourSix">6</div>
+                                    <div data-value="7" class="btn app-input time-button m-2 text-center p-0" id="hourSeven">7</div>
+                                    <div data-value="8" class="btn app-input time-button m-2 text-center p-0" id="hourEight">8</div>
                                 </div>
-                                <div class="d-flex">
-                                    <div data-value="9" class="btn app-input time-button m-2 text-center p-0">9</div>
-                                    <div data-value="10" class="btn app-input time-button m-2 text-center p-0">10</div>
-                                    <div data-value="11" class="btn app-input time-button m-2 text-center p-0">11</div>
-                                    <div data-value="12" class="btn app-input time-button m-2 text-center p-0">12</div>
+                                <div class="d-flex" id="hourRowThree">
+                                    <div data-value="9" class="btn app-input time-button m-2 text-center p-0" id="hourNine">9</div>
+                                    <div data-value="10" class="btn app-input time-button m-2 text-center p-0" id="hourTen">10</div>
+                                    <div data-value="11" class="btn app-input time-button m-2 text-center p-0" id="hourEleven">11</div>
+                                    <div data-value="12" class="btn app-input time-button m-2 text-center p-0" id="hourTwelve">12</div>
                                 </div>
                             </div>
                         </div>
                         <div class="d-flex flex-column align-items-center">
                             <div class="font-medium">Minute</div>
                             <div class="d-flex flex-column js-minute">
-                                <div class="d-flex">
-                                    <div data-value="0" class="btn app-input time-button m-2 text-center p-0">00</div>
-                                    <div data-value="5" class="btn app-input time-button m-2 text-center p-0">05</div>
-                                    <div data-value="10" class="btn app-input time-button m-2 text-center p-0">10</div>
-                                    <div data-value="15" class="btn app-input time-button m-2 text-center p-0">15</div>
+                                <div class="d-flex" id="minRowOne">
+                                    <div data-value="0" class="btn app-input time-button m-2 text-center p-0" id="minZero">00</div>
+                                    <div data-value="5" class="btn app-input time-button m-2 text-center p-0" id="minFive">05</div>
+                                    <div data-value="10" class="btn app-input time-button m-2 text-center p-0" id="minTen">10</div>
+                                    <div data-value="15" class="btn app-input time-button m-2 text-center p-0" id="minFifteen">15</div>
                                 </div>
-                                <div class="d-flex">
-                                    <div data-value="20" class="btn app-input time-button m-2 text-center p-0">20</div>
-                                    <div data-value="25" class="btn app-input time-button m-2 text-center p-0">25</div>
-                                    <div data-value="30" class="btn app-input time-button m-2 text-center p-0">30</div>
-                                    <div data-value="35" class="btn app-input time-button m-2 text-center p-0">35</div>
+                                <div class="d-flex" id="minRowTwo">
+                                    <div data-value="20" class="btn app-input time-button m-2 text-center p-0" id="minTwenty">20</div>
+                                    <div data-value="25" class="btn app-input time-button m-2 text-center p-0" id="minTwentyFive">25</div>
+                                    <div data-value="30" class="btn app-input time-button m-2 text-center p-0" id="minThirty">30</div>
+                                    <div data-value="35" class="btn app-input time-button m-2 text-center p-0" id="minThirtyFive">35</div>
                                 </div>
-                                <div class="d-flex">
-                                    <div data-value="40" class="btn app-input time-button m-2 text-center p-0">40</div>
-                                    <div data-value="45" class="btn app-input time-button m-2 text-center p-0">45</div>
-                                    <div data-value="50" class="btn app-input time-button m-2 text-center p-0">50</div>
-                                    <div data-value="55" class="btn app-input time-button m-2 text-center p-0">55</div>
+                                <div class="d-flex" id="minRowThree">
+                                    <div data-value="40" class="btn app-input time-button m-2 text-center p-0" id="minForty">40</div>
+                                    <div data-value="45" class="btn app-input time-button m-2 text-center p-0" id="minFortyFive">45</div>
+                                    <div data-value="50" class="btn app-input time-button m-2 text-center p-0" id="minFifty">50</div>
+                                    <div data-value="55" class="btn app-input time-button m-2 text-center p-0" id="minFiftyFive">55</div>
                                 </div>
                             </div>
                         </div>
@@ -956,11 +947,9 @@ class TimeInputControl {
                             <div>&nbsp;</div>
                             <div>
                                 <div class="btn-group btn-group-blue-white btn-group-toggle ml-2" data-toggle="buttons">
-                                    <label class="btn no-bs-select js-meridian-am active">
-                                        <input type="radio" name="time-input-meridian" class="js-meridian-input" value="am" checked>AM
-                                    </label>
-                                    <label class="btn no-bs-select js-meridian-pm">
-                                        <input type="radio" name="time-input-meridian" class="js-meridian-input" value="pm">PM
+                                    ${amHtml}
+                                    <label class="btn no-bs-select js-meridian-pm" id="timePMLabel">
+                                        <input type="radio" name="time-input-meridian" class="js-meridian-input" value="pm" id="timePM">PM
                                     </label>
                                 </div>
                             </div>
@@ -968,8 +957,8 @@ class TimeInputControl {
                     </div>
                   </div>
                   <div class="modal-footer d-flex justify-content-between border-top-0">
-                    <button type="button" class="btn btn-primary app-bs-btn app-bs-btn-primary font-weight-bold js-cancel" data-dismiss="modal">Cancel</button>
-                    <button type="button" class="btn btn-primary app-bs-btn app-bs-btn-primary font-weight-bold js-confirm">Save</button>
+                    <button type="button" class="btn btn-primary app-bs-btn app-bs-btn-primary font-weight-bold js-cancel" id="timeCancel">Cancel</button>
+                    <button type="button" class="btn btn-primary app-bs-btn app-bs-btn-primary font-weight-bold js-confirm" id="timeSave">Save</button>
                   </div>
                 </div>
               </div>
@@ -1011,6 +1000,9 @@ class TimeInputControl {
         }
 
         const meridian = this.getMeridian();
+        if (meridian === undefined) {
+            return null;
+        }
 
         let hour = parseInt(this.hour);
         if (meridian === 'pm' && hour !== 12) {
@@ -1042,6 +1034,9 @@ class TimeInputControl {
 
     onConfirm() {
         const data = this.getValue();
+        if (data === null) {
+            return;
+        }
 
         this.element.dataset.timeInputTime = data.value;
         if (this.target) {
@@ -1057,14 +1052,11 @@ class TimeInputControl {
             $targetDisplay.trigger('change', data);
         }
 
-        const $control = $('#time-input-control');
+        this.delegate.onConfirm(this);
+    }
 
-        // On hide, delete the element, so multiple inputs can use it.
-        $control.on('hidden.bs.modal', function (event) {
-            $control.remove();
-        })
-
-        $control.modal('hide');
+    onCancel() {
+        this.delegate.onCancel(this);
     }
 
     setHour(value) {
@@ -1118,7 +1110,9 @@ class TimeInputControl {
     }
 
     showInput() {
-        $(document.body).append(this.createInputHtml());
+        if (!this.earlyRender) {
+            $(document.body).append(this.createInputHtml());
+        }
 
         $('#time-input-control .js-hour .time-button').on('click', (event) => {
             createTapInteraction(this.dataset.elementHour);
@@ -1143,19 +1137,30 @@ class TimeInputControl {
             this.onConfirm();
         })
 
-        let currentValue = this.element.dataset.timeInputTime;
-        if (currentValue === '') {
-            currentValue = this.getClosestCurrentValue();
+        $('#time-input-control .js-cancel').on('click', () => {
+            this.onCancel();
+        })
+
+        if (this.populateWithValue) {
+            let currentValue = this.element.dataset.timeInputTime;
+            if (currentValue === '') {
+                currentValue = this.getClosestCurrentValue();
+            }
+
+            const parts = currentValue.split(':');
+            const hours = parseInt(parts[0]);
+            const minutes = parseInt(parts[1]);
+
+            this.setHour(hours);
+            this.setMinutes(minutes);
         }
 
-        const parts = currentValue.split(':');
-        const hours = parseInt(parts[0]);
-        const minutes = parseInt(parts[1]);
-
-        this.setHour(hours);
-        this.setMinutes(minutes);
-
         $('#time-input-control').modal('show');
+    }
+
+    hideControl() {
+        const $control = $('#time-input-control');
+        $control.modal('hide');
     }
 }
 
@@ -1374,5 +1379,227 @@ class PassValueRadio {
             this.$target.find('input[type=radio]').removeAttr('checked');
             this.$target.find(`input[type=radio][value=${value}]`).attr('checked', true);
         })
+    }
+}
+
+class ModalSwitcher {
+    /**
+     * @param selectors an object where each key maps to a css selector
+     * @param {string} [activeKey=null]
+     *
+     * The class uses the key to switch modals to the given selector.
+     */
+    constructor(selectors, activeKey) {
+        this.selectors = selectors;
+        if (activeKey) {
+            this.activeKey = activeKey;
+        } else {
+            this.activeKey = null;
+        }
+
+        this.onSwitched = () => {};
+    }
+
+    switchTo(key) {
+        const currentSelector = this.selectors[this.activeKey];
+        const $current = $(currentSelector);
+
+        const nextSelector = this.selectors[key];
+        const $next = $(nextSelector);
+
+        $current.on('hidden.bs.modal', () => {
+            $next.on('shown.bs.modal', () => {
+                this.activeKey = key;
+                this.onSwitched();
+                $next.off('shown.bs.modal');
+            });
+
+
+            $next.modal('show');
+            $current.off('hidden.bs.modal');
+        });
+
+        $current.modal('hide');
+    }
+
+    dismissCurrent(onDone) {
+        const currentSelector = this.selectors[this.activeKey];
+        const $current = $(currentSelector);
+
+        $current.on('hidden.bs.modal', () => {
+            if (onDone) {
+                onDone();
+            }
+
+            $current.off('hidden.bs.modal');
+        });
+
+        $current.modal('hide');
+    }
+
+    showCurrent() {
+        const currentSelector = this.selectors[this.activeKey];
+        const $current = $(currentSelector);
+
+        $current.modal('show');
+    }
+}
+
+/**
+ * BaseKeypadModal is a keypad inside a modal.
+ * It provides the logic to interact with the keys and the cancel/save behavior.
+ */
+class BaseKeypadModal {
+    constructor(element) {
+        this.$element = $(element);
+        this.$saveButton = this.$element.find('.js-save');
+        this.$cancelButton = this.$element.find('.js-cancel');
+        this.keypad = this.createKeypad(this.$element.find('[data-controller="keypad"]'));
+
+        this.closeEvent = null;
+        this.closeValue = undefined;
+        this.closeCallback = () => {};
+
+        this.keypad.onChange = (value) => {
+            this.setSaveEnabled(value !== '');
+        }
+
+        this.$saveButton.on('click', (event) => {
+            this.onSaveClick(event);
+        })
+
+        this.$cancelButton.on('click', (event) => {
+            this.onCancelClick(event);
+        });
+    }
+
+    createKeypad(element) {
+        throw new Error("Not implemented");
+    }
+
+    onSaveClick(event) {
+        this.closeEvent = event;
+        this.closeValue = this.keypad.valueAsString;
+    }
+
+    onCancelClick(event) {
+        this.closeEvent = event;
+        this.closeValue = undefined;
+    }
+
+    setSaveEnabled(enabled) {
+        if (enabled) {
+            this.$saveButton.removeAttr('disabled');
+        } else {
+            this.$saveButton.attr('disabled', true);
+        }
+    }
+
+    open(data) {
+        this.data = data;
+
+        let initialValue = '';
+        if (data.value) {
+            initialValue = data.value;
+        }
+
+        this.keypad.setInput(initialValue);
+        this.$element.find('.js-health-tracking-exercise-type').html(data.healthTrackTypeDisplay);
+    }
+}
+
+/**
+ * KeypadModal is a BaseKeypadModal that assumes Bootstrap is not loaded, or used for the modal logic.
+ * It will hide/show the modal setting the css display style to "none" / "block"
+ */
+class KeypadModal extends BaseKeypadModal {
+    onSaveClick(event) {
+        super.onSaveClick(event);
+        this.$element.css('display', 'none');
+        this.closeCallback(this.closeEvent, this.closeValue);
+    }
+
+    onCancelClick(event) {
+        super.onCancelClick(event);
+        this.$element.css('display', 'none');
+        this.closeCallback(this.closeEvent, this.closeValue);
+    }
+
+    open(data) {
+        super.open(data);
+        this.$element.css('display', 'block');
+    }
+
+    createKeypad(element) {
+        return new Keypad(element);
+    }
+}
+
+/**
+ * BootstrapKeypadModal is a BaseKeypadModal that assumes Bootstrap is used for the modal.
+ * It will show/hide the modal with .modal("hide"/"show"). Further, it will call the closeCallback when the bootstrap
+ * modal finishes its animation.
+ */
+class BootstrapKeypadModal extends BaseKeypadModal {
+    constructor(element) {
+        super(element);
+        this.$element.on('hidden.bs.modal', () => {
+            this.closeCallback(this.closeEvent, this.closeValue);
+            this.closeEvent = null;
+            this.closeValue = undefined;
+        })
+    }
+
+    onSaveClick(event) {
+        super.onSaveClick(event);
+        this.$element.modal('hide');
+    }
+
+    onCancelClick(event) {
+        super.onCancelClick(event);
+        this.$element.modal('hide');
+    }
+
+    open(data) {
+        super.open(data);
+        this.$element.modal('show');
+    }
+
+    createKeypad(element) {
+        return new Keypad(element);
+    }
+}
+
+// TODO-Andrey use the new keypads in replacement of HealthTrackingInputModal for views\day-view.html.twig
+class HealthReportUpdater {
+    constructor() {
+        const graphFrame = new FrameWrapper(document.getElementById('frame-container'));
+        const goalInput = new GoalValue(document.getElementById('goalInput'));
+        const keypadModal = new BootstrapKeypadModal(document.getElementById('keypad'));
+        const healthGoalUpdater = new HealthGoalUpdater(document.getElementById('healthTrackingGoalModal'));
+        keypadModal.closeCallback = (closeEvent, closeValue) => {
+            document.body.classList.add('modal-open');
+            if (closeValue) {
+                goalInput.setValue(closeValue);
+            }
+
+            $("#healthTrackingGoalModal").removeClass('d-none');
+        };
+
+        healthGoalUpdater.onSaveSuccess = () => {
+            goalInput.commit();
+            graphFrame.reload();
+        };
+
+        $('#healthTrackingGoalModal .js-cancel').on('click', () => {
+            goalInput.reset();
+            healthGoalUpdater.close();
+        })
+
+        goalInput.on('click', (event) => {
+            const value = goalInput.getValue();
+            $("#healthTrackingGoalModal").addClass('d-none');
+            keypadModal.open({value});
+        });
     }
 }

@@ -35,6 +35,28 @@
         height: 50px;
      }
 
+     .emotion-container {
+        height: 100%;
+        border: 2px solid black;
+        display: flex;
+        flex-direction: column;
+        flex-grow: 1;
+        min-width: 400px;
+     }
+
+     .emotion-container .emotion-rating {
+        padding: 6px;
+        font-size: 18px;
+        border-bottom: 2px solid lightgray;
+        text-align: start;
+     }
+
+     input[type=radio]:checked + label.emotion-rating {
+        color: black;
+        background: lightgray;
+        border-bottom-color: lightgray;
+     }
+
      @media (min-width: 992px) {
         .border-box-adjust {
            box-sizing: border-box;
@@ -52,7 +74,7 @@
            margin: 0 !important;
            width: 100%;
            height: 100%;
-           overflow: scroll;
+           overflow: auto;
         }
 
         .big-screen-popup .popup-container .js-save {
@@ -65,6 +87,7 @@
      }
   </style>
 
+   <link rel="stylesheet" type="text/css" href="{{ asset('css/skills-quiz-util.css') }}"/>
 {% endblock %}
 
 {% block body %}
@@ -82,7 +105,7 @@
                   <button id="event-date" class="time-box" type="button">{{ nowDate }}</button>
                   <input type="hidden" id="event-date-field" name="event-date" value="{{ initDate }}">
                   <input type="hidden" id="end-repeat-date-field" name="end-repeat-date" value="">
-                  <input type="hidden" id="repeat-frequency-field" name="repeat-frequency" value="">
+                  <input type="hidden" id="repeat-frequency-field" name="repeat-frequency" value="none">
                   <input type="hidden" id="repeat-hide-field" name="repeat-hide" value="">
                   <input type="hidden" id="day-sun-field" name="day-sun" value="">
                   <input type="hidden" id="day-mon-field" name="day-mon" value="">
@@ -305,7 +328,7 @@
          <tbody>
             <tr>
                <td class="stack-item">
-                  <button class="six-cyan float-left fifteen" id="event-cancel" type="button" onclick="window.location.href='/';">Cancel</button>
+                  <button class="six-cyan float-left fifteen" id="event-cancel" type="button">Cancel</button>
                </td>
                <td class="stack-item">
                   <button class="six-cyan float-right fifteen" id="event-save" type="submit">Save</button>
@@ -313,7 +336,9 @@
             </tr>
          </tbody>
       </table>
-      
+      <input type="hidden" name="healthTrackType" value="{% if action != 'create' %}{{ healthTrackType }}{% endif %}" />
+      <input type="hidden" name="healthTrackTypeEmotionRating" value="" />
+      <input type="hidden" name="healthTrackTypeHealthRating" value="" />
    </form>
 
    {# time edit popup form #}
@@ -385,6 +410,7 @@
          <button class="pos-southwest six-cyan unset-position" type="button" id="timeEditCancel">Cancel</button>
          <button class="pos-southeast six-cyan unset-position js-save" type="button" id="timeEditSave">Save</button>
       </div>
+
    </form>
    
    {# repeat edit popup form #}
@@ -526,13 +552,361 @@
          <a href="#" id="end-calendar-ok" class="btn float-right">OK</a>
       </div>
    </div>
-   
-   
+
+   {# Health Activities Modal #}
+   <div class="popup modal" id="health-activities-modal" tabindex="-1" aria-labelledby="health-activities-modal" aria-hidden="true">
+      <div class="modal-dialog modal-dialog-centered app-bs-modal app-bs-modal-fullscreen p-3">
+         <div class="modal-content">
+            <div class="modal-header">
+               <h5 class="h5 modal-title w-100 text-center font-weight-bold">Tracked Health Activities</h5>
+            </div>
+            <div class="modal-body d-flex flex-wrap">
+               {% set button_classes = 'flex-grow-1 btn app-bs-btn w-100 m-1 p-1 center-child text-center text-white bg-orange font-sm-small font-md-medium no-underline ignore-button js-health-track' %}
+               {% if app.user.emmaProgram %}
+                  <div class="d-flex w-100">
+                     <button
+                             id="modal-weight"
+                             type="button"
+                             data-value="weight"
+                             class="{{ button_classes }}">
+                        Weight
+                     </button>
+                     <button
+                             id="modal-blood-pressure"
+                             type="button"
+                             data-value="bp"
+                             class="{{ button_classes }}">
+                        Blood Pressure
+                     </button>
+                     <button
+                             id="modal-blood-medications"
+                             type="button"
+                             data-value="meds"
+                             class="{{ button_classes }} bg-dark-gray"
+                             disabled>
+                        Medications
+                     </button>
+                  </div>
+                  <div class="d-flex w-100">
+                     <button
+                             id="modal-physical-exercise"
+                             type="button"
+                             data-value="phex"
+                             class="{{ button_classes }}">
+                        Physical Exercise
+                     </button>
+                     <button
+                             id="modal-cognitive-exercise"
+                             type="button"
+                             data-value="meex"
+                             class="{{ button_classes }}">
+                        Cognitive Exercise
+                     </button>
+                     <button
+                             id="modal-wellbeing"
+                             type="button"
+                             data-value="wellx"
+                             class="{{ button_classes }}">
+                        Well-being Exercise
+                     </button>
+                  </div>
+                  <div class="d-flex w-100">
+                     <button
+                             type="button"
+                             data-value="cogt"
+                             class="{{ button_classes }} bg-dark-gray"
+                             disabled>
+                        Cognitive Testing
+                     </button>
+                     <button
+                             id="modal-health-rating"
+                             type="button"
+                             data-value="hrt"
+                             class="{{ button_classes }}">
+                        Health Rating
+                     </button>
+                     <button
+                             id="modal-emotion-rating"
+                             type="button"
+                             data-value="ert"
+                             class="{{ button_classes }}">
+                        Emotion Rating
+                     </button>
+                  </div>
+               {% else %}
+                  {% set button_classes = button_classes ~ ' davis-button-height' %}
+                  <div class="d-flex w-100 align-items-center">
+                     <button
+                             type="button"
+                             data-value="phex"
+                             class="{{ button_classes }}">
+                        Physical Exercise
+                     </button>
+                     <button
+                             type="button"
+                             data-value="meex"
+                             class="{{ button_classes }}">
+                        Cognitive Exercise
+                     </button>
+                     <button
+                             id="modal-wellbeing"
+                             type="button"
+                             data-value="wellx"
+                             class="{{ button_classes }}">
+                        Well-being Exercise
+                     </button>
+                  </div>
+               {% endif %}
+            </div>
+            <div class="modal-footer flex-row-reverse">
+               <button
+                       id="health-activities-modal-cancel"
+                       type="button"
+                       class="btn btn-primary app-bs-btn app-bs-btn-primary big-button-width font-weight-bold ignore-button js-cancel"
+                       data-dismiss="modal">
+                  Close
+               </button>
+            </div>
+         </div>
+      </div>
+   </div>
+
+   <div
+           id="health-tracking-complete-blood-pressure"
+           class="popup modal fade show"
+           tabindex="-1"
+           aria-labelledby="health-tracking-complete-blood-pressure"
+           aria-hidden="true">
+      <div class="modal-dialog modal-dialog-centered app-bs-modal app-bs-modal-fullscreen p-3">
+         <div class="modal-content">
+            <div class="modal-header">
+               <h5 class="modal-title font-medium w-100 text-center font-weight-bold mt-0">
+                  Health Tracking: Blood Pressure
+               </h5>
+            </div>
+            <div class="modal-body d-flex flex-wrap flex-column align-items-center justify-content-center">
+               <div class="keypad-input-label js-keypad-input-label p-2">Enter Current Blood Pressure</div>
+               <div class="d-flex w-100 align-items-center">
+                  <div class="d-flex flex-column flex-grow-1 align-items-center">
+                     <div class="font-medium font-weight-bold">Systolic</div>
+                     <div
+                             id="input-blood-pressure-systolic"
+                             class="mt-2 keypad-input-control black-gray-text flex-grow-1 w-100 js-input js-input-container"
+                             data-value-key="systolic"
+                             data-value="0">
+                        0
+                     </div>
+                  </div>
+                  <div class="d-flex flex-column ml-2 mr-2">
+                     <div>&nbsp;</div>
+                     <div class="gigantic-text mt-2">/</div>
+                  </div>
+                  <div class="d-flex flex-column flex-grow-1 align-items-center">
+                     <div class="font-medium font-weight-bold">Diastolic</div>
+                     <div
+                             id="input-blood-pressure-diastolic"
+                             class="mt-2 keypad-input-control black-gray-text flex-grow-1 w-100 js-input js-input-container"
+                             data-value-key="diastolic"
+                             data-value="0">
+                        0
+                     </div>
+                  </div>
+               </div>
+            </div>
+            <div class="modal-footer d-flex flex-column align-items-stretch align-items-md-baseline flex-md-row justify-content-between pt-1">
+               <button
+                       id="blood-pressure-modal-cancel"
+                       type="button"
+                       class="btn btn-primary app-bs-btn app-bs-btn-primary font-weight-bold ignore-button js-cancel"
+                       data-dismiss="modal">
+                  Cancel
+               </button>
+               <button
+                       id="blood-pressure-modal-save"
+                       type="button"
+                       class="btn btn-primary app-bs-btn app-bs-btn-primary font-weight-bold js-save ignore-button">
+                  <span class="spinner-border spinner-border-sm js-loader d-none" role="status" aria-hidden="true"></span>
+                  Save
+               </button>
+            </div>
+         </div>
+      </div>
+   </div>
+
+   <div
+           id="health-tracking-complete-value"
+           class="popup modal fade show"
+           tabindex="-1"
+           aria-labelledby="health-tracking-complete"
+           aria-hidden="true">
+      <div class="modal-dialog modal-dialog-centered app-bs-modal app-bs-modal-fullscreen p-3">
+         <div class="modal-content">
+            <div class="modal-header">
+               <h5 class="modal-title font-medium w-100 text-center font-weight-bold mt-0">
+                  <span class="js-health-tracking-exercise-type"></span>
+               </h5>
+            </div>
+            <div class="modal-body d-flex flex-wrap flex-column align-items-center justify-content-center">
+               {{ include('components/keypad.html.twig') }}
+            </div>
+            <div class="modal-footer d-flex justify-content-between pt-1">
+               <button
+                       id="numpad-cancel"
+                       type="button"
+                       class="btn btn-primary app-bs-btn app-bs-btn-primary font-weight-bold ignore-button js-cancel">
+                  Cancel
+               </button>
+               <button
+                       id="numpad-save"
+                       type="button"
+                       class="btn btn-primary app-bs-btn app-bs-btn-primary font-weight-bold ignore-button js-save">
+                  <span class="spinner-border spinner-border-sm js-loader d-none" role="status" aria-hidden="true"></span>
+                  Save
+               </button>
+            </div>
+         </div>
+      </div>
+   </div>
+
+   <div id="weight-goal-modal"
+        class="js-goal modal fade show popup"
+        tabindex="-1"
+        aria-labelledby="weight-goal-modal"
+        aria-hidden="true">
+      <div id="health-goal-update-modal-content" class="modal-dialog modal-dialog-centered app-bs-modal app-bs-modal-fullscreen p-3">
+         <div class="modal-content">
+            <div class="modal-header">
+               <h5 class="modal-title w-100 text-center font-medium font-weight-bold mt-0">Set Health Tracking Goal</h5>
+            </div>
+            <div class="modal-body d-flex flex-wrap flex-column align-items-center justify-content-center">
+               <div class="keypad-input-label font-weight-bold p-2">Goal Weight in Pounds:</div>
+               <div
+                       id="goalInput"
+                       class="keypad-input-control black-gray-text w-50 js-input-container js-input"
+                       data-health-goal-update="input"
+                       data-value="0"
+               >
+                  0
+               </div>
+            </div>
+            <div class="modal-footer d-flex justify-content-between">
+               <button
+                       id="weight-modal-cancel"
+                       type="button"
+                       class="btn btn-primary app-bs-btn app-bs-btn-primary js-cancel ignore-button"
+               >
+                  Cancel
+               </button>
+               <button
+                       id="weight-modal-save"
+                       type="button"
+                       class="btn btn-primary app-bs-btn app-bs-btn-primary ignore-button js-save"
+                       data-health-goal-update="save"
+               >
+                  <span class="spinner-border spinner-border-sm d-none js-loader" role="status" aria-hidden="true"></span>
+                  Save
+               </button>
+            </div>
+         </div>
+      </div>
+   </div>
+
+   <div id="emotion-rating-modal"
+        class="js-goal modal fade show popup"
+        tabindex="-1"
+        aria-labelledby="emotion-rating-modal"
+        aria-hidden="true">
+      <div id="emotion-rating-modal-content" class="modal-dialog modal-dialog-centered app-bs-modal app-bs-modal-fullscreen p-3">
+         <div class="modal-content">
+            <div class="modal-header">
+               <h5 class="modal-title w-100 text-center font-medium font-weight-bold mt-0">Select Emotion Rating Question</h5>
+            </div>
+            <div class="modal-body d-flex flex-wrap flex-column align-items-center justify-content-center">
+               <div class="emotion-container">
+                  <input id="emotion-happiness" type="radio" name="ert" value="0"/>
+                  <label for="emotion-happiness" class="emotion-rating">Happiness</label>
+                  <input id="emotion-stress" type="radio" name="ert" value="2"/>
+                  <label for="emotion-stress" class="emotion-rating">Stress</label>
+                  <input id="emotion-optimism" type="radio" name="ert" value="1"/>
+                  <label id="emotion-optimism-label" for="emotion-optimism" class="emotion-rating">Optimism</label>
+                  <input id="emotion-loneliness" type="radio" name="ert" value="3"/>
+                  <label id="emotion-loneliness-label" for="emotion-loneliness" class="emotion-rating">Loneliness</label>
+                  <input id="emotion-other" type="radio" name="ert" value="4"/>
+                  <label for="emotion-other" class="emotion-rating">Other</label>
+               </div>
+            </div>
+            <div class="modal-footer d-flex justify-content-between">
+               <button
+                       type="button"
+                       class="btn btn-primary app-bs-btn app-bs-btn-primary js-cancel ignore-button"
+                       id="emotion-cancel"
+               >
+                  Cancel
+               </button>
+               <button
+                       type="button"
+                       class="btn btn-primary app-bs-btn app-bs-btn-primary ignore-button js-save"
+                       id="emotion-select"
+               >
+                  Select
+               </button>
+            </div>
+         </div>
+      </div>
+   </div>
+
+   <div id="health-rating-modal"
+        class="js-goal modal fade show popup"
+        tabindex="-1"
+        aria-labelledby="health-rating-modal"
+        aria-hidden="true">
+      <div id="emotion-rating-modal-content" class="modal-dialog modal-dialog-centered app-bs-modal app-bs-modal-fullscreen p-3">
+         <div class="modal-content">
+            <div class="modal-header">
+               <h5 class="modal-title w-100 text-center font-medium font-weight-bold mt-0">Select Health Rating Question</h5>
+            </div>
+            <div class="modal-body d-flex flex-wrap flex-column align-items-center justify-content-center">
+               <div class="emotion-container">
+                  <input id="health-sleep" type="radio" name="hrt" value="0"/>
+                  <label for="health-sleep" class="emotion-rating">Quality Sleep</label>
+                  <input id="health-healthy-eating" type="radio" name="hrt" value="1"/>
+                  <label for="health-healthy-eating" class="emotion-rating">Healthy Eating</label>
+                  <input id="health-fatigue" type="radio" name="hrt" value="2"/>
+                  <label for="health-fatigue" class="emotion-rating">Fatigue</label>
+                  <input id="health-pain" type="radio" name="hrt" value="3"/>
+                  <label for="health-pain" class="emotion-rating">Pain</label>
+                  <input id="health-other" type="radio" name="hrt" value="4"/>
+                  <label for="health-other" class="emotion-rating">Other</label>
+               </div>
+            </div>
+            <div class="modal-footer d-flex justify-content-between">
+               <button
+                       type="button"
+                       class="btn btn-primary app-bs-btn app-bs-btn-primary js-cancel ignore-button"
+               >
+                  Cancel
+               </button>
+               <button
+                       type="button"
+                       class="btn btn-primary app-bs-btn app-bs-btn-primary ignore-button js-save"
+               >
+                  Select
+               </button>
+            </div>
+         </div>
+      </div>
+   </div>
+{% endblock %}
+
+{% block javascripts %}
+   {{ parent() }}
+
    <script src="/js/jquery-2.1.1.js"></script>
-  {# <script src="/js/skills/skills-quiz-1.js"></script> #}
+   {# <script src="/js/skills/skills-quiz-1.js"></script> #}
 
    <script src="/js/vanilla-calendar-skills.js"></script>
    <script src="/js/end-vanilla-calendar.js"></script>
+   <script src="{{ asset('js/common.js') }}"></script>
    <script type="application/javascript">
 
       $('#myForm').on('submit', function(e) {
@@ -570,21 +944,21 @@
       $(document).ready(function()
       {
          greenCheckTime();
-         
+
          let myCalendar = new VanillaCalendar({
             selector: "#myCalendar",
             pastDates: true,
             date: new Date(year, newMonth, day),
             todaysDate: new Date(year, newMonth, day)
          });
-   
+
          let endCalendar = new endVanillaCalendar({
             selector: "#endCalendar",
             pastDates: true,
             date: new Date(year, newMonth, day),
             todaysDate: new Date(year, newMonth, day)
          });
-   
+
       });
    </script>
 
@@ -596,7 +970,7 @@
       let timeMarkerMorning   = 1;
       let timeMarkerNoon      = 2;
       let timeMarkerAfternoon = 3;
-      
+
       // general use constants:
       let pseudoClassChecked = ":checked";
       let attributeChecked = "checked";
@@ -604,10 +978,10 @@
       let styleDisplayNone = "none";
       let styleDisplayBlock = "block";
       let inputRadio = " input[type=radio]";
-      
+
       // repeat-edit form constants:
       let repeatEditPopup = "#repeat-edit-popup";
-      
+
       // time-edit form constants:
       let timeEditHourGroup = "#{{ sthg.uname }}";
       let timeEditMinuteGroup = "#{{ stmg.uname }}";
@@ -617,7 +991,7 @@
       let timeEditCancel = "#timeEditCancel";
       let aM = "A";
       let pM = "P";
-      
+
       // time-edit-launcher constants:
       let startTimeButton =    "#start-time";
       let endTimeButton =      "#end-time";
@@ -629,7 +1003,7 @@
       let endHourField =       "#end-hour";
       let endMinuteField =     "#end-minute";
       let endMeridianField =   "#end-meridian";
-      
+
       // time-edit-relational variables:
       var timeDisplayTarget = "";
       var timeFieldTarget = "";
@@ -639,6 +1013,22 @@
       var hourSelected = 12;
       var minuteSelected = 45;
       var meridianSelected = pM;
+
+      function setModalVisible(selector, visible, adjustBody) {
+         if (visible) {
+            $(selector).css("display", "block");
+
+            if (adjustBody) {
+               $("body").addClass('modal-open');
+            }
+         } else {
+            $(selector).css("display", "none");
+
+            if (adjustBody) {
+               $("body").removeClass('modal-open');
+            }
+         }
+      }
 
       function hide(item)
       {
@@ -748,9 +1138,9 @@
       {
          const th = "tap-here";
          const tf = document.querySelector("#start-time");
-   
+
          let hasValue = $('#start-time-field').val() != '';
-   
+
          if (hasValue)
          {
             tf.classList.remove([th]);
@@ -765,9 +1155,9 @@
       {
          const th = "tap-here";
          const tf = document.querySelector("#end-time");
-   
+
          let hasValue = $('#end-time-field').val() != '';
-   
+
          if (hasValue)
          {
             tf.classList.remove([th]);
@@ -784,17 +1174,17 @@
          let hour = parseInt($(hourTarget).val());
          let minute = parseInt($(minuteTarget).val());
          let meridian = $(meridianTarget).val();
-   
+
          hourSelected = hour;
-         
+
          hourSelectinator(hourSelected);
-         
+
          minuteSelected = minute;
-         
+
          minuteSelectinator(minuteSelected);
-   
+
          meridianSelected = meridian;
-         
+
          meridianSelectinator(meridianSelected);
 
          show(timeEditPopup);
@@ -813,10 +1203,6 @@
          // clear all possibly cached selections:
          {% for row in sthg.rows %}{% for col in row.cols %}deselect("#{{ col.uid }}");
          {% endfor %}{% endfor %}
-
-         // Selects the button corresponding to the value:
-{#         {% for row in sthg.rows %}{% for col in row.cols %}selectIf(value, {{ col.value }}, "#{{ col.uid }}");#}
-{#         {% endfor %}{% endfor %}#}
       }
 
       function minuteSelectinator(value)
@@ -824,10 +1210,7 @@
          // clear all possibly cached selections:
          {% for row in stmg.rows %}{% for col in row.cols %}deselect("#{{ col.uid }}");
          {% endfor %}{% endfor %}
-   
-         // Selects the button corresponding to the value:
-{#         {% for row in stmg.rows %}{% for col in row.cols %}selectIf(value, {{ col.value }}, "#{{ col.uid }}");#}
-{#         {% endfor %}{% endfor %}#}
+
       }
 
       function meridianSelectinator(value)
@@ -835,20 +1218,16 @@
          // clear all possibly cached selections:
          {% for i in apg.options %}deselect("#{{ i.uid }}");
          {% endfor %}
-   
-         // Selects the button corresponding to the state:
-{#         {% for i in apg.options %}selectIf(value, "{{ i.value }}", "#{{ i.uid }}");#}
-{#         {% endfor %}#}
       }
 
       function greenCheckTime()
       {
          const hd = "hidden";
          const gt = document.querySelector("#green-check-time");
-   
+
          let hasStart = $(startTimeField).val() != '';
          let hasEnd = $(endTimeField).val() != '';
-   
+
          if (hasStart && hasEnd)
          {
             gt.classList.remove([hd]);
@@ -863,9 +1242,9 @@
       {
          const hd = "hidden";
          const gt = document.querySelector("#green-check-title");
-   
+
          let hasStart = $('#event-title').val() != '';
-   
+
          if (hasStart)
          {
             gt.classList.remove([hd]);
@@ -880,9 +1259,9 @@
       {
          const hd = "hidden";
          const gt = document.querySelector("#green-check-descr");
-   
+
          let hasStart = $('#event-description').val() != '';
-   
+
          if (hasStart)
          {
             gt.classList.remove([hd]);
@@ -899,7 +1278,7 @@
          {
             save = false;
          }
-         
+
          if (save)
          {
             let isStart = (hourTarget == startHourField);
@@ -913,44 +1292,44 @@
             $(meridianTarget).val(meridianSelected);
             $(timeDisplayTarget).text(entireString);
             $(timeFieldTarget).val(entireString);
-            
+
             // if the start time was edited, set the end time to 1 hour later:
             if (isStart)
             {
                let isAM = (meridianSelected == "A");
                let is11 = (hourSelected == 11);
                let is12 = (hourSelected == 12);
-               
+
                var nextHour = hourSelected + 1;
                var nextMeridian = meridianSelected;
-               
+
                if (is11 && isAM)
                {
                   nextMeridian = "P";
                }
-               
+
                if (is12 && (!isAM))
                {
                   nextHour = 1;
                }
-   
+
                let endTimeString = (nextHour + ":" + minuteString + " " + nextMeridian + "M");
-   
+
                // $(endHourField).val(nextHour);
                // $(endMeridianField).val(nextMeridian);
                // $(endTimeButton).text(endTimeString);
                // $(endTimeField).val(endTimeString);
             }
-   
+
             greenCheckTime();
          }
-   
+
          // greenCheckTime();
-         
+
          hide(timeEditPopup);
-   
+
          TapHereStart();
-         
+
          TapHereEnd();
       }
 
@@ -970,14 +1349,14 @@
             $('#day-thu-field').val(selected('#repeatDaysTh'));
             $('#day-fri-field').val(selected('#repeatDaysFr'));
             $('#day-sat-field').val(selected('#repeatDaysSa'));
-   
+
             if (selected('#repeatTypePopupDay'))
             {
                $('#repeat-frequency-field').val('day');
             }
             else if (selected('#repeatTypePopupWeek'))
             {
-               $('#repeat-frequency-field').val('week');
+               $('#repeat-frequency-field').val('weekly');
             }
             else if (selected('#repeatTypePopupMonth'))
             {
@@ -989,7 +1368,7 @@
             }
             else
             {
-               $('#repeat-frequency-field').val('');
+               $('#repeat-frequency-field').val('none');
             }
 
             if (selected('#calendarHideYes'))
@@ -1001,7 +1380,7 @@
                $('#repeat-hide-field').val('');
             }
          }
-         
+
          document.getElementById("repeat-edit-popup").style.display = "none";
       }
 
@@ -1026,12 +1405,12 @@
          {
             greenCheckTitle();
          });
-   
+
          jQuery('#event-description').keyup(function ()
          {
             greenCheckDescr();
          });
-   
+
          // respond to click on start-time-edit button:
          jQuery(startTimeButton).click(function ()
          {
@@ -1042,39 +1421,39 @@
                minuteTarget =       startMinuteField;
                meridianTarget =     startMeridianField;
                timeFieldTarget =     startTimeField;
-   
+
                document.getElementById('timeFormTitle').innerHTML =
-                  'Please Choose a Start Time';
+                       'Please Choose a Start Time';
 
                openTimeForm();
             }
          });
-   
+
          // respond to click on end-time-edit button:
          jQuery(endTimeButton).click(function ()
          {
             if (!selected("#nos-time"))
             {
-      
+
                timeDisplayTarget =  endTimeButton;
                hourTarget =         endHourField;
                minuteTarget =       endMinuteField;
                meridianTarget =     endMeridianField;
                timeFieldTarget =    endTimeField;
-   
+
                document.getElementById('timeFormTitle').innerHTML =
-                     'Please Choose an End Time';
-   
+                       'Please Choose an End Time';
+
                openTimeForm();
             }
          });
-   
+
          // respond to click on time-edit save button:
          jQuery(timeEditSave).click(function ()
          {
             closeTimeForm(true);
          });
-   
+
          // respond to click on time-edit cancel button:
          jQuery(timeEditCancel).click(function ()
          {
@@ -1082,39 +1461,39 @@
          });
 
 
-          jQuery('#event-date').click(function ()
-          {
-              document.getElementById("calendar-container").style.display = "block";
-          });
+         jQuery('#event-date').click(function ()
+         {
+            document.getElementById("calendar-container").style.display = "block";
+         });
 
-          jQuery('#calendar-cancel').click(function ()
-          {
-              document.getElementById("calendar-container").style.display = "none";
-          });
+         jQuery('#calendar-cancel').click(function ()
+         {
+            document.getElementById("calendar-container").style.display = "none";
+         });
 
-          jQuery('#calendar-ok').click(function ()
-          {
-             // copy the selected date from calendar to the event date field
-             let input = document.getElementsByClassName("vanilla-calendar-date--selected");
-             let dateText = input[0].getAttribute("data-calendar-date");
-             let dateValue = input[0].getAttribute("data-calendar-date-field");
-              document.getElementById("event-date").innerHTML = dateText;
-             $('#event-date-field').val(dateValue);
+         jQuery('#calendar-ok').click(function ()
+         {
+            // copy the selected date from calendar to the event date field
+            let input = document.getElementsByClassName("vanilla-calendar-date--selected");
+            let dateText = input[0].getAttribute("data-calendar-date");
+            let dateValue = input[0].getAttribute("data-calendar-date-field");
+            document.getElementById("event-date").innerHTML = dateText;
+            $('#event-date-field').val(dateValue);
 
-              document.getElementById("calendar-container").style.display = "none";
-          });
-          
-          // repeat-end-container
+            document.getElementById("calendar-container").style.display = "none";
+         });
+
+         // repeat-end-container
          jQuery('#repeat-end-date').click(function ()
          {
             document.getElementById("repeat-end-container").style.display = "block";
          });
-   
+
          jQuery('#calendar-cancel').click(function ()
          {
             document.getElementById("repeat-end-container").style.display = "none";
          });
-   
+
          jQuery('#end-calendar-ok').click(function ()
          {
             // copy the selected date from calendar to the event date field
@@ -1123,7 +1502,7 @@
             let dateValue = input[0].getAttribute("data-calendar-date-field");
             document.getElementById("repeat-end-date").innerHTML = dateText;
             $('#end-repeat-date-field').val(dateValue);
-      
+
             document.getElementById("repeat-end-container").style.display = "none";
          });
 
@@ -1138,7 +1517,7 @@
                deselect("#reminderSpanSixty");
             }
          });
-   
+
          jQuery('#reminderSpanStart').click(function ()
          {
             if (selected("#reminderSpanStart"))
@@ -1146,7 +1525,7 @@
                deselect("#reminderSpanNone");
             }
          });
-   
+
          jQuery('#reminderSpanTen').click(function ()
          {
             if (selected("#reminderSpanTen"))
@@ -1154,7 +1533,7 @@
                deselect("#reminderSpanNone");
             }
          });
-   
+
          jQuery('#reminderSpanFifteen').click(function ()
          {
             if (selected("#reminderSpanFifteen"))
@@ -1162,7 +1541,7 @@
                deselect("#reminderSpanNone");
             }
          });
-   
+
          jQuery('#reminderSpanThirty').click(function ()
          {
             if (selected("#reminderSpanThirty"))
@@ -1170,7 +1549,7 @@
                deselect("#reminderSpanNone");
             }
          });
-   
+
          jQuery('#reminderSpanSixty').click(function ()
          {
             if (selected("#reminderSpanSixty"))
@@ -1178,14 +1557,14 @@
                deselect("#reminderSpanNone");
             }
          });
-   
+
          jQuery('#nos-time').click(function ()
          {
             const sd = "disabled";
             const st = document.querySelector("#start-time");
             const et = document.querySelector("#end-time");
             const ro = document.querySelector("#reminder-options");
-   
+
             if (selected("#nos-time"))
             {
                st.classList.add(sd);
@@ -1199,28 +1578,28 @@
                ro.classList.remove([sd]);
             }
          });
-   
+
          jQuery('#repeatTypeDay').click(function ()
          {
             select('#repeatTypePopupDay');
-            
+
             openRepeatForm();
          });
-   
+
          jQuery('#repeatTypeWeek').click(function ()
          {
             select('#repeatTypePopupWeek');
-   
+
             enable('#weekdaysPopupGroup');
-   
+
             openRepeatForm();
          });
-   
-   
+
+
          jQuery('#repeatTypePopupDay').click(function ()
          {
             select('#repeatTypeDay');
-   
+
             if (selected('#repeatTypePopupWeek'))
             {
                enable('#weekdaysPopupGroup');
@@ -1230,11 +1609,11 @@
                disable('#weekdaysPopupGroup');
             }
          });
-   
+
          jQuery('#repeatTypePopupWeek').click(function ()
          {
             select('#repeatTypeWeek');
-   
+
             if (selected('#repeatTypePopupWeek'))
             {
                enable('#weekdaysPopupGroup');
@@ -1244,11 +1623,11 @@
                disable('#weekdaysPopupGroup');
             }
          });
-   
+
          jQuery('#repeatTypePopupMonth').click(function ()
          {
             select('#repeatTypeMonth');
-   
+
             if (selected('#repeatTypePopupWeek'))
             {
                enable('#weekdaysPopupGroup');
@@ -1258,11 +1637,11 @@
                disable('#weekdaysPopupGroup');
             }
          });
-   
+
          jQuery('#repeatTypePopupYear').click(function ()
          {
             select('#repeatTypeYear');
-   
+
             if (selected('#repeatTypePopupWeek'))
             {
                enable('#weekdaysPopupGroup');
@@ -1272,27 +1651,450 @@
                disable('#weekdaysPopupGroup');
             }
          });
-   
+
          jQuery('#repeatTypeMonth').click(function ()
          {
             select('#repeatTypePopupMonth');
-   
+
             openRepeatForm();
          });
-   
+
          jQuery('#repeatTypeYear').click(function ()
          {
             select('#repeatTypePopupYear');
-   
+
             openRepeatForm();
          });
       });
 
+      class HealthModal {
+         constructor(element) {
+            this.$element = $(element);
+            this.$closeButton = this.$element.find(".js-cancel");
+            this.saveButton = new LoadingButton(this.$element.find('.js-save')[0]);
+            this.saveButton.on("click", () => {
+               this.save();
+               $("#health-activities-modal").css("display", "none");
+            })
+
+            this.$closeButton.on("click", () => {
+               this.close();
+            })
+         }
+
+         save() {
+            // Do nothing, expect subclass to fill out if needed
+         }
+
+         open() {
+            $("body").addClass("modal-open");
+            this.$element.css("display", "block");
+         }
+
+         close() {
+            this.$element.css("display", "none");
+            $("body").removeClass("modal-open");
+         }
+      }
+
+      class EmotionRatingModal extends HealthModal {
+         constructor(element) {
+            super(element);
+
+            this.$element.find('input[name=ert]').on("click", (event) => {
+               const value = $(event.currentTarget).val();
+               $("input[name=healthTrackTypeEmotionRating]").val(value);
+            });
+         }
+         save() {
+            this.close();
+            $("#health-activities-modal").css("display", "none");
+         }
+      }
+
+      class HealthRatingModal extends HealthModal {
+         constructor(element) {
+            super(element);
+
+            this.$element.find('input[name=hrt]').on("click", (event) => {
+               const value = $(event.currentTarget).val();
+               $("input[name=healthTrackTypeHealthRating]").val(value);
+            });
+         }
+         save() {
+            this.close();
+         }
+      }
+
+      class HealthTrackingModal {
+         /**
+          * @param element { HTMLElement }
+          * @param inputModal { KeypadModal }
+          */
+         constructor(element, inputModal) {
+            this.element = element;
+            this.$element = $(element);
+            this.healthTrackType = null;
+            this.data = null;
+            this.healthTrackingInputModal = inputModal;
+            this.$healthTrackingComplete = $(element);
+            this.showingNumpad = false;
+
+            this.rootDataset = {};
+
+            const $saveButtonElement = this.$healthTrackingComplete.find('.js-save');
+            this.saveButton = new LoadingButton($saveButtonElement[0]);
+            this.saveButton.on('click', (event) => {
+               this.save();
+            })
+
+            this.$cancelButton = this.$element.find('.js-cancel');
+            this.$cancelButton.on('click', () => {
+               console.log("cancel");
+               this.$element.css('display', 'none');
+               $('body').removeClass('modal-open');
+            });
+
+            this.$healthTrackingComplete.find('.js-input-container').on('click', (event) => {
+               this.onInputSelected(event);
+            });
+
+
+            // We don't want multiple modals popping up, so when this one is hidden
+            // check if we're trying to open the numpad entry modal. If we are, open it.
+            this.$element.on('hidden.bs.modal', () => {
+               if (this.showingNumpad) {
+                  this.healthTrackingInputModal.open({
+                     value: this.getValue(),
+                     healthTrackTypeDisplay: this.data.healthTrackTypeDisplay
+                  });
+               }
+            })
+         }
+
+         getData() {
+            return $('#goalInput').data('value');
+         }
+
+         save() {
+            this.$element.css("display", "none");
+            $("body").removeClass("modal-open");
+         }
+
+         onInputSelected(event) {
+            this.showingNumpad = true;
+
+            this.healthTrackingInputModal.closeCallback = (event, value) => {
+               this.showingNumpad = false;
+               if (value) {
+                  this.setValue(value);
+               }
+               this.$element.modal('show');
+
+               $("body").addClass('modal-open');
+               this.$element.css("display", "block");
+            };
+
+            // This will eventually trigger the hidden.bs.modal event, which will open the numpad
+            $("body").removeClass('modal-open');
+            this.$element.css("display", "none");
+         }
+
+         setSaveEnabled(enabled) {
+            const $healthTrackingComplete = $(this.element);
+
+            if (enabled) {
+               $healthTrackingComplete.find('.js-save-and-view-graph').removeAttr('disabled');
+               $healthTrackingComplete.find('.js-save').removeAttr('disabled');
+            } else {
+               $healthTrackingComplete.find('.js-save-and-view-graph').attr('disabled', true);
+               $healthTrackingComplete.find('.js-save').attr('disabled', true);
+            }
+         }
+
+         setValue(value) {
+            this.setSaveEnabled(value !== '');
+
+            const $input = $(this.element).find('.js-input');
+            if (value === '') {
+               $input.text('Tap Here');
+               $input.addClass('text-light-gray');
+            } else {
+               $input.text(value);
+               $input.removeClass('text-light-gray');
+            }
+
+            $input[0].dataset.value = value;
+         }
+
+         getValue() {
+            return $(this.element).find('.js-input')[0].dataset.value;
+         }
+
+         open(data) {
+            this.data = data;
+            this.sourceCheckbox = data.source;
+            this.element.dataset.eventId = data.id;
+            this.setValue('');
+
+            const $element = $(this.element);
+            const $modalTitle = $element.find('.modal-title');
+            $element.find('.js-health-tracking-exercise-type').text(data.healthTrackTypeDisplay);
+
+            const $exerciseTypeMessage = $element.find('.js-keypad-input-label');
+
+            $modalTitle.removeClass('d-none');
+            this.$element.find('.js-input').removeClass('d-none');
+            // TODO TODAY
+            switch(data.healthTrackType) {
+               case 'phex':
+                  $exerciseTypeMessage.text('Enter Physical Exercise Minutes');
+                  this.$element.find('.js-input')[0].dataset.element = this.rootDataset.elementPhysicalTracking;
+                  this.$element.find('.js-save')[0].dataset.element = this.rootDataset.elementPhysicalSave;
+                  this.$element.find('.js-save-and-view-graph')[0].dataset.element = this.rootDataset.elementPhysicalSaveAndViewGraph;
+                  this.$element.find('.js-cancel')[0].dataset.element = this.rootDataset.elementPhysicalCancel;
+                  break;
+               case 'wellx':
+                  $exerciseTypeMessage.text('Enter Number of Well-being Exercises');
+                  this.$element.find('.js-input')[0].dataset.element = this.rootDataset.elementWellbeingTracking;
+                  this.$element.find('.js-save')[0].dataset.element = this.rootDataset.elementWellbeingSave;
+                  this.$element.find('.js-save-and-view-graph')[0].dataset.element = this.rootDataset.elementWellbeingSaveAndViewGraph;
+                  this.$element.find('.js-cancel')[0].dataset.element = this.rootDataset.elementWellbeingCancel;
+                  break;
+               case 'meex':
+                  $exerciseTypeMessage.text('Enter Number of Cognitive Exercises');
+                  this.$element.find('.js-input')[0].dataset.element = this.rootDataset.elementCognitiveTracking;
+                  this.$element.find('.js-save')[0].dataset.element = this.rootDataset.elementCognitiveSave;
+                  this.$element.find('.js-save-and-view-graph')[0].dataset.element = this.rootDataset.elementCognitiveSaveAndViewGraph;
+                  this.$element.find('.js-cancel')[0].dataset.element = this.rootDataset.elementCognitiveCancel;
+                  break;
+               case 'weight':
+                  $exerciseTypeMessage.text('Enter Current Weight in Pounds:');
+                  this.$element.find('.js-input')[0].dataset.element = this.rootDataset.elementWeightTracking;
+                  this.$element.find('.js-save')[0].dataset.element = this.rootDataset.elementWeightSave;
+                  this.$element.find('.js-save-and-view-graph')[0].dataset.element = this.rootDataset.elementWeightSaveAndViewGraph;
+                  this.$element.find('.js-cancel')[0].dataset.element = this.rootDataset.elementWeightCancel;
+                  break;
+               case 'cogt':
+                  $exerciseTypeMessage.text('Complete this event on your iPad');
+                  this.$element.find('.js-input').addClass('d-none');
+                  $modalTitle.addClass('d-none');
+            }
+
+            $element.find('[health-tracking-type]').val(data.healthTrackType);
+
+            this.$element.modal('show');
+         }
+      }
+
+      class BloodPressureHealthTrackingModal extends HealthTrackingModal {
+         constructor(element, inputModal) {
+            super(element, inputModal);
+         }
+
+         areBothValuesSet() {
+            const values = this.getValue();
+            return values['systolic'] !== '' && values['diastolic'] !== '';
+         }
+
+         setValueSystolic(value) {
+            const systolic = value;
+
+            const $inputSystolic = $(this.element).find('.js-input[data-value-key=systolic]');
+
+            if(systolic === '') {
+               $inputSystolic.text('Tap Here');
+               $inputSystolic.addClass('text-light-gray');
+            } else {
+               $inputSystolic.text(systolic);
+               $inputSystolic.removeClass('text-light-gray');
+            }
+
+            $inputSystolic[0].dataset.value = systolic;
+
+            this.setSaveEnabled(this.areBothValuesSet());
+         }
+
+         setValueDiastolic(value) {
+            const diastolic = value;
+            const $inputDiastolic = $(this.element).find('.js-input[data-value-key=diastolic]');
+
+            if(diastolic === '') {
+               $inputDiastolic.text('Tap Here');
+               $inputDiastolic.addClass('text-light-gray');
+            } else {
+               $inputDiastolic.text(diastolic);
+               $inputDiastolic.removeClass('text-light-gray');
+            }
+
+            $inputDiastolic[0].dataset.value = diastolic;
+
+            this.setSaveEnabled(this.areBothValuesSet());
+         }
+
+         setValue(value) {
+            this.setValueSystolic(value.systolic);
+            this.setValueDiastolic(value.diastolic);
+         }
+
+         getValue() {
+            const values = {};
+
+            $(this.element).find('.js-input').each((index, element) => {
+               const key = element.dataset.valueKey;
+
+               values[key] = element.dataset.value;
+            });
+
+            return values;
+         }
+
+         onInputSelected(event) {
+            const key = event.currentTarget.dataset.valueKey;
+
+            this.healthTrackingInputModal.closeCallback = (event, value) => {
+               if (!value) {
+                  return;
+               }
+
+               if (key === 'systolic') {
+                  this.setValueSystolic(value);
+               } else {
+                  this.setValueDiastolic(value);
+               }
+            };
+
+            if (key === 'systolic') {
+               this.healthTrackingInputModal.open({
+                  value: this.getValue().systolic,
+                  healthTrackTypeDisplay: "Enter value for Blood Pressure: Systolic"
+               });
+            } else {
+               this.healthTrackingInputModal.open({
+                  value: this.getValue().diastolic,
+                  healthTrackTypeDisplay: "Enter value for Blood Pressure: Diastolic"
+               });
+            }
+         }
+
+         getData() {
+            return this.getValue();
+         }
+
+         open(data) {
+            $("body").addClass('modal-open');
+            $("#health-activities-modal").css("display", "none");
+            $("#health-tracking-complete-blood-pressure").css("display", "block");
+
+            this.data = {
+               healthTrackTypeDisplay: "healthTrackTypeDisplay",
+            };
+
+            this.setValue({
+               systolic: '',
+               diastolic: '',
+            });
+         }
+      }
+
+      class WeightHealthTrackingModal extends HealthTrackingModal {
+         constructor(element, inputModal) {
+            super(element, inputModal);
+         }
+
+         getData() {
+            return this.getValue();
+         }
+
+         open(data) {
+            $("body").addClass('modal-open');
+            $("#health-activities-modal").css("display", "none");
+            $("#weight-goal-modal").css("display", "block");
+         }
+
+         onInputSelected(event) {
+            this.healthTrackingInputModal.closeCallback = (event, value) => {
+               this.setValue(value);
+               this.$element.css('display', 'block');
+               $("body").addClass('modal-open');
+            };
+
+            this.$element.css('display', 'none');
+
+            this.healthTrackingInputModal.open({
+               value: this.getValue(),
+               healthTrackTypeDisplay: "Enter value for Goal Weight"
+            })
+         }
+      }
+
+      $(document).ready(() => {
+         const healthTrackingInputModal = new KeypadModal(document.getElementById('health-tracking-complete-value'));
+         const healthTrackingCompleteBloodPressureModal = new BloodPressureHealthTrackingModal(document.getElementById('health-tracking-complete-blood-pressure'), healthTrackingInputModal);
+         const healthTrackingCompleteWeightModal = new WeightHealthTrackingModal(document.getElementById("weight-goal-modal"), healthTrackingInputModal);
+         const emotionRatingModal = new EmotionRatingModal(document.getElementById("emotion-rating-modal"));
+         const healthRatingModal = new HealthRatingModal(document.getElementById("health-rating-modal"));
+
+         jQuery("[name=healthTrack]").on("click", function(event) {
+            const on = event.currentTarget.value === "YES";
+
+            // TODO-Review
+            if (on) {
+               $("body").addClass('modal-open');
+               $("#health-activities-modal").css("display", "block");
+            } else {
+               $("body").removeClass('modal-open');
+               $("#health-activities-modal").css("display", "none");
+            }
+         });
+
+         jQuery("#health-activities-modal .js-cancel").on('click', function(event) {
+            $("body").removeClass('modal-open');
+            $("#health-activities-modal").css("display", "none");
+         });
+
+         jQuery("#modal-blood-pressure").on('click', function(event) {
+            // TODO-Review
+            healthTrackingCompleteBloodPressureModal.open({});
+         });
+
+         jQuery("#modal-weight").on('click', function(event){
+            // TODO-Review
+            healthTrackingCompleteWeightModal.open({});
+         });
+
+         jQuery(".js-health-track").on('click', function(event) {
+            const healthTrackType = event.currentTarget.dataset.value;
+            $("input[name=healthTrackType]").val(healthTrackType);
+
+            switch(healthTrackType) {
+               case "ert":
+                 emotionRatingModal.open();
+                  break;
+               case "hrt":
+                  healthRatingModal.open();
+                  break;
+               default:
+                  $("#health-activities-modal").css("display", "none");
+                  $("body").removeClass("modal-open");
+            }
+         });
+
+         jQuery("#modal-wellbeing").on('click', function(event) {
+            $("body").removeClass('modal-open');
+            $("#health-activities-modal").css("display", "none");
+         });
+
+         jQuery("#weight-goal-modal .js-cancel").on('click', function(event) {
+            $("body").removeClass('modal-open');
+            $("#weight-goal-modal").css("display", "none");
+         });
+      });
    </script>
-   
-{# script to call walkthough step functions #}
-<script>
-   // Reference: https://stackoverflow.com/questions/28295870/how-to-pass-parameters-through-iframe-from-parent-html?noredirect=1&lq=1
+
+   {# script to call walkthough step functions #}
+   <script>
+      // Reference: https://stackoverflow.com/questions/28295870/how-to-pass-parameters-through-iframe-from-parent-html?noredirect=1&lq=1
       function getRunCount(runCount) {
          var url = window.location.search.substring(1);
          var qArray = url.split('&');
@@ -1302,8 +2104,8 @@
                return pArr[1];
          }
       }
-      var old_rc = parseInt(getRunCount("rc"));  //rc = run count: how many times a page has been run to determine the steps needed
-      var rc = old_rc + 1;
+      old_rc = parseInt(getRunCount("rc"));  //rc = run count: how many times a page has been run to determine the steps needed
+      rc = old_rc + 1;
 
       if (old_rc == 4) {
          // Get Skills Quiz number from query string
@@ -1316,7 +2118,7 @@
                   return pArr[1];
             }
          }
-         var sq = parseInt(getSkillsQuiz("sq"));
+         sq = parseInt(getSkillsQuiz("sq"));
          createEvent3(sq); // sq = skills quiz id num
       }  else if (old_rc == 2) { // run the second set of steps from SQ
          // Get Skills Quiz number from query string
@@ -1329,10 +2131,10 @@
                   return pArr[1];
             }
          }
-         var sq = parseInt(getSkillsQuiz("sq"));
+         sq = parseInt(getSkillsQuiz("sq"));
          createEvent2(sq); // sq = skills quiz id num
       }  else { // run the first set of steps from SQ or SQ from lesson 2
-         // Get Skills Quiz number from query string 
+         // Get Skills Quiz number from query string
          function getSkillsQuiz(quizNum) {
             var url = window.location.search.substring(1);
             var qArray = url.split('&');
@@ -1342,13 +2144,10 @@
                   return pArr[1];
             }
          }
-         
-         var sq = parseInt(getSkillsQuiz("sq"));
+
+         sq = parseInt(getSkillsQuiz("sq"));
          createEvent(sq); // sq = skills quiz id num
       }
-      
-</script>
- 
+
+   </script>
 {% endblock %}
-
-

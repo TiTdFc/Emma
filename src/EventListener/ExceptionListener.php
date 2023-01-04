@@ -86,6 +86,10 @@ class ExceptionListener
         }
 
         $data = json_decode($this->requestStack->getCurrentRequest()->getContent(), true);
+        if (null === $data) {
+            return null;
+        }
+
         if (array_key_exists('user', $data)) {
             $userId = $data['user']['participantId'];
             $userToken = $data['user']['token'];
@@ -98,6 +102,10 @@ class ExceptionListener
             $userToken = $data['token'];
 
             return $this->userRepository->findOneBy(['id' => $userId, 'token' => $userToken]);
+        }
+
+        if (array_key_exists('username', $data)) {
+            return $this->userRepository->findOneBy(['username' => $data['username']]);
         }
 
         return null;
@@ -171,15 +179,16 @@ class ExceptionListener
         $userAgent = $event->getRequest()->headers->get('user-agent');
 
         $appVersion = $event->getRequest()->headers->get('dmn-app-version');
+        $ip = $event->getRequest()->getClientIp();
 
         try {
-            $this->sendSlackMessage($exception, $url, $userAgent, $appVersion);
+            $this->sendSlackMessage($exception, $url, $userAgent, $appVersion, $ip);
         } catch (Exception $e) {
             $this->sendSlackMessage($e, null, "PHP", null);
         }
     }
 
-    public function sendSlackMessage(Throwable $exception, ?string $url = null, ?string $userAgent = null, ?string $appVersion = null)
+    public function sendSlackMessage(Throwable $exception, ?string $url = null, ?string $userAgent = null, ?string $appVersion = null, ?string $ip = null)
     {
         $header = "Exception";
         // HttpExceptionInterface is a special type of exception that
@@ -225,6 +234,11 @@ class ExceptionListener
 
         $userMessage = "User ID: " . $userId;
         $options = $options->block((new SlackSectionBlock())->text($userMessage));
+
+        if (null !== $ip) {
+            $ipAddressMessage = "IP: " . $ip;
+            $options = $options->block((new SlackSectionBlock())->text($ipAddressMessage));
+        }
 
         if (null !== $userAgent) {
             $deviceMessage = "User Agent: " . $userAgent;

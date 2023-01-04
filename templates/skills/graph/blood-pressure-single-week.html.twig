@@ -1,0 +1,108 @@
+{% extends 'graph/graph_weekly.html.twig' %}
+
+{% block title %}Blood Pressure{% endblock %}
+
+{% block body %}
+    <div class="p-3">
+        {% if show_breadcrumbs %}
+        <nav aria-label="breadcrumb">
+            <ol class="breadcrumb">
+                <li class="breadcrumb-item"><a href="{{ path('app_graph_index') }}">Graphs</a></li>
+                <li class="breadcrumb-item active" aria-current="page">Blood Pressure</li>
+            </ol>
+        </nav>
+        {% endif %}
+
+        {% if show_form %}
+            {{ include('graph/partials/_date_range.html.twig') }}
+        {% endif %}
+
+        <div class="goal-title goal-box text-center">Blood Pressure Goal: {{ report.goal.systolic }}/{{ report.goal.diastolic }}</div>
+        <div class="graph-header mt-3">
+            <div class="graph-title">This Week's Blood Pressure</div>
+        </div>
+        <div>
+            <div
+                    data-controller="apex-graph"
+                    data-options="{{ report.toArray|json_encode|e('html_attr') }}">
+            </div>
+
+            {% if report.miscData %}
+            <div
+                    style="position: relative; left: calc(71px - 5.5%); width: calc(100vw - 71px - 42px); top: -21px"
+                    class="graph-box-grid">
+                {% for row in report.miscData.rows %}
+                    {% set outerLoopIndex = loop.index %}
+                    {% set rowClasses = '' %}
+                    {% if not loop.last %}
+                        {% set rowClasses = 'border-bottom-0' %}
+                    {% endif %}
+                    <div class="graph-box-row">
+
+                        {% if loop.index == 1 %}
+                            <div class="graph-box-sizing graph-border-right graph-border-left-fake"></div>
+                        {% endif %}
+                        {% if loop.index == 2 %}
+                            <div class="graph-box graph-border-left border-bottom-0 d-flex justify-content-center align-items-center">
+                                <div class="small-box bg-blue ml-1 mr-1"></div>
+                                S
+                            </div>
+                        {% endif %}
+                        {% if loop.index == 3 %}
+                            <div class="graph-box graph-border-left d-flex justify-content-center align-items-center">
+                                <div class="small-box bg-orange ml-1 mr-1"></div>
+                                D
+                            </div>
+                        {% endif %}
+                        {% for rowItem in row %}
+                            <div
+                                {% if outerLoopIndex == 1 %}
+                                data-truncate-me="{{ rowItem }}"
+                                {% endif %}
+                                class="graph-box {{ rowClasses }}">
+                                {{ rowItem }}
+                            </div>
+                        {% endfor %}
+                    </div>
+                {% endfor %}
+
+            </div>
+            {% endif %}
+
+            <div class="border d-inline-block p-2">
+                <h4 class="h5">Legend</h4>
+                <div class="d-flex align-items-center">
+                    <div class="small-box bg-blue ml-1 mr-1"></div>
+                    Systolic
+                </div>
+                <div class="d-flex align-items-center">
+                    <div class="small-box bg-orange ml-1 mr-1"></div>
+                    Diastolic
+                </div>
+            </div>
+        </div>
+    </div>
+{% endblock %}
+
+{% block javascripts %}
+    {{ parent() }}
+
+    <script>
+        function adjustText() {
+            const width = document.documentElement.clientWidth;
+            console.log('resize', width);
+            $("[data-truncate-me]").each((index, item) => {
+                const fullText = item.dataset.truncateMe;
+                item.innerHTML = width <= 530 ? fullText[0] : fullText;
+            })
+        }
+
+        $(document).ready(() => {
+            adjustText();
+        })
+
+        $(window).on('resize', () => {
+            adjustText();
+        })
+    </script>
+{% endblock %}

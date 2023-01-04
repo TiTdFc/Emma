@@ -15,6 +15,7 @@
             width: 100vw;
             height: 100vh;
             display: flex;
+            flex-direction: column;
             align-items: center;
             justify-content: center;
             background-color: rgb(245, 245, 245);
@@ -25,6 +26,10 @@
             border: 1px solid lightgray;
             padding: 10px;
             border-radius: 6px;
+        }
+
+        .training-form {
+            margin-top: 20px;
         }
     </style>
 {% endblock %}
@@ -69,12 +74,30 @@
 
         <br />
         <br />
-
-        <a href="/user-download">Download the Production App</a>
+        <ul>
+            <li><a href="/user-download">Download the Emma App</a></li>
+        </ul>
 
     </form>
 
+    <form method="post" class="training-form">
 
+        <h1 class="h3 mb-3 text-center font-weight-normal">Sign in to WSU Training</h1>
+        <label for="inputUsername1">Username</label>
+        <input type="text" autocapitalize="none" value="{{ last_username }}" name="username" id="inputUsername1" class="form-control" required autofocus>
+        <label for="inputPassword1">Password</label>
+        <input type="password" name="password" id="inputPassword1" class="form-control" required>
 
+        <input type="hidden" name="_target_path" value="{{ path('lesson_list') }}"/>
+        <input type="hidden" name="_csrf_token" value="{{ csrf_token('authenticate') }}">
+
+        <br />
+        <button class="btn btn-lg btn-primary w-100" type="submit">
+            Sign in
+        </button>
+
+        <br />
+        <br />
+    </form>
 </div>
 {% endblock %}

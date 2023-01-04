@@ -1053,8 +1053,11 @@ class APIController extends AbstractController
     {
         $message = "Success";
         try {
-
             $user = $this->getUser();
+            if (!$user) {
+                return new Response(json_encode("Fail"));
+            }
+
             $entityManager = $this->getDoctrine()->getManager();
             $userLog = new UserLog();
 
@@ -1067,7 +1070,6 @@ class APIController extends AbstractController
             $entityManager->flush();
 
         } catch (\Exception $e) {
-
             $message = "Fail";
         }
 
