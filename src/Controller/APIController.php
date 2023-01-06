@@ -1142,6 +1142,18 @@ class APIController extends AbstractController
                 if ($gsLesson == 3) {
                     $gsData->setGoal("Plan to use my EMMA app to create a daily To Do List.");
                 }
+	            if ($gsLesson == 4) {
+		            $gsData->setGoal("What is a long-term goal you would like to work toward?");
+	            }
+	            if ($gsLesson == 5) {
+		            $gsData->setGoal("Use your EMMA app in a new way!");
+	            }
+	            if ($gsLesson == 6) {
+		            $gsData->setGoal("Use your EMMA app to improve brain health!");
+	            }
+	            if ($gsLesson == 1) {
+		            $gsData->setGoal("To keep EMMA with me at all times.");
+	            }
             }
 
             $gsData->setWhen($request->query->get("when"));
@@ -1187,6 +1199,19 @@ class APIController extends AbstractController
                 if ($gsLesson == 3) {
                     $gsData->setGoal("Plan to use my EMMA app to create a daily To Do List.");
                 }
+	            if ($gsLesson == 4) {
+		            $gsData->setGoal("What is a long-term goal you would like to work toward?");
+	            }
+	            if ($gsLesson == 5) {
+		            $gsData->setGoal("Use your EMMA app in a new way!");
+	            }
+	            if ($gsLesson == 6) {
+		            $gsData->setGoal("Use your EMMA app to improve brain health!");
+	            }
+				if ($gsLesson == 1) {
+	                $gsData->setGoal("To keep EMMA with me at all times.");
+	            }
+
             }
 
             $gsData->setWhere($request->query->get("where"));
