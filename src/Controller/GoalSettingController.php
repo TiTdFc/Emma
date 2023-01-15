@@ -35,8 +35,13 @@ class GoalSettingController extends AbstractController
 	 */
 	public function goalSettingPlanTemplate(Request $request)
 	{
-		$userId = $request->get('userId');
-		$lessonId = $request->get('lessonId');
+		if (!$request->isMethod('POST')) {
+			return null;
+		}
+
+		$userId = $request->request->get('userId');
+		$password = $request->request->get('password');
+		$lessonId = $request->request->get('lessonId');
 
 		$doctrine = $this->getDoctrine();
 
