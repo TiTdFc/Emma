@@ -37,6 +37,8 @@ services:
             - { name: kernel.event_listener, event: kernel.request }
 
     App\EventListener\ExceptionListener:
+        calls:
+            - setSendSlackMessages: ['%env(bool:SEND_SLACK_ERRORS)%']
         tags:
             - { name: kernel.event_listener, event: kernel.exception }
 
