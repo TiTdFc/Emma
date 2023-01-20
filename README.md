@@ -1,5 +1,11 @@
 # DMN
 
+## Variables
+
+Exceptions are sent to a slack channel by default.
+If you want to turn this off for local development, create a `.env.local` file
+and add `SEND_SLACK_ERRORS=false` to it.
+
 ## Interactions
 
 DMN tracks various interactions in the system and stores them in the 

@@ -16,10 +16,14 @@ use App\Entity\GoalSettingTwo;
 use App\Entity\Page;
 use App\Entity\User;
 use App\Entity\WebFormOneData;
+use App\Utility\UserService;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
+use Symfony\Component\HttpKernel\Exception\BadRequestHttpException;
+use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 use Symfony\Component\Routing\Annotation\Route;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
+use Symfony\Component\Security\Core\Encoder\UserPasswordEncoderInterface;
 
 /**
  * Class GoalSettingController
@@ -28,28 +32,22 @@ use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 class GoalSettingController extends AbstractController
 {
 	/**
-	 * @Route("/goal/plan-template", name="goal_plan_template", methods={"POST"})
+	 * @Route("/api/goal/plan-template/{lessonId}", name="goal_plan_template", methods={"POST"})
 	 *
 	 * @param Request $request
 	 * @return Response
 	 */
-	public function goalSettingPlanTemplate(Request $request)
+	public function goalSettingPlanTemplate(
+        Request $request,
+        UserService $userService,
+        int $lessonId)
 	{
-		if (!$request->isMethod('POST')) {
-			return null;
-		}
+        $doctrine = $this->getDoctrine();
 
-		$userId = $request->request->get('userId');
-		$password = $request->request->get('password');
-		$lessonId = $request->request->get('lessonId');
-
-		$doctrine = $this->getDoctrine();
-
-		$userRepo = $doctrine->getRepository(User::class);
-		$user = $userRepo->findOneByOrException(array('id' => $userId));
+        $user = $userService->getUserFromPostData();
 
 		$gsRepo = $doctrine->getRepository(GoalSettingData::class);
-		$gsd = $gsRepo->findOneBy(array('id' => $userId, 'lessonId' => $lessonId));
+		$gsd = $gsRepo->findOneBy(array('userId' => $user->getId(), 'lessonId' => $lessonId));
 
 		return $this->render('web_views/goals_plan_template.html.twig', array(
 			'user'  => $user,

@@ -48,6 +48,11 @@ class ExceptionListener
      */
     private $userRepository;
 
+    /**
+     * @var boolean
+     */
+    private $sendSlackMessages;
+
     /** @var array key => bool where key is a path to skip */
     private static $skipList = [
         '.env' => true,
@@ -77,6 +82,7 @@ class ExceptionListener
         $this->logger = $logger;
         $this->requestStack = $requestStack;
         $this->userRepository = $userRepository;
+        $this->sendSlackMessages = true;
     }
 
     private function getUser() {
@@ -274,6 +280,22 @@ class ExceptionListener
 
         $chatMessage->options($options);
 
-        $this->chatter->send($chatMessage);
+        if ($this->sendSlackMessages) {
+            $this->chatter->send($chatMessage);
+        }
+    }
+
+    /**
+     * If true, will send applicable slack messages.
+     * If false, will not send any messages. False is more for local work/debugging,
+     * where you don't want your errors during development to go through.
+     * @param bool $sendSlackMessages
+     * @return ExceptionListener
+     */
+    public function setSendSlackMessages(bool $sendSlackMessages)
+    {
+        $this->sendSlackMessages = $sendSlackMessages;
+
+        return $this;
     }
 }
