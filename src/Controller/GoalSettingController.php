@@ -47,7 +47,7 @@ class GoalSettingController extends AbstractController
         $user = $userService->getUserFromPostData();
 
 		$gsRepo = $doctrine->getRepository(GoalSettingData::class);
-		$gsd = $gsRepo->findOneBy(array('id' => $user->getId(), 'lessonId' => $lessonId));
+		$gsd = $gsRepo->findOneBy(array('userId' => $user->getId(), 'lessonId' => $lessonId));
 
 		return $this->render('web_views/goals_plan_template.html.twig', array(
 			'user'  => $user,
