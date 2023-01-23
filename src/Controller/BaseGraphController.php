@@ -1012,7 +1012,7 @@ abstract class BaseGraphController extends BaseController
 
         $report = $this->getReportService()->cognitiveSingleWeekReport($user, $start, $end);
 
-        $this->eventDispatcher->dispatch(new GraphEvent($request, LoadedUser::fromWeb($this->getUser())), GraphEvent::GRAPH);
+        $this->eventDispatcher->dispatch(new GraphEvent($request, LoadedUser::fromWeb($user)), GraphEvent::GRAPH);
 
         return $this->renderForm('graph/cognitive-single-week.html.twig', [
             'report' => $report,
