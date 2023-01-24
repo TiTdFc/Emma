@@ -2781,6 +2781,7 @@ function healthView(quiz_num) {
                             $("#checkNoon").css("cssText", "pointer-events: none !important;");
                             $("#checkEvening").css("cssText", "pointer-events: none !important;");
                             $("#checkNight").css("cssText", "pointer-events: none !important;");
+                            $("#descriptionMorning").css("cssText", "pointer-events: auto !important;");
                         })
                         startTimer("descriptionMorning");
                         setTimeout( function() {
@@ -3067,6 +3068,7 @@ function healthView(quiz_num) {
                             $("#checkNoon").css("cssText", "pointer-events: none !important;");
                             $("#checkEvening").css("cssText", "pointer-events: none !important;");
                             $("#checkNight").css("cssText", "pointer-events: none !important;");
+                            $("#descriptionMorning").css("cssText", "pointer-events: auto !important;");
                         })
                         startTimer("descriptionMorning");
                         setTimeout( function() {
