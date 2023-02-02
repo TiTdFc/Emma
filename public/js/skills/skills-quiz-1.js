@@ -1784,6 +1784,10 @@ function notesView(quiz_num, folderNotes) {
                         setTimeout( function() {
                             incorrectClick("modal-note-delete-delete", 5, quiz_num);
                         }, 10);
+
+                        $("#modal-note-delete-delete").on("click", () => {
+                            $("#note-1").attr("id", "note-1-old");
+                        });
                     },
                     selector: '#modal-note-delete-delete',
                     event: 'click',
@@ -1809,7 +1813,7 @@ function notesView(quiz_num, folderNotes) {
                     event: 'click',
                     description: 'We need to click View on "Ginger Snap Cookies" note.',
                     shape: 'rectangle',
-                    waitForExistence: '#note-view-1',
+                    waitForExistence: '#note-1',
                     timeout: 2000,
                     showSkip: false,
                     arrowColor: 'transparent',
