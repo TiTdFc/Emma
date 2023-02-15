@@ -1933,6 +1933,7 @@ function notesView(quiz_num, folderNotes) {
                     // Step 4
                     onBeforeStart: function() {
                         $(document).ready(function(){
+                            $(".highlight").removeClass("highlight");
                             $("#noteName").css("cssText", "pointer-events: none !important;");
                             $("#notePhone").css("cssText", "pointer-events: none !important;");
                             $("#noteAddress").css("cssText", "pointer-events: none !important;");
@@ -1958,6 +1959,7 @@ function notesView(quiz_num, folderNotes) {
                         $(document).ready(function(){
                             parent.showHint();
                             $("#enjoyhint_label").addClass("enjoyhint_hide");
+                            $(".highlight").removeClass("highlight");
                             $("#noteSpecialty").on("input", function() {
                                 if (this.value.length < 4){
                                     $(".enjoyhint_next_btn").css("cssText", "pointer-events: none !important;");
@@ -1985,6 +1987,7 @@ function notesView(quiz_num, folderNotes) {
                     // Step 6
                     onBeforeStart: function() {
                         $(document).ready(function(){
+                            $(".highlight").removeClass("highlight");
                             $("#noteName").css("cssText", "pointer-events: auto !important;");
                             $("#noteSpecialty").css("cssText", "pointer-events: none !important;");
                             $("#notePhone").css("cssText", "pointer-events: none !important;");
@@ -2009,6 +2012,7 @@ function notesView(quiz_num, folderNotes) {
                         $(document).ready(function(){
                             parent.showHint();
                             $("#enjoyhint_label").addClass("enjoyhint_hide");
+                            $(".highlight").removeClass("highlight");
                             $("#noteName").on("input", function() {
                                 if (this.value.length < 4){
                                     $(".enjoyhint_next_btn").css("cssText", "pointer-events: none !important;");
@@ -2036,6 +2040,7 @@ function notesView(quiz_num, folderNotes) {
                     // Step 8
                     onBeforeStart: function() {
                         $(document).ready(function(){
+                            $(".highlight").removeClass("highlight");
                             $("#notePhone").css("cssText", "pointer-events: auto !important;");
                             $("#noteName").css("cssText", "pointer-events: none !important;");
                         })
@@ -2057,6 +2062,7 @@ function notesView(quiz_num, folderNotes) {
                         $(document).ready(function(){
                             parent.showHint();
                             $("#enjoyhint_label").addClass("enjoyhint_hide");
+                            $(".highlight").removeClass("highlight");
                             $("#notePhone").on("input", function() {
                                 if (this.value.length < 4){
                                     $(".enjoyhint_next_btn").css("cssText", "pointer-events: none !important;");
@@ -2084,6 +2090,7 @@ function notesView(quiz_num, folderNotes) {
                     // Step 10
                     onBeforeStart: function() {
                         $(document).ready(function(){
+                            $(".highlight").removeClass("highlight");
                             $("#noteAddress").css("cssText", "pointer-events: auto !important;");
                             $("#notePhone").css("cssText", "pointer-events: none !important;");
                         })
@@ -2105,6 +2112,7 @@ function notesView(quiz_num, folderNotes) {
                         $(document).ready(function(){
                             parent.showHint();
                             $("#enjoyhint_label").addClass("enjoyhint_hide");
+                            $(".highlight").removeClass("highlight");
                             $("#noteAddress").on("input", function() {
                                 if (this.value.length < 4){
                                     $(".enjoyhint_next_btn").css("cssText", "pointer-events: none !important;");
@@ -2132,6 +2140,7 @@ function notesView(quiz_num, folderNotes) {
                     // Step 12
                     onBeforeStart: function() {
                         $(document).ready(function(){
+                            $(".highlight").removeClass("highlight");
                             $("#noteDetails").css("cssText", "pointer-events: auto !important;");
                             $("#noteAddress").css("cssText", "pointer-events: none !important;");
                         })
@@ -2153,6 +2162,7 @@ function notesView(quiz_num, folderNotes) {
                         $(document).ready(function(){
                             parent.showHint();
                             $("#enjoyhint_label").addClass("enjoyhint_hide");
+                            $(".highlight").removeClass("highlight");
                             $("#noteDetails").on("input", function() {
                                 if (this.value.length < 4){
                                     $(".enjoyhint_next_btn").css("cssText", "pointer-events: none !important;");
@@ -2180,6 +2190,7 @@ function notesView(quiz_num, folderNotes) {
                     // Step 14
                     onBeforeStart: function() {
                         $(document).ready(function(){
+                            $(".highlight").removeClass("highlight");
                             $("#doctors-modal-note-save").css("cssText", "pointer-events: auto !important;");
                             $("#noteDetails").css("cssText", "pointer-events: none !important;");
                         })
@@ -2200,6 +2211,7 @@ function notesView(quiz_num, folderNotes) {
                     // Step 15
                     onBeforeStart: function() {
                         $(document).ready(function(){
+                            $(".highlight").removeClass("highlight");
                             $("#doctors-modal-note-close").css("cssText", "pointer-events: auto !important;");
                             $("#doctors-modal-note-save").css("cssText", "pointer-events: none !important;");
                         })
