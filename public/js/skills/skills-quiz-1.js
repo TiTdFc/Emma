@@ -1,6 +1,9 @@
 // Sills Quiz walkthrough 
 // steps defiend in functions broken up by what page they occur on
 
+// Declare global variable timeOut so the rest of the timer logic can use it
+var timeOut = 0;
+
 /**
  * waitForExistence will go through all of the data.selectors and wait until
  * they are found in the DOM. Once they are all found in the DOM, the onReady callback will be called.
@@ -27,6 +30,12 @@ function waitForExistence(data, onReady) {
 
 // Timer functions 
 function startTimer(elem_id) {
+    // Make sure we clear any previous timeout so that we don't have it run later
+    // this assumes that we only have one timeOut at any point in the program
+    if (timeOut) {
+        clearTimeout(timeOut);
+    }
+
     timeOut = window.setTimeout(function(){ // wait 30 seconds before showing hint
         $("#enjoyhint_label").addClass("enjoyhint_hide");
         $("#enjoyhint_label").addClass("enjoyhint_show");
