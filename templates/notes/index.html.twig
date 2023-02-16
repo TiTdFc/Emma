@@ -21,6 +21,8 @@
         <h1 class="h3 text-center mt-2">
             {% if app.user.davisProgram and category == 'medical' %}
                 Well-being Journal
+            {% elseif category == 'medical' %}
+                Medical Information
             {% else %}
                 Notes
             {% endif %}
