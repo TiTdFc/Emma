@@ -8,6 +8,7 @@
 
 namespace App\Controller;
 
+use App\Entity\AccessLog;
 use App\Entity\Event;
 use App\Entity\User;
 use App\Form\UserType;
@@ -43,6 +44,30 @@ class AdminController extends BaseController
             'doctrine'  => $this->getDoctrine(),
         ));
     }
+
+	/**
+	 * @Route("/user/access-logs/{id}", name="admin_user_access_log", methods="GET|POST")
+	 * @param Request $request
+	 * @param $id
+	 * @param UserRepository $userRepository
+	 * @return Response
+	 */
+	public function adminAccessLogsByUser(
+		Request $request,
+		$id,
+		UserRepository $userRepository): Response
+	{
+		$user = $userRepository->find($id);
+		$doctrine = $this->getDoctrine();
+
+		$logRepo = $doctrine->getRepository(AccessLog::class);
+		$logs = $logRepo->findBy(array('userId' => $user->getId()));
+
+		return $this->render('user/access_logs.html.twig', [
+			'user' => $user,
+			'logs' => $logs,
+		]);
+	}
 
     /**
      * @Route("/view-files", name="admin_view_files")

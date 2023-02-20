@@ -1,0 +1,63 @@
+{% extends 'portal_base.html.twig' %}
+
+{% block title %}Access Logs By User{% endblock %}
+
+{% block body %}
+
+    <div class="">
+        <h1 class="text-center">Access Logs By User</h1>
+
+        <a href="{{ path('admin_home') }}" class="btn btn-success pull-right">User List</a>
+        <a href="{{ path('app_logout') }}" class="btn btn-info pull-left">Logout</a><br/><br/>
+
+        <hr />
+        <div>
+            <h2 class="text-center">Access Logs:</h2>
+            <br />
+            <table class="centered width-100">
+                <tr>
+                    <td><b>Timestamp</b></td>
+                    <td><b>Description</b></td>
+                    <td><b>Action</b></td>
+                    <td><b>Data (Source)</b></td>
+                    <td><b>Data (OS)</b></td>
+                    <td><b>Data (App Version)</b></td>
+                </tr>
+
+                {% for log in logs %}
+                    {% if loop.index % 2 == 1 %}
+                        <tr class="lightblue-bg">
+                    {% else %}
+                        <tr>
+                    {% endif %}
+                        <td class="">{{ log.timestamp | date("m/d/Y g:ia", app.user.registeredUtcOffset) }}</td>
+                        <td class="">{{ log.description }}</td>
+                        <td class="">{{ log.action }}</td>
+                        <td class="">
+                            {% if log.data and log.data['source'] is defined %}
+                                {{ log.data['source'] }}
+                            {% endif %}
+                        </td>
+                        <td class="">
+                            {% if log.data and log.data['osVersion'] is defined %}
+                                {{ log.data['osVersion'] }}
+                            {% endif %}
+                        </td>
+                        <td class="">
+                            {% if log.data and log.data['appVersion'] is defined %}
+                                {{ log.data['appVersion'] }}
+                            {% endif %}
+                        </td>
+                    </tr>
+                {% else %}
+                    <tr><td colspan="5">No Results Currently Found</td></tr>
+                {% endfor %}
+            </table>
+        </div>
+
+        <br />
+        <br />
+        <br />
+        <br />
+    </div>
+{% endblock %}
