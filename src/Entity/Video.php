@@ -31,6 +31,10 @@ class Video {
 	 */
 	private $link;
 
+	/**
+	 * @ORM\Column(name="vtt", type="string", length=255)
+	 */
+	private $vtt;
 
 
 	/**
@@ -59,6 +63,20 @@ class Video {
 	 */
 	public function setLink( $link ) {
 		$this->link = $link;
+	}
+
+	/**
+	 * @return mixed
+	 */
+	public function getVtt() {
+		return $this->vtt;
+	}
+
+	/**
+	 * @param mixed $vtt
+	 */
+	public function setVtt( $vtt ): void {
+		$this->vtt = $vtt;
 	}
 
 }
