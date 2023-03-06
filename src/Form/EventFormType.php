@@ -37,11 +37,15 @@ class EventFormType extends AbstractType
                 'required' => false
             ])
             ->add('title', TextType::class, [
+                'required' => true,
+                'empty_data' => '',
                 'attr' => [
                     'placeholder' => 'Tap Here'
                 ]
             ])
             ->add('description', TextareaType::class, [
+                'required' => true,
+                'empty_data' => '',
                 'attr' => [
                     'placeholder' => 'Tap Here'
                 ]
