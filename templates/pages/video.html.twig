@@ -21,6 +21,9 @@
 
         <video id="videoId" width="100%" controls="true" playsinline autoplay="autoplay">
             <source src="{{ model.getLink() }}" type="video/mp4">
+            {% if model.getVtt() %}
+                <track kind="captions" label="English captions" src="{{ model.getVtt() }}" srclang="en" default />
+            {% endif %}
         </video>
 
     </div>
