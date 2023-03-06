@@ -992,7 +992,8 @@
             $('form').on('submit', (event) => {
                 const $invalidModal = $('#invalid-form');
 
-                const title = $('#event_form_title').val();
+                // trim to make sure user doesn't just type in whitespace
+                const title = $('#event_form_title').val().trim();
                 if (title === '') {
                     event.preventDefault();
                     $invalidModal.find('.modal-title').text('Title not Specified');
@@ -1001,7 +1002,8 @@
                     return;
                 }
 
-                const description = $('#event_form_description').val();
+                // trim to make sure user doesn't just type in whitespace
+                const description = $('#event_form_description').val().trim();
                 if(description === '') {
                     event.preventDefault();
                     $invalidModal.find('.modal-title').text('Description not Specified');
