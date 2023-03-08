@@ -319,6 +319,14 @@ body {
     background-size: cover;
 }
 
+.right-arrow-white-hide {
+    height: 112px;
+    width:240px;
+    line-height: 109px;
+    font-size: 1.2em;
+    padding-left: 10px;
+}
+
 .left-arrow-bg {
     height: 174px;
     width:240px;
@@ -375,6 +383,10 @@ body {
 
 .margin-top-20 {
     margin-top: 20px !important;
+}
+
+.margin-top-40 {
+    margin-top: 40px !important;
 }
 
 .margin-top-60 {

@@ -19,9 +19,35 @@
 
             <div id="previous" class="float-left left-arrow-white" onclick="logClick('previous-page', 'click')">{{ model.backText }}</div>
             <div id="next" class="float-right right-arrow-white" onclick="logClick('next-page', 'click')">{{ model.nextText }}</div>
+            <div id="next-hide" class="float-right right-arrow-white-hide hide"></div>
+
 
             <div id="take-a-break" class="width-25 black-border padding-25 text-center font15 center margin-top-10 clearfix" onclick="logClick('take-a-break', 'click')">{{ model.breakText }}</div>
         </div>
+
+        {% if page.getId() == 21 %}
+            <div class="darkblue-border text-center padding-5 font15 question clearfix margin-top-40">
+                Go to Today page, then add an event to July 14, 2021.
+            </div>
+        {% endif %}
+
+        {% if page.getId() == 32 %}
+            <div class="darkblue-border text-center padding-5 font15 question clearfix margin-top-40">
+                Go to Today page to add an event. Details of event shown on next page in blue bar.
+            </div>
+        {% endif %}
+
+        {% if page.getId() == 116 %}
+            <div class="darkblue-border text-center padding-5 font15 question clearfix margin-top-40">
+                Locate the event on Saturday July 3rd. Edit event to make High Priority and add a Reminder 1 hour before.
+            </div>
+        {% endif %}
+
+        {% if page.getId() == 124 %}
+            <div class="darkblue-border text-center padding-5 font15 question clearfix margin-top-40">
+                Edit an event to add new details and to make it a repeating event, hidden from the calendar.
+            </div>
+        {% endif %}
 
     </div>
 
@@ -57,6 +83,18 @@
 
     <script type="application/javascript">
         $(document).ready(function() {
+
+            {% if page.getId() == 21 or page.getId() == 32 or page.getId() == 116 or page.getId() == 124 %}
+
+                $('#next').hide();
+                $('#next-hide').show();
+
+                setTimeout(() => {
+                    $('#next-hide').hide();
+                    $('#next').show();
+                }, 40000)
+
+            {% endif %}
 
             logClick('web form: what would you like to do next', 'page-load');
 
