@@ -4,6 +4,7 @@ namespace App\Form;
 
 use App\Entity\User;
 use Doctrine\DBAL\Types\DateType;
+use phpDocumentor\Reflection\Types\Null_;
 use Symfony\Component\Form\AbstractType;
 use Symfony\Component\Form\Extension\Core\Type\BirthdayType;
 use Symfony\Component\Form\Extension\Core\Type\ChoiceType;
@@ -151,6 +152,17 @@ class UserType extends AbstractType
                 'label' => 'Participant Type',
                 'required' => false
             ))
+		    ->add('deactivated', ChoiceType::class, array(
+			    'attr' => array('class' => 'form-field'),
+			    'label_attr' => array('class' => 'form-label'),
+			    'choices' => array(
+				    '' => null,
+				    'No' => null,
+				    'Yes' => 1
+			    ),
+//                'preferred_choices' => array(1),
+			    'required' => true,
+		    ))
 	    ;
     }
 
