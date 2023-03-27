@@ -54,9 +54,11 @@
     {% include 'gs_plan.html.twig' %}
 
     {% if model.getAudioFile() %}
-        <audio autoplay>
-            <source src="/audio/{{ model.getAudioFile() }}">
-        </audio>
+        <div class="center margin-top-20" style="width:280px;">
+            <audio autoplay controls>
+                <source src="/audio/{{ model.getAudioFile() }}">
+            </audio>
+        </div>
     {% endif %}
 
 {% endblock %}

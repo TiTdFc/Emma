@@ -51,15 +51,19 @@
     </div>
 
     {% if page.getLessonId() == 2 %}
-        <audio autoplay>
-            <source src="/audio/Sub-2.3-96-Web-Master.mp3">
-        </audio>
+        <div class="center margin-top-20" style="width:280px;">
+            <audio autoplay controls>
+                <source src="/audio/Sub-2.3-96-Web-Master.mp3">
+            </audio>
+        </div>
     {% endif %}
 
     {% if page.getLessonId() == 3 %}
-        <audio autoplay>
-            <source src="/audio/L3-p46-pg-189.mp3">
-        </audio>
+        <div class="center margin-top-20" style="width:280px;">
+            <audio autoplay controls>
+                <source src="/audio/L3-p46-pg-189.mp3">
+            </audio>
+        </div>
     {% endif %}
 
 {% endblock %}

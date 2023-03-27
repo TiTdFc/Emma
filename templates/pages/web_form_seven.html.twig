@@ -83,15 +83,19 @@
     </div>
 
     {% if page.getId() == 301 %}
-        <audio autoplay>
-            <source src="/audio/Lesson-1-Pg-301.mp3">
-        </audio>
+       <div class="center margin-top-20" style="width:280px;">
+            <audio autoplay controls>
+                <source src="/audio/Lesson-1-Pg-301.mp3">
+            </audio>
+       </div>
     {% endif %}
 
     {% if page.getId() == 305 %}
-        <audio autoplay>
-            <source src="/audio/Lesson-1-pg-305.mp3">
-        </audio>
+        <div class="center margin-top-20" style="width:280px;">
+            <audio autoplay controls>
+                <source src="/audio/Lesson-1-pg-305.mp3">
+            </audio>
+        </div>
     {% endif %}
 
 {% endblock %}
