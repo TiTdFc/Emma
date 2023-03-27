@@ -174,6 +174,10 @@ abstract class BaseGraphController extends BaseController
             }
         }
 
+        if (null === $this->getUser()) {
+            throw $this->createAccessDeniedException();
+        }
+
         return new LoadedUser($this->getUser(), LoadedUser::SOURCE_WEB);
     }
 

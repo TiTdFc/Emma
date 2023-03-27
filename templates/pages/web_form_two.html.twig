@@ -19,10 +19,10 @@
 
             <div id="previous" class="float-left left-arrow-white" onclick="logClick('previous-page', 'click')">{{ model.backText }}</div>
             <div id="next" class="float-right right-arrow-white" onclick="logClick('next-page', 'click')">{{ model.nextText }}</div>
-            <div id="next-hide" class="float-right right-arrow-white-hide hide"></div>
+{#            <div id="next-hide" class="float-right right-arrow-white-hide hide"></div>#}
 
 
-            <div id="take-a-break" class="width-25 black-border padding-25 text-center font15 center margin-top-10 clearfix" onclick="logClick('take-a-break', 'click')">{{ model.breakText }}</div>
+            <div id="take-a-break" class="width-25 black-border padding-25 text-center font15 center margin-top-10 clearfix float-left" style="margin-left: 100px;" onclick="logClick('take-a-break', 'click')">{{ model.breakText }}</div>
         </div>
 
         {% if page.getId() == 21 %}
@@ -56,27 +56,35 @@
     </div>
 
     {% if page.getId() == 21 %}
-        <audio autoplay>
-            <source src="/audio/Page-21.mp3">
-        </audio>
+        <div class="center margin-top-20" style="width:285px;">
+            <audio autoplay controls>
+                <source src="/audio/Page-21.mp3">
+            </audio>
+        </div>
     {% endif %}
 
     {% if page.getId() == 32 %}
-        <audio autoplay>
-            <source src="/audio/Page-32.mp3">
-        </audio>
+        <div class="center margin-top-20" style="width:220px;">
+            <audio autoplay controls>
+                <source src="/audio/Page-32.mp3">
+            </audio>
+        </div>
     {% endif %}
 
     {% if page.getId() == 116 %}
-        <audio autoplay>
-            <source src="/audio/Page-116.mp3">
-        </audio>
+        <div class="center margin-top-20" style="width:220px;">
+            <audio autoplay controls>
+                <source src="/audio/Page-116.mp3">
+            </audio>
+        </div>
     {% endif %}
 
     {% if page.getId() == 124 %}
-        <audio autoplay>
-            <source src="/audio/Page-124.mp3">
-        </audio>
+        <div class="center margin-top-20" style="width:220px;">
+            <audio autoplay controls>
+                <source src="/audio/Page-124.mp3">
+            </audio>
+        </div>
     {% endif %}
 
 {% endblock %}
