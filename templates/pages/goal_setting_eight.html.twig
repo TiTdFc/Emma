@@ -53,15 +53,19 @@
     {% include 'gs_plan.html.twig' %}
 
     {% if page.getLessonId() == 2 %}
-        <audio autoplay>
-            <source src="/audio/Sub-2.3-109-Web-Master.mp3">
-        </audio>
+        <div class="center margin-top-20" style="width:280px;">
+            <audio autoplay controls>
+                <source src="/audio/Sub-2.3-109-Web-Master.mp3">
+            </audio>
+        </div>
     {% endif %}
 
     {% if page.getLessonId() == 3 %}
-        <audio autoplay>
-            <source src="/audio/L3-58-pg-201.mp3">
-        </audio>
+        <div class="center margin-top-20" style="width:280px;">
+            <audio autoplay controls>
+                <source src="/audio/L3-58-pg-201.mp3">
+            </audio>
+        </div>
     {% endif %}
 
 {% endblock %}

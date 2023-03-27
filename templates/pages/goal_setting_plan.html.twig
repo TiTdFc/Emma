@@ -97,27 +97,35 @@
     </div>
 
     {% if page.getLessonId() == 2 and model.getConfidence() %}
-        <audio autoplay>
-            <source src="/audio/Sub-2.3-111-Web-Master.mp3">
-        </audio>
+        <div class="center margin-top-20" style="width:280px;">
+            <audio autoplay controls>
+                <source src="/audio/Sub-2.3-111-Web-Master.mp3">
+            </audio>
+        </div>
     {% endif %}
 
     {% if page.getLessonId() == 3 and model.getConfidence() %}
-        <audio autoplay>
-            <source src="/audio/L3-60-Pg-203.mp3">
-        </audio>
+        <div class="center margin-top-20" style="width:280px;">
+            <audio autoplay controls>
+                <source src="/audio/L3-60-Pg-203.mp3">
+            </audio>
+        </div>
     {% endif %}
 
     {% if page.getId() == 446 %}
-        <audio autoplay>
-            <source src="/audio/L5-PG-446.mp3">
-        </audio>
+        <div class="center margin-top-20" style="width:280px;">
+            <audio autoplay controls>
+                <source src="/audio/L5-PG-446.mp3">
+            </audio>
+        </div>
     {% endif %}
 
     {% if page.getId() == 542 %}
-        <audio autoplay>
-            <source src="/audio/L6-PG-542.PS.5.A.1.mp3">
-        </audio>
+        <div class="center margin-top-20" style="width:280px;">
+            <audio autoplay controls>
+                <source src="/audio/L6-PG-542.PS.5.A.1.mp3">
+            </audio>
+        </div>
     {% endif %}
 
 {% endblock %}

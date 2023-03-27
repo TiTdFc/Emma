@@ -16,10 +16,10 @@
             <h1>Goal Setting/Problem Solving 1</h1>
         </div>
 
-        <table class="table-halves margin-top-60">
+        <table class="table-halves margin-top-40">
             <tr>
                 <td>
-                    <div class="font18 padding-25 padding-top-40">
+                    <div class="font18 padding-25 padding-top-20">
                         {{ example.getBarrierAlternativeText() }}
                     </div>
                 </td>
@@ -58,21 +58,26 @@
 
                 <div id="hint" class="hint black-border padding-10 text-center font15 weight-800" onclick="logClick('hint', 'click')">HINT</div>
             </div>
+
         </div>
     </div>
 
     {% include 'gs_plan.html.twig' %}
 
     {% if page.getLessonId() == 2 %}
-        <audio autoplay>
-            <source src="/audio/Sub-2.3-108-Web-Master.mp3">
-        </audio>
+        <div class="center margin-top-20" style="width:280px;">
+            <audio autoplay controls>
+                <source src="/audio/Sub-2.3-108-Web-Master.mp3">
+            </audio>
+        </div>
     {% endif %}
 
     {% if page.getLessonId() == 3 %}
-        <audio autoplay>
-            <source src="/audio/L3-57-pg-200.mp3">
-        </audio>
+        <div class="center margin-top-20" style="width:280px;">
+            <audio autoplay controls>
+                <source src="/audio/L3-57-pg-200.mp3">
+            </audio>
+        </div>
     {% endif %}
 
 {% endblock %}
