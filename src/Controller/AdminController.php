@@ -81,10 +81,7 @@ class AdminController extends BaseController
 	 * @param UserRepository $userRepository
 	 * @return Response
 	 */
-	public function adminAccessLogsByUser(
-		Request $request,
-		$id,
-		UserRepository $userRepository): Response
+	public function adminAccessLogsByUser(Request $request, $id, UserRepository $userRepository): Response
 	{
 		$user = $userRepository->find($id);
 		$doctrine = $this->getDoctrine();
@@ -160,7 +157,11 @@ class AdminController extends BaseController
      * @return Response
      * @throws \Exception
      */
-    public function adminUserAdd(Request $request, UserPasswordEncoderInterface $encoder, AccessLogTracker $accessLogTracker): Response
+    public function adminUserAdd(
+        Request $request,
+        UserPasswordEncoderInterface $encoder,
+        UserRepository $userRepository,
+        AccessLogTracker $accessLogTracker): Response
     {
         $user = new User();
         $form = $this->createForm(UserType::class, $user);
@@ -187,12 +188,16 @@ class AdminController extends BaseController
                 $user->setGolWEX(3);
             }
 
-            $em->persist($user);
+            // Check if the username is already taken
+            if ($userRepository->findOneBy(['username' => $user->getUsername()])) {
+                $this->addFlash('danger', "Can not create user. User with username '{$user->getUsername()}' already exists");
+            } else {
+                $accessLog = $accessLogTracker->trackWeb('admin_create_user', "Adding user: " . $user->getUserIdentifier());
 
-            $accessLog = $accessLogTracker->trackWeb('admin_create_user', "Adding user: " . $user->getUserIdentifier());
-
-            $em->persist($accessLog);
-            $em->flush();
+                $em->persist($user);
+                $em->persist($accessLog);
+                $em->flush();
+            }
 
 			return $this->redirectToRoute('admin_home');
         }
