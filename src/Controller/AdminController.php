@@ -12,6 +12,7 @@ use App\Entity\AccessLog;
 use App\Entity\Event;
 use App\Entity\User;
 use App\Form\UserType;
+use App\Repository\AccessLogRepository;
 use App\Repository\EntryRepository;
 use App\Repository\UserRepository;
 use App\Utility\AccessLogTracker;
@@ -35,13 +36,41 @@ class AdminController extends BaseController
     /**
      * @Route("/", name="admin_home")
      */
-    public function adminHome(Request $request, UserRepository $userRepository): Response
+    public function adminHome(
+        Request $request,
+        UserRepository $userRepository,
+        AccessLogRepository $accessLogRepository): Response
     {
         $users = $userRepository->findBy(array('deactivated' => null));
 
+        $userIds = array_map(function(User $user) {
+            return $user->getId();
+        }, $users);
+
+        $accessLogCounts = $accessLogRepository->countByUser($userIds);
+
+        // Map the userId to the count for easy access
+        $userIdToAccessLogCount = [];
+        foreach ($accessLogCounts as $accessLogCount) {
+            $userId = $accessLogCount["userId"];
+            $count = $accessLogCount["count"];
+            $userIdToAccessLogCount[$userId] = $count;
+        }
+
+        // If a user has no access log entries, set the value to 0
+        foreach ($users as $user) {
+            if ($user->getId() === null) {
+                continue;
+            }
+
+            if (!array_key_exists($user->getId(), $userIdToAccessLogCount)) {
+                $userIdToAccessLogCount[$user->getId()] = 0;
+            }
+        }
+
         return $this->render('admin/admin_user_list.html.twig', array(
-            'users'     => $users,
-            'doctrine'  => $this->getDoctrine(),
+            'users' => $users,
+            'userIdToAccessLogCount' => $userIdToAccessLogCount
         ));
     }
 
