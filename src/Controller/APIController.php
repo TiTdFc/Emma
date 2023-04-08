@@ -1297,17 +1297,24 @@ class APIController extends AbstractController
      */
     public function goalSettingDataAddHow(Request $request)
     {
+        $user = $this->getUser();
+        if (!$user) {
+            // Redirect user to login
+            throw $this->createAccessDeniedException();
+        }
+
+        $entityManager = $this->getDoctrine()->getManager();
+        $doctrine = $this->getDoctrine();
+
+        $gsLesson = $request->query->get("lesson");
+        $gsRepo = $doctrine->getRepository(GoalSettingData::class);
+        $gsData = $gsRepo->findOneBy(array('userId' => $user->getId(), 'lessonId' => $gsLesson));
+        if (!$gsData) {
+            throw $this->createNotFoundException("No data found");
+        }
+
         $message = "Success";
         try {
-
-            $user = $this->getUser();
-            $entityManager = $this->getDoctrine()->getManager();
-            $doctrine = $this->getDoctrine();
-
-            $gsLesson = $request->query->get("lesson");
-            $gsRepo = $doctrine->getRepository(GoalSettingData::class);
-            $gsData = $gsRepo->findOneBy(array('userId' => $user->getId(), 'lessonId' => $gsLesson));
-
             $gsData->setHowOne($request->query->get("how1"));
             $gsData->setHowTwo($request->query->get("how2"));
             $gsData->setHowThree($request->query->get("how3"));
@@ -1319,7 +1326,6 @@ class APIController extends AbstractController
             $entityManager->flush();
 
         } catch (\Exception $e) {
-
             $message = "Fail";
         }
 
