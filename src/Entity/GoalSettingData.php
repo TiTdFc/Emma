@@ -10,12 +10,13 @@ namespace App\Entity;
 
 use DateTime;
 use Doctrine\ORM\Mapping as ORM;
+use App\Repository\GoalSettingDataRepository;
 
 /**
  * GoalSettingData
  *
  * @ORM\Table(name="goal_setting_data")
- * @ORM\Entity
+ * @ORM\Entity(repositoryClass=GoalSettingDataRepository::class)
  */
 class GoalSettingData
 {

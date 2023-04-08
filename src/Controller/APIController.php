@@ -8,45 +8,24 @@
 
 namespace App\Controller;
 
-use App\Api\ApiEvent;
-use App\Api\ApiFormError;
 use App\Entity\Event;
 use App\Entity\GoalSettingData;
 use App\Entity\GoalSettingStrategies;
 use App\Entity\Interaction;
-use App\Entity\User;
 use App\Entity\UserLog;
 use App\Entity\WebFormOneData;
-use App\Form\ApiIndexEventFormType;
-use App\Form\ApiTimestampFormType;
-use App\Form\Model\ApiIndexEventModel;
-use App\Form\Model\ApiTimestampModel;
-use App\Repository\ElementRepository;
-use App\Repository\EventRepository;
 use App\Repository\UserRepository;
-use App\Utility\Collections;
-use App\Utility\EventService;
-use App\Utility\EventsFilter;
 use App\Utility\TimeSpec;
 use App\Utility\TrEx;
 use App\Utility\UserOps;
 use DateTime;
 use Exception;
-use HttpException;
-use \Symfony\Component\HttpKernel\Exception\HttpException as SymfonyHttpException;
 use PDO;
 use stdClass;
-use Symfony\Component\Form\FormErrorIterator;
-use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Annotation\Route;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
-use Symfony\Component\Routing\RouterInterface;
-use Symfony\Component\Security\Core\Encoder\UserPasswordEncoderInterface;
-use Symfony\Component\Serializer\Normalizer\AbstractObjectNormalizer;
-use Symfony\Component\Validator\ConstraintViolation;
-
 
 /**
  * Class APIController
@@ -1051,13 +1030,14 @@ class APIController extends AbstractController
      */
     public function userLogAdd(Request $request)
     {
+        $user = $this->getUser();
+        if (!$user) {
+            // Redirect user to login
+            throw $this->createAccessDeniedException();
+        }
+
         $message = "Success";
         try {
-            $user = $this->getUser();
-            if (!$user) {
-                return new Response(json_encode("Fail"));
-            }
-
             $entityManager = $this->getDoctrine()->getManager();
             $userLog = new UserLog();
 
@@ -1069,7 +1049,7 @@ class APIController extends AbstractController
             $entityManager->persist($userLog);
             $entityManager->flush();
 
-        } catch (\Exception $e) {
+        } catch (Exception $e) {
             $message = "Fail";
         }
 
@@ -1083,10 +1063,14 @@ class APIController extends AbstractController
      */
     public function webFormOneDataAdd(Request $request)
     {
+        $user = $this->getUser();
+        if (!$user) {
+            // Redirect user to login
+            throw $this->createAccessDeniedException();
+        }
+
         $message = "Success";
         try {
-
-            $user = $this->getUser();
             $entityManager = $this->getDoctrine()->getManager();
             $wf1Data = new WebFormOneData();
 
@@ -1100,9 +1084,7 @@ class APIController extends AbstractController
 
             $entityManager->persist($wf1Data);
             $entityManager->flush();
-
-        } catch (\Exception $e) {
-
+        } catch (Exception $e) {
             $message = "Fail";
         }
 
@@ -1116,10 +1098,14 @@ class APIController extends AbstractController
      */
     public function goalSettingDataAddWhen(Request $request)
     {
+        $user = $this->getUser();
+        if (!$user) {
+            // Redirect user to login
+            throw $this->createAccessDeniedException();
+        }
+
         $message = "Success";
         try {
-
-            $user = $this->getUser();
             $entityManager = $this->getDoctrine()->getManager();
             $doctrine = $this->getDoctrine();
 
@@ -1161,7 +1147,7 @@ class APIController extends AbstractController
             $entityManager->persist($gsData);
             $entityManager->flush();
 
-        } catch (\Exception $e) {
+        } catch (Exception $e) {
 
             $message = "Fail";
         }
@@ -1177,10 +1163,15 @@ class APIController extends AbstractController
      */
     public function goalSettingDataAddWhere(Request $request)
     {
+        $user = $this->getUser();
+        if (!$user) {
+            // Redirect user to login
+            throw $this->createAccessDeniedException();
+        }
+
+
         $message = "Success";
         try {
-
-            $user = $this->getUser();
             $entityManager = $this->getDoctrine()->getManager();
             $doctrine = $this->getDoctrine();
 
@@ -1219,8 +1210,7 @@ class APIController extends AbstractController
             $entityManager->persist($gsData);
             $entityManager->flush();
 
-        } catch (\Exception $e) {
-
+        } catch (Exception $e) {
             $message = "Fail";
         }
 
@@ -1234,24 +1224,29 @@ class APIController extends AbstractController
      */
     public function goalSettingDataAddWithWhom(Request $request)
     {
+        $user = $this->getUser();
+        if (!$user) {
+            // Redirect user to login
+            throw $this->createAccessDeniedException();
+        }
+
+        $entityManager = $this->getDoctrine()->getManager();
+        $doctrine = $this->getDoctrine();
+
+        $gsLesson = $request->query->get("lesson");
+        $gsRepo = $doctrine->getRepository(GoalSettingData::class);
+        $gsData = $gsRepo->findOneBy(array('userId' => $user->getId(), 'lessonId' => $gsLesson));
+        if (!$gsData) {
+            throw $this->createNotFoundException("No data found");
+        }
+
         $message = "Success";
         try {
-
-            $user = $this->getUser();
-            $entityManager = $this->getDoctrine()->getManager();
-            $doctrine = $this->getDoctrine();
-
-            $gsLesson = $request->query->get("lesson");
-            $gsRepo = $doctrine->getRepository(GoalSettingData::class);
-            $gsData = $gsRepo->findOneBy(array('userId' => $user->getId(), 'lessonId' => $gsLesson));
-
             $gsData->setWithWhom($request->query->get("whom"));
 
             $entityManager->persist($gsData);
             $entityManager->flush();
-
-        } catch (\Exception $e) {
-
+        } catch (Exception $e) {
             $message = "Fail";
         }
 
@@ -1265,24 +1260,31 @@ class APIController extends AbstractController
      */
     public function goalSettingDataAddBarriersAlternatives(Request $request)
     {
+        $user = $this->getUser();
+        if (!$user) {
+            // Redirect user to login
+            throw $this->createAccessDeniedException();
+        }
+
+        $entityManager = $this->getDoctrine()->getManager();
+        $doctrine = $this->getDoctrine();
+
+        $gsLesson = $request->query->get("lesson");
+        $gsRepo = $doctrine->getRepository(GoalSettingData::class);
+        $gsData = $gsRepo->findOneBy(array('userId' => $user->getId(), 'lessonId' => $gsLesson));
+        if (!$gsData) {
+            throw $this->createNotFoundException("No data found");
+        }
+
         $message = "Success";
         try {
-
-            $user = $this->getUser();
-            $entityManager = $this->getDoctrine()->getManager();
-            $doctrine = $this->getDoctrine();
-
-            $gsLesson = $request->query->get("lesson");
-            $gsRepo = $doctrine->getRepository(GoalSettingData::class);
-            $gsData = $gsRepo->findOneBy(array('userId' => $user->getId(), 'lessonId' => $gsLesson));
-
             $gsData->setBarriers($request->query->get("barriers"));
             $gsData->setAlternatives($request->query->get("alternatives"));
 
             $entityManager->persist($gsData);
             $entityManager->flush();
 
-        } catch (\Exception $e) {
+        } catch (Exception $e) {
 
             $message = "Fail";
         }
@@ -1325,7 +1327,7 @@ class APIController extends AbstractController
             $entityManager->persist($gsData);
             $entityManager->flush();
 
-        } catch (\Exception $e) {
+        } catch (Exception $e) {
             $message = "Fail";
         }
 
@@ -1339,24 +1341,29 @@ class APIController extends AbstractController
      */
     public function goalSettingDataAddMotivation(Request $request)
     {
+        $user = $this->getUser();
+        if (!$user) {
+            // Redirect user to login
+            throw $this->createAccessDeniedException();
+        }
+
+        $entityManager = $this->getDoctrine()->getManager();
+        $doctrine = $this->getDoctrine();
+
+        $gsLesson = $request->query->get("lesson");
+        $gsRepo = $doctrine->getRepository(GoalSettingData::class);
+        $gsData = $gsRepo->findOneBy(array('userId' => $user->getId(), 'lessonId' => $gsLesson));
+        if (!$gsData) {
+            throw $this->createNotFoundException("No data found");
+        }
+
         $message = "Success";
         try {
-
-            $user = $this->getUser();
-            $entityManager = $this->getDoctrine()->getManager();
-            $doctrine = $this->getDoctrine();
-
-            $gsLesson = $request->query->get("lesson");
-            $gsRepo = $doctrine->getRepository(GoalSettingData::class);
-            $gsData = $gsRepo->findOneBy(array('userId' => $user->getId(), 'lessonId' => $gsLesson));
-
             $gsData->setMotivation($request->query->get("motivation"));
 
             $entityManager->persist($gsData);
             $entityManager->flush();
-
-        } catch (\Exception $e) {
-
+        } catch (Exception $e) {
             $message = "Fail";
         }
 
@@ -1370,24 +1377,29 @@ class APIController extends AbstractController
      */
     public function goalSettingDataAddConfidence(Request $request)
     {
+        $user = $this->getUser();
+        if (!$user) {
+            // Redirect user to login
+            throw $this->createAccessDeniedException();
+        }
+
+        $entityManager = $this->getDoctrine()->getManager();
+        $doctrine = $this->getDoctrine();
+
+        $gsLesson = $request->query->get("lesson");
+        $gsRepo = $doctrine->getRepository(GoalSettingData::class);
+        $gsData = $gsRepo->findOneBy(array('userId' => $user->getId(), 'lessonId' => $gsLesson));
+        if (!$gsData) {
+            throw $this->createNotFoundException("No data found");
+        }
+
         $message = "Success";
         try {
-
-            $user = $this->getUser();
-            $entityManager = $this->getDoctrine()->getManager();
-            $doctrine = $this->getDoctrine();
-
-            $gsLesson = $request->query->get("lesson");
-            $gsRepo = $doctrine->getRepository(GoalSettingData::class);
-            $gsData = $gsRepo->findOneBy(array('userId' => $user->getId(), 'lessonId' => $gsLesson));
-
             $gsData->setConfidence($request->query->get("confidence"));
 
             $entityManager->persist($gsData);
             $entityManager->flush();
-
-        } catch (\Exception $e) {
-
+        } catch (Exception $e) {
             $message = "Fail";
         }
 
@@ -1401,12 +1413,16 @@ class APIController extends AbstractController
      */
     public function goalSettingDataAddStrategies(Request $request)
     {
+        $user = $this->getUser();
+        if (!$user) {
+            // Redirect user to login
+            throw $this->createAccessDeniedException();
+        }
+
+        $entityManager = $this->getDoctrine()->getManager();
+
         $message = "Success";
         try {
-
-            $user = $this->getUser();
-            $entityManager = $this->getDoctrine()->getManager();
-
             $gsData = new GoalSettingStrategies();
 
             $gsData->setUserId($user->getId());
@@ -1417,9 +1433,7 @@ class APIController extends AbstractController
 
             $entityManager->persist($gsData);
             $entityManager->flush();
-
-        } catch (\Exception $e) {
-
+        } catch (Exception $e) {
             $message = "Fail";
         }
 
@@ -1433,13 +1447,17 @@ class APIController extends AbstractController
      */
     public function goalSettingDataAddMainStrategy(Request $request)
     {
+        $user = $this->getUser();
+        if (!$user) {
+            // Redirect user to login
+            throw $this->createAccessDeniedException();
+        }
+
+        $entityManager = $this->getDoctrine()->getManager();
+        $doctrine = $this->getDoctrine();
+
         $message = "Success";
         try {
-
-            $user = $this->getUser();
-            $entityManager = $this->getDoctrine()->getManager();
-            $doctrine = $this->getDoctrine();
-
             // Set main strategy
             $gsLesson = $request->query->get("lesson");
             $gsRepo = $doctrine->getRepository(GoalSettingStrategies::class);
@@ -1481,18 +1499,13 @@ class APIController extends AbstractController
 
             $entityManager->persist($gsData);
             $entityManager->flush();
-
-
-        } catch (\Exception $e) {
-
+        } catch (Exception $e) {
 //            $message = $e->getMessage();
             $message = "Fail";
         }
 
         return new Response(json_encode($message));
     }
-
-
 }
 
 class ResponsePack
