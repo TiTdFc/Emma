@@ -3,7 +3,6 @@
 {% block title %}List Users{% endblock %}
 
 {% block body %}
-
     <div class="">
         <h1 class="text-center">List Users</h1>
 
@@ -37,7 +36,7 @@
                     {% endif %}
                         <td class="padding-top-5">{{ user.id }}</a></td>
                         <td class="">{{ user.username }}</a></td>
-                        <td class="">{{ user.getLoginCount(doctrine) }}</a></td>
+                        <td class="">{{ userIdToAccessLogCount[user.id] }}</a></td>
                         <td>
                             <a href="{{ path('admin_user_edit', {id: user.id}) }}">Edit</a> | <a href="{{ path('admin_user_orphan_list', {id: user.id}) }}">Notes</a>
                         </td>

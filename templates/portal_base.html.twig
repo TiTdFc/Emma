@@ -25,13 +25,17 @@
                 </div>
             {% endif %}
 
-            {% if app.session.flashbag.has('error') %}
-                <div class="alert alert-error">
-                    {% for message in app.session.flashbag.get('error') %}
+            {% if app.session.flashbag.has('error') or app.session.flashbag.has('danger') %}
+                {% for message in app.session.flashbag.get('error') %}
+                    <div class="alert alert-error alert-danger">
                         {{ message|raw }}
-                        {% if not loop.last %}<br />{% endif %}
-                    {% endfor %}
-                </div>
+                    </div>
+                {% endfor %}
+                {% for message in app.session.flashbag.get('danger') %}
+                    <div class="alert alert-error alert-danger">
+                        {{ message|raw }}
+                    </div>
+                {% endfor %}
             {% endif %}
 
             {% if app.session.flashbag.has('notice') %}

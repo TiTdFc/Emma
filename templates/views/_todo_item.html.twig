@@ -35,7 +35,8 @@
     data-health-track-type="{{ event.healthTrackType }}"
     data-health-track-data="{{ event.healthTrackData|json_encode }}"
     data-health-track-type-display="{{ event.healthTrackTypeDisplay }}"
-    data-completed="{{ eventInternal.completed }}">
+    data-completed="{{ eventInternal.completed }}"
+    data-recurring="{{ eventInternal.basedOnRecurringEvent ? "true" : "false" }}">
     {% if eventInternal.completed %}
         <div class="big-checkbox checked">
             <span class="big-checkbox-check">✓</span>

@@ -1249,15 +1249,19 @@ abstract class BaseEvent
     }
 
     /**
+     * @param DateTime $when
+     * @param bool $allFuture
      * @return static
      */
-    public function delete()
+    public function delete($when, $allFuture)
     {
         $copy = $this->copy();
         $copy->action = self::ACTION_DELETE;
+        $copy->setEventDate($when);
+        $copy->setRecurring($allFuture);
 
-        if ($this->isRecurring()) {
-            $copy->setRecurringEndDate(new DateTime());
+        if ($copy->recurring) {
+            $copy->setRecurringEndDate($when);
         }
 
         return $copy;

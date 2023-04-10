@@ -7,12 +7,13 @@ namespace App\Entity;
 use DateTime;
 use DateTimeZone;
 use Doctrine\ORM\Mapping as ORM;
+use App\Repository\AccessLogRepository;
 
 /**
  * AccessLog
  *
  * @ORM\Table(name="access_log")
- * @ORM\Entity
+ * @ORM\Entity(repositoryClass=AccessLogRepository::class)
  */
 class AccessLog
 {
