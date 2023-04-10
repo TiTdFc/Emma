@@ -254,18 +254,32 @@
       <div class="modal-dialog modal-dialog-centered">
          <div class="modal-content">
             <div class="modal-header border-bottom-0">
-               <h5 class="modal-title font-medium w-100 text-center font-weight-bold">Event Delete</h5>
+               <h5 class="modal-title font-medium w-100 text-center font-weight-bold">Recurring Event Alert</h5>
             </div>
             <div class="modal-body border-bottom-0">
-               <h5 class="text-center">Are you sure?</h5>
+               <p class="text-center">You are changing a recurring event. Selecting All Future Events will change today's event along with future events and will delete previous uncompleted events.</p>
             </div>
-            <div class="modal-footer d-flex justify-content-between border-top-0">
-               <button id="delete-event-cancel" type="button" class="btn btn-primary app-bs-btn app-bs-btn-primary font-weight-bold">Cancel</button>
-
-               <form id="event-view-delete-confirm-popup" method="post" action="{{ path('delete_event') }}">
+            <div class="modal-footer border-top-0">
+               <form
+                    id="event-view-delete-confirm-popup"
+                    method="post"
+                    action="{{ path('delete_event') }}"
+                    class="w-100">
                   <input type="hidden" name="deleteEventId" id="deleteEventId">
                   <input type="hidden" name="deleteEventDate" id="deleteEventDate">
-                  <button type="submit" class="w-100 btn btn-danger app-bs-btn app-bs-btn-danger font-weight-bold">Delete</button>
+                  <input type="hidden" name="deleteAllFutureEvents" id="deleteAllFutureEvents" />
+                  <input type="hidden" name="deleteEventRecurring" id="deleteEventRecurring" />
+                  <div class="d-flex justify-content-between">
+                     <button id="delete-event-cancel" type="button" class="btn btn-primary app-bs-btn app-bs-btn-primary font-weight-bold">Cancel</button>
+                     <button id="delete-all-future-events" type="submit" class="w-100 btn btn-primary app-bs-btn app-bs-btn-primary font-weight-bold ml-2">
+                        <span class="spinner-border spinner-border-sm js-loader d-none" role="status" aria-hidden="true"></span>
+                        All Future Events
+                     </button>
+                     <button id="delete-only-this-event" type="submit" class="w-100 btn btn-primary app-bs-btn app-bs-btn-primary font-weight-bold ml-2">
+                        <span class="spinner-border spinner-border-sm js-loader d-none" role="status" aria-hidden="true"></span>
+                        Only This Event
+                     </button>
+                  </div>
                </form>
             </div>
          </div>
@@ -1282,6 +1296,7 @@
 
          $('#deleteEventId').val(event.eventId);
          $('#deleteEventDate').val(dateString);
+         $("#deleteEventRecurring").val(event.recurring);
       }
 
       function openEventCompletePopup(data)
@@ -1400,6 +1415,13 @@
          });
 
          $("#event-view-delete").on('click', () => {
+            const recurringEvent = $("#deleteEventRecurring").val() === "true";
+
+            if (!recurringEvent) {
+               $("#event-view-delete-confirm-popup").submit();
+               return;
+            }
+
             const eventViewPopup = $("#event-view-popup");
             eventViewPopup.on('hidden.bs.modal', () => {
                eventViewPopup.off('hidden.bs.modal');
@@ -1416,6 +1438,24 @@
                $("#event-view-popup").modal('show');
             });
             eventDeleteModal.modal('hide');
+         });
+
+         $("#delete-all-future-events").on('click', () => {
+            $("#deleteAllFutureEvents").val(true);
+         });
+
+         $("#delete-only-this-event").on('click', () => {
+            $("#deleteAllFutureEvents").val(false);
+         });
+
+         $("#event-view-delete-confirm-popup").on("submit", (event) => {
+            if ($("#deleteAllFutureEvents").val() === 'true') {
+               const loadingButton = new LoadingButton("#delete-all-future-events", true);
+               loadingButton.startLoading();
+            } else {
+               const loadingButton = new LoadingButton("#delete-only-this-event", true);
+               loadingButton.startLoading();
+            }
          });
 
          $('.js-rating-item').on('click', (event) => {
