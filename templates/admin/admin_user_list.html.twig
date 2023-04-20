@@ -24,8 +24,9 @@
                     <td><b>Access Log Count</b></td>
                     <td><b>Edit</b></td>
                     <td><b>Access Logs</b></td>
+                    <td><b>Goal Setting</b></td>
                     {% if is_granted('ROLE_SUPER_ADMIN') %}
-                        <td>Entries</td>
+                        <td><b>Entries</b></td>
                     {% endif %}
                 </tr>
                 {% for user in users %}
@@ -41,6 +42,7 @@
                             <a href="{{ path('admin_user_edit', {id: user.id}) }}">Edit</a> | <a href="{{ path('admin_user_orphan_list', {id: user.id}) }}">Notes</a>
                         </td>
                         <td><a href="{{ path('admin_user_access_log', {id: user.id}) }}">Logs</a></td>
+                        <td><a href="{{ path('goal_setting_lessons', {id: user.id}) }}">Goal Setting</a></td>
                         {% if is_granted('ROLE_SUPER_ADMIN') %}
                         <td>
                             <a href="{{ path('app_admin_user_entry_index', {userId: user.id}) }}">Entries</a>

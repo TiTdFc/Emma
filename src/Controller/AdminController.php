@@ -75,6 +75,18 @@ class AdminController extends BaseController
     }
 
 	/**
+	 * @Route("/user/goal-setting-lessons/{id}", name="goal_setting_lessons")
+	 * @param $id
+	 * @return Response
+	 */
+	public function listLessonsForGoalSetting($id)
+	{
+		return $this->render('admin/goal_setting_lessons.html.twig', array(
+			'userId' => $id
+		));
+	}
+
+	/**
 	 * @Route("/user/access-logs/{id}", name="admin_user_access_log", methods="GET|POST")
 	 * @param Request $request
 	 * @param $id
