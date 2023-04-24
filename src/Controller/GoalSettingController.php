@@ -16,6 +16,7 @@ use App\Entity\GoalSettingTwo;
 use App\Entity\Page;
 use App\Entity\User;
 use App\Entity\WebFormOneData;
+use App\Repository\UserRepository;
 use App\Utility\UserService;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
@@ -50,6 +51,29 @@ class GoalSettingController extends AbstractController
 		$gsd = $gsRepo->findOneBy(array('userId' => $user->getId(), 'lessonId' => $lessonId));
 
 		return $this->render('web_views/goals_plan_template.html.twig', array(
+			'user'  => $user,
+			'model' => $gsd,
+		));
+	}
+
+	/**
+	 * @Route("/goal/plan-template/{lessonId}/{userId}", name="goal_plan_template_by_lesson")
+	 *
+	 * @return Response
+	 */
+	public function goalSettingPlanTemplateByLesson(
+		int $lessonId,
+		int $userId,
+		UserRepository $userRepository)
+	{
+		$doctrine = $this->getDoctrine();
+
+		$user = $userRepository->findOneBy(array('id' => $userId));
+
+		$gsRepo = $doctrine->getRepository(GoalSettingData::class);
+		$gsd = $gsRepo->findOneBy(array('userId' => $user->getId(), 'lessonId' => $lessonId));
+
+		return $this->render('web_views/goals_plan_template_admin.html.twig', array(
 			'user'  => $user,
 			'model' => $gsd,
 		));

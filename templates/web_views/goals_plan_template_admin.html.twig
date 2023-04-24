@@ -1,0 +1,104 @@
+{% extends 'portal_base.html.twig' %}
+
+{% block title %}MHC{% endblock %}
+
+{% block stylesheets %}
+    <link rel="stylesheet" href="/css/webforms.css">
+    <link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css" integrity="sha384-JcKb8q3iqJ61gNV9KGb8thSsNjpSL0n8PARn9HuZOnIxN0hoP+VmmDGMN5t9UJ0Z" crossorigin="anonymous">
+    <link rel="stylesheet" href="/css/goalsetting.css">
+
+    <style>
+        body {
+            background-color: white;
+        }
+    </style>
+
+{% endblock %}
+
+{% block body %}
+
+    <a href="{{ path('goal_setting_lessons', {id: user.id}) }}" class="btn btn-success pull-right">Lessons</a>
+    <a href="{{ path('app_logout') }}" class="btn btn-info pull-left">Logout</a><br/><br/>
+
+    <hr />
+
+    {% if model %}
+        <div class="padding-top-40">
+            <div class="columns">
+                <div class="column-left float-left font12">
+                    {% if model.getGoal() %}
+                        <div class="thin-black-border width-100">
+                            <b>GOAL:</b> {{ model.getGoal() }}
+                        </div>
+                    {% endif %}
+                    {% if model.getStrategy() %}
+                        <div class="thin-black-border width-100">
+                            <b>STRATEGY:</b> {{ model.getStrategy() }}
+                        </div>
+                    {% endif %}
+
+                    <div class="width-100 text-center padding-top-10">
+                        <b>PLAN FOR REACHING GOAL</b>
+                    </div>
+
+                    {% if model.getWhen() %}
+                        <div class="thin-black-border width-100">
+                            <b>WHEN:</b> {{ model.getWhen() }}
+                        </div>
+                    {% endif %}
+                    {% if model.getWhere() %}
+                        <div class="thin-black-border width-100">
+                            <b>WHERE:</b> {{ model.getWhere() }}
+                        </div>
+                    {% endif %}
+                    {% if model.getWithWhom() %}
+                        <div class="thin-black-border width-100">
+                            <b>WITH WHOM:</b> {{ model.getWithWhom() }}
+                        </div>
+                    {% endif %}
+                </div>
+
+                <div class="column-right float-right font12">
+                    {% if model.getHowOne() %}
+                        <div class="thin-black-border width-100">
+                            <b>HOW:</b>
+                            <ul>
+                                <li>STEP 1: {{ model.getHowOne() }}</li>
+                                <li>STEP 2: {{ model.getHowTwo() }}</li>
+                                <li>STEP 3: {{ model.getHowThree() }}</li>
+                                <li>STEP 4: {{ model.getHowFour() }}</li>
+                                <li>STEP 5: {{ model.getHowFive() }}</li>
+                                <li>STEP 6: {{ model.getHowSix() }}</li>
+                            </ul>
+                        </div>
+                    {% endif %}
+                    {% if model.getBarriers() %}
+                        <div class="thin-black-border width-100">
+                            <b>BARRIERS:</b> {{ model.getBarriers() }}<br/>
+                            <b>ALTERNATIVES:</b> {{ model.getAlternatives() }}
+                        </div>
+                    {% endif %}
+                    {% if model.getMotivation() %}
+                        <div class="thin-black-border width-49 float-left">
+                            <b>MOTIVATION:</b> {{ model.getMotivation() }}/10
+                        </div>
+                    {% endif %}
+                    {% if model.getConfidence() %}
+                        <div class="thin-black-border width-49 float-right">
+                            <b>CONFIDENCE:</b> {{ model.getConfidence() }}/10
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    {% else %}
+        <div class="padding-top-40">
+            <h2>There is no Goal Setting Data for this Lesson</h2>
+
+        </div>
+    {% endif %}
+{% endblock %}
+
+{% block javascripts %}
+
+{% endblock %}
