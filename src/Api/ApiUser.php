@@ -192,10 +192,18 @@ class ApiUser
 
         $entity->registeredLocal = $user->getRegisteredLocal()->format($dateFormat);
         $entity->registeredUtcOffset = $user->getRegisteredUtcOffset();
-        $entity->lastLoginLocal = $user->getLastLoginLocal()->format($dateFormat);
-        $entity->lastLoginUtcOffset = $user->getLastLoginUtcOffset();
+
+        if ($user->getLastLoginLocal() !== null) {
+            $entity->lastLoginLocal = $user->getLastLoginLocal()->format($dateFormat);
+        } else {
+            $entity->lastLoginLocal = "";
+        }
+
+        $entity->lastLoginUtcOffset = ApiUtil::nullableStringToString($user->getLastLoginUtcOffset());
+
         $entity->lastUpdatedLocal = $user->getLastUpdatedLocal()->format($dateFormat);
         $entity->lastUpdatedUtcOffset = $user->getLastUpdatedUtcOffset();
+
         $entity->name = ApiUtil::nullableStringToString($user->getName());
         $entity->participantType = ApiUtil::nullableIntToString($user->getParticipantType());
         $entity->email = ApiUtil::nullableStringToString($user->getEmail());

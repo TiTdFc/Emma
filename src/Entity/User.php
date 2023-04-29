@@ -596,7 +596,7 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
         return $this;
     }
 
-    public function getLastLoginLocal(): DateTime
+    public function getLastLoginLocal(): ?DateTime
     {
         return $this->lastLoginLocal;
     }
@@ -606,7 +606,7 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
         $this->lastLoginLocal = $lastLoginLocal;
     }
 
-    public function getLastLoginUtcOffset(): string
+    public function getLastLoginUtcOffset(): ?string
     {
         return $this->lastLoginUtcOffset;
     }
