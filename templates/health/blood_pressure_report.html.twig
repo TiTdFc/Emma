@@ -1,4 +1,4 @@
-{% extends 'mobileframe_base_bootstrap.html.twig' %}
+{% extends 'health/health_base.html.twig' %}
 
 {% block title %}Blood Pressure{% endblock %}
 
@@ -9,7 +9,8 @@
                 <span class="spinner-border" role="status" aria-hidden="true"></span>
             </div>
             <iframe
-                    src="{{ path('app_api_graph_blood_pressure_graph') }}"
+                    src="#"
+                    data-src="{{ path('app_api_graph_blood_pressure_graph') }}"
                     class="w-100 h-100 border-0 d-none">
             </iframe>
         </div>
@@ -31,14 +32,4 @@
             </a>
         </div>
     </div>
-{% endblock %}
-
-{% block javascripts %}
-    {{ parent() }}
-
-    <script>
-        $(document).ready(() => {
-            const graphFrame = new FrameWrapper(document.getElementById('frame-container'));
-        });
-    </script>
 {% endblock %}
