@@ -66,9 +66,6 @@ class EventsController extends BaseController
 
         $this->isAllowedOrException($event->getUser());
 
-        $tap = $interactionService->tapWeb($this->getUser(), ElementReference::buttonEditEntryEventSave);
-        $this->persist($tap, true);
-
         $whenString = $request->query->get('when', 'now');
         $when = new DateTime($whenString);
 

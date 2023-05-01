@@ -6,6 +6,7 @@ namespace App\Controller;
 
 use App\Utility\ElementReference;
 use App\Utility\InteractionService;
+use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Annotation\Route;
 
@@ -14,13 +15,17 @@ class HelpController extends BaseController
     /**
      * @Route("/help", name="help-view")
      */
-    public function helpView(InteractionService $interactionService): Response
+    public function helpView(Request $request, InteractionService $interactionService): Response
     {
-        $interaction = $interactionService->tapWeb($this->getUser(), ElementReference::buttonMainHelp);
-        $presentInteraction = $interactionService->presentWeb($this->getUser(), ElementReference::viewHelp);
+        // When navigating back from a help page, we don't want to record the help events
+        // this mimics the iPad app.
+        if ($request->query->get("back-navigation", "false") !== "true") {
+            $interaction = $interactionService->tapWeb($this->getUser(), ElementReference::buttonMainHelp);
+            $presentInteraction = $interactionService->presentWeb($this->getUser(), ElementReference::viewHelp);
 
-        $this->persist($interaction);
-        $this->persist($presentInteraction, true);
+            $this->persist($interaction);
+            $this->persist($presentInteraction, true);
+        }
 
         return $this->render('help/index.html.twig');
     }

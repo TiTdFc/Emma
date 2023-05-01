@@ -3,7 +3,7 @@
 {% block body %}
     <div class="p-1 d-flex align-items-start">
         <a
-           href="{{ path('help-view') }}"
+           href="{{ path('help-view', {"back-navigation": "true"}) }}"
            role="button"
            class="btn btn-primary app-bs-btn app-bs-btn-primary font-weight-bold"
            data-controller="interaction"

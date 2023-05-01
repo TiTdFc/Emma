@@ -162,6 +162,11 @@
                             data-controller-2="interaction"
                             data-element="{{ elements.fieldEventDate }}"
                             data-calendar-input-element-present="{{ elements.alertCalendarSelect }}"
+                            data-calendar-element-cancel="{{ elements.buttonCalendarSelectAlertCancel }}"
+                            data-calendar-element-ok="{{ elements.buttonCalendarSelectAlertOkay }}"
+                            data-calendar-previous-month="{{ elements.buttonMainCalendarNextMonth }}"
+                            data-calendar-next-month="{{ elements.buttonMainCalendarPreviousMonth }}"
+                            data-calendar-select-date="{{ elements.itemMainCalendarDay }}"
                     >
                         {{ event_date }}
                     </button>
@@ -702,6 +707,9 @@
                                 data-calendar-element-repeat-forever="{{ elements.buttonCalendarSelectAlertRepeatForever }}"
                                 data-calendar-element-ok="{{ elements.buttonCalendarSelectAlertOkay }}"
                                 data-calendar-input-element-present="{{ elements.alertCalendarSelect }}"
+                                data-calendar-previous-month="{{ elements.buttonMainCalendarNextMonth }}"
+                                data-calendar-next-month="{{ elements.buttonMainCalendarPreviousMonth }}"
+                                data-calendar-select-date="{{ elements.itemMainCalendarDay }}"
                         >
                             Repeat Forever (Tap to Change)
                         </button>

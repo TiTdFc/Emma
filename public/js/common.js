@@ -656,7 +656,7 @@ class CalendarInputControl {
     createCalendarHtml() {
         let buttons = `
                   <div class="modal-footer d-flex justify-content-between pt-0">
-                    <button type="button" class="btn btn-primary app-bs-btn app-bs-btn-primary font-weight-bold" data-dismiss="modal">Cancel</button>
+                    <button type="button" class="btn btn-primary app-bs-btn app-bs-btn-primary font-weight-bold js-cancel" data-dismiss="modal">Cancel</button>
                     <button type="button" class="btn btn-primary app-bs-btn app-bs-btn-primary font-weight-bold js-confirm">OK</button>
                   </div>
         `;
@@ -790,9 +790,19 @@ class CalendarInputControl {
         let $existingElement = $('#calendar-input-control');
         if ($existingElement.length === 0) {
             $(document.body).append(this.createCalendarHtml());
+
             this.calendarInput = new VanillaCalendar({
                 selector: "#calendar-input-control-calendar",
-                pastDates: true
+                pastDates: true,
+                hooks: (action) => {
+                    if (action === "monthPrev") {
+                        createTapInteraction(this.element.dataset.calendarPreviousMonth);
+                    } else if(action === "monthNext") {
+                        createTapInteraction(this.element.dataset.calendarNextMonth);
+                    } else if(action === "selectDate") {
+                        createTapInteraction(this.element.dataset.calendarSelectDate);
+                    }
+                }
             });
 
             $('#calendar-input-control .js-confirm').on('click', () => {
