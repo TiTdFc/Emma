@@ -202,7 +202,18 @@
                      <span class="js-health-track-type"></span>
                   </div>
                   <div class="col">
-                     <a href="#" type="button" class="w-100 btn btn-primary app-bs-btn app-bs-btn-primary font-weight-bold js-health-track-graph-link">View Graph</a>
+                     <a href="#"
+                        type="button"
+                        class="w-100 btn btn-primary app-bs-btn app-bs-btn-primary font-weight-bold js-health-track-graph-link"
+                        data-controller="interaction"
+                        data-element="{{ elements.buttonShowGraph }}"
+                        {# fill in via JS #}
+                        data-token=""
+                        {# fill in via JS #}
+                        data-type=""
+                     >
+                        View Graph
+                     </a>
                   </div>
                </div>
             </div>
@@ -1266,6 +1277,8 @@
             $eventViewPopup.find('.js-health-tracking').removeClass('d-none');
             $eventViewPopup.find('.js-health-track-graph-link').attr('href', event.graphUrl);
             $eventViewPopup.find('.js-health-track-type').text(event.healthTrackTypeDisplay);
+            $eventViewPopup.find('.js-health-track-graph-link')[0].dataset.token = event.healthTrackType;
+            $eventViewPopup.find('.js-health-track-graph-link')[0].dataset.type = "track";
          } else {
             $eventViewPopup.find('.js-health-tracking').addClass('d-none');
          }

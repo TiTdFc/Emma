@@ -575,6 +575,7 @@ class BackLinkStorage {
         this.queryParams = element.dataset.backQuery;
 
         this.backUrl = element.dataset.backUrl;
+        this.goingBack = false;
 
         if (this.queryParams) {
             let backUrl = this.backUrl;
@@ -603,7 +604,10 @@ class BackLinkStorage {
         }
 
         $(element).on('click', (event) => {
-            this.goBack();
+            if (!this.goingBack) {
+                this.goingBack = true;
+                this.goBack();
+            }
         });
     }
 
