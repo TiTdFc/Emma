@@ -664,7 +664,7 @@
             this.closeValue = undefined;
 
             this.keypad.onChange = (value) => {
-               this.setSaveEnabled(value !== '');
+               this.setSaveEnabled(value !== '' && value !== '0');
             }
 
             this.$element.on('hidden.bs.modal', () => {
