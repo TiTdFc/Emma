@@ -186,7 +186,7 @@ class FolderNotes {
      * @param {{token: string}} folder
      * @param {boolean} force
      */
-    onFolderSelected(folder, force) {
+    onFolderSelected(folder, force, options) {
         if (!folder) {
             return;
         }
@@ -209,14 +209,19 @@ class FolderNotes {
         })
 
         if (this.interactions) {
-            createTapInteraction(this.elements.elementSelectFolder, folder.token, 'folder');
+            // You can pass in an option to not do interactions
+            if (!options || options.interaction) {
+                createTapInteraction(this.elements.elementSelectFolder, folder.token, 'folder');
+            }
         }
     }
 
     onSearch(query) {
         this.query = query;
 
-        this.loadFolders();
+        this.loadFolders({
+            interaction: false
+        });
     }
 
     getQueryParams() {
@@ -244,7 +249,7 @@ class FolderNotes {
         this.loadFolders();
     }
 
-    loadFolders() {
+    loadFolders(options) {
         let url = document.getElementById('folders').dataset.url;
 
         url = url + '?' + this.getQueryParams();
@@ -258,7 +263,7 @@ class FolderNotes {
             this.folders.stopLoadingUI();
             const $first = this.folders.$content.find('.js-folder:first');
             if ($first.length !== 0) {
-                this.onFolderSelected($first[0].dataset, true);
+                this.onFolderSelected($first[0].dataset, true, options);
             } else {
                 this.notes.stopLoadingUI();
             }

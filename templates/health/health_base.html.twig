@@ -1,0 +1,17 @@
+{% extends 'mobileframe_base_bootstrap.html.twig' %}
+
+{% block javascripts %}
+    {{ parent() }}
+
+    <script>
+        $(document).ready(() => {
+            // Append the timezone so we get user-specific time data.
+            const timeZone = Intl.DateTimeFormat().resolvedOptions().timeZone;
+
+            const iFrame = document.getElementsByTagName('iframe')[0];
+            iFrame.src = iFrame.dataset.src + "?timezone=" + timeZone;
+
+            const graphFrame = new FrameWrapper(document.getElementById('frame-container'));
+        });
+    </script>
+{% endblock %}

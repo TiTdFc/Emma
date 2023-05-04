@@ -28,9 +28,6 @@ class HealthController extends BaseController
      */
     public function weightGraphReport(Request $request, InteractionService $interactionService): Response
     {
-        $tap = $interactionService->tapWeb($this->getUser(), ElementReference::buttonShowGraph, "weight", "track");
-        $this->persist($tap, true);
-
         return $this->render('health/weight_report.html.twig');
     }
 
@@ -39,86 +36,62 @@ class HealthController extends BaseController
      */
     public function physicalExerciseGraphReport(Request $request, InteractionService $interactionService): Response
     {
-        $tap = $interactionService->tapWeb($this->getUser(), ElementReference::buttonShowGraph, "phex", "track");
-        $this->persist($tap, true);
-
         return $this->render('health/physical_exercise_report.html.twig');
     }
 
     /**
      * @Route("/health/cognitive_exercise/graph/report", name="app_health_cognitive_exercise_graph_report")
      */
-    public function cognitiveExerciseGraphReport(InteractionService $interactionService): Response
+    public function cognitiveExerciseGraphReport(Request $request, InteractionService $interactionService): Response
     {
-        $tap = $interactionService->tapWeb($this->getUser(), ElementReference::buttonShowGraph, "meex", "track");
-        $this->persist($tap, true);
-
         return $this->render('health/cognitive_exercise_report.html.twig');
     }
 
     /**
      * @Route("/health/blood_pressure/graph/report", name="app_health_blood_pressure_graph_report")
      */
-    public function bloodPressureGraphReport(InteractionService $interactionService): Response
+    public function bloodPressureGraphReport(Request $request, InteractionService $interactionService): Response
     {
-        $tap = $interactionService->tapWeb($this->getUser(), ElementReference::buttonShowGraph, "bp", "track");
-        $this->persist($tap, true);
-
         return $this->render('health/blood_pressure_report.html.twig');
     }
 
     /**
      * @Route("/health/wellbeing_exercise/graph/report", name="app_health_wellbeing_exercise_graph_report")
      */
-    public function wellbeingExerciseGraphReport(InteractionService $interactionService): Response
+    public function wellbeingExerciseGraphReport(Request $request, InteractionService $interactionService): Response
     {
-        $tap = $interactionService->tapWeb($this->getUser(), ElementReference::buttonShowGraph, "wellx", "track");
-        $this->persist($tap, true);
-
         return $this->render('health/wellbeing_exercise_report.html.twig');
     }
 
     /**
      * @Route("/health/medication/graph/report", name="app_health_medication_graph_report")
      */
-    public function medicationGraphReport(InteractionService $interactionService): Response
+    public function medicationGraphReport(Request $request, InteractionService $interactionService): Response
     {
-        $tap = $interactionService->tapWeb($this->getUser(), ElementReference::buttonShowGraph, "meds", "track");
-        $this->persist($tap, true);
-
         return $this->render('health/medication_report.html.twig');
     }
 
     /**
      * @Route("/health/cognitive_testing/graph/report", name="app_health_cognitive_testing_graph_report")
      */
-    public function cognitiveTestingGraphReport(InteractionService $interactionService): Response
+    public function cognitiveTestingGraphReport(Request $request, InteractionService $interactionService): Response
     {
-        $tap = $interactionService->tapWeb($this->getUser(), ElementReference::buttonShowGraph, "cogt", "track");
-        $this->persist($tap, true);
-
         return $this->render('health/cognitive_testing_report.html.twig');
     }
 
     /**
      * @Route("/health/health/graph/report", name="app_health_health_graph_report")
      */
-    public function healthGraphReport(InteractionService $interactionService): Response
+    public function healthGraphReport(Request $request, InteractionService $interactionService): Response
     {
-        $tap = $interactionService->tapWeb($this->getUser(), ElementReference::buttonShowGraph, "hrt", "track");
-        $this->persist($tap, true);
-
         return $this->render('health/health_report.html.twig');
     }
 
     /**
      * @Route("/health/emotion/graph/report", name="app_health_emotion_graph_report")
      */
-    public function emotionGraphReport(InteractionService $interactionService): Response
+    public function emotionGraphReport(Request $request, InteractionService $interactionService): Response
     {
-        $tap = $interactionService->tapWeb($this->getUser(), ElementReference::buttonShowGraph, "ert", "track");
-        $this->persist($tap, true);
-
         return $this->render('health/emotion_report.html.twig');
     }
 

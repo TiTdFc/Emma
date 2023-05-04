@@ -2,17 +2,24 @@
 
 {% block title %}Notes{% endblock %}
 
+{% set medicalCategory = category == "medical" %}
 {% block body %}
 <div id="notes-index"
      data-element-view-note-folder-entry="{{ elements.viewViewNoteFolderEntry }}"
-    {% if app.user.davisProgram %}
-     data-element-view-note="{{ elements.buttonViewNote }}"
-     data-element-view-folder="{{ elements.buttonViewFolder }}"
-     data-element-select-folder="{{ elements.buttonSelectFolder }}"
+    {% if medicalCategory %}
+        data-element-view-note="{{ elements.buttonViewNoteMedInfo }}"
+        data-element-view-folder="{{ elements.buttonViewFolderMedInfo }}"
+        data-element-select-folder="{{ elements.buttonSelectFolderMedInfo }}"
     {% else %}
-     data-element-view-note="{{ elements.buttonViewNote }}"
-     data-element-view-folder="{{ elements.buttonViewFolder }}"
-     data-element-select-folder="{{ elements.buttonSelectFolder }}"
+        {% if app.user.davisProgram %}
+            data-element-view-note="{{ elements.buttonViewNote }}"
+            data-element-view-folder="{{ elements.buttonViewFolder }}"
+            data-element-select-folder="{{ elements.buttonSelectFolder }}"
+        {% else %}
+            data-element-view-note="{{ elements.buttonViewNote }}"
+            data-element-view-folder="{{ elements.buttonViewFolder }}"
+            data-element-select-folder="{{ elements.buttonSelectFolder }}"
+        {% endif %}
     {% endif %}
     >
 
@@ -37,10 +44,14 @@
                     type="button"
                     class="app-input-btn text-left flex-grow-1 mr-3"
                     data-controller="interaction"
-                    {% if app.user.davisProgram %}
-                    data-element="{{ elements.buttonSelectSortWellbeing }}"
+                    {% if medicalCategory %}
+                        data-element="{{ elements.buttonSelectSortMedInfo }}"
                     {% else %}
-                    data-element="{{ elements.buttonSelectSort }}"
+                        {% if app.user.davisProgram %}
+                        data-element="{{ elements.buttonSelectSortWellbeing }}"
+                        {% else %}
+                        data-element="{{ elements.buttonSelectSort }}"
+                        {% endif %}
                     {% endif %}
                     data-toggle="modal"
                     data-target="#sort-modal">Relevant</button>
@@ -53,10 +64,14 @@
                         type="search"
                         data-controller="interaction"
                         data-event="focus"
-                        {% if app.user.davisProgram %}
-                        data-element="{{ elements.fieldSearchNotesWellbeing }}"
+                        {% if category == "medical" %}
+                            data-element="{{ elements.fieldSearchNotesMedInfo }}"
                         {% else %}
-                        data-element="{{ elements.fieldMainNotesSearchNotes }}"
+                            {% if app.user.davisProgram %}
+                                data-element="{{ elements.fieldSearchNotesWellbeing }}"
+                            {% else %}
+                                data-element="{{ elements.fieldMainNotesSearchNotes }}"
+                            {% endif %}
                         {% endif %}
                 />
             </div>
@@ -66,10 +81,14 @@
                     class="btn btn-tertiary app-bs-btn app-bs-btn-tertiary"
                     disabled
                     data-controller="interaction"
-                    {% if app.user.davisProgram %}
-                    data-element="{{ elements.buttonSearchClearWellbeing }}"
+                    {% if medicalCategory %}
+                        data-element="{{ elements.buttonSearchClearMedInfo }}"
                     {% else %}
-                    data-element="{{ elements.buttonClearSearch }}"
+                        {% if app.user.davisProgram %}
+                            data-element="{{ elements.buttonSearchClearWellbeing }}"
+                        {% else %}
+                            data-element="{{ elements.buttonClearSearch }}"
+                        {% endif %}
                     {% endif %}
             >
                 Clear
@@ -365,8 +384,6 @@
                         type="button"
                         class="btn btn-primary app-bs-btn app-bs-btn-primary font-weight-bold js-close"
                         data-dismiss="modal"
-                        data-controller="interaction"
-                        data-element="{{ elements.buttonViewNoteFolderEntryClose }}"
                         data-token="dynamic-based-on-note"
                         data-type="folder">
                     Close

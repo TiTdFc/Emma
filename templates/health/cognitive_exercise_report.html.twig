@@ -28,6 +28,8 @@
             {% if app.user.emmaProgram %}
             <button type="button"
                     class="btn btn-primary font-weight-bold app-bs-btn app-bs-btn-primary"
+                    data-controller="interaction"
+                    data-element="{{ elements.buttonChangeGoal }}"
                     data-toggle="modal"
                     data-target="#healthTrackingGoalModal">
                 Change Goal

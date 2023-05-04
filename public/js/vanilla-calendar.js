@@ -41,6 +41,7 @@ let VanillaCalendar = (function () {
             button_prev: null,
             button_next: null,
             month: null,
+            hooks: null,
             month_label: null,
             onSelect: (data, elem) => {},
             months: ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'],
@@ -120,6 +121,10 @@ let VanillaCalendar = (function () {
                     this.classList.add('vanilla-calendar-date--selected')
                 })
             })
+
+            if (opts.hooks) {
+                opts.hooks("selectDate");
+            }
         }
         
         const createMonth = function () {
@@ -139,11 +144,19 @@ let VanillaCalendar = (function () {
         const monthPrev = function () {
             opts.date.setMonth(opts.date.getMonth() - 1)
             createMonth()
+
+            if (opts.hooks) {
+                opts.hooks("monthPrev")
+            }
         }
         
         const monthNext = function () {
             opts.date.setMonth(opts.date.getMonth() + 1)
             createMonth()
+
+            if (opts.hooks) {
+                opts.hooks("monthNext")
+            }
         }
         
         const clearCalendar = function () {

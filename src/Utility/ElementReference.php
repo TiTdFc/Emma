@@ -781,6 +781,12 @@ class ElementReference
         return self::buttonWellbeingJournal;
     }
 
+    // 247
+    public function getButtonChangeGoal(): int
+    {
+        return self::buttonChangeGoal;
+    }
+
     // 249
     public function getButtonNumPadCancel(): int
     {
@@ -1319,6 +1325,12 @@ class ElementReference
     public function getSelectEventRepeatPopUpCancel(): int
     {
         return self::selectEventRepeatPopUpCancel;
+    }
+
+    // 365
+    public function getButtonShowGraph(): int
+    {
+        return self::buttonShowGraph;
     }
 
     // 366

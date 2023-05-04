@@ -30,17 +30,19 @@ class NotesController extends BaseController
             $activeNavigation = 'none';
         }
 
-        $tapNotes = $interactionService->tapWeb($this->getUser(), ElementReference::buttonMainNotes);
-        $this->persist($tapNotes);
-        if ($this->getUser()->isDavisProgram()) {
-            $present = $interactionService->presentWeb($this->getUser(), ElementReference::viewNotesWellbeing);
-            $this->persist($present);
-        } else {
-            $present = $interactionService->presentWeb($this->getUser(), ElementReference::viewMainNotes);
-            $this->persist($present);
-        }
+        if ($category !== Entry::CATEGORY_MEDICAL) {
+            $tapNotes = $interactionService->tapWeb($this->getUser(), ElementReference::buttonMainNotes);
+            $this->persist($tapNotes);
+            if ($this->getUser()->isDavisProgram()) {
+                $present = $interactionService->presentWeb($this->getUser(), ElementReference::viewNotesWellbeing);
+                $this->persist($present);
+            } else {
+                $present = $interactionService->presentWeb($this->getUser(), ElementReference::viewMainNotes);
+                $this->persist($present);
+            }
 
-        $this->flush();
+            $this->flush();
+        }
 
         $folders = $noteService->findFolders($this->getUser(), $category, $this->getUser()->getProgram());
         $folders = EntityFilter::leaveNewestByToken($folders);
