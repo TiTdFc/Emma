@@ -88,6 +88,13 @@ class EventFormType extends AbstractType
                 ],
             ])
             ->add('repeat', EventRepeatFormType::class)
+            ->add('modifyAllFutureEvents', CheckboxType::class, [
+                'attr' => [
+                    // Identify it easily in js
+                    'class' => "js-modify-all-future-events"
+                ],
+                'required' => false
+            ])
         ;
     }
 

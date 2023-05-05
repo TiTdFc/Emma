@@ -125,7 +125,12 @@
 {% block body %}
     {% set event_date = model.date|date('F j, Y') %}
     {% set editing = action == 'edit' %}
-    <div id="event-page" class="p-2" data-home-url="{{ path('home') }}">
+    <div
+        id="event-page"
+        class="p-2"
+        data-home-url="{{ path('home') }}"
+        data-event-recurring="{{ model.recurring }}"
+    >
         {% if app.request.hasPreviousSession %}
             <div id="flash-messages">
                 {% for label, messages in app.flashes %}
@@ -489,6 +494,7 @@
             </button>
 
             <button
+                    id="event-submit-button"
                     type="submit"
                     class="btn btn-primary app-bs-btn app-bs-btn-primary font-weight-bold big-button-width"
                     data-controller="interaction"
@@ -774,6 +780,39 @@
             </div>
         </div>
     </div>
+
+    {# Recurring event actions   #}
+    <div
+        id="event-edit-recurring-modal"
+        class="modal fade show"
+        tabindex="-1"
+        aria-labelledby="event-edit-recurring-modal"
+        aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header border-bottom-0">
+                    <h5 class="modal-title font-medium w-100 text-center font-weight-bold">Recurring Event Alert</h5>
+                </div>
+                <div class="modal-body border-bottom-0">
+                    <p class="text-center">You are changing a recurring event. Selecting All Future Events will change today's event along with future events and will delete previous uncompleted events.</p>
+                </div>
+                <div class="modal-footer border-top-0">
+                    <div class="d-flex w-100">
+{#                        TODO-Andrey hook up these buttons to pass through the hidden inputs and make sure to submit the form on it. #}
+                        <button id="delete-event-cancel" type="button" class="btn btn-primary app-bs-btn app-bs-btn-primary font-weight-bold" data-dismiss="modal">Cancel</button>
+                        <button id="delete-all-future-events" type="submit" class="w-100 btn btn-primary app-bs-btn app-bs-btn-primary font-weight-bold ml-2">
+                            <span class="spinner-border spinner-border-sm js-loader d-none" role="status" aria-hidden="true"></span>
+                            All Future Events
+                        </button>
+                        <button id="delete-only-this-event" type="submit" class="w-100 btn btn-primary app-bs-btn app-bs-btn-primary font-weight-bold ml-2">
+                            <span class="spinner-border spinner-border-sm js-loader d-none" role="status" aria-hidden="true"></span>
+                            Only This Event
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
 {% endblock %}
 
 {% block javascripts %}
@@ -923,6 +962,26 @@
         }
 
         $(document).ready(() => {
+            $("#delete-all-future-events").on('click', () => {
+                $(".js-modify-all-future-events").prop("checked", true);
+                $("form").submit();
+            });
+
+            $("#delete-only-this-event").on('click', () => {
+                $(".js-modify-all-future-events").prop("checked", false);
+                $("form").submit();
+            });
+
+            $("#event-submit-button").on('click', (event) => {
+                const recurringEvent = document.getElementById('event-page').dataset.eventRecurring;
+                console.log({recurringEvent});
+
+                if (recurringEvent) {
+                    event.preventDefault();
+                    $("#event-edit-recurring-modal").modal('show');
+                }
+            });
+
             // Disable reminders when no specific time is checked
             $('.js-no-specific-time').on('click', (event) => {
                 const checked = $(event.currentTarget).find('.checkbox').hasClass('checked');
