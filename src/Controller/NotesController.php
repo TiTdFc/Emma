@@ -119,6 +119,7 @@ class NotesController extends BaseController
 
         $entries = $queryBuilder->getQuery()->getResult();
         $entries = EntityFilter::leaveNewestByToken($entries);
+        NoteService::sort($entries, $sort);
 
         return $this->render('notes/_notes.html.twig', [
             'entries' => $entries

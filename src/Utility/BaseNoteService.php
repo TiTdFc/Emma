@@ -22,7 +22,26 @@ abstract class BaseNoteService
                     return 1;
                 }
 
-                return $a->getEntryId() - $b->getEntryId();
+
+                $aFrequency = $a->getFrequency();
+                $bFrequency = $b->getFrequency();
+
+                if ($aFrequency && $bFrequency) {
+                    return $bFrequency - $aFrequency;
+                }
+
+                return 0;
+            });
+        } elseif ($sortType === 'recent') {
+            usort($entries, function($a, $b) {
+                $aId = $a->getEntryId();
+                $bId = $b->getEntryId();
+
+                if ($aId && $bId) {
+                    return $bId - $aId;
+                }
+
+                return 0;
             });
         } else {
             // Sort by title ASC
