@@ -72,12 +72,15 @@ class EventsController extends BaseController
         $when = new DateTime($whenString);
 
         $model = EventModel::fromEvent($event);
+
+        // When you view an event on the App, it always sets the date to the current date
+        $model->setDate($when);
+
         $form = $this->createForm(EventFormType::class, $model);
         $form->handleRequest($request);
 
         if ($form->isSubmitted() && $form->isValid()) {
             $eventDateChanged = !DateUtil::isSameYearMonthDay($model->getDate(), $event->getEventDate());
-
 
             // If non-recurring event, and event date has changed, then delete previous event
             if (!$model->isRecurring() && $eventDateChanged) {
@@ -86,8 +89,10 @@ class EventsController extends BaseController
             } else if($model->isRecurring() && !$model->getModifyAllFutureEvents()) {
                 // If recurring event, but edit not applied to future events, and event date has changed,
                 // then add non-recurring "delete" event for original date (currentViewDate)
+
                 $eventDateStartOfDay = $model->getDate()->format('n/j/Y');
                 $currentViewDateStartOfDay = $when->format('n/j/Y');
+
                 if ($eventDateStartOfDay != $currentViewDateStartOfDay) {
                     // If we are only deleting a single day's event, we need to set recurring to false
                     // If we are deleting all of a recurring event, we need to set recurring to true

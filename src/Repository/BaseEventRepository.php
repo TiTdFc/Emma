@@ -257,12 +257,10 @@ abstract class BaseEventRepository extends ServiceEntityRepository
                 $queryBuilder->expr()->orX(
                     $queryBuilder->expr()->andX(
                         $queryBuilder->expr()->gte('event.eventDate', ':start'),
-                        $queryBuilder->expr()->lte('event.eventDate', ':end')
+                        $queryBuilder->expr()->lte('event.eventDate', ':end'),
+                        $queryBuilder->expr()->lte('event.recurring', ':notRecurring')
                     ),
-                    $queryBuilder->expr()->andX(
-                        $queryBuilder->expr()->eq('event.recurring', ':recurring'),
-                        $queryBuilder->expr()->lte('event.recurringStartDate', ':start')
-                    )
+                    $queryBuilder->expr()->eq('event.recurring', ':recurring'),
                 )
             )
             ->setParameters([
@@ -270,6 +268,7 @@ abstract class BaseEventRepository extends ServiceEntityRepository
                 'start' => $start,
                 'end' => $end,
                 'recurring' => true,
+                'notRecurring' => false
             ])
             ->orderBy('event.eventId', 'ASC')
         ;
