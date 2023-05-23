@@ -47,6 +47,21 @@ class EventModel
     /** @var EventRepeatModel */
     private $repeat;
 
+    /** @var bool */
+    private $recurring;
+
+    /**
+     * @var boolean|null
+     *
+     * This is only applicable to recurring events.
+     * When you modify a recurring event, you need to decide what to do with the other events.
+     * If you modify all future events, all of the previous ones are left intact, but the uncompleted
+     * ones are deleted. If you modify only this event ($modifyAllFutureEvents = false) then only this one is changed.
+     *
+     * If this value is null, the event should not be recurring.
+     */
+    private $modifyAllFutureEvents;
+
     public static function fromEvent(Event $event): self
     {
         $model = new EventModel($event->getEventDate());
@@ -55,6 +70,7 @@ class EventModel
         $model->setTitle($event->getTaskTitle());
         $model->setDescription($event->getTaskDescription());
         $model->setHighPriority($event->getPriority());
+        $model->recurring = $event->isRecurring();
 
         if ($event->hasReminderAtEvent()) {
             $model->reminders[] = 'start';
@@ -102,6 +118,7 @@ class EventModel
         $this->reminders = ['start'];
         $this->healthTrackType = Event::TRACK_TYPE_NONE;
         $this->repeat = new EventRepeatModel();
+        $this->modifyAllFutureEvents = null;
     }
 
     public function getDate(): DateTime
@@ -212,6 +229,17 @@ class EventModel
         return null === $this->startTime && null === $this->endTime;
     }
 
+    public function getModifyAllFutureEvents(): ?bool
+    {
+        return $this->modifyAllFutureEvents;
+    }
+
+    public function setModifyAllFutureEvents(?bool $deleteAllFutureEvents): self
+    {
+        $this->modifyAllFutureEvents = $deleteAllFutureEvents;
+        return $this;
+    }
+
     public function updateEvent(Event $event)
     {
         $event->setEventDate($this->date);
@@ -266,6 +294,12 @@ class EventModel
             $event->setIsHealthTrack(true);
         }
 
-        $this->repeat->updateEvent($event);
+        $allFuture = $this->modifyAllFutureEvents === null ? false : $this->modifyAllFutureEvents;
+        $this->repeat->updateEvent($event, $allFuture);
+    }
+
+    public function isRecurring(): ?bool
+    {
+        return $this->recurring;
     }
 }

@@ -196,6 +196,8 @@ class ExceptionListener
 
     public function sendSlackMessage(Throwable $exception, ?string $url = null, ?string $userAgent = null, ?string $appVersion = null, ?string $ip = null)
     {
+        $request = $this->requestStack->getCurrentRequest();
+
         $header = "Exception";
         // HttpExceptionInterface is a special type of exception that
         // holds status code and header details
@@ -268,6 +270,13 @@ class ExceptionListener
                 
                 $options->block(new SlackDividerBlock())
                     ->block((new SlackSectionBlock())->text($referer));
+            }
+        } else if ($request !== null) {
+            if ($request->headers->has('referer')) {
+                $referer = $request->headers->get('referer');
+
+                $options->block(new SlackDividerBlock())
+                    ->block((new SlackSectionBlock())->text("Referer: "  . $referer));
             }
         }
 

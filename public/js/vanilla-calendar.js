@@ -119,12 +119,12 @@ let VanillaCalendar = (function () {
                         data.data = JSON.parse(datas.calendarData)
                     opts.onSelect(data, this)
                     this.classList.add('vanilla-calendar-date--selected')
+
+                    if (opts.hooks) {
+                        opts.hooks("selectDate");
+                    }
                 })
             })
-
-            if (opts.hooks) {
-                opts.hooks("selectDate");
-            }
         }
         
         const createMonth = function () {
