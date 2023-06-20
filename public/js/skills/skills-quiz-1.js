@@ -3399,6 +3399,7 @@ function dayView(quiz_num) {
                             $("#day-a-3").removeAttr("onclick");
                             $("#day-a-4").removeAttr("onclick");
                             $("#day-help").removeAttr("onclick");
+                            $("#time-frame").css("cssText", "pointer-events: none !important;");
                             $("#new-event-link").removeAttr("onclick");
                             $(".enjoyhint_next_btn").addClass("enjoyhint_hide");
                             $(".enjoyhint_next_btn").css("cssText", "pointer-events: none !important;");
