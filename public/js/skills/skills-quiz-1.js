@@ -3479,6 +3479,7 @@ function dayView(quiz_num) {
                             $("#day-a-4").removeAttr("onclick");
                             $("#day-help").removeAttr("onclick");
                             $("#new-event-link").removeAttr("onclick");
+                            $("#time-frame").css("cssText", "pointer-events: none !important;");
                             $(".enjoyhint_next_btn").addClass("enjoyhint_hide");
                             $(".enjoyhint_next_btn").css("cssText", "pointer-events: none !important;");
                             $(".enjoyhint_next_btn").css("cssText", "display: none !important;");
@@ -3518,6 +3519,7 @@ function dayView(quiz_num) {
                             $("#day-a-4").removeAttr("onclick");
                             $("#day-help").removeAttr("onclick");
                             $("#new-event-link").removeAttr("onclick");
+                            $("#time-frame").css("cssText", "pointer-events: none !important;");
                             $(".enjoyhint_next_btn").addClass("enjoyhint_hide");
                             $(".enjoyhint_next_btn").css("cssText", "pointer-events: none !important;");
                             $(".enjoyhint_next_btn").css("cssText", "display: none !important;");
@@ -3673,6 +3675,7 @@ function dayView(quiz_num) {
                             $("#day-a-4").removeAttr("onclick");
                             $("#day-help").removeAttr("onclick");
                             $("#new-event-link").removeAttr("onclick");
+                            $("#time-frame").css("cssText", "pointer-events: none !important;");
                             $(".enjoyhint_next_btn").addClass("enjoyhint_hide");
                             $(".enjoyhint_next_btn").css("cssText", "pointer-events: none !important;");
                             $(".enjoyhint_next_btn").css("cssText", "display: none !important;");
@@ -3712,6 +3715,7 @@ function dayView(quiz_num) {
                             $("#day-a-4").removeAttr("onclick");
                             $("#day-help").removeAttr("onclick");
                             $("#new-event-link").removeAttr("onclick");
+                            $("#time-frame").css("cssText", "pointer-events: none !important;");
                             $(".enjoyhint_next_btn").addClass("enjoyhint_hide");
                             $(".enjoyhint_next_btn").css("cssText", "pointer-events: none !important;");
                             $(".enjoyhint_next_btn").css("cssText", "display: none !important;");
@@ -4556,6 +4560,7 @@ function dayView2(quiz_num) {
                             $("#day-a-4").removeAttr("onclick");
                             $("#new-event-link").removeAttr("onclick");
                             $("#day-help").removeAttr("onclick");
+                            $("#time-frame").css("cssText", "pointer-events: none !important;");
                             $(".enjoyhint_next_btn").addClass("enjoyhint_hide");
                             $(".enjoyhint_next_btn").css("cssText", "pointer-events: none !important;");
                             $(".enjoyhint_next_btn").css("cssText", "display: none !important;");
@@ -4792,6 +4797,7 @@ function dayView3(quiz_num) {
                             $("#day-a-4").removeAttr("onclick");
                             $("#new-event-link").removeAttr("onclick");
                             $("#day-help").removeAttr("onclick");
+                            $("#time-frame").css("cssText", "pointer-events: none !important;");
                             $(".enjoyhint_next_btn").addClass("enjoyhint_hide");
                             $(".enjoyhint_next_btn").css("cssText", "pointer-events: none !important;");
                             $(".enjoyhint_next_btn").css("cssText", "display: none !important;");
@@ -4829,6 +4835,7 @@ function dayView3(quiz_num) {
                             $("#day-a-4").removeAttr("onclick");
                             $("#new-event-link").removeAttr("onclick");
                             $("#day-help").removeAttr("onclick");
+                            $("#time-frame").css("cssText", "pointer-events: none !important;");
                             $(".enjoyhint_next_btn").addClass("enjoyhint_hide");
                             $(".enjoyhint_next_btn").css("cssText", "pointer-events: none !important;");
                             $(".enjoyhint_next_btn").css("cssText", "display: none !important;");
@@ -4926,6 +4933,7 @@ function dayView5(quiz_num) {
                             $("#day-a-4").removeAttr("onclick");
                             $("#new-event-link").removeAttr("onclick");
                             $("#day-help").removeAttr("onclick");
+                            $("#time-frame").css("cssText", "pointer-events: none !important;");
                             $(".enjoyhint_next_btn").addClass("enjoyhint_hide");
                             $(".enjoyhint_next_btn").css("cssText", "pointer-events: none !important;");
                             $(".enjoyhint_next_btn").css("cssText", "display: none !important;");
@@ -4965,6 +4973,7 @@ function dayView5(quiz_num) {
                             $("#day-a-4").removeAttr("onclick");
                             $("#new-event-link").removeAttr("onclick");
                             $("#day-help").removeAttr("onclick");
+                            $("#time-frame").css("cssText", "pointer-events: none !important;");
                             $(".enjoyhint_next_btn").addClass("enjoyhint_hide");
                             $(".enjoyhint_next_btn").css("cssText", "pointer-events: none !important;");
                             $(".enjoyhint_next_btn").css("cssText", "display: none !important;");
