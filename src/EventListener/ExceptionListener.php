@@ -132,8 +132,8 @@ class ExceptionListener
         $statusCode = $exception->getStatusCode();
 
         // Skip NOT FOUND, and Access Denied
-        if ($statusCode === Response::HTTP_FORBIDDEN ||
-            $statusCode === Response::HTTP_NOT_FOUND) {
+//        if ($statusCode === Response::HTTP_FORBIDDEN ||
+          if ($statusCode === Response::HTTP_NOT_FOUND) {
             return true;
         }
 
