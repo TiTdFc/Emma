@@ -718,7 +718,7 @@
 
             this.$saveButton.on('click', (event) => {
                var numericalValue = parseInt(this.keypad.valueAsString, 10);
-               if (this.data.healthTrackType === 'wellx' && numericalValue > 9) {
+               if ( (this.data.healthTrackType === 'wellx' || this.data.healthTrackType === 'meex') && numericalValue > 9) {
                   var $errorModalBackdrop = $("#error-modal-backdrop");
                   var $errorModal = $("#error-modal");
 
