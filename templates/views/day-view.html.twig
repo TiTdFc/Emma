@@ -70,10 +70,32 @@
          color: white;
       }
 
+      #error-modal-backdrop {
+         width: 100vw;
+         height: 100vh;
+         top: 0;
+         left: 0;
+         position: fixed;
+         z-index: 99998;
+         background-color: #07070747;
+      }
+
+      .error-modal {
+         max-height: 300px;
+         height: 100%;
+         max-width: 500px;
+         width: 100%;
+         z-index: 99999;
+      }
+
       @media (max-width: 576px) {
          .content-height {
             height: calc(100vh - 1.0rem - 128px - 54px) !important;
             max-height: calc(100vh - 1.0rem - 128px - 54px) !important;
+         }
+
+         .error-modal {
+            max-width: 300px;
          }
       }
    </style>
@@ -646,6 +668,19 @@
       </div>
    </div>
 
+   {# Error modal for numpad. Bootstrap does not support nested modals, so we are adding our own #}
+   <div id="error-modal-backdrop" class="d-none"></div>
+   <div id="error-modal" class="d-none position-fixed error-modal">
+      <div class="d-flex h-100 flex-column bg-white rounded p-4 border justify-content-between align-items-center">
+         <div class="text-center font-weight-bold">Invalid value</div>
+         <div class="text-center">Please delete the current value and enter a value between 1 and 9</div>
+         <button
+              type="button"
+              class="btn btn-primary app-bs-btn app-bs-btn-primary font-weight-bold js-save">
+            OKAY
+         </button>
+      </div>
+   </div>
 
 {% endblock %}
 
@@ -653,6 +688,12 @@
    {{ parent() }}
 
    <script type="text/javascript">
+      function centerErrorModal() {
+         var errorModal = document.getElementById("error-modal");
+         errorModal.style.left = ((document.body.clientWidth - errorModal.offsetWidth) / 2) + "px";
+         errorModal.style.top = ((document.body.clientHeight - errorModal.offsetHeight) / 2) + "px";
+      }
+
       class HealthTrackingInputModal {
          constructor(element) {
             this.$element = $(element);
@@ -676,6 +717,24 @@
             })
 
             this.$saveButton.on('click', (event) => {
+               var numericalValue = parseInt(this.keypad.valueAsString, 10);
+               if (this.data.healthTrackType === 'wellx' && numericalValue > 9) {
+                  var $errorModalBackdrop = $("#error-modal-backdrop");
+                  var $errorModal = $("#error-modal");
+
+                  $errorModalBackdrop.removeClass('d-none');
+                  $errorModal.removeClass('d-none');
+                  requestAnimationFrame(() => {
+                     centerErrorModal();
+                  });
+
+                  $errorModal.find(".js-save").on('click', () => {
+                     $errorModal.addClass('d-none');
+                     $errorModalBackdrop.addClass('d-none');
+                  });
+                  return;
+               }
+
                this.closeEvent = event;
                this.closeValue = this.keypad.valueAsString;
                this.$element.modal('hide');
@@ -749,6 +808,7 @@
                if (this.showingNumpad) {
                   this.healthTrackingInputModal.open({
                      value: this.getValue(),
+                     healthTrackType: this.data.healthTrackType,
                      healthTrackTypeDisplay: this.data.healthTrackTypeDisplay
                   });
                }
@@ -1340,6 +1400,8 @@
       }
 
       $(document).ready(() => {
+         centerErrorModal();
+
          const healthTrackingInputModal = new HealthTrackingInputModal(document.getElementById('health-tracking-complete-value'));
          healthTrackingCompleteModal = new HealthTrackingModal(document.getElementById('health-tracking-complete'), healthTrackingInputModal);
          healthTrackingCompleteBloodPressureModal = new BloodPressureHealthTrackingModal(document.getElementById('health-tracking-complete-blood-pressure'), healthTrackingInputModal);
