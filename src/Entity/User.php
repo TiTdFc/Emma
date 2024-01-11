@@ -432,6 +432,13 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
      */
     private $staticEntries;
 
+    /**
+     * @var AppErrorRecord[]|Collection
+     *
+     * @ORM\OneToMany(targetEntity=AppErrorRecord::class, mappedBy="user")
+     */
+    private $appErrorRecords;
+
     public function __construct()
     {
         $this->events = new ArrayCollection();
@@ -439,6 +446,7 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
         $this->entries = new ArrayCollection();
         $this->smarthomeEvents = new ArrayCollection();
         $this->staticEntries = new ArrayCollection();
+        $this->appErrorRecords = new ArrayCollection();
         $this->mtet1 = Uuid::guidv4();
         $this->mtet2 = Uuid::guidv4();
         $this->mtet3 = Uuid::guidv4();
