@@ -30,7 +30,6 @@ use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 /**
  * Class APIController
  * @package App\Controller
- * @Route("/api")
  */
 class APIController extends AbstractController
 {
@@ -45,7 +44,7 @@ class APIController extends AbstractController
     }
 
     /**
-	 * @Route("/update-spec-event", name="api_update_spec_event", methods={"POST"})
+	 * @Route("/api/update-spec-event", name="api_update_spec_event", methods={"POST"})
 	 */
 	public function updateSpecEvent(Request $request)
 	{
@@ -174,7 +173,7 @@ class APIController extends AbstractController
 	}
 	
 	/**
-	 * @Route("/update-database-408", name="api_update_database", methods={"POST"})
+	 * @Route("/api/update-database-408", name="api_update_database", methods={"POST"})
 	 */
 	public function updateDatabase()
 	{
@@ -265,7 +264,7 @@ class APIController extends AbstractController
 	}
 
     /**
-     * @Route("/get-records", name="api_get_records", methods={"POST"})
+     * @Route("/api/get-records", name="api_get_records", methods={"POST"})
      */
     public function getRecords()
     {
@@ -318,7 +317,7 @@ class APIController extends AbstractController
     }
 
     /**
-     * @Route("/get-static-entries", name="api_get_static_entries", methods={"GET", "POST"})
+     * @Route("/api/get-static-entries", name="api_get_static_entries", methods={"GET", "POST"})
      */
     public function getStaticEntries()
     {
@@ -368,7 +367,7 @@ class APIController extends AbstractController
     }
 
     /**
-     * @Route("/get-structure", name="api_get_structure", methods={"GET", "POST"})
+     * @Route("/api/get-structure", name="api_get_structure", methods={"GET", "POST"})
      */
     public function getStructure()
     {
@@ -445,7 +444,7 @@ class APIController extends AbstractController
     }
 
     /**
-     * @Route("/store-entry", name="api_store_entry", methods={"GET", "POST"})
+     * @Route("/api/store-entry", name="api_store_entry", methods={"GET", "POST"})
      */
     public function storeEntry()
     {
@@ -529,7 +528,7 @@ class APIController extends AbstractController
     }
 	
 	/**
-	 * @Route("/store-event", name="api_store_event", methods={"GET", "POST"})
+	 * @Route("/api/store-event", name="api_store_event", methods={"GET", "POST"})
 	 */
 	public function getStoreEvent()
 	{
@@ -686,7 +685,7 @@ class APIController extends AbstractController
 	}
 	
 	/**
-     * @Route("/store-interaction", name="api_store_interaction", methods={"GET", "POST"})
+     * @Route("/api/store-interaction", name="api_store_interaction", methods={"GET", "POST"})
      */
     public function storeInteraction()
     {
@@ -743,7 +742,7 @@ class APIController extends AbstractController
     }
 
     /**
-     * @Route("/store-smarthome-event", name="api_store_smarthome_event", methods={"GET", "POST"})
+     * @Route("/api/store-smarthome-event", name="api_store_smarthome_event", methods={"GET", "POST"})
      */
     public function storeSmartHomeEvent()
     {
@@ -800,7 +799,7 @@ class APIController extends AbstractController
     }
 
     /**
-     * @Route("/store-smarthome-interaction", name="api_store_smarthome_interaction", methods={"GET", "POST"})
+     * @Route("/api/store-smarthome-interaction", name="api_store_smarthome_interaction", methods={"GET", "POST"})
      */
     public function storeSmartHomeInteraction()
     {
@@ -1024,7 +1023,7 @@ class APIController extends AbstractController
 	}
 
     /**
-     * @Route("/user-log/add", name="api_user_log_add", methods={"GET", "POST"})
+     * @Route("/api/user-log/add", name="api_user_log_add", methods={"GET", "POST"})
      * @param Request|null $request
      * @return Response
      */
@@ -1057,7 +1056,7 @@ class APIController extends AbstractController
     }
 
     /**
-     * @Route("/wf1-data/add", name="api_wf1_data", methods={"GET", "POST"})
+     * @Route("/api/wf1-data/add", name="api_wf1_data", methods={"GET", "POST"})
      * @param Request|null $request
      * @return Response
      */
@@ -1092,7 +1091,7 @@ class APIController extends AbstractController
     }
 
     /**
-     * @Route("/gs-data/add/when", name="api_gs_data_when", methods={"GET", "POST"})
+     * @Route("/api/gs-data/add/when", name="api_gs_data_when", methods={"GET", "POST"})
      * @param Request|null $request
      * @return Response
      */
@@ -1157,7 +1156,7 @@ class APIController extends AbstractController
 
 
     /**
-     * @Route("/gs-data/add/where", name="api_gs_data_where", methods={"GET", "POST"})
+     * @Route("/api/gs-data/add/where", name="api_gs_data_where", methods={"GET", "POST"})
      * @param Request|null $request
      * @return Response
      */
@@ -1218,7 +1217,7 @@ class APIController extends AbstractController
     }
 
     /**
-     * @Route("/gs-data/add/whom", name="api_gs_data_whom", methods={"GET", "POST"})
+     * @Route("/api/gs-data/add/whom", name="api_gs_data_whom", methods={"GET", "POST"})
      * @param Request|null $request
      * @return Response
      */
@@ -1254,7 +1253,7 @@ class APIController extends AbstractController
     }
 
     /**
-     * @Route("/gs-data/add/barriers-alternatives", name="api_gs_data_barriers_alternatives", methods={"GET", "POST"})
+     * @Route("/api/gs-data/add/barriers-alternatives", name="api_gs_data_barriers_alternatives", methods={"GET", "POST"})
      * @param Request|null $request
      * @return Response
      */
@@ -1293,7 +1292,7 @@ class APIController extends AbstractController
     }
 
     /**
-     * @Route("/gs-data/add/how", name="api_gs_data_how", methods={"GET", "POST"})
+     * @Route("/api/gs-data/add/how", name="api_gs_data_how", methods={"GET", "POST"})
      * @param Request|null $request
      * @return Response
      */
@@ -1335,7 +1334,7 @@ class APIController extends AbstractController
     }
 
     /**
-     * @Route("/gs-data/add/motivation", name="api_gs_data_motivation", methods={"GET", "POST"})
+     * @Route("/api/gs-data/add/motivation", name="api_gs_data_motivation", methods={"GET", "POST"})
      * @param Request|null $request
      * @return Response
      */
@@ -1371,7 +1370,7 @@ class APIController extends AbstractController
     }
 
     /**
-     * @Route("/gs-data/add/confidence", name="api_gs_data_confidence", methods={"GET", "POST"})
+     * @Route("/api/gs-data/add/confidence", name="api_gs_data_confidence", methods={"GET", "POST"})
      * @param Request|null $request
      * @return Response
      */
@@ -1407,7 +1406,7 @@ class APIController extends AbstractController
     }
 
     /**
-     * @Route("/gs-data/add/strategies", name="api_gs_data_strategies", methods={"GET", "POST"})
+     * @Route("/api/gs-data/add/strategies", name="api_gs_data_strategies", methods={"GET", "POST"})
      * @param Request|null $request
      * @return Response
      */
@@ -1441,7 +1440,7 @@ class APIController extends AbstractController
     }
 
     /**
-     * @Route("/gs-data/add/main-strategy", name="api_gs_data_main_strategy", methods={"GET", "POST"})
+     * @Route("/api/gs-data/add/main-strategy", name="api_gs_data_main_strategy", methods={"GET", "POST"})
      * @param Request|null $request
      * @return Response
      */
