@@ -196,6 +196,10 @@ class ExceptionListener
 
     public function sendSlackMessage(Throwable $exception, ?string $url = null, ?string $userAgent = null, ?string $appVersion = null, ?string $ip = null)
     {
+        if (!$this->sendSlackMessages) {
+            return;
+        }
+
         $request = $this->requestStack->getCurrentRequest();
 
         $header = "Exception";
@@ -289,9 +293,8 @@ class ExceptionListener
 
         $chatMessage->options($options);
 
-        if ($this->sendSlackMessages) {
-            $this->chatter->send($chatMessage);
-        }
+        $this->chatter->send($chatMessage);
+
     }
 
     /**
